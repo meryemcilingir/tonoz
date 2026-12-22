@@ -89,3 +89,4 @@ notes/
 
 # ---------- Generated icon font (frontend/tools/icon-font, built before every build/serve) ----------
 frontend/libs/shared/design-tokens/src/generated/
+frontend/apps/landing/generated/

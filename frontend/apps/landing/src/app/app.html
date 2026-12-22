@@ -1,1 +1,123 @@
-<router-outlet />
+<ng-template #screenshot let-shot let-eager="eager">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      type="image/webp"
+      [attr.srcset]="srcset(shot, 'dark')"
+      [attr.sizes]="sizes(shot)"
+    />
+    <img
+      class="block h-auto w-full"
+      [src]="src(shot, 'light')"
+      [attr.srcset]="srcset(shot, 'light')"
+      [attr.sizes]="sizes(shot)"
+      [width]="shot.width"
+      [height]="shot.height"
+      [alt]="shot.alt"
+      [attr.loading]="eager ? 'eager' : 'lazy'"
+      [attr.fetchpriority]="eager ? 'high' : null"
+      decoding="async"
+    />
+  </picture>
+</ng-template>
+
+<header class="page-width flex items-center justify-between gap-4 py-4">
+  <a href="/" class="brand-wordmark text-[28px] leading-8 no-underline">{{ productName }}</a>
+  <nav aria-label="Main" class="flex items-center gap-1 sm:gap-2">
+    <a class="nav-link hidden sm:inline-flex" href="#product">Product</a>
+    <a class="nav-link hidden sm:inline-flex" href="#engineering">How it's built</a>
+    <a class="nav-link" href="/login">Staff sign-in</a>
+  </nav>
+</header>
+
+<main>
+  <section class="page-width pb-12 pt-8 sm:pt-12" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="m-0 max-w-[24ch] text-hos-2xl font-semibold text-hos-text-primary">
+      A live operations board for independent hotels
+    </h1>
+    <p class="lead mt-4 max-w-[60ch]">
+      Front desk, housekeeping, maintenance and management work from the same picture. When one department changes
+      something, every other screen shows it in real time.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      @if (demoUrl) {
+      <a class="button button-primary" [href]="demoUrl">Try the live demo</a>
+      } @else {
+      <button class="button button-primary" type="button" disabled>Live demo coming soon</button>
+      }
+      <a class="button button-secondary" [href]="sourceUrl">View source on GitHub</a>
+    </div>
+    <figure class="screenshot mt-10">
+      <ng-container [ngTemplateOutlet]="screenshot" [ngTemplateOutletContext]="{ $implicit: hero, eager: true }" />
+    </figure>
+  </section>
+
+  <section id="product" class="section" aria-labelledby="product-title">
+    <div class="page-width">
+      <h2 id="product-title" class="section-title">One picture for every department</h2>
+      <p class="lead mt-3 max-w-[60ch]">
+        The Command Center above shows every room's occupancy, cleanliness, service state and privacy request as
+        separate signals, with the rooms that need someone at the top. The other screens work from the same live state.
+      </p>
+      <div class="mt-10 flex flex-col gap-12">
+        @for (block of product; track block.id) {
+        <article class="product-block" [attr.data-block]="block.id" [attr.aria-labelledby]="block.id + '-title'">
+          <div class="product-text">
+            <h3 [id]="block.id + '-title'" class="block-title">{{ block.title }}</h3>
+            <p class="mt-2 text-hos-md text-hos-text-secondary">{{ block.text }}</p>
+          </div>
+          <figure class="screenshot product-shot" [class.product-shot-phone]="block.shot.height > block.shot.width">
+            <ng-container [ngTemplateOutlet]="screenshot" [ngTemplateOutletContext]="{ $implicit: block.shot }" />
+          </figure>
+        </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="engineering" class="section section-subtle" aria-labelledby="engineering-title">
+    <div class="page-width">
+      <h2 id="engineering-title" class="section-title">How it's built</h2>
+      <p class="lead mt-3 max-w-[60ch]">
+        For engineers: the decisions behind it, each written down with its reasons in the repository.
+      </p>
+      <ul class="mt-8 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
+        @for (point of engineering; track point.title) {
+        <li class="card">
+          <h3 class="block-title">{{ point.title }}</h3>
+          <p class="mt-2 text-hos-base text-hos-text-secondary">{{ point.text }}</p>
+          <ul class="mt-auto flex list-none flex-col gap-1 p-0 pt-3">
+            @for (link of point.links; track link.href) {
+            <li><a class="text-link" [href]="link.href">{{ link.label }}</a></li>
+            }
+          </ul>
+        </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-label="About the name">
+    <div class="page-width">
+      <p class="text-hos-lg text-hos-text-primary">
+        <span class="brand-wordmark text-[28px]">{{ productName }}</span> (toh-NOZ): Turkish for vault, the arched
+        structure that carries the whole building.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t border-hos-border">
+  <div class="page-width flex flex-col gap-2 py-8 text-hos-sm text-hos-text-secondary sm:flex-row sm:justify-between">
+    <p class="m-0">
+      Source-available under the
+      <a class="text-link" [href]="licenseUrl">FSL-1.1-ALv2 licence</a>.
+    </p>
+    <p class="m-0">
+      Built by Meryem Çilingir ·
+      <a class="text-link" [href]="authorUrl">GitHub</a>
+      @if (linkedInUrl) { · <a class="text-link" [href]="linkedInUrl">LinkedIn</a>
+      }
+    </p>
+  </div>
+</footer>

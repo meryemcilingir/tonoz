@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal, viewChild } from '@angular/core';
 import { FormGroupDirective, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthStore } from '@hos/shared/auth';
+import { AUTH_ROUTES, AuthStore } from '@hos/shared/auth';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import {
   IconComponent,
@@ -94,6 +94,7 @@ export class LoginPage {
 
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
+  private readonly home = inject(AUTH_ROUTES).home;
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
@@ -128,6 +129,6 @@ export class LoginPage {
   /** Only app-internal paths: an open redirect to another origin is never followed. */
   private safeReturnUrl(): string {
     const url = this.returnUrl();
-    return url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/login') ? url : '/';
+    return url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/login') ? url : this.home;
   }
 }

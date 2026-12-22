@@ -218,7 +218,7 @@ Playwright, e.g. `npm run e2e:clean -- --grep F-2`.
 | Identity | Login, lockout, refresh rotation and reuse detection, parallel refresh, property selection, role templates vs. the documented permission matrix |
 | Messaging | Crash before publish, duplicate delivery, poison messages, parallel processors |
 | API contract | The committed OpenAPI document matches the endpoints; the generated client matches the document |
-| E2E | Flows F-1…F-5 and F-11 (booking to check-in, check-out to clean room, out-of-order conflict, last room, night audit, demo first visit), live board, sign-in, load error / offline / Turkish states, axe on every screen (light/dark, 1440/360 px) |
+| E2E | Flows F-1…F-5 and F-11 (booking to check-in, check-out to clean room, out-of-order conflict, last room, night audit, demo first visit), live board, sign-in, load error / offline / Turkish states, axe on every screen (light/dark, 1440/360 px); the landing page (prerendered head, every axe violation fails, no third-party request or cookie) and Lighthouse ≥ 95 for performance, accessibility and SEO |
 
 CI runs all of it on every push ([ci.yml](.github/workflows/ci.yml), [e2e.yml](.github/workflows/e2e.yml)); the run
 summary shows the tenant isolation report.

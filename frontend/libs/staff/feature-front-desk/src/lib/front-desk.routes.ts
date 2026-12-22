@@ -1,10 +1,11 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
-import { AuthStore, permissionGuard } from '@hos/shared/auth';
+import { AUTH_ROUTES, AuthStore, permissionGuard } from '@hos/shared/auth';
 import { FrontDeskPermissions } from './shared/permissions';
 
 /** Front desk pages need a selected property; at organisation level they lead home (which explains what to do). */
-const propertyGuard = () => inject(AuthStore).currentProperty() !== null || inject(Router).createUrlTree(['/']);
+const propertyGuard = () =>
+  inject(AuthStore).currentProperty() !== null || inject(Router).createUrlTree([inject(AUTH_ROUTES).home]);
 
 /**
  * Front desk pages under the staff shell (task 1.13). The shell layout provides `FrontDeskStore` next to the board,

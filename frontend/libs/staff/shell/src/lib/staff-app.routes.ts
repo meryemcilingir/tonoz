@@ -33,7 +33,14 @@ export const staffAppRoutes: Routes = [
         path: '',
         canActivate: [authGuard, contextSelectedGuard],
         loadComponent: () => import('./layout/shell-layout.component').then((m) => m.ShellLayoutComponent),
-        children: [...operationsRoutes, ...frontDeskRoutes, ...housekeepingRoutes, ...maintenanceRoutes],
+        children: [
+          // The staff home; `/` itself is the public landing page when nginx serves the site (task 2.13).
+          { path: '', pathMatch: 'full', redirectTo: 'command-center' },
+          ...operationsRoutes,
+          ...frontDeskRoutes,
+          ...housekeepingRoutes,
+          ...maintenanceRoutes,
+        ],
       },
       { path: '**', redirectTo: '' },
     ],

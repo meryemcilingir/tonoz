@@ -46,5 +46,5 @@ export const ROLE_HOME: Readonly<Record<DemoRole, DemoPanelSpec>> = {
   Receptionist: { role: 'Receptionist', path: '/front-desk', hintKey: 'demo.hints.receptionist' },
   Housekeeper: { role: 'Housekeeper', path: '/housekeeping/my-tasks', hintKey: 'demo.hints.housekeeper', phone: true },
   Technician: { role: 'Technician', path: '/maintenance/work-orders', hintKey: 'demo.hints.technician' },
-  Manager: { role: 'Manager', path: '/', hintKey: 'demo.hints.manager' },
+  Manager: { role: 'Manager', path: '/command-center', hintKey: 'demo.hints.manager' },
 };

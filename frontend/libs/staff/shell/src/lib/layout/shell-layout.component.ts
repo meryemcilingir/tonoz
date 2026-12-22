@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthStore } from '@hos/shared/auth';
+import { AUTH_ROUTES, AuthStore } from '@hos/shared/auth';
 import { ThemeService } from '@hos/shared/design-tokens';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { RealtimeConnection } from '@hos/shared/realtime';
@@ -114,7 +114,7 @@ export const CONNECTION_LOST_AFTER_MS = 5_000;
         </button>
       }
       <a
-        routerLink="/"
+        [routerLink]="home"
         class="brand-wordmark shrink-0 text-[20px] leading-8 no-underline sm:text-[28px] lg:w-hos-sidebar lg:px-5"
         >{{ productName }}</a
       >
@@ -287,6 +287,7 @@ export const CONNECTION_LOST_AFTER_MS = 5_000;
 })
 export class ShellLayoutComponent {
   protected readonly productName = PRODUCT_NAME;
+  protected readonly home = inject(AUTH_ROUTES).home;
   protected readonly auth = inject(AuthStore);
   protected readonly realtime = inject(RealtimeConnection);
   protected readonly languages = inject(LanguageService);

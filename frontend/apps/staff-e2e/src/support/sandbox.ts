@@ -54,7 +54,7 @@ export async function sandboxSession(
  */
 export async function signInToSandbox(page: Page, sandbox: SandboxSession): Promise<void> {
   await page.route('**/api/sessions/current/refresh', (route) => route.fulfill({ json: sandbox.session }));
-  await page.goto('/');
+  await page.goto('/command-center');
   await expect(page.getByRole('heading', { name: 'Command Center', level: 1 })).toBeVisible();
 }
 

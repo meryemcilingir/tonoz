@@ -83,7 +83,9 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Hotel info** (FAQ, hours, Wi-Fi) [v0.2]
 
 ## 3. Landing (`landing`)
-Hero with "Open live demo" · 90-second video · signature features · **Engineering Deep Dive** (architecture diagram, module map, multi-tenancy & RLS, concurrency & `EXCLUDE` constraint, outbox recovery, secure AI tool calling, automation loop protection, testing pyramid with live CI badges, ADR list) · tech stack · roadmap · about the author / contact · licence note (source-available) [v0.1, extended each release].
+**v1 (task 2.13, 2026-12-22):** one prerendered page at the site root (`/`), English, light and dark as the system prefers: hero (wordmark, value statement, "Try the live demo" — "Live demo coming soon" and disabled while `LANDING_SETTINGS.demoUrl` is not set — and "View source on GitHub"), four product blocks with real screenshots (Command Center, front desk, housekeeping on the phone, night audit), "How it's built" (six decisions, each linked to its ADR or doc), the name line and a footer (licence, author, GitHub, LinkedIn when set). No analytics, no third-party requests, no cookies or storage. The staff app's home moved to `/command-center`; every other staff path is unchanged.
+
+**Planned (the full page):** hero with "Open live demo" · 90-second video · signature features · **Engineering Deep Dive** (architecture diagram, module map, multi-tenancy & RLS, concurrency & `EXCLUDE` constraint, outbox recovery, secure AI tool calling, automation loop protection, testing pyramid with live CI badges, ADR list) · tech stack · roadmap · about the author / contact · licence note (source-available) [v0.1, extended each release].
 
 ## 4. Key user flows (E2E-tested)
 

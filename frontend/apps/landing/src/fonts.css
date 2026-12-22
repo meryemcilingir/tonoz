@@ -1,0 +1,13 @@
+/*
+ * Fonts of the landing page: the design system's (docs/design/design-tokens.md §4, self-hosted from npm, Q16), only
+ * the faces the page uses — Cormorant Garamond for the wordmark, IBM Plex Sans for the text. No icon font and no
+ * Plex Mono (the page shows no data). Latin and Latin Extended subsets; a file is fetched only when a glyph needs it.
+ */
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-ext-600.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-ext-600.css';

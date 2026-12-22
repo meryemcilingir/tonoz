@@ -1,10 +1,11 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
-import { anyPermissionGuard, AuthStore, permissionGuard } from '@hos/shared/auth';
+import { AUTH_ROUTES, AuthStore, anyPermissionGuard, permissionGuard } from '@hos/shared/auth';
 import { ROOMS_SET_OOO, WO_ASSIGN, WO_EXECUTE } from '@hos/staff/data-access-maintenance';
 
 /** Property pages need a selected property; at organisation level they lead home. */
-const propertyGuard = () => inject(AuthStore).currentProperty() !== null || inject(Router).createUrlTree(['/']);
+const propertyGuard = () =>
+  inject(AuthStore).currentProperty() !== null || inject(Router).createUrlTree([inject(AUTH_ROUTES).home]);
 
 /** Maintenance pages under the staff shell (task 2.4). */
 export const maintenanceRoutes: Routes = [

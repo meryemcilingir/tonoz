@@ -31,7 +31,7 @@ describe('auth guards', () => {
 
     expect(run(authGuard)).toBe(true);
     expect(url(run(contextSelectedGuard))).toBe('/select-property');
-    expect(url(run(anonymousGuard))).toBe('/');
+    expect(url(run(anonymousGuard))).toBe('/command-center');
   });
 
   it('property_level_user_at_tenant_level_must_pick_a_property_but_organisation_level_user_need_not', () => {
@@ -54,6 +54,6 @@ describe('auth guards', () => {
 
     expect(run(contextSelectedGuard)).toBe(true);
     expect(run(permissionGuard('folio.view'))).toBe(true);
-    expect(url(run(permissionGuard('platform.outbox.manage')))).toBe('/');
+    expect(url(run(permissionGuard('platform.outbox.manage')))).toBe('/command-center');
   });
 });

@@ -17,7 +17,7 @@ async function signIn(page: Page, user: { email: string; password: string }): Pr
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password').fill(user.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/command-center$/);
 }
 
 /** Opens a page of the signed-in shell and waits until it shows data (not a loading state). */
@@ -76,7 +76,7 @@ for (const viewport of A11Y_VIEWPORTS) {
         await check('Login');
 
         await signIn(page, receptionist);
-        await openPage(page, '/', 'Command Center');
+        await openPage(page, '/command-center', 'Command Center');
         await expect(page.locator('hos-room-cell').first()).toBeVisible();
         await check('Command Center');
 
@@ -178,7 +178,7 @@ for (const viewport of A11Y_VIEWPORTS) {
         test('the mobile navigation drawer has no serious accessibility violations', async ({ page }, testInfo) => {
           await page.goto('/login');
           await signIn(page, receptionist);
-          await openPage(page, '/', 'Command Center');
+          await openPage(page, '/command-center', 'Command Center');
           await page.getByRole('button', { name: 'Open navigation' }).click();
           await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
           await expectNoSeriousA11yViolations(page, testInfo, `Navigation drawer (${theme}, ${viewport.name})`);

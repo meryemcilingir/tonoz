@@ -19,7 +19,7 @@ export async function signIn(page: Page, user: User): Promise<void> {
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password').fill(user.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/command-center$/);
 }
 
 /** Another workstation: an API session of its own (own refresh cookie, own access token). */

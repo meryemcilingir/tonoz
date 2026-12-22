@@ -69,7 +69,7 @@ async function screen(label, options, work) {
 }
 
 const pages = [
-  { user: 'manager@aurora.test', path: '/', name: 'command-center' },
+  { user: 'manager@aurora.test', path: '/command-center', name: 'command-center' },
   { user: 'manager@aurora.test', path: '/room-board', name: 'room-board' },
   { user: 'manager@aurora.test', path: '/ops-timeline', name: 'ops-timeline' },
   { user: 'frontoffice@aurora.test', path: '/front-desk', name: 'front-desk' },
@@ -89,7 +89,7 @@ for (const { user, path, name } of pages) {
 const phones = [
   { user: 'housekeeper@aurora.test', path: '/housekeeping/my-tasks', name: 'my-tasks' },
   { user: 'maintenance@aurora.test', path: '/maintenance/work-orders', name: 'work-orders' },
-  { user: 'manager@aurora.test', path: '/', name: 'command-center' },
+  { user: 'manager@aurora.test', path: '/command-center', name: 'command-center' },
 ];
 for (const { user, path, name } of phones) {
   for (const theme of ['light', 'dark']) {
@@ -120,7 +120,7 @@ await screen(
   'command-center-tr-light',
   { user: 'manager@aurora.test', width: 1440, theme: 'light', lang: 'tr' },
   async (page) => {
-    await page.goto(`${BASE}/`);
+    await page.goto(`${BASE}/command-center`);
     await shot(page, 'command-center-tr-light');
   },
 );
@@ -160,6 +160,18 @@ for (const width of [1440, 360]) {
     });
   }
 }
+// Night audit (landing page, task 2.13), last on purpose: running it moves the template hotel to the next business
+// date, which would change every screen above. The completed wizard is shot in light, then in dark on the same page
+// (a second run the same night would only say the day is not over yet).
+await screen('night-audit', { user: 'frontoffice@aurora.test', width: 1440, theme: 'light' }, async (page) => {
+  await page.goto(`${BASE}/night-audit`);
+  await page.getByRole('button', { name: 'Run night audit' }).click();
+  await page.getByTestId('audit-completed').waitFor({ timeout: 60_000 });
+  await shot(page, 'night-audit-light');
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+  await shot(page, 'night-audit-dark');
+});
+
 await browser.close();
 if (failures.length) {
   console.error(`${failures.length} screen(s) failed: ${failures.join(', ')}`);

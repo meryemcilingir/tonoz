@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthStore } from '@hos/shared/auth';
+import { AUTH_ROUTES, AuthStore } from '@hos/shared/auth';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import { IconComponent, MatButton, MatCard, MatProgressBar, PublicFrameComponent } from '@hos/shared/ui';
 
@@ -95,6 +95,7 @@ interface TenantChoices {
 export class SelectPropertyPage {
   protected readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
+  private readonly home = inject(AUTH_ROUTES).home;
 
   protected readonly busy = signal(false);
   protected readonly error = signal(false);
@@ -134,7 +135,7 @@ export class SelectPropertyPage {
     this.error.set(false);
     try {
       await this.auth.selectProperty(choice.tenantId, choice.propertyId);
-      await this.router.navigateByUrl('/');
+      await this.router.navigateByUrl(this.home);
     } catch {
       // 401/403 (session ended, membership or assignment removed): the message asks to pick again or sign in again.
       this.error.set(true);

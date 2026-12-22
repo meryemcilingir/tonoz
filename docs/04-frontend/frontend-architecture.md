@@ -150,4 +150,4 @@ Nx module boundary rules (`@nx/enforce-module-boundaries` with tags): `scope:gue
 
 - Unit tests for stores and pure logic; component tests for complex components (room board cell, KDS ticket).
 - Playwright E2E for key flows (see `apps-pages-and-flows.md` §4) and for demo recording.
-- Lighthouse budget for guest app and landing (performance ≥ 90, accessibility ≥ 95).
+- Lighthouse budget for the guest app (performance ≥ 90, accessibility ≥ 95) and the landing page (performance, accessibility and SEO ≥ 95; `@lhci/cli` in the E2E workflow, `frontend/lighthouserc.json`).

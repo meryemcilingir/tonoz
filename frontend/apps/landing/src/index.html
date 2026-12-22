@@ -2,11 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- <title> and the product name meta tags come from PRODUCT_NAME at startup (provideProductIdentity). -->
+    <!-- The title, description, Open Graph tags and canonical link come from PRODUCT_NAME when the page is prerendered. -->
     <title></title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Light or dark as the visitor's system prefers, set before the first paint (no stored choice, no storage). -->
+    <script>
+      (function () {
+        var query = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+        var apply = function () {
+          document.documentElement.setAttribute('data-theme', query && query.matches ? 'dark' : 'light');
+        };
+        apply();
+        if (query && query.addEventListener) query.addEventListener('change', apply);
+      })();
+    </script>
   </head>
   <body>
     <hos-root></hos-root>

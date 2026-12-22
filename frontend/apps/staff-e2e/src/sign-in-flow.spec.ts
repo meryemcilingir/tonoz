@@ -13,7 +13,7 @@ const receptionist = { email: 'reception@aurora.test', password: 'Aurora-Demo-20
 const owner = { email: 'owner@aurora.test', password: 'Aurora-Demo-2026!' };
 
 test('receptionist signs in straight into the Command Center of the hotel and signs out', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/command-center');
   await expect(page).toHaveURL(/\/login/);
 
   await page.getByLabel('Email').fill(receptionist.email);
@@ -21,7 +21,7 @@ test('receptionist signs in straight into the Command Center of the hotel and si
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   // One property assignment: no picker, the session already has the hotel.
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/command-center$/);
   await expect(page.getByRole('heading', { name: 'Command Center', level: 1 })).toBeVisible();
   await expect(page.getByTestId('current-context')).toHaveText('Aurora Boutique Hotel');
   await expect(page.getByTestId('current-user')).toHaveText('Ada Reception');
@@ -44,7 +44,7 @@ test('receptionist signs in straight into the Command Center of the hotel and si
   await expect(page).toHaveURL(/\/login/);
 
   // The refresh cookie is gone: a protected URL leads back to the login page.
-  await page.goto('/');
+  await page.goto('/command-center');
   await expect(page).toHaveURL(/\/login/);
 });
 
@@ -55,7 +55,7 @@ test('owner starts at organisation level and picks the hotel in the property pic
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   // Organisation-level role: the session starts at the tenant; live operations need a hotel.
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/command-center$/);
   await expect(page.getByTestId('current-context')).toHaveText('Aurora Hotels');
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Room Board' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Choose a hotel' }).click();
@@ -66,7 +66,7 @@ test('owner starts at organisation level and picks the hotel in the property pic
   await expect(page.getByRole('button', { name: 'Aurora Bodrum' })).toBeVisible();
   await page.getByRole('button', { name: 'Aurora Boutique Hotel' }).click();
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/command-center$/);
   await expect(page.getByTestId('current-context')).toHaveText('Aurora Boutique Hotel');
   await expect(page.locator('hos-room-cell')).toHaveCount(42);
 });

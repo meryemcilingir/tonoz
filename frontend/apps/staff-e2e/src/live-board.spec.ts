@@ -36,7 +36,7 @@ async function signIn(page: Page, path: string): Promise<void> {
   await page.getByLabel('Email').fill(receptionist.email);
   await page.getByLabel('Password').fill(receptionist.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/command-center$/);
   await page.goto(path);
   await expect(page.getByRole('status').filter({ hasText: 'Live' })).toBeVisible();
 }

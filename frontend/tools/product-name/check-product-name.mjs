@@ -18,6 +18,8 @@ const skippedDirectories = new Set([
   'test-results',
   'playwright-report',
 ]);
+// Written before every landing build from PRODUCT_SITE_URL (tools/landing/write-seo-files.mjs), git-ignored.
+const skippedPaths = [join('apps', 'landing', 'generated')];
 const skippedFiles = new Set([
   singleSource,
   join('libs', 'shared', 'api-client', 'openapi.json'),
@@ -49,6 +51,7 @@ for (const root of ['apps', 'libs']) {
   for (const path of files(join(workspace, root))) {
     const file = relative(workspace, path);
     if (skippedFiles.has(file) || file.endsWith('.md') || binaryExtensions.test(file)) continue;
+    if (skippedPaths.some((path) => file.startsWith(path + sep))) continue;
     const lines = readFileSync(path, 'utf8').split('\n');
     lines.forEach((line, index) => {
       if (pattern.test(line)) offenders.push(`  ${file.split(sep).join('/')}:${index + 1}: ${line.trim()}`);

@@ -1,1 +1,192 @@
-/* Global styles. Design tokens and Tailwind are wired in task 0.12. */
+/* Landing page (task 2.13). Same design system as the staff app (docs/design/design-tokens.md): Tailwind, the design
+   tokens (light and dark), the Tailwind theme that maps them to `hos-*` utilities and the base layer. Fonts are a
+   separate entry in project.json `styles`. No Material: the page has no interactive components. Colours, sizes and
+   radii come only from the tokens; the theme follows the system preference (index.html sets data-theme). */
+@import 'tailwindcss';
+@import '../../../libs/shared/design-tokens/src/styles/design-tokens.css';
+@import '../../../libs/shared/design-tokens/src/styles/tailwind-theme.css';
+@import '../../../libs/shared/design-tokens/src/styles/base.css';
+@source './app';
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+@layer components {
+  .page-width {
+    width: 100%;
+    max-width: calc(1120px + 2 * var(--space-6));
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 640px) {
+    .page-width {
+      padding-inline: var(--space-6);
+    }
+  }
+
+  .lead {
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
+    color: var(--color-text-secondary);
+  }
+
+  .section {
+    padding-block: var(--space-16);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .section-subtle {
+    background: var(--color-surface-subtle);
+  }
+
+  .section-title {
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+  }
+
+  .block-title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+  }
+
+  .card .block-title {
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .nav-link:hover {
+    background: var(--color-surface-hover);
+  }
+
+  .text-link {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--color-border-control);
+  }
+
+  .text-link:hover {
+    text-decoration-color: var(--color-text-primary);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height-lg);
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-md);
+    border: var(--border-width) solid transparent;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .button-primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .button-primary:hover {
+    background: var(--color-accent-hover);
+  }
+
+  /* Not available yet: a muted surface and the reason in the label itself (never colour alone). */
+  .button-primary:disabled {
+    background: var(--color-surface-disabled);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+  }
+
+  .button-secondary {
+    background: var(--color-surface);
+    border-color: var(--color-border-strong);
+    color: var(--color-text-primary);
+  }
+
+  .button-secondary:hover {
+    background: var(--color-surface-hover);
+  }
+
+  .screenshot {
+    margin: 0;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .product-block {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .product-block {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-12);
+    }
+
+    .product-block:nth-child(even) .product-text {
+      order: 2;
+    }
+  }
+
+  .product-shot-phone {
+    width: 100%;
+    max-width: 300px;
+    justify-self: center;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-5);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+}

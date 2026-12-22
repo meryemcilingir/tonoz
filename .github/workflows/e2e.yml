@@ -63,6 +63,24 @@ jobs:
           HOS_E2E_SEED: '0'
         run: npx nx e2e staff-e2e --output-style=static
 
+      # The landing page (task 2.13) through nginx, as visitors get it: performance, accessibility and SEO ≥ 95
+      # (frontend/lighthouserc.json, median of three runs, mobile). Playwright's Chromium; reports stay in the run.
+      - name: Lighthouse (landing page)
+        if: success() || failure()
+        working-directory: frontend
+        run: |
+          export CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"
+          npx lhci autorun --config=lighthouserc.json
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: lighthouse
+          path: frontend/dist/lighthouse
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v6

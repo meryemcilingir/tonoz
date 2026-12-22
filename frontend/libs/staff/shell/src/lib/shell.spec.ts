@@ -130,6 +130,6 @@ describe('staff shell pages', () => {
     await settle();
 
     expect(auth.currentProperty()?.name).toBe('Aurora Istanbul');
-    expect(navigate).toHaveBeenCalledWith('/');
+    expect(navigate).toHaveBeenCalledWith('/command-center');
   });
 });

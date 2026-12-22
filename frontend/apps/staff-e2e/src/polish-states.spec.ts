@@ -80,7 +80,7 @@ test('the Turkish screens show no untranslated text', async ({ page }) => {
   const untranslated = /\b[a-z]+[A-Za-z]*\.[a-z][A-Za-z]*\.[A-Za-z.]+\b/;
   const english = /\b(Loading|Retry|could not be loaded|Sign in|Sign out|Front Desk|Room Board|Command Center)\b/;
   for (const [path, heading] of [
-    ['/', 'Komuta Merkezi'],
+    ['/command-center', 'Komuta Merkezi'],
     ['/room-board', 'Oda Panosu'],
     ['/ops-timeline', 'Operasyon Akışı'],
     ['/front-desk', 'Ön Büro'],

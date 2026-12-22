@@ -28,7 +28,7 @@ export const NAVIGATION: readonly NavSection[] = [
   {
     label: 'nav.sections.operations',
     items: [
-      { path: '/', label: 'nav.commandCenter', icon: 'space_dashboard', exact: true },
+      { path: '/command-center', label: 'nav.commandCenter', icon: 'space_dashboard', exact: true },
       {
         path: '/room-board',
         label: 'nav.roomBoard',

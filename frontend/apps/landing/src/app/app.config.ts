@@ -1,13 +1,10 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideProductIdentity } from '@hos/shared/ui';
-import { appRoutes } from './app.routes';
+import { provideClientHydration } from '@angular/platform-browser';
 
+/**
+ * The landing page is one prerendered page (Q14): no router, no HTTP, no state. Hydration takes over the prerendered
+ * DOM instead of rendering it again.
+ */
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),
-    provideRouter(appRoutes),
-    provideProductIdentity(),
-  ],
+  providers: [provideBrowserGlobalErrorListeners(), provideZonelessChangeDetection(), provideClientHydration()],
 };

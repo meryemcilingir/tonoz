@@ -9,3 +9,12 @@ export const PRODUCT_NAME = 'Tonoz';
 export function productTitle(pageTitle?: string): string {
   return pageTitle ? `${PRODUCT_NAME} — ${pageTitle}` : PRODUCT_NAME;
 }
+
+/**
+ * The public site (landing page, canonical and Open Graph URLs, sitemap). It contains the product name, so it lives in
+ * this file too: a rename stays a change of this file only.
+ */
+export const PRODUCT_SITE_URL = 'https://tonoz.app';
+
+/** The source repository (landing page, isolation playground). */
+export const SOURCE_REPOSITORY_URL = 'https://github.com/meryemcilingir/tonoz';

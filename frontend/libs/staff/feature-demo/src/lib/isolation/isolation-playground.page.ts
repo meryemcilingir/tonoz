@@ -6,6 +6,7 @@ import { DemoHotel, DemoHotelSide } from '@hos/shared/auth';
 import { ThemeService, checkAccent } from '@hos/shared/design-tokens';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import { IconComponent, LanguageSwitcherComponent, MatButton, ThemeToggleComponent } from '@hos/shared/ui';
+import { SOURCE_REPOSITORY_URL } from '@hos/shared/util';
 import { firstValueFrom } from 'rxjs';
 import { DemoStore } from '../demo.store';
 
@@ -31,7 +32,7 @@ interface IsolationSummary {
   readonly violations: number;
 }
 
-const REPOSITORY = 'https://github.com/meryemcilingir/hospitality-os';
+const REPOSITORY = SOURCE_REPOSITORY_URL;
 
 /**
  * Tenant Isolation Playground (task 2.11, demo-and-simulation.md §5): the visitor's hotel and its sibling Harbor City

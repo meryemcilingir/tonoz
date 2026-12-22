@@ -26,11 +26,11 @@ export async function createSandbox(baseURL: string): Promise<Sandbox> {
   return { id: body.id, token: body.token, tenantId: body.hotel.tenantId };
 }
 
-/** Signs in as a demo role of the sandbox's hotel: Receptionist, Housekeeper, Technician or Manager (general manager). */
+/** Signs in as a demo role of the sandbox's hotel: Receptionist, FrontOfficeManager, Housekeeper, Technician or Manager (general manager). */
 export async function sandboxSession(
   baseURL: string,
   sandbox: Sandbox,
-  role: 'Receptionist' | 'Housekeeper' | 'Technician' | 'Manager',
+  role: 'Receptionist' | 'FrontOfficeManager' | 'Housekeeper' | 'Technician' | 'Manager',
 ): Promise<SandboxSession> {
   const anonymous = await playwrightRequest.newContext({ baseURL });
   const response = await anonymous.post(`/api/demo/sandboxes/${sandbox.id}/switch-role`, {

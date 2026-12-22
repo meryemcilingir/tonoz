@@ -9,7 +9,7 @@ interface Folio {
 }
 
 /**
- * F-5 Night audit (apps-pages-and-flows.md §4): the general manager runs the night audit — no-shows marked, room
+ * F-5 Night audit (apps-pages-and-flows.md §4): the front office manager runs the night audit — no-shows marked, room
  * charges posted, figures recorded, business date advanced — and running it again the same night changes nothing.
  * The audit moves the whole hotel to the next business date, so it runs in a hotel of its own: a demo sandbox, a fresh
  * copy of the template hotel on today's date (the design brief's picture), deleted afterwards. The suite's shared
@@ -21,13 +21,14 @@ test('F-5 the night audit closes the day, posts room charges once and cannot run
   sandbox,
 }) => {
   test.setTimeout(120_000);
-  const manager = await sandboxSession(baseURL ?? '', sandbox, 'Manager');
-  const { api } = manager;
-  const property = String(manager.session.propertyId);
+  // The role that closes the day at the front desk, signed in through the demo's role switch (FDM, `night-audit.run`).
+  const frontOffice = await sandboxSession(baseURL ?? '', sandbox, 'FrontOfficeManager');
+  const { api } = frontOffice;
+  const property = String(frontOffice.session.propertyId);
   const audited = await businessDate(api);
   const guest = await stayingTonight(api, audited);
 
-  await signInToSandbox(page, manager);
+  await signInToSandbox(page, frontOffice);
   await page.getByRole('navigation').getByRole('link', { name: 'Night Audit' }).click();
   await expect(page.getByRole('heading', { name: 'Night Audit', level: 1 })).toBeVisible();
   const before = stayovers(property, audited);

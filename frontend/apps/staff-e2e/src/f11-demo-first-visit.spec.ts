@@ -57,6 +57,11 @@ test('F-11 a visitor starts the demo, follows the tour, switches roles and reset
   await expect(panel(page, 'Receptionist').getByRole('link', { name: 'Reservations' })).toBeVisible({
     timeout: 20_000,
   });
+  // The front office manager closes the day: the night audit is theirs (the receptionist's menu has no such entry).
+  await page.getByRole('group', { name: 'Sign in as' }).getByRole('button', { name: 'Front office manager' }).click();
+  await expect(panel(page, 'FrontOfficeManager').getByRole('heading', { name: 'Night Audit', level: 1 })).toBeVisible({
+    timeout: 20_000,
+  });
 
   // Preset "Out-of-order conflict".
   await page.getByRole('button', { name: 'Out-of-order conflict' }).click();

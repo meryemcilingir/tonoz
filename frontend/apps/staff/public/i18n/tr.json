@@ -857,6 +857,7 @@
     "panels": "Demo panelleri",
     "roles": {
       "Receptionist": "Resepsiyonist",
+      "FrontOfficeManager": "Ön büro müdürü",
       "Housekeeper": "Kat görevlisi",
       "Technician": "Teknisyen",
       "Manager": "Müdür"
@@ -873,6 +874,7 @@
       "conflict": "O odadaki varış bir çakışmaya dönüşür.",
       "workOrders": "İş emri bakıma düşer.",
       "receptionist": "Varışlar, çıkışlar ve rezervasyonlar.",
+      "frontOffice": "Günü gece denetimiyle kapatır.",
       "housekeeper": "Bugünün temizliği, her adım tek dokunuş.",
       "technician": "Yapılacak iş emirleri.",
       "manager": "Otelin tamamı tek bakışta."

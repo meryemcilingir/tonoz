@@ -44,6 +44,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [CHECKOUT_HOUSEKEEPING, OOO_C
 /** Where each role starts when the role bar shows it alone. */
 export const ROLE_HOME: Readonly<Record<DemoRole, DemoPanelSpec>> = {
   Receptionist: { role: 'Receptionist', path: '/front-desk', hintKey: 'demo.hints.receptionist' },
+  FrontOfficeManager: { role: 'FrontOfficeManager', path: '/night-audit', hintKey: 'demo.hints.frontOffice' },
   Housekeeper: { role: 'Housekeeper', path: '/housekeeping/my-tasks', hintKey: 'demo.hints.housekeeper', phone: true },
   Technician: { role: 'Technician', path: '/maintenance/work-orders', hintKey: 'demo.hints.technician' },
   Manager: { role: 'Manager', path: '/command-center', hintKey: 'demo.hints.manager' },

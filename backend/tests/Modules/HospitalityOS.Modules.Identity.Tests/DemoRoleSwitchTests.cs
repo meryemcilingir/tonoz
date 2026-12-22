@@ -1,4 +1,5 @@
 using System.Net;
+using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Infrastructure.Security;
 using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
 using HospitalityOS.BuildingBlocks.Tenancy;
@@ -24,7 +25,14 @@ public sealed class DemoRoleSwitchTests(PostgresFixture database)
     public async Task Each_role_gets_a_real_token_of_its_seeded_user_and_the_real_permissions()
     {
         var sandbox = await CreateSandboxAsync();
-        var codes = new Dictionary<string, string> { ["Receptionist"] = "REC", ["Housekeeper"] = "HK", ["Technician"] = "TEC", ["Manager"] = "GM" };
+        var codes = new Dictionary<string, string>
+        {
+            ["Receptionist"] = "REC",
+            ["FrontOfficeManager"] = "FDM",
+            ["Housekeeper"] = "HK",
+            ["Technician"] = "TEC",
+            ["Manager"] = "GM",
+        };
 
         foreach (var (role, code) in codes)
         {
@@ -47,6 +55,34 @@ public sealed class DemoRoleSwitchTests(PostgresFixture database)
         Assert.NotEqual(HttpStatusCode.Forbidden, (await reception.GetJsonAsync($"/api/folios?stayId={stayId}", Token)).Status);
         Assert.Equal(HttpStatusCode.Forbidden, (await housekeeper.GetJsonAsync($"/api/folios?stayId={stayId}", Token)).Status);
         Assert.Equal(HttpStatusCode.OK, (await housekeeper.GetJsonAsync("/api/me/permissions", Token)).Status);
+    }
+
+    [Fact]
+    public async Task The_front_office_manager_of_both_hotels_runs_the_night_audit_and_the_receptionist_does_not()
+    {
+        var sandbox = await CreateSandboxAsync();
+
+        foreach (var hotel in new[] { "Hotel", "Sibling" })
+        {
+            using var visitor = database.Api.CreateHttpsClient();
+            var switched = await SwitchAsync(visitor, sandbox, "FrontOfficeManager", hotel);
+
+            Assert.Equal(HttpStatusCode.OK, switched.Status);
+            Assert.Equal(hotel == "Hotel" ? sandbox.Hotel : sandbox.Sibling, switched.Body.GetProperty("tenantId").GetGuid());
+            Assert.Equal("FDM", Assert.Single(switched.Body.GetProperty("roleAssignments").EnumerateArray()).GetProperty("roleCode").GetString());
+
+            // The role's real permissions (the system role template): the night audit, the folio reversal above the limit.
+            using var manager = database.Api.CreateHttpsClient().WithBearer(switched.Body.GetProperty("accessToken").GetString()!);
+            var permissions = (await manager.GetJsonAsync("/api/me/permissions", Token)).Body.GetProperty("permissions")
+                .EnumerateArray().Select(permission => permission.GetString()).ToList();
+            Assert.Contains(Permissions.NightAudit.Run, permissions);
+            Assert.Contains("folio.reverse-above-limit", permissions);
+        }
+
+        using var reception = database.Api.CreateHttpsClient().WithBearer(await AccessTokenAsync(sandbox, "Receptionist"));
+        var receptionPermissions = (await reception.GetJsonAsync("/api/me/permissions", Token)).Body.GetProperty("permissions")
+            .EnumerateArray().Select(permission => permission.GetString()).ToList();
+        Assert.DoesNotContain(Permissions.NightAudit.Run, receptionPermissions);
     }
 
     [Fact]
@@ -101,7 +137,7 @@ public sealed class DemoRoleSwitchTests(PostgresFixture database)
     }
 
     [Fact]
-    public async Task Only_the_four_demo_roles_can_be_chosen()
+    public async Task Only_the_five_demo_roles_can_be_chosen()
     {
         var sandbox = await CreateSandboxAsync();
         using var visitor = database.Api.CreateHttpsClient();

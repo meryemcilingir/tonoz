@@ -177,6 +177,7 @@ for (const width of [1440, 360]) {
         }
         window.scrollTo(0, 0);
       });
+      await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0));
       await shot(page, name, { full: true });
     });
   }

@@ -371,7 +371,7 @@ async function commandCenter(sandbox) {
   await sleep(4200);
   const end = Date.now();
   await finish(manager);
-  return { kind: 'single', name: 'command-center', recording: manager, start, end, poster: 3.6 };
+  return { kind: 'single', name: 'command-center', recording: manager, start, end };
 }
 
 async function liveSync(sandbox) {
@@ -413,7 +413,8 @@ async function liveSync(sandbox) {
   const end = Date.now();
   log(`live sync: room ${room} ${before} → ${await cell.getAttribute('data-cleanliness')}`);
   await finish(board, phone);
-  return { kind: 'side-by-side', name: 'live-sync', left: board, right: phone, start, end };
+  // The poster: the room in Cleaning on both screens (the hero above it already shows the Command Center).
+  return { kind: 'side-by-side', name: 'live-sync', left: board, right: phone, start, end, poster: 8.5 };
 }
 
 async function checkIn(sandbox) {
@@ -689,12 +690,12 @@ try {
     clips.map((clip) => clip.file),
     path.join(staged, `${NAME}.mp4`),
   );
-  const first = clips[0];
+  const posterClip = clips.find((clip) => clip.scene.poster !== undefined);
   ffmpeg(
     '-ss',
-    String(first.scene.poster ?? 2),
+    String(posterClip.scene.poster),
     '-i',
-    first.file,
+    posterClip.file,
     '-frames:v',
     '1',
     '-q:v',

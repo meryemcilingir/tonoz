@@ -4,7 +4,102 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added
+## [0.1.0] — 2026-12-23
+
+**Live Operations Core** — the first release. One live state for front desk, housekeeping, maintenance and management
+in a multi-tenant modular monolith with PostgreSQL row-level security; a live multi-role demo with a private hotel per
+visitor and the Tenant Isolation Playground; a prerendered landing page with the product video. Container images:
+`ghcr.io/meryemcilingir/hos-api:0.1.0` and `ghcr.io/meryemcilingir/hos-web:0.1.0` (linux/amd64, linux/arm64). The
+hosted demo waits for server capacity; until then the [product video](docs/media/product-video.mp4) and
+`docker compose up` show it.
+
+The lists below are generated from the merged pull requests (`frontend/tools/changelog/changelog-from-prs.mjs`); the
+detailed notes after them were written with each change.
+
+### Features
+
+- **building-blocks:** add Result, Error, Money and IClock primitives (0.4a) ([#1](https://github.com/meryemcilingir/tonoz/pull/1))
+- **building-blocks:** dispatcher pipeline, ProblemDetails mapping, Serilog (0.4b) ([#2](https://github.com/meryemcilingir/tonoz/pull/2))
+- **modules:** module skeletons + architecture tests (0.5) ([#3](https://github.com/meryemcilingir/tonoz/pull/3))
+- **tenancy:** tenant context, unit of work and forced RLS (task 0.6) ([#4](https://github.com/meryemcilingir/tonoz/pull/4))
+- **identity:** login, refresh rotation, logout, property selection, permission policy (0.7) ([#6](https://github.com/meryemcilingir/tonoz/pull/6))
+- **building-blocks:** idempotency behaviour (E5) and audit interceptor (0.9) ([#7](https://github.com/meryemcilingir/tonoz/pull/7))
+- **messaging:** transactional outbox, inbox and processor (0.8) ([#9](https://github.com/meryemcilingir/tonoz/pull/9))
+- **realtime:** OperationsHub with server-side groups (0.11) ([#10](https://github.com/meryemcilingir/tonoz/pull/10))
+- **maintenance:** scheduled maintenance as hos_platform (0.11b) ([#11](https://github.com/meryemcilingir/tonoz/pull/11))
+- **frontend:** frontend foundation infrastructure (task 0.12a) ([#13](https://github.com/meryemcilingir/tonoz/pull/13))
+- **property-setup:** settings, floors, room types and rooms (task 1.1) ([#15](https://github.com/meryemcilingir/tonoz/pull/15))
+- **reservations:** rate plans, cancellation policies and daily rate grid (task 1.2) ([#16](https://github.com/meryemcilingir/tonoz/pull/16))
+- **reservations:** room-type inventory with a 730-day horizon (task 1.3) ([#17](https://github.com/meryemcilingir/tonoz/pull/17))
+- **reservations:** availability search with prices per rate plan (task 1.4) ([#18](https://github.com/meryemcilingir/tonoz/pull/18))
+- **reservations:** create reservation with R1 optimistic concurrency (task 1.5) ([#19](https://github.com/meryemcilingir/tonoz/pull/19))
+- **reservations:** modify and cancel reservations (task 1.6) ([#21](https://github.com/meryemcilingir/tonoz/pull/21))
+- **reservations:** room assignment with exclusion constraint (task 1.7) ([#22](https://github.com/meryemcilingir/tonoz/pull/22))
+- **front-desk:** check-in as an atomic stay operation (task 1.8) ([#23](https://github.com/meryemcilingir/tonoz/pull/23))
+- **front-desk:** walk-in, extension and room move (task 1.9) ([#24](https://github.com/meryemcilingir/tonoz/pull/24))
+- **billing:** folios, charges, payments and reversals (task 1.10) ([#25](https://github.com/meryemcilingir/tonoz/pull/25))
+- **front-desk:** check-out atomic with the folio (task 1.11) ([#26](https://github.com/meryemcilingir/tonoz/pull/26))
+- **front-desk:** minimal night audit with resumable steps (task 1.12) ([#27](https://github.com/meryemcilingir/tonoz/pull/27))
+- **housekeeping:** cleanliness dimension, departure and stayover tasks (task 2.1) ([#28](https://github.com/meryemcilingir/tonoz/pull/28))
+- **maintenance:** work orders and out-of-order/out-of-service periods (task 2.3) ([#29](https://github.com/meryemcilingir/tonoz/pull/29))
+- **insights:** live room board projection with realtime updates (task 2.5, backend) ([#30](https://github.com/meryemcilingir/tonoz/pull/30))
+- **insights:** ops timeline projection with catch-up and live feed (task 2.6, backend) ([#31](https://github.com/meryemcilingir/tonoz/pull/31))
+- **frontend:** design tokens, light/dark theme and redesigned shell (task 0.12b) ([#33](https://github.com/meryemcilingir/tonoz/pull/33))
+- **operations:** Command Center, Room Board and Ops Timeline screens (tasks 2.5, 2.6) ([#34](https://github.com/meryemcilingir/tonoz/pull/34))
+- **demo:** template hotel data through the real API on a virtual clock ([#36](https://github.com/meryemcilingir/tonoz/pull/36))
+- **front-desk:** reception screens (task 1.13) ([#37](https://github.com/meryemcilingir/tonoz/pull/37))
+- **operations:** quiet room rack and ETA in requires attention ([#38](https://github.com/meryemcilingir/tonoz/pull/38))
+- Housekeeping and maintenance screens, assignee checks, in-app notifications (2.2, 2.4, 2.7) ([#40](https://github.com/meryemcilingir/tonoz/pull/40))
+- **messaging:** one outbox loop per module; F-5 measures the drain ([#41](https://github.com/meryemcilingir/tonoz/pull/41))
+- **housekeeping:** H6 — stayovers of an earlier day expire, started ones are kept ([#42](https://github.com/meryemcilingir/tonoz/pull/42))
+- **staff:** initial bundle under 500 kB, icon font subset at build time ([#43](https://github.com/meryemcilingir/tonoz/pull/43))
+- **platform:** demo sandboxes cloned from frozen templates (2.9) ([#45](https://github.com/meryemcilingir/tonoz/pull/45))
+- **demo:** demo shell with real role switch, presets, tour and reset (2.10) ([#46](https://github.com/meryemcilingir/tonoz/pull/46))
+- **demo:** tenant isolation playground and CI-verified isolation numbers (2.11) ([#47](https://github.com/meryemcilingir/tonoz/pull/47))
+- **staff:** polish pass — load errors, offline banner, 360 px, TR checks, clean local E2E (2.12) ([#48](https://github.com/meryemcilingir/tonoz/pull/48))
+- **demo:** Demo environment for the hosted showcase ([#56](https://github.com/meryemcilingir/tonoz/pull/56))
+- **demo:** hosted demo template seed step (2.15) ([#57](https://github.com/meryemcilingir/tonoz/pull/57))
+- **brand:** rename the product to Tonoz (tonoz.app) ([#58](https://github.com/meryemcilingir/tonoz/pull/58))
+- **landing:** prerendered landing page at the site root (2.13) ([#62](https://github.com/meryemcilingir/tonoz/pull/62))
+- **demo:** front office manager in the demo role switch ([#63](https://github.com/meryemcilingir/tonoz/pull/63))
+- **media:** product video and GIFs recorded in CI (2.14) ([#64](https://github.com/meryemcilingir/tonoz/pull/64))
+- **landing:** product video and What's next (finishes 2.13) ([#67](https://github.com/meryemcilingir/tonoz/pull/67))
+
+### Fixes
+
+- **tenancy:** answer a missing tenant context with 401/403 instead of 500 ([#5](https://github.com/meryemcilingir/tonoz/pull/5))
+- **staff:** icon names are a compiler-checked type ([#44](https://github.com/meryemcilingir/tonoz/pull/44))
+- **insights:** board consumers take the property board lock first (no 40P01) ([#51](https://github.com/meryemcilingir/tonoz/pull/51))
+- **e2e:** every test owns its rooms; the suite passes in any order ([#59](https://github.com/meryemcilingir/tonoz/pull/59))
+
+### Infrastructure
+
+- Repository set-up before the first pull request: backend solution and Nx workspace, Vitest, Docker Compose with PostgreSQL, API and Aspire Dashboard, the GitHub Actions workflow with format checks, naming rules, licence and the planning documents (9 direct commits)
+- **tenancy:** generic endpoint isolation suite (0.10) ([#8](https://github.com/meryemcilingir/tonoz/pull/8))
+- **tenancy:** catalog check for SECURITY DEFINER functions ([#12](https://github.com/meryemcilingir/tonoz/pull/12))
+- **seed:** align the template hotel with the design brief ([#20](https://github.com/meryemcilingir/tonoz/pull/20))
+- **insights:** timeline payload allow-list, rebuild and GDPR notes ([#32](https://github.com/meryemcilingir/tonoz/pull/32))
+- **e2e:** axe accessibility gate for staff screens ([#35](https://github.com/meryemcilingir/tonoz/pull/35))
+- **brand:** rename the product to Cortile (Q1, ADR-0019) ([#50](https://github.com/meryemcilingir/tonoz/pull/50))
+- **brand:** single source of truth for the product name ([#53](https://github.com/meryemcilingir/tonoz/pull/53))
+- **images:** multi-arch hos-api and hos-web images on ghcr.io, production compose ([#54](https://github.com/meryemcilingir/tonoz/pull/54))
+- **deploy:** one-shot migrate process before the API starts (2.15) ([#55](https://github.com/meryemcilingir/tonoz/pull/55))
+
+### Docs
+
+- **readme:** showcase README (task 0.13) ([#14](https://github.com/meryemcilingir/tonoz/pull/14))
+- Outbox drain after night audit and staff bundle size (measurements) ([#39](https://github.com/meryemcilingir/tonoz/pull/39))
+- **design:** 2.12 screenshots from CI, visible work order view toggle ([#49](https://github.com/meryemcilingir/tonoz/pull/49))
+- **design:** screenshots retaken after the rename to Cortile ([#52](https://github.com/meryemcilingir/tonoz/pull/52))
+- **screenshots:** retake the screenshots after the rename to Tonoz ([#60](https://github.com/meryemcilingir/tonoz/pull/60))
+- **roadmap:** tick 2.8 and 2.12, note what remains for 2.13–2.15 ([#61](https://github.com/meryemcilingir/tonoz/pull/61))
+- **media:** product video and GIFs ([#66](https://github.com/meryemcilingir/tonoz/pull/66))
+- **media:** product video with the live sync poster ([#68](https://github.com/meryemcilingir/tonoz/pull/68))
+- **release:** README, changelog and roadmap for v0.1.0 ([#69](https://github.com/meryemcilingir/tonoz/pull/69))
+
+### Detailed notes
+
+#### Added
 - Landing page (finishes task 2.13): the product video in a section after the hero (self-hosted MP4 under `/video/`, poster, `preload="none"`, controls, muted, English WebVTT captions) and a "What's next" section with the coming releases v0.2–v1.0, one line each, no dates. The Screenshots workflow now also shoots the whole landing page (light and dark, 1440 and 360 px).
 - Product video and GIFs (task 2.14), recorded in CI: the manual **Media** workflow builds the images of the commit, starts the hosted demo's own stack (Demo environment with the template snapshot), and `frontend/tools/media/record-demo.mjs` drives one visitor's sandbox like a real user — Command Center, live sync (the housekeeper's phone in a second browser context beside the receptionist's Room Board), a check-in from the arrivals list to the assigned room, the night audit advancing the business date — with one-line captions in the design tokens. Output under `docs/media/`: a 60–90 s H.264 MP4 (< 8 MB) with poster and WebVTT captions, and three GIFs (< 3 MB each). Every scene waits for what the viewer should see and fails the run before anything is encoded; the workflow then opens a pull request with the files. Pull requests that change the script or the workflow record without committing.
 - Demo role switch: **Front office manager** (role `FDM`, seeded in both demo hotels as `frontoffice@`) joins Receptionist, Housekeeper, Technician and Manager in the demo's role bar; the panel opens on the Night Audit. The committed template snapshot already contains the user and the role assignment, and permissions come from the system role template, so no new snapshot was needed. The night audit E2E (F-5) signs in as this role again.
@@ -16,196 +111,196 @@ All notable changes to this project are documented here. The format follows [Kee
 - Multi-arch container images (linux/amd64, linux/arm64) published to `ghcr.io/meryemcilingir/hos-api` and `hos-web` by the `Images` workflow (tags `v*` and manual runs; pull requests that touch `deploy/` build and test only). The arm64 images are started under QEMU with the production compose file and checked before anything is pushed. The Dockerfiles build on the runner's own architecture and only the runtime stage is per platform.
 - `deploy/compose.production.yml` (+ `deploy/.env.production.example`): the published images, secrets only from `.env`, no build sections, no demo endpoints, no virtual clock; `ProductionComposeTests` keeps it that way.
 
-### Changed
+#### Changed
 - The staff app's home (Command Center) moved from `/` to `/command-center`; `/` is the landing page. Every other staff path is unchanged, and `/` inside the app still leads to the Command Center.
 - The web image's nginx compresses text responses (gzip).
 - The product is named **Tonoz** (toh-NOZ, Turkish for vault; ADR-0019, Q1), domain tonoz.app: wordmark, page titles, head meta, the OpenAPI title and the documentation. The earlier candidate names were dropped because they conflict with existing software brands. Internal identifiers (`HospitalityOS.*`, `hos`, the `hos-api` / `hos-web` images) are unchanged.
 - The product name has one source per layer (`PRODUCT_NAME` in the frontend, `Product:Name` in the API); a lint check and an architecture test fail when it is hard-coded anywhere else, so the coming rename is a one-line change per layer.
 
-### Fixed
+#### Fixed
 - Notification bell: with more than nine unread notifications the bell shows "9+" and now also says "9+ unread" to screen readers (its accessible name contained a different number than the visible text, WCAG 2.5.3; found by the shuffled E2E run, where notifications pile up).
 - Staff E2E: tests no longer share the template hotel's free rooms, so the result no longer depends on the order they run in ("No quiet room left"). Tests that need rooms create their own room type and rooms through the API (fixture `ownRooms`, deactivated afterwards); the night audit runs in a demo sandbox of its own. New workflow "E2E shuffled": the suite in five random orders, without retries.
 - Room Board: board consumers of one property running in parallel (e.g. a cleanliness change and a check-out of the same room) could deadlock (`40P01`) and, on a property's first events, insert its business date twice (`23505`). Every board consumer now takes the property's board-sequence row lock as its first database operation ("Lock ordering", messaging-and-consistency.md); regression test `BoardLockOrderTests`.
 
-### Changed
+#### Changed
 - The product got its own name (Q1, ADR-0019): wordmark, page titles, demo copy, the OpenAPI title and the documentation. The internal code name HospitalityOS / `hos` stays in namespaces, migrations, database roles, CSS prefixes and configuration.
 
-### Changed
+#### Changed
 - Polish pass (task 2.12): every page that cannot load says so with a retry (`hos-load-error`) instead of loading forever or looking empty — the front desk pages, availability, reservations and the night audit no longer wait endlessly when the business date cannot be loaded (it is retried every 15 s); a reservation, stay or work order that cannot be loaded is no longer reported as "not found" (only a 404 is). Housekeeping and maintenance lists got a retry button.
 - A banner under the header says when the connection is lost (live connection down for 5 s, or the browser offline): what is on screen may be out of date and updates by itself.
 - 360 px: the staff header no longer overflows (smaller wordmark, the theme switch moves into the account menu); the demo shell keeps the role and preset bars to one scrollable row each on a phone, so the panel gets most of the screen. Icons in text buttons are spaced like Material's own.
 - Turkish translations checked complete by a unit test (same keys, same parameters, nothing left in English) and by an E2E pass over the Turkish screens.
 
-### Added
+#### Added
 - `npm run e2e:clean` (in `frontend/`): the E2E suite on a clean Docker Compose project of its own (new database, demo seed for today, own ports), removed afterwards; the development stack keeps running.
 
-### Added
+#### Added
 - Tenant Isolation Playground (task 2.11, `/demo/isolation`): Aurora and Harbor City Hotel side by side in their accent colours; Aurora's receptionist asks for a Harbor reservation and gets 404 (request and answer shown, token masked); read-only SQL as the application role without a tenant context sees 0 rows (`GET /api/demo/sandboxes/{id}/diagnostics/rls`, demo-only); the isolation suite's CI numbers. Guided tour step 7.
 - `frontend/apps/staff/public/tenant-isolation.json`, written and verified by the isolation suite; the README badge is generated from it.
 
-### Fixed
+#### Fixed
 - A demo role switch racing a reset answered 500; the switch and `platform.delete_demo_tenant` now lock the demo users in a fixed order (404 instead). Reset keeps the old sandbox until the new one exists.
 
-### Added
+#### Added
 - Demo shell (task 2.10, ADR-0007): `/demo` start page (linked from sign-in), role bar with real sign-ins (`POST /api/demo/sandboxes/{id}/switch-role`: Receptionist, Housekeeper, Technician, Manager — real tokens, real permissions), side-by-side presets "Check-out → Housekeeping" and "Out-of-order conflict", one panel with tabs on a phone, 6-step guided tour, "resets in … h … min" banner with Reset (`DELETE /api/demo/sandboxes/{id}`). Demo endpoints exist only in demo mode (T6, tested).
 
-### Security
+#### Security
 - The staff app can be framed by its own origin only (`SAMEORIGIN`, `frame-ancestors 'self'`), for the demo panels.
 
-### Added
+#### Added
 - Demo sandboxes (task 2.9, ADR-0006, ADR-0018): `POST /api/demo/sandboxes` clones the frozen demo templates — the template hotel and its sibling **Harbor City Hotel** (new demo tenant: 24 rooms, London, GBP, a week of history) — into two new demo tenants with every date moved to today, in 0.8–1.0 s (measured in the compose stack); every sandbox shows the design brief's exact picture. 3 h lifetime, clean-up every 5 minutes, at most 50 active sandboxes (the oldest goes), 3 new sandboxes per IP and hour. Demo endpoints exist only with `Demo:Enabled` (rule T6, tested).
 - Tenant accent colours: `platform.tenants.accent_light/accent_dark`, in the session response (`tenants[].accent`, additive) and applied by the staff app through the contrast-checked accent mechanism; Aurora bronze, Harbor blue.
 - Demo users `technician@aurora.test` (TEC) and `manager@aurora.test` (GM) for the role switch.
 
-### Security
+#### Security
 - Rate limiting per client IP: login 10/min, refresh 30/min, new demo sandboxes 3/h (429 `rate_limit.exceeded` with `Retry-After`); the client address comes from `X-Forwarded-For` only from configured proxies.
 - `audit.security_events`: login succeeded/failed (reason code, never the e-mail of an unknown account), refresh-token reuse, demo sandbox created/deleted — insert-only for the application role.
 
-### Changed
+#### Changed
 - Staff app start-up: initial JavaScript 604 → 396 kB (SignalR loads after sign-in; Material form-field defaults moved to the lazy app route) and the icon font 1.1 MB → 24 kB (subset to the icons in use at build time, ADR-0017). CI fails the build above 500 kB initial JS or 100 kB icon font.
 - Outbox delivery runs one loop per module outbox: a slow consumer or a failing outbox holds back only its own module's events. After a night audit Billing's charges are delivered within 40 ms instead of ≈ 1 s (performance-measurements.md §1). F-5 records the outbox drain time on every E2E run.
 - Stayover cleaning (H6): when the business date advances, yesterday's stayovers that never started are closed as `Expired` (new task status, additive) and the new day's stayover opens; a stayover already in progress is kept, its room stays `Cleaning` and gets no second stayover. Departure cleans never expire.
 
-### Added
+#### Added
 - Housekeeping screens (task 2.2): **My tasks** for the housekeeper's phone (priority order with today's arrival ETA, one large button to take, start and complete) and **Tasks & inspection** for supervisors (assign, pass/fail with notes for the touch-up). Task lists rank a room expecting a guest today first (+30), earliest ETA first; `arrivalToday` and `expectedArrivalTime` on cleaning tasks (additive).
 - Maintenance screens (task 2.4): **Work orders** (mine / all, assign, report a problem), the technician's **work order detail**, **Out of order & service** (periods with the reservations they affect, block a room, return to service, "work done — return?" and "out of service for long" marks). `GET /api/work-orders/{id}`, `GET /api/work-orders/assignees`, `GET /api/housekeeping/tasks/assignees`, `GET /api/reservations/room-conflicts`.
 - Notifications module (task 2.7): bell and panel with unread count, live; notifications for task and work-order assignments, conflicts (critical for out of order), rooms ready for today's arrival, "return to service?" when a blocked room's work order is done, and long open-ended out-of-service periods. `GET /api/notifications`, `POST /api/notifications/{id}/read`, `POST /api/notifications/read`; permission `notifications.view` for every staff role.
 - Events: `maintenance.work-order-assigned`, `maintenance.room-out-of-service-prolonged`; additive `readyForArrival` on `housekeeping.room-cleanliness-changed`, `openPeriodId` on `maintenance.work-order-completed`. Property setting `oosWarningDays` (default 7). Realtime department groups with `housekeeping.tasks-changed` and `maintenance.work-orders-changed`.
 - Playwright F-2 (check-out to clean room, housekeeper at 360 px) and F-3 (out of order with conflict and reassignment); axe checks for every new screen.
 
-### Fixed
+#### Fixed
 - Icon names are checked by the compiler: `hos-icon` accepts only `IconName` (every icon of the installed font, generated from its glyph names), so a misspelt icon or a name built at runtime fails the build instead of rendering as missing from the subset font; casting to `IconName` and `$any()` in templates are lint errors (ADR-0017). The Reservations icon used the alias `book_online` and now uses its canonical name `mobile_ticket`.
 
-### Security
+#### Security
 - Housekeeping and Maintenance check every assignee on the server through Identity: only a user with the executing permission in the same tenant and property can be assigned (422 otherwise).
 
-### Changed
+#### Changed
 - Room rack (Command Center, Room Board): "colour = meaning" — Clean is neutral, Inspected only a light neutral accent, colour only for Dirty, Cleaning, OOO, OOS, DND and MUR; only OOO fills the cell. Cells have one height with short labels (Occ, Vac, Dirty, Clng., Clean, Insp.) and corner icons for due in/out, VIP and conflict (legend extended); the full state is the tooltip and accessible name.
 - Requires attention: a dirty arrival shows the guest's ETA ("208 — due 15:20, still dirty") and an Overdue mark once it has passed; overdue first, then by ETA.
 
-### Added
+#### Added
 - `reservations.room-assigned` carries `expectedArrivalTime`; the room board entry returns `expectedArrivalTime` for today's arrival (both additive).
 
-### Added
+#### Added
 - Front desk screens (task 1.13): dashboard, availability calendar, reservations list, new reservation wizard, reservation detail with room assignment and check-in, stay with folio, night audit wizard; check-in, check-out, walk-in, extend, room move, payment, charge and reversal dialogs; EN/TR. Playwright flows F-1, F-4, F-5 and axe checks for every new page.
 - `GET /api/room-type-inventory` nights carry the base plan's price (`baseRate`, additive).
 - `idempotencyKeyInterceptor` / `idempotent(key)` in `shared/auth`; `.warning-status` utility class.
 
-### Changed
+#### Changed
 - Command Center: "Expected arrivals" counts every arriving reservation, also those without a room; the room panel shows the guest, the stay dates, tonight's rate and the balance, with a link to the stay.
 
-### Added
+#### Added
 - Demo template data through the real API (template part of task 2.9, ahead): the API's `seed-demo` process mode (Development only; refuses to start elsewhere) runs on a virtual clock and plays 30 days of Aurora Boutique Hotel — ~120 reservations, in-house guests, folios with room charges from a night audit every night, housekeeping, OOO/OOS and the 108 conflict — up to the design brief's picture; on later days it rolls forward. Compose service `seed` runs it before the API; `scripts/seed-dev` reruns it. New project `HospitalityOS.Simulation` (virtual clock, actor sessions, outbox quiescence, hotel operations) — the core of the simulator (3.11).
 - `expectedArrivalTime` on reservations (create and read, additive).
 - `GET /api/reservations?arrivalFrom&arrivalTo&departureFrom&departureTo&status` and `GET /api/stays?departure` (in house).
 - Staff users of the dev seed: front office manager, housekeeping supervisor, housekeeper, maintenance supervisor.
 
-### Added
+#### Added
 - Automated accessibility gate: axe-core (`@axe-core/playwright`, MPL-2.0, devDependency) checks every staff screen in light and dark theme at 1440 and 360 px in the E2E workflow; serious or critical violations fail CI.
 
-### Added
+#### Added
 - Live operations screens (tasks 2.5, 2.6): Command Center as the home page (KPI strip, 42-room rack by floor with legend, requires-attention list, selected room panel with stay and folio totals, housekeeping today, today's timeline), Room Board (filters by floor, room type and every dimension, room panel), Ops Timeline (live feed, filters, `afterSequence` catch-up, EN/TR summaries per event). Live cell highlight (reduced-motion aware); resync after reconnect. Header shows business date, property time zone and local time.
 - `GET /api/business-day` returns the property's `timeZoneId` (additive).
 
-### Changed
+#### Changed
 - Design tokens: `--color-live` and the light `--color-clean-clean` text colour are `#2A744A` (WCAG AA for 12 px status text on every cell background); design-tokens.md records why the root font size stays 16 px.
 - Dev seed: the receptionist works only at Aurora Boutique Hotel and lands there after sign-in; the owner (organisation level) is the picker user.
 - "Dashboard" is now "Command Center"; the empty placeholder with phase and permission counts is gone (CLAUDE.md: no developer information in user screens).
 
-### Added
+#### Added
 - Frontend design foundation (task 0.12b): design tokens from `docs/design/design-tokens.md` as CSS variables (light/dark, room states per dimension, spacing, radius, typography, elevation, motion) in the new lib `shared/design-tokens`; Tailwind `hos-*` utilities with the default palette removed; Angular Material themed only through `--mat-sys-*` and component tokens; `ThemeService` (stored choice or system preference) and a WCAG-AA-checked tenant accent mechanism; self-hosted fonts (Cormorant Garamond, IBM Plex Sans/Mono) and Material Symbols (`hos-icon`); redesigned shell (header, permission-filtered sidebar, account menu, mobile drawer), login and property picker; E2E for the runtime theme switch.
 
-### Changed
+#### Changed
 - Ops Timeline payload is an allow-list per TL event: guest identifiers and staff free text (room-move, reversal and OOO/OOS reasons) never reach the timeline; the room-move summary no longer carries the reason. Tests require every TL event field to be classified.
 - Docs: Insights rebuild is a manual maintenance job (orchestrator) planned for phase 5; GDPR erasure (6.3) covers the timeline; CLAUDE.md asks to verify the build in deliberate break attempts.
 
-### Added
+#### Added
 - `property.settings-changed` carries the property's `timeZoneId` (additive).
 - Ops Timeline backend (task 2.6): one entry per TL event with its own per-property sequence, i18n summary key and arguments, actor, room and payload; `GET /api/insights/timeline` with `afterSequence` catch-up; live feed `insights.timeline-entry-added`; daily 90-day retention job.
 
-### Added
+#### Added
 - Live Room Board backend (task 2.5): Insights module (schema `insights`) projecting occupancy, cleanliness, operational state (and privacy `None`) per room from events, with arrival/departure flags for the business date, `Vip` and `Conflict` flags and its own sequence; `GET /api/insights/room-board`; `insights.room-board-changed` pushed to the board group. New event `reservations.room-unassigned`.
 
-### Changed
+#### Changed
 - Realtime hints sent inside a unit of work leave only after the commit (`DbSession.AfterCommitAsync`); a rollback sends nothing.
 
-### Added
+#### Added
 - Maintenance module (task 2.3): work orders (`/api/work-orders`) and out-of-order / out-of-service periods (`/api/maintenance/periods`, return to service) with an exclusion constraint per room; events `maintenance.work-order-created`, `-completed`, `room-operational-status-changed`. Reservations applies M1 (inventory), M2 (conflicts: `RoomOutOfOrder` critical, `RoomOutOfService` warning, with `roomId`), M3 (no assignment into a blocked period) and M5 (early return); reservation segments carry `blockedBy`. FrontDesk's check-in is blocked by Maintenance's state on the business date (M4).
 
-### Changed
+#### Changed
 - Rule M2 covers out-of-service rooms as well (owner).
 
-### Added
+#### Added
 - Housekeeping module (task 2.1): cleanliness dimension (H2), departure tasks from check-out and room moves (H1), daily stayover tasks when the business date advances, claim/assign/start/complete with first-claim-wins (H3), inspections (failed → touch-up); `/api/housekeeping/rooms` and `/api/housekeeping/tasks`; events `housekeeping.cleaning-task-created`, `-assigned`, `-completed`, `room-cleanliness-changed`. FrontDesk's room readiness port queries Housekeeping (F1 dirty-room warning); the dev seed starts every template room `Clean`.
 
-### Fixed
+#### Fixed
 - A check-out right after the check-in could answer 500 when Billing's consumer opened the folio at the same moment; the folio is now opened with `ON CONFLICT DO NOTHING` and taken over.
 
-### Added
+#### Added
 - Minimal night audit (task 1.12): `POST /api/night-audits` (+ `resume`, `GET`), five persisted steps each in its own transaction — lock the business day, mark no-shows with the snapshot penalty (F10), emit room charges (posted once by Billing, B3), snapshot daily figures, advance the business date (F8); events `frontdesk.room-charge-due`, `business-date-advanced`, `night-audit-completed`, `reservations.reservation-no-show`; local business date copies in Reservations and Billing.
 
-### Fixed
+#### Fixed
 - PostgreSQL errors wrapped by Npgsql's execution strategy (e.g. a deadlock between conflicting room assignments) are recognised: a lost race answers 409 instead of 500.
 
-### Added
+#### Added
 - Check-out (task 1.11): `POST /api/stays/{id}/check-out` (idempotent) closing the folio with balance 0 atomically (ADR-0016, `IBillingApi`); `frontdesk.stay-checked-out`; Reservations checks the line out and releases the remaining nights of an early departure (F7).
 
-### Added
+#### Added
 - Billing module (task 1.10): folios opened from check-in, charges, payments, reversals (`/api/folios`, idempotent commands), B1–B6 with the insert-only ledger enforced by grants; permission `folio.reverse-above-limit` (FDM, GM) for reversals above the limit; events `billing.folio-opened`, `charge-posted`, `payment-recorded`, `entry-reversed`.
 
-### Changed
+#### Changed
 - Architecture test: the synchronous dependency graph counts non-event Contracts types only; consuming integration events is asynchronous.
 
-### Added
+#### Added
 - Walk-in, extension, room move (task 1.9): `POST /api/stays/walk-in` (idempotent), `POST /api/stays/{id}/extension` (proposes rooms when the current one is taken), `POST /api/stays/{id}/room-move`; atomic with Reservations (ADR-0016) and tested for rollback from both sides; events `frontdesk.stay-extended`, `frontdesk.stay-room-moved`; shared `ReservationBooking`.
 
-### Added
+#### Added
 - FrontDesk module and check-in (task 1.8): `POST /api/stays` (idempotent, `stays.check-in`), `GET /api/stays/{id}`, `GET /api/business-day`; business day per property, stays, occupancy dimension, audited dirty-room override (F1), room readiness port for M4/F1 (phase 2 connects Housekeeping/Maintenance); events `frontdesk.stay-checked-in`, `frontdesk.room-occupancy-changed`; `IReservationsApi` (Reservations part of check-in).
 - ADR-0016: stay lifecycle operations are atomic (supersedes ADR-0004); test helpers for fault injection (per-tenant triggers).
 
-### Added
+#### Added
 - Room assignment (task 1.7): assign/unassign/suggest per reservation line (`reservations.assign-room`), R6 exclusion constraint on `reservations.room_assignments` (btree_gist) translated to 409, R7 recorded type changes, `reservations.room-assigned`; modification and cancellation keep or release rooms; `IPropertySetupApi.GetRoomsAsync`.
 
-### Added
+#### Added
 - Modify and cancel reservations (task 1.6): `PUT /api/reservations/{id}` (row version, net release-and-reconsume R5, pricing rule R10), `POST /api/reservations/{id}/cancellation` (R4 penalty from the snapshot policy, recorded as due); events `reservations.reservation-modified` and `reservations.reservation-cancelled`; rule R10 in business-rules.md.
 
-### Changed
+#### Changed
 - Template hotel aligned with the design brief: STD ×16, SUP ×10, DLX ×10, FAM ×4, STE ×2 (204 Deluxe at EUR 142 per night, 207 Superior); flat BAR prices; the seed upserts structure, prices and inventory so older local databases converge.
 - `main` is protected: pull request required, CI checks Backend, Frontend and Staff E2E must pass, admins included, linear history, no force pushes.
 - Roadmap 1.8 and 1.12: Reservations switches from the property's calendar date to the business date once FrontDesk has it.
 
-### Added
+#### Added
 - Create reservation (task 1.5): `POST /api/reservations` (Idempotency-Key) with R1 optimistic concurrency on `xmin` (savepoint per attempt, 3 retries, then `reservations.no_availability`), price and cancellation-policy snapshots (R3), R9 check, booker snapshot on the reservation (owner decision; personal data, not audited, not in events), `reservations.reservation-created`; `GET /api/reservations/{id}`. Test: 20 parallel requests for the last room → exactly one success.
 
-### Changed
+#### Changed
 - Roadmap 6.3 and the retention policy: erasure must also anonymise the booker snapshot on reservations.
 
-### Added
+#### Added
 - Availability search (task 1.4): `GET /api/availability` — room types fitting the party (R9) with rooms left over all nights (R1, R2) and total + nightly price per sellable rate plan with its cancellation policy; p95 < 300 ms test on the template hotel (measured 31 ms).
 
-### Added
+#### Added
 - Room-type inventory (task 1.3): `reservations.room_type_inventory` with `xmin` concurrency token for R1; 730-night horizon created and recounted from PropertySetup's events (Reservations inbox), conflicts published as `reservations.inventory-conflict-detected`; `GET /api/room-type-inventory`; dev seed inventory for 42 rooms.
 - Scheduled per-property commands (`AddPropertyJobs`, `AddPropertyJob<TCommand>`, settings `Scheduling`): the daily inventory horizon job; `hos_platform` reads only `tenant_id, property_id` of the inventory (column-level grant, tested).
 
-### Added
+#### Added
 - Reservations module (task 1.2): cancellation policies, rate plans (one base plan BAR per property + derived percent-off plans), daily rate grid per room type × date range with weekday selection (`/api/cancellation-policies`, `/api/rate-plans`, `/api/rate-plans/{id}/daily-rates`, permission `rates.manage`); dev seed with 3 policies, 3 plans and 730 days of BAR prices.
 
-### Changed
+#### Changed
 - API JSON serialises enums as their names; OpenAPI descriptions use LF line endings on every platform.
 - Tenant isolation suite: request bodies fill lists, nested records and money fields with valid values; tenant A is a configured hotel.
 
-### Added
+#### Added
 - PropertySetup (task 1.1): property settings (time zone, currency fixed after first configuration, check-in/out, languages, inspection, charge-to-room, reversal limit as `Money`), floors, room types and rooms (`/api/property-settings`, `/api/floors`, `/api/room-types`, `/api/rooms`, permission `property.setup.manage`), soft deactivation of rooms, static in-room QR codes; events `property.room-type-changed`, `property.room-changed`, `property.settings-changed` through the module's outbox; `IPropertySetupApi` for other modules; `MoneyDto` (amount as string) and `TenancyErrors.PropertyContextMissing` in BuildingBlocks.
 - Template hotel **Aurora Boutique Hotel** in the dev seed (3 floors, 42 rooms, 5 room types); a test loads the seed against the migrated schema.
 
-### Changed
+#### Changed
 - Dev seed: "Aurora Istanbul" renamed to "Aurora Boutique Hotel"; E2E updated.
 - Tenant isolation suite covers B's floors, room types and rooms; its probe strings pass field validation so foreign ids reach the handlers. Integration tests use a 60 s connect timeout.
 
-### Changed
+#### Changed
 - README rewritten as the project showcase (task 0.13): built vs. planned highlights, Mermaid architecture diagram, stack, how to run with the dev seed, tests, CI/E2E/test/tenant-isolation badges, ADR links, roadmap and licence note.
 
-### Added
+#### Added
 - Frontend foundation, infrastructure part (task 0.12a): Nx libraries `shared/api-client`, `shared/auth`, `shared/realtime`, `shared/i18n`, `shared/ui`, `shared/util`, `staff/shell` with unit tests; staff app with login (access token in memory), refresh via the httpOnly cookie (ahead of expiry, on 401 with one shared refresh and one retry, at startup), logout, property picker, permission directive `*hosHasPermission` and route guards, Transloco EN/TR with runtime switch, SignalR connection service with automatic reconnect, restarts with backoff, resync hook and a status indicator, empty dashboard.
 - Generated API client (Q5: ng-openapi-gen) from the committed OpenAPI contract; backend test `ApiContractTests` keeps the contract current, CI fails on a stale client.
 - OpenAPI document (`Microsoft.AspNetCore.OpenApi`, `/openapi/v1.json` in Development) with bearer scheme and ProblemDetails `code`/`traceId`.
@@ -215,53 +310,53 @@ All notable changes to this project are documented here. The format follows [Kee
 - Idempotent development seed (`scripts/seed-dev.sh`/`.ps1`, `scripts/seed/dev-seed.sql`).
 - Playwright E2E "login → property selection → empty dashboard → logout" (plus wrong password, language switch) and the `E2E` GitHub Actions workflow.
 
-### Changed
+#### Changed
 - Q2 revised: Angular Material + CDK instead of PrimeNG, whose version 22 left the MIT licence (ADR-0015).
 - HTTP JSON numbers are strict (no numbers from strings), so the contract describes integers as integers.
 - Roadmap: task 0.12 split into 0.12a (infrastructure) and 0.12b (design).
 
-### Added
+#### Added
 - Catalog test over every `SECURITY DEFINER` function: fixed `search_path` (no `$user`/`public`, `pg_temp` last) and no `EXECUTE` for `PUBLIC`.
 
-### Added
+#### Added
 - Scheduled maintenance (task 0.11b, Q9, ADR-0014): `BackgroundService` + `PeriodicTimer` as `hos_platform` creating audit partitions for the current and next 3 months, deleting expired idempotency records and outbox rows processed more than 7 days ago; settings under `Maintenance`.
 - ADR-0014; Q9 resolved.
 
-### Changed
+#### Changed
 - `audit.create_monthly_partition` is `SECURITY DEFINER` and executable by `hos_platform`; `hos_platform` may delete expired idempotency records and processed outbox rows.
 - realtime.md: realtime catch-up uses the Ops Timeline's own sequence, not the per-module outbox sequence.
 
-### Added
+#### Added
 - Realtime skeleton (task 0.11, rule T3): SignalR `OperationsHub` at `/hubs/ops` (server → client only) with groups derived from token claims and resolved permissions (user, property/timeline, board); `IRealtimeNotifier` addressing only the sender's own tenant and property; access token via `access_token` on `/hubs/*`.
 - `TenantClaims` shared by the tenant middleware and the hub; `ScopePrincipal` for scopes without their own HTTP request.
 - Realtime isolation tests with real `HubConnection`s (`Microsoft.AspNetCore.SignalR.Client`, test only).
 
-### Changed
+#### Changed
 - The endpoint isolation suite tries endpoints without method restriction with GET and POST.
 
-### Added
+#### Added
 - Outbox/inbox messaging (task 0.8, ADR-0003, rules E1–E4, T4): `IIntegrationEvent`, `IIntegrationEventPublisher` (outbox row in the command's transaction + `NOTIFY` on commit), `IIntegrationEventHandler<T>`; `OutboxProcessor` claiming with `FOR UPDATE SKIP LOCKED` and a lease as `hos_platform`, handling each message per consumer in its own `hos_app` unit of work with the message's tenant, correlation and causation, inbox deduplication, exponential backoff with jitter, `Failed` after max attempts; background service with `LISTEN/NOTIFY` and polling fallback; migration helpers `CreateOutbox`/`CreateInbox`.
 - Failed events administration: `GET /api/outbox-messages`, `POST /api/outbox-messages/{id}/replay` (`platform.outbox.manage`).
 - Outbox readiness check (Degraded on lag or failed messages).
 - Database role `hos_platform` (BYPASSRLS, rights only on outbox tables) in the init script; `ConnectionStrings:Platform`.
 
-### Changed
+#### Changed
 - New required secret `HOS_PLATFORM_PASSWORD`; existing local databases need `docker compose down -v` once.
 
-### Added
+#### Added
 - Tenant isolation suite (task 0.10): every endpoint of the API is called with tenant A's real session and tenant B's ids in route and body; fails on 5xx, B data in a response, success with B's ids, any change of B's rows (superuser checksum), or a route parameter without a known foreign resource. Writes `tenant-isolation-report.md`, shown on the CI run summary.
 - `TestEndpoints` match route templates with parameters and expose the mapped endpoints.
 
-### Added
+#### Added
 - Idempotency (task 0.9, rule E5): `IIdempotentCommand`, `Idempotency-Key` middleware, idempotency behaviour inside the command's transaction (advisory lock → 409 for in-flight duplicates, 422 for a different payload, replay of the stored result with `Idempotent-Replayed: true`, 24 h retention), table `idempotency.idempotency_records` with forced RLS.
 - Audit log (task 0.9): `[Audited]`/`[NotAudited]`, `SaveChanges` interceptor on every module DbContext writing before/after of changed properties in the command's transaction; `audit.audit_logs` partitioned by month with a default partition, forced RLS on parent and partitions, append-only for the application role.
 - Scoped `ICorrelationContext` (correlation id for audit entries and, later, events).
 - Test project `HospitalityOS.BuildingBlocks.IntegrationTests` (probe schema, idempotency and audit tests).
 
-### Changed
+#### Changed
 - Dispatcher pipeline order: logging → validation → transaction → idempotency → handler.
 
-### Added
+#### Added
 - Identity (task 0.7, ADR-0013): login (`POST /api/sessions`), refresh-token rotation with reuse detection (`POST /api/sessions/current/refresh`), logout (`DELETE /api/sessions/current`) and property selection (`POST /api/sessions/current/select-property`); JWT access tokens (HS256, 15 min, `sub`/`sid`/`tid`/`pid`/`platform`), refresh token in an httpOnly Secure SameSite=Strict cookie, stored hashed, single use; ASP.NET Core Identity password hasher and default lockout.
 - `identity` schema: global `users`, `sessions`, `refresh_tokens`; tenant-scoped `memberships` and `role_assignments` with forced RLS plus the read-only `own_rows_read` policy on `app.user_id` (migration helper `EnableOwnRowsRead`).
 - `ITenantlessRequest` dispatcher marker and tenant-less unit of work (`DbSession.BeginTenantlessAsync`, `ActAsUserAsync`), rule T7; architecture test limiting it to the four sign-in requests.
@@ -271,17 +366,17 @@ All notable changes to this project are documented here. The format follows [Kee
 - `UserId` in the log scope and request span.
 - Test infrastructure: real JWT in integration tests (`TestTokens`), `TestEndpoints`, `IdentitySeed`; new test project `HospitalityOS.Modules.Identity.Tests`; table classification test (tenant-scoped or explicitly tenant-less).
 
-### Changed
+#### Changed
 - New required secret `HOS_JWT_SIGNING_KEY` in `.env` (`Auth__Jwt__SigningKey`); the API refuses to start without a key of at least 256 bits.
 - `Microsoft.Bcl.Cryptography` pinned to 10.0.16 (transitive via JwtBearer; advisory GHSA-jhxf-6qff-p2jg on 10.0.2).
 
-### Removed
+#### Removed
 - The test-only authentication handler of task 0.6.
 
-### Fixed
+#### Fixed
 - A request without a tenant context no longer ends in HTTP 500: the fallback authorization policy answers 401 `auth.unauthenticated` without credentials and 403 `tenant.context_missing` when the token carries no valid tenant; tenant-less database access inside the code stays a 500 `server.unexpected_error`.
 
-### Changed
+#### Changed
 - The API no longer connects as the PostgreSQL superuser: `hos_app` (no superuser, no `BYPASSRLS`, owns nothing) for requests, `hos_migrator` for migrations; new `.env` keys `HOS_MIGRATOR_PASSWORD`, `HOS_APP_PASSWORD`; existing local volumes need `docker compose down -v` once (ADR-0012).
 - `Microsoft.Extensions.*.Abstractions` pinned to 10.0.16 to match EF Core.
 - `FakeClock` moved to the shared test helper project `HospitalityOS.Testing`.
@@ -290,7 +385,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Naming rules now fail the build (IDE1006 enforced); constants are PascalCase.
 - Aspire Dashboard image pinned to 13.6.5 instead of `latest`.
 
-### Added
+#### Added
 - Tenant context and row-level security (task 0.6, ADR-0012): tenant from `tid`/`pid` claims (fail closed when missing or malformed); scoped unit of work `DbSession` with `SET LOCAL app.tenant_id`; read-write transaction behaviour for commands (commit on success only) and read-only for queries; EF Core tenant transaction interceptor and transaction guard; `ModuleDbContext` with tenant query filters; migration helper `EnableTenantRowLevelSecurity` (enable + force + fail-closed policy); startup migrations in development.
 - Platform persistence: `PlatformDbContext`, `platform.tenants` and `platform.properties` with forced RLS (first migration).
 - Database role init script `deploy/postgres/init/01-roles.sh`, used by Docker Compose and Testcontainers.
@@ -310,3 +405,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Docker Compose stack (task 0.2): PostgreSQL 18, API image (multi-stage, non-root, Alpine + ICU/tzdata), Aspire Dashboard; secrets from `.env`, ports bound to localhost.
 - API health probes `/health/live` and `/health/ready` (PostgreSQL) and OpenTelemetry export (traces, metrics, logs) via OTLP.
 - Frontend unit testing with Vitest (Q15) via Angular's unit-test builder; one sample test per app.
+
+[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/meryemcilingir/tonoz/releases/tag/v0.1.0

@@ -60,7 +60,7 @@ Rate grid rules: inclusive `[from, to]`, at most 731 days per edit and 366 per r
 - Ids: `ReservationId`, `RatePlanId`.
 - Queries / commands: none yet (FrontDesk needs them from 1.8).
 
-Contract for FrontDesk (`IReservationsApi`, tasks 1.8–1.12: also `MarkNoShowsAsync(businessDate)` — the night audit's public orchestrated command (F9, F10) — and `GetNightPricesAsync`; writes only inside ADR-0016 operations, business date always a parameter): `GetLineAsync`, `CheckInAsync`, `CreateWalkInAsync` (shared `ReservationBooking` with `POST /api/reservations`), `ExtendStayAsync` (one-room reservations; returns proposals when the room is taken), `MoveRoomAsync`.
+Contract for FrontDesk (`IReservationsApi`, tasks 1.8–1.12: also `MarkNoShowsAsync(businessDate)` — the night audit's public orchestrated command (F9, F10) — and `GetNightPricesAsync`; writes only inside ADR-0016 operations, business date always a parameter): `GetLineAsync`, `CheckInAsync`, `CreateWalkInAsync` (shared `ReservationBooking` with `POST /api/reservations`), `ExtendStayAsync` (one-room reservations; returns proposals when the room is taken), `MoveRoomAsync`, and the query `IsRoomAssignedFromAsync(room, businessDate)` for the guarded room deactivation (ADR-0021). Every room assignment (`RoomAssignments.AssignAsync`: assignment endpoint, walk-in, room move) reads the room under a shared row lock (`IPropertySetupApi.LockRoomAsync`, `FOR SHARE`), so it and a deactivation of the same room never both succeed (M6).
 
 Sync dependencies: `PropertySetup.Contracts` (`IPropertySetupApi`: settings, room types, rooms).
 

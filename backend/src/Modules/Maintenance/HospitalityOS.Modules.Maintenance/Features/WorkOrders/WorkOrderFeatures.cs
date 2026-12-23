@@ -37,21 +37,23 @@ internal sealed record WorkOrderResponse(
     Guid? ReportedBy,
     DateTimeOffset CreatedAt,
     DateTimeOffset? StartedAt,
-    DateTimeOffset? CompletedAt);
+    DateTimeOffset? CompletedAt,
+    bool RoomInactive);
 
 internal static class WorkOrderViews
 {
     public static async Task<IReadOnlyList<WorkOrderResponse>> DescribeAsync(IPropertySetupApi setup, PropertyId propertyId, IEnumerable<WorkOrder> orders, CancellationToken cancellationToken)
     {
-        var numbers = (await setup.GetRoomsAsync(propertyId, cancellationToken)).ToDictionary(room => room.Id, room => room.Number);
+        var rooms = (await setup.GetRoomsAsync(propertyId, cancellationToken)).ToDictionary(room => room.Id);
         return
         [
             .. orders
                 .OrderByDescending(order => order.Priority)
                 .ThenBy(order => order.CreatedAt)
                 .Select(order => new WorkOrderResponse(
-                    order.Id, order.RoomId?.Value, order.RoomId is { } roomId ? numbers.GetValueOrDefault(roomId) : null, order.Location, order.Category, order.Priority,
-                    order.Status, order.Description, order.AssigneeId?.Value, order.ReportedBy?.Value, order.CreatedAt, order.StartedAt, order.CompletedAt)),
+                    order.Id, order.RoomId?.Value, order.RoomId is { } roomId ? rooms.GetValueOrDefault(roomId)?.Number : null, order.Location, order.Category, order.Priority,
+                    order.Status, order.Description, order.AssigneeId?.Value, order.ReportedBy?.Value, order.CreatedAt, order.StartedAt, order.CompletedAt,
+                    order.RoomId is { } room && rooms.TryGetValue(room, out var info) && !info.IsActive)),
         ];
     }
 

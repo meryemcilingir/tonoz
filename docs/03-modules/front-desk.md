@@ -30,6 +30,7 @@ session (403 `tenant.property_context_missing` without one).
 | GetStay | Query | `GET /api/stays/{id}` | `reservations.view` | — | v0.1 | ☑ |
 | ListInHouseStays | Query | `GET /api/stays?departure` (in-house stays, optionally only those due out on the date; by room number) | `reservations.view` | — | v0.1 | ☑ |
 | GetBusinessDay | Query | `GET /api/business-day` | `reservations.view` | F8 | v0.1 | ☑ |
+| DeactivateRoom | Command | `DELETE /api/rooms/{id}` (room setup's path; 204, 404, 409 `frontdesk.room_has_guest` / `room_has_bookings`) | `property.setup.manage` | M6, M7, ADR-0021 | v0.1 | ☑ |
 
 **Check-in** (atomic stay operation, ADR-0016): open business day (else 409/422) → readiness of the line's assigned room:
 **M4** out of order / out of service → 422 `frontdesk.room_out_of_service` (no override); **F1** dirty or cleaning →
@@ -55,6 +56,13 @@ fault injection from both sides).
 5. `AdvanceBusinessDate` — date + 1, `Open` (F8: only forward, only here); `frontdesk.business-date-advanced`, `frontdesk.night-audit-completed`.
 
 A failing step rolls back its own work, is recorded as `Failed` and stops the run; the business day stays `Auditing` (check-ins, walk-ins, check-outs and a second start answer 409). `resume` runs the steps that are not completed; a completed run is left as it is (re-running is a no-op).
+
+**Room deactivation** (ADR-0021, owner 2026-12-23): FrontDesk owns the guarded `DELETE /api/rooms/{id}` — same path and
+permission as before, so the Settings screens did not change (the E2E `releaseOwnRooms` frees a test's rooms first). One transaction: lock the room row
+(`IPropertySetupApi.LockRoomAsync`, `FOR UPDATE`) → an in-house stay in the room → 409 `frontdesk.room_has_guest` →
+an active segment tonight or later (`IReservationsApi.IsRoomAssignedFromAsync`) → 409 `frontdesk.room_has_bookings` →
+`IPropertySetupApi.DeactivateRoomAsync` (room inactive, `property.room-changed`). Every assignment holds a shared lock
+on the room, so the two never both pass (M6). An inactive room answers 204 again.
 
 **Room readiness port** (`IRoomReadiness`): the operational (Maintenance) and cleanliness (Housekeeping) dimensions are
 queried synchronously (ADR-0005). `ModuleRoomReadiness` asks `IHousekeepingApi.GetCleanlinessAsync` in the caller's unit
@@ -93,6 +101,7 @@ None yet (board updates come with Insights, 2.5).
 - Night audit (`NightAuditTests`): **F9** full run — all steps completed, date + 1, the no-show released and charged its first night (F10), tonight's room charge on the in-house folio (100), completion event with figures, and Reservations' copy makes the audited day "in the past" for availability; **F8** a second audit of the next day waits for the calendar (422); **resume** — a fault on step 4 leaves steps 1–3 completed and the run `Failed`, a second start and a walk-in answer 409 `night_audit_running`, step 3's bookkeeping is wiped to force a second emission, `resume` completes the run and **each room charge is posted once (B3)** although two `room-charge-due` events were processed; resuming a completed run changes nothing; REC 403 (the template does not grant `night-audit.run`). Deliberate break: without Billing's source check and unique index the charge is posted twice.
 - Check-out (`CheckOutTests`): F6 balance ≠ 0 → 422, stay and folio unchanged; paid stay → checked out, folio closed and rejecting postings, room vacant, events; **F7** early departure (3-night stay left on day 1) → reservation `CheckedOut`, segment ended, all three nights released, read right after the response; check-out of a sold-out type then an immediate booking for the same night → 201; check-out then an immediate walk-in into the same room → 201; **ADR-0020 rollback** — fault on `reservations.reservations` UPDATE → stay in house, folio open, nights still sold, no `stay-checked-out`; **ADR-0016 rollback** — fault on `frontdesk.stays` UPDATE → folio still open and no `folio-closed`; fault on `billing.folios` UPDATE → stay in house, room occupied; HKS 403. Deliberate break: closing without the balance check fails the F6 test.
 - Deliberate break: letting a reason bypass M4 fails both M4 cases.
+- Room deactivation (`RoomDeactivationTests`, ADR-0021): **M6** in-house guest → 409 `room_has_guest`, room active, no event; future assignment → 409 `room_has_bookings`, after moving the booking → 204; after check-out → 204 and a second `DELETE` → 204 with one event; receptionist 403, unknown room 404; `PUT` with `isActive: false` → 422 `property.room_deactivate_with_delete`, the booking keeps its room. **Break attempt**: 12 rounds of an assignment and a deactivation of the same room sent at once — exactly one wins each round (`room_has_bookings` or `reservations.room_inactive`), and no active segment holds an inactive room.
 
 ## 9. Open issues / decisions
 - Guests: `guestIds` empty, no guest name on the stay (the reservation holds the booker, personal data).

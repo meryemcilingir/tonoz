@@ -13,7 +13,7 @@ All rows are tenant- and property-scoped (`tenant_id`, `property_id`, forced RLS
 | **PropertySettings** (one per property, key = `property_id`) | IANA time zone; ISO currency, **fixed after the first configuration** (`property.currency_locked`, 422) because rates, folios and payments are stored in it and v1 has no multi-currency (B4); `languages` always contains `defaultLanguage`; `reversalLimit` is `Money` in the property currency (B6). `[Audited]`. |
 | **Floor** | Number −5…200, unique per property. Deletable only without rooms (active or inactive). `[Audited]`. |
 | **RoomType** | Code 2–10 letters/digits, stored upper case, unique per property; `1 ≤ baseOccupancy ≤ maxOccupancy ≤ 12` (check constraint; R9 uses `maxOccupancy`). Deletable only if **no room ever used it** — its physical inventory was then always 0, so no reservation can depend on it. `[Audited]`. |
-| **Room** | Number 1–10 characters, stored upper case, unique per property; floor and room type of the same property; `staticQrCode` = 16 random bytes (base64url), globally unique (G2 path b, task 3.1). Never deleted: `DELETE` deactivates (soft delete), `PUT` with `isActive: true` reactivates. Only active rooms are physical inventory. `[Audited]`. |
+| **Room** | Number 1–10 characters, stored upper case, unique per property; floor and room type of the same property; `staticQrCode` = 16 random bytes (base64url), globally unique (G2 path b, task 3.1). Never deleted: `DELETE` deactivates (soft delete) — guarded and implemented by FrontDesk since ADR-0021 (M6: refused with a guest in the room or booked into it) —, `PUT` with `isActive: true` reactivates; `PUT` with `isActive: false` on an active room is refused (422 `property.room_deactivate_with_delete`). Only active rooms are physical inventory. `[Audited]`. |
 
 ## 3. Features (vertical slices)
 | Feature | Type | Endpoint | Permission | Rules | Release | Status |
@@ -22,13 +22,13 @@ All rows are tenant- and property-scoped (`tenant_id`, `property_id`, forced RLS
 | ConfigurePropertySettings | Command | `PUT /api/property-settings` | `property.setup.manage` | B4, B6 | v0.1 | ☑ |
 | ListFloors / CreateFloor / UpdateFloor / DeleteFloor | Query / Commands | `GET, POST /api/floors`, `PUT, DELETE /api/floors/{id}` | `property.setup.manage` | — | v0.1 | ☑ |
 | ListRoomTypes / CreateRoomType / UpdateRoomType / DeleteRoomType | Query / Commands | `GET, POST /api/room-types`, `PUT, DELETE /api/room-types/{id}` | `property.setup.manage` | R9 | v0.1 | ☑ |
-| ListRooms / CreateRoom / UpdateRoom / DeactivateRoom | Query / Commands | `GET, POST /api/rooms` (`?floorId&roomTypeId&includeInactive`), `PUT, DELETE /api/rooms/{id}` | `property.setup.manage` | — | v0.1 | ☑ |
+| ListRooms / CreateRoom / UpdateRoom | Query / Commands | `GET, POST /api/rooms` (`?floorId&roomTypeId&includeInactive`), `PUT /api/rooms/{id}` (`DELETE` → FrontDesk, ADR-0021) | `property.setup.manage` | M6 | v0.1 | ☑ |
 
 Reads use `property.setup.manage` too: they serve the Settings screens. Other modules read the structure through `IPropertySetupApi`; front-desk screens get room types from availability search (Reservations) and rooms from the Live Room Board (Insights).
 
 ## 4. Contracts exposed (`PropertySetup.Contracts`)
 - Ids: `RoomTypeId`, `RoomId`, `FloorId`.
-- Queries (`IPropertySetupApi`, runs in the caller's unit of work and tenant): `GetSettingsAsync(propertyId)` → time zone, currency, check-in/out, reversal limit, `InspectionRequired` (task 2.1, Housekeeping), `OosWarningDays` (task 2.7, Maintenance: days after which an open-ended out-of-service period is reported; setting `oosWarningDays`, default 7, additive in `PUT /api/property-settings` and its response — omitted keeps the current value) (+ `LocalDate(utcNow)`); `GetRoomTypesAsync(propertyId)` → room types with `ActiveRoomCount`; `GetRoomsAsync(propertyId)` → rooms with floor, type and `IsActive` (task 1.7).
+- Queries (`IPropertySetupApi`, runs in the caller's unit of work and tenant): `GetSettingsAsync(propertyId)` → time zone, currency, check-in/out, reversal limit, `InspectionRequired` (task 2.1, Housekeeping), `OosWarningDays` (task 2.7, Maintenance: days after which an open-ended out-of-service period is reported; setting `oosWarningDays`, default 7, additive in `PUT /api/property-settings` and its response — omitted keeps the current value) (+ `LocalDate(utcNow)`); `GetRoomTypesAsync(propertyId)` → room types with `ActiveRoomCount`; `GetRoomsAsync(propertyId)` → rooms with floor, type and `IsActive` (task 1.7). ADR-0021: `LockRoomAsync(propertyId, roomId, exclusive)` — `FOR UPDATE` for a deactivation, `FOR SHARE` for every room assignment (Reservations) — and `DeactivateRoomAsync(propertyId, roomId)`, the one contract write, called only by FrontDesk's guarded deactivation in its unit of work.
 - Commands: none.
 
 Sync dependencies: `Platform.Contracts` (modules.md §3). Reservations depends on `PropertySetup.Contracts`.

@@ -1,3 +1,4 @@
+using HospitalityOS.BuildingBlocks.Results;
 using HospitalityOS.BuildingBlocks.Tenancy;
 
 namespace HospitalityOS.Modules.PropertySetup.Contracts;
@@ -17,6 +18,21 @@ public interface IPropertySetupApi
 
     /// <summary>The property's rooms (active and inactive) with floor and room type, ordered by floor and number.</summary>
     Task<IReadOnlyList<RoomInfo>> GetRoomsAsync(PropertyId propertyId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Locks the room's row until the caller's unit of work ends and returns it (<see langword="null"/>: no such room of
+    /// the property). <paramref name="exclusive"/> is for a deactivation (<c>FOR UPDATE</c>); a room assignment takes a
+    /// shared lock (<c>FOR SHARE</c>), so an assignment and a deactivation of the same room never pass their checks at
+    /// the same time (ADR-0021). Assignments of the same room do not block each other.
+    /// </summary>
+    Task<RoomInfo?> LockRoomAsync(PropertyId propertyId, RoomId roomId, bool exclusive, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Takes the room out of the physical inventory (soft delete) in the caller's unit of work and publishes
+    /// <c>property.room-changed</c> (<c>isActive: false</c>). Only FrontDesk's guarded deactivation calls it (ADR-0021):
+    /// the caller has locked the room and checked that no guest is in it and no segment holds it.
+    /// </summary>
+    Task<Result> DeactivateRoomAsync(PropertyId propertyId, RoomId roomId, CancellationToken cancellationToken);
 }
 
 /// <summary>A physical room as other modules see it (assignment, occupancy, boards).</summary>

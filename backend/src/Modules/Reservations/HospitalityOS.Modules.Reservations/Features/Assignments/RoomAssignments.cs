@@ -80,7 +80,7 @@ internal sealed class RoomAssignments(
 
     /// <summary>
     /// Assigns <paramref name="roomId"/> to the line for <c>[from, to)</c>: the room must be an active room of the property
-    /// (404 / 422), of the line's type unless <paramref name="allowTypeChange"/> (R7, 422), and free (R6, 409). Not saved.
+    /// (404 / 422; read under a shared row lock, ADR-0021), of the line's type unless <paramref name="allowTypeChange"/> (R7, 422), and free (R6, 409). Not saved.
     /// </summary>
     public async Task<Result<Domain.Assignments.RoomAssignment>> AssignAsync(
         Reservation reservation,
@@ -94,7 +94,8 @@ internal sealed class RoomAssignments(
     {
         ArgumentNullException.ThrowIfNull(reservation);
         ArgumentNullException.ThrowIfNull(line);
-        var room = (await setup.GetRoomsAsync(reservation.PropertyId, cancellationToken)).SingleOrDefault(candidate => candidate.Id == roomId);
+        // ADR-0021: a shared lock on the room, so a deactivation cannot pass its checks while this segment is being added.
+        var room = await setup.LockRoomAsync(reservation.PropertyId, roomId, exclusive: false, cancellationToken);
         if (room is null)
         {
             return ReservationsErrors.RoomNotFound;

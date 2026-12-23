@@ -57,6 +57,13 @@ public interface IReservationsApi
     /// and starts one on <paramref name="roomId"/> until departure (R6; R7 unless <paramref name="allowTypeChange"/>).
     /// </summary>
     Task<Result<RoomMoveInfo>> MoveRoomAsync(ReservationId reservationId, Guid lineId, RoomId roomId, bool allowTypeChange, DateOnly businessDate, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Whether an active room segment holds <paramref name="roomId"/> for a night on or after
+    /// <paramref name="businessDate"/> — a guest assigned to the room tonight or later. A query for the guarded room
+    /// deactivation (ADR-0021), which has locked the room first so no new segment can appear before it commits.
+    /// </summary>
+    Task<bool> IsRoomAssignedFromAsync(RoomId roomId, DateOnly businessDate, CancellationToken cancellationToken);
 }
 
 /// <summary>A walk-in (F3): the room, the departure, the plan and party, and the booker (personal data).</summary>

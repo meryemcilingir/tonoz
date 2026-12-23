@@ -29,6 +29,15 @@ import { CATEGORY_ICON, placeOf, PRIORITY_TONE } from '@hos/staff/data-access-ma
             <span class="text-hos-sm text-hos-text-secondary">{{
               'maintenance.category.' + o.category | transloco
             }}</span>
+            @if (o.roomInactive) {
+              <span
+                class="status-inline rounded-hos-sm bg-hos-warning-bg px-2 py-1 text-hos-xs text-hos-warning"
+                data-testid="room-inactive"
+              >
+                <hos-icon name="domain_disabled" size="xs" variant="status" />
+                {{ 'maintenance.roomInactive' | transloco }}
+              </span>
+            }
           </span>
           <span class="text-hos-sm">{{ o.description }}</span>
         </span>

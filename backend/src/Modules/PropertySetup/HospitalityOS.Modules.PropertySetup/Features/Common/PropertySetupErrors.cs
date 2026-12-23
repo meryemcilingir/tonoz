@@ -29,4 +29,8 @@ internal static class PropertySetupErrors
     public static readonly Error RoomNotFound = Error.NotFound("property.room_not_found", "The room does not exist.");
 
     public static readonly Error RoomNumberTaken = Error.Conflict("property.room_number_taken", "Another room of the property has this number.");
+
+    public static readonly Error DeactivateWithDelete = Error.BusinessRule(
+        "property.room_deactivate_with_delete",
+        "Take a room out of the inventory with Deactivate, which first checks that no guest is in it or booked into it.");
 }

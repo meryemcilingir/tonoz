@@ -15,6 +15,7 @@ export interface WorkOrderResponse {
   priority: WorkOrderPriority;
   reportedBy: (string | null);
   roomId: (string | null);
+  roomInactive: boolean;
   roomNumber: (string | null);
   startedAt: (string | null);
   status: WorkOrderStatus;

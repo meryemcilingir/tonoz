@@ -39,6 +39,29 @@ public sealed class MaintenanceTests(PostgresFixture database)
     }
 
     [Fact]
+    public async Task M7_deactivating_a_room_keeps_its_open_work_orders_and_marks_the_room_inactive()
+    {
+        // ADR-0021 (owner, 2026-12-23): the physical repair may still be needed, so the work order is not cancelled.
+        var hotel = await database.StayHotelAsync(Token);
+        var room = hotel.Hotel.Type("DBL").RoomIds[0];
+        using var supervisor = await database.SignInAsync(hotel.Hotel.Tenant, "MTS", Token);
+        var reported = await hotel.Desk.PostJsonAsync("/api/work-orders", new { roomId = room, category = "Plumbing", priority = "Normal", description = "Leaking pipe" }, Token, Key());
+        Assert.Equal(HttpStatusCode.Created, reported.Status);
+        Assert.False(reported.Body.GetProperty("roomInactive").GetBoolean());
+
+        var deactivated = await hotel.Manager.DeleteJsonAsync($"/api/rooms/{room}", Token);
+        var order = await supervisor.GetJsonAsync($"/api/work-orders/{Id(reported.Body)}", Token);
+        var list = await supervisor.GetJsonAsync("/api/work-orders", Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, deactivated.Status);
+        Assert.Equal("Open", order.Body.GetProperty("status").GetString());
+        Assert.True(order.Body.GetProperty("roomInactive").GetBoolean());
+        var listed = Assert.Single(list.Body.EnumerateArray(), entry => Id(entry) == Id(reported.Body));
+        Assert.True(listed.GetProperty("roomInactive").GetBoolean());
+        Assert.Equal(hotel.Hotel.RoomNumber(room), listed.GetProperty("roomNumber").GetString());
+    }
+
+    [Fact]
     public async Task M1_M2_out_of_order_over_sold_nights_raises_a_critical_conflict_and_flags_the_assignment()
     {
         var hotel = await database.StayHotelAsync(Token);

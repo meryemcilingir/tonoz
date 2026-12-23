@@ -37,7 +37,7 @@
 1. A module calls another only through `X.Contracts`.
 2. Synchronous calls form an **acyclic** graph (architecture test). A synchronous dependency is the use of another module's non-event Contracts types (interfaces, DTOs, ids); consuming its integration events is asynchronous and creates no edge — the architecture test measures exactly that (refined 2026-12-13, owner, when Billing began consuming FrontDesk's events while FrontDesk calls Billing at check-out).
 3. Synchronous calls are **queries**, except:
-   - **Atomic stay operations** (ADR-0016, supersedes ADR-0004): `CheckIn`, `WalkIn`, `ExtendStay`, `MoveRoom` (FrontDesk → Reservations) and `CheckOut` (FrontDesk → Billing) share one DB transaction.
+   - **Atomic stay operations** (ADR-0016, supersedes ADR-0004): `CheckIn`, `WalkIn`, `ExtendStay`, `MoveRoom` (FrontDesk → Reservations) and `CheckOut` (FrontDesk → Billing, Reservations; ADR-0020) share one DB transaction. `DeactivateRoom` (ADR-0021, `DELETE /api/rooms/{id}`) is FrontDesk's too: it locks the room, checks its own in-house stays and Reservations' segments, and deactivates the room through PropertySetup's contract in the same transaction.
    - **Orchestrators** (Night Audit in FrontDesk, Concierge, Automation, Simulation) may call whitelisted public commands; each call is its own transaction and each step is idempotent and resumable.
    - **Insights rebuild** (owner, 2026-12-14) is an orchestrator of the same kind: a maintenance job an administrator starts by hand, outside normal run time, that may call the source modules' **query** contracts to rebuild the read models. Only this job may do so; Insights' run-time rule — fed by integration events only, no synchronous dependency — is unchanged. Not in v0.1 (roadmap, phase 5).
 4. All other cross-module side effects are integration events through the outbox (eventual consistency).
@@ -62,7 +62,7 @@ Automation      → GuestServices, Housekeeping, Maintenance, Notifications
 Simulation      → public command contracts of all modules (demo tenants only)
 Insights        → (none; event-fed — the manual rebuild job of phase 5 is an orchestrator, §2)
 
-* write calls only inside the atomic stay operations of ADR-0016 (Reservations: check-in, walk-in, extension, room move; Billing: check-out)
+* write calls only inside the atomic stay operations of ADR-0016 (Reservations: check-in, walk-in, extension, room move, check-out — ADR-0020; Billing: check-out). FrontDesk → PropertySetup also writes once: the guarded room deactivation (ADR-0021).
 ```
 
 ## 4. Main asynchronous flows

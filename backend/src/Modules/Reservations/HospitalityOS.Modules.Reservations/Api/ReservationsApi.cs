@@ -298,6 +298,11 @@ internal sealed class ReservationsApi(
             ? await lineCheckOut.CheckOutAsync(propertyId, reservationId, lineId, businessDate, cancellationToken)
             : TenancyErrors.PropertyContextMissing;
 
+    public Task<bool> IsRoomAssignedFromAsync(RoomId roomId, DateOnly businessDate, CancellationToken cancellationToken) =>
+        db.Assignments.AnyAsync(
+            assignment => assignment.RoomId == roomId && assignment.Status == AssignmentStatus.Active && assignment.To > businessDate,
+            cancellationToken);
+
     public async Task<int> MarkNoShowsAsync(DateOnly businessDate, CancellationToken cancellationToken)
     {
         var loaded = await PropertyScope.LoadAsync(tenant, setup, clock, cancellationToken, db);

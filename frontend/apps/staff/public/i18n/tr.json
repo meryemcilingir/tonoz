@@ -812,7 +812,8 @@
       "maintenance.room_not_found": "Bu oda bu otelde yok.",
       "maintenance.concurrent_change": "İş emri aynı anda değişti. Tekrar deneyin.",
       "request.validation_failed": "Bazı bilgiler eksik ya da geçersiz."
-    }
+    },
+    "roomInactive": "Oda kullanım dışı"
   },
   "notifications": {
     "title": "Bildirimler",

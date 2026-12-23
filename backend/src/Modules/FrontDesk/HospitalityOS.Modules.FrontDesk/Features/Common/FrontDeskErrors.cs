@@ -36,4 +36,15 @@ internal static class FrontDeskErrors
     public static readonly Error NightAuditNotFound = Error.NotFound("frontdesk.night_audit_not_found", "The night audit does not exist.");
 
     public static readonly Error StayNotFound = Error.NotFound("frontdesk.stay_not_found", "The stay does not exist.");
+
+    /// <summary>Same code as before the deactivation moved here from PropertySetup (ADR-0021).</summary>
+    public static readonly Error RoomNotFound = Error.NotFound("property.room_not_found", "The room does not exist.");
+
+    public static readonly Error RoomHasGuest = Error.Conflict(
+        "frontdesk.room_has_guest",
+        "A guest is staying in this room. Check them out or move them to another room before deactivating it.");
+
+    public static readonly Error RoomHasBookings = Error.Conflict(
+        "frontdesk.room_has_bookings",
+        "Guests are booked into this room. Move their reservations to another room before deactivating it.");
 }

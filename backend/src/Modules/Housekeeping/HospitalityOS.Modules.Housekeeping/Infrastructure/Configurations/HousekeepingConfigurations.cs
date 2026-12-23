@@ -62,6 +62,19 @@ internal sealed class InspectionConfiguration : IEntityTypeConfiguration<Inspect
     }
 }
 
+internal sealed class TaskCancellationConfiguration : IEntityTypeConfiguration<TaskCancellation>
+{
+    public void Configure(EntityTypeBuilder<TaskCancellation> builder)
+    {
+        builder.ToTable("task_cancellations");
+        builder.HasKey(cancellation => cancellation.Id);
+        builder.Property(cancellation => cancellation.Id).ValueGeneratedNever();
+        builder.Property(cancellation => cancellation.PreviousStatus).HasMaxLength(32);
+        builder.Property(cancellation => cancellation.Reason).HasMaxLength(TaskCancellation.ReasonMaxLength);
+        builder.HasIndex(cancellation => new { cancellation.TenantId, cancellation.CleaningTaskId });
+    }
+}
+
 internal sealed class InHouseStayConfiguration : IEntityTypeConfiguration<InHouseStay>
 {
     public void Configure(EntityTypeBuilder<InHouseStay> builder)

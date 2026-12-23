@@ -4,14 +4,39 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added
+## [0.1.1] — 2026-12-23
+
+A patch release with three changes hotel staff notice: a room freed by an early check-out can be sold and walked into
+at once (ADR-0020); the housekeeping lists reorder live when the next guest is assigned to a room waiting for its
+departure clean; and a room can no longer be deactivated while a guest is in it or booked into it (ADR-0021). Container
+images: `ghcr.io/meryemcilingir/hos-api:0.1.1` and `ghcr.io/meryemcilingir/hos-web:0.1.1` (linux/amd64, linux/arm64).
+
+The lists below are generated from the merged pull requests (`frontend/tools/changelog/changelog-from-prs.mjs --since 69`);
+the detailed notes after them were written with each change.
+
+### Fixes
+
+- **front-desk:** check-out releases an early leaver's nights in its own transaction (ADR-0020) ([#71](https://github.com/meryemcilingir/tonoz/pull/71))
+- **housekeeping:** hint the task lists when a room gains or loses today's arrival ([#72](https://github.com/meryemcilingir/tonoz/pull/72))
+
+### Features
+
+- **front-desk:** guarded room deactivation (ADR-0021) ([#73](https://github.com/meryemcilingir/tonoz/pull/73))
+
+### Infrastructure
+
+- **demo:** sandbox clone budget as the median of five after a warm-up ([#70](https://github.com/meryemcilingir/tonoz/pull/70))
+
+### Detailed notes
+
+#### Added
 - Guarded room deactivation (ADR-0021, rules M6, M7): `DELETE /api/rooms/{id}` — same path and permission — is refused while a guest is in the room ("A guest is staying in this room…") or booked into it for tonight or later ("Guests are booked into this room…"); a room assignment and a deactivation of the same room never both succeed (row lock). A deactivated room's unfinished housekeeping tasks are cancelled with an audited reason "room deactivated" and the lists refresh; its open maintenance work orders stay open with a "Room inactive" marker.
 
-### Changed
-- `PUT /api/rooms/{id}` no longer deactivates a room (422 `property.room_deactivate_with_delete`); deactivation goes through the guarded `DELETE`.
+#### Changed
 - Check-out releases an early leaver's nights in its own transaction (ADR-0020, amends ADR-0016): the reservation line departs, its room segment ends and the remaining nights are released together with the check-out, so the freed night can be booked and the same room walked into at once. Before, this followed from the `stay-checked-out` event and a booking right after an early check-out could get "no availability" (seen as the flaky F-2 E2E). A release held up by concurrent bookings answers 409 `reservations.inventory_busy` ("Availability is updating. Try again in a moment.") and changes nothing.
+- `PUT /api/rooms/{id}` no longer deactivates a room (422 `property.room_deactivate_with_delete`); deactivation goes through the guarded `DELETE`.
 
-### Fixed
+#### Fixed
 - The housekeeping lists reorder when the next guest is assigned to a room whose departure clean is open: the arrival (and its removal or check-in) now sends the department hint. Before, a list loaded between the check-out and the assignment kept the old order and showed no ETA until something else changed (seen as the flaky F-2 E2E after ADR-0020).
 - The demo sandbox clone budget (2 s, ADR-0006) is measured as the median of five clones after a warm-up, with every timing in the test output, instead of one clone right after the seed.
 
@@ -417,5 +442,6 @@ detailed notes after them were written with each change.
 - API health probes `/health/live` and `/health/ready` (PostgreSQL) and OpenTelemetry export (traces, metrics, logs) via OTLP.
 - Frontend unit testing with Vitest (Q15) via Angular's unit-test builder; one sample test per app.
 
-[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/meryemcilingir/tonoz/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/meryemcilingir/tonoz/releases/tag/v0.1.0

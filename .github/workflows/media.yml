@@ -1,0 +1,180 @@
+# Product video and GIFs (task 2.14) for docs/media: the hosted demo's own stack (compose.production.yml +
+# compose.demo.yml, the Demo environment with its template snapshot) on images built from this commit, then
+# frontend/tools/media/record-demo.mjs drives a visitor's sandbox like a real user, records it and encodes the MP4,
+# its poster and captions and three GIFs.
+#
+#   run by hand     record, then open a pull request that commits the files under docs/media
+#   pull request    record only (when the recording script or this file changes), never commits
+#
+# A scene that does not show what it should (a selector that finds nothing, a room that does not change) fails the run
+# before anything is encoded: no artifact, no pull request.
+name: Media
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'frontend/tools/media/**'
+      - '.github/workflows/media.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NX_NO_CLOUD: true
+  IMAGE_PREFIX: ghcr.io/meryemcilingir
+
+jobs:
+  record:
+    name: Record the product video
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # The runner's own architecture is enough here; the Images workflow builds and tests the published platforms.
+      - name: Build API (local)
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          file: deploy/api.Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE_PREFIX }}/hos-api:media
+          cache-from: type=gha,scope=hos-api-amd64
+          cache-to: type=gha,scope=hos-api-amd64,mode=max
+
+      - name: Build web (local)
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          file: deploy/web.Dockerfile
+          build-contexts: deploy=deploy
+          build-args: APP=staff
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMAGE_PREFIX }}/hos-web:media
+          cache-from: type=gha,scope=hos-web-amd64
+          cache-to: type=gha,scope=hos-web-amd64,mode=max
+
+      # Throw-away secrets for this run only (as in images.yml).
+      - name: Create deploy/.env with random secrets
+        run: |
+          cp deploy/.env.production.example deploy/.env
+          sed -i "s|^HOS_IMAGE_TAG=.*|HOS_IMAGE_TAG=media|" deploy/.env
+          while grep -q 'change-me' deploy/.env; do
+            sed -i "0,/change-me/s//$(openssl rand -base64 32 | tr -d '\n/+=')/" deploy/.env
+          done
+          sed -i "s|^HOS_JWT_SIGNING_KEY=.*|HOS_JWT_SIGNING_KEY=$(openssl rand -base64 48 | tr -d '\n')|" deploy/.env
+
+      - name: Start the Demo environment
+        working-directory: deploy
+        env:
+          COMPOSE_FILE: compose.production.yml:compose.demo.yml
+        run: |
+          docker compose up -d --wait --wait-timeout 300
+          curl -fsS http://localhost:8080/api/deployment | grep -q '"demo":true'
+
+      - name: Set up Node.js (npm cache)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Chromium and ffmpeg
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          if ! ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -version | head -1
+
+      - name: Record and encode
+        working-directory: frontend
+        env:
+          BASE_URL: http://localhost:8080
+          OUT: ${{ runner.temp }}/media
+          WORK: ${{ runner.temp }}/media-raw
+        run: node tools/media/record-demo.mjs
+
+      - name: Upload media
+        uses: actions/upload-artifact@v6
+        with:
+          name: media
+          path: ${{ runner.temp }}/media
+          if-no-files-found: error
+          retention-days: 14
+
+      # For review: a contact sheet of the final video; on failure, the raw recordings and what each page showed.
+      - name: Upload raw recordings
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: media-raw
+          path: ${{ runner.temp }}/media-raw
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Stack logs
+        if: failure()
+        working-directory: deploy
+        env:
+          COMPOSE_FILE: compose.production.yml:compose.demo.yml
+        run: docker compose logs --no-color --tail=200
+
+  pull-request:
+    name: Open a pull request with the media
+    if: github.event_name == 'workflow_dispatch'
+    needs: record
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download media
+        uses: actions/download-artifact@v7
+        with:
+          name: media
+          path: docs/media
+
+      # A pull request opened with GITHUB_TOKEN starts no workflows; CI runs once someone pushes to it or re-opens it.
+      - name: Commit and open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: media/demo-video-${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -b "$BRANCH"
+          git add docs/media
+          if git diff --cached --quiet; then echo "No change in docs/media."; exit 0; fi
+          sizes=$(cd docs/media && ls -l --block-size=K *.mp4 *.gif *.jpg *.vtt | awk '{print "- `" $9 "` " $5}')
+          git commit -m "docs(media): product video and GIFs from the Media workflow" -m "Run: $RUN_URL"
+          git push origin "$BRANCH"
+          body="$(printf 'Recorded by the Media workflow on the Demo environment: %s\n\n%s\n' "$RUN_URL" "$sizes")"
+          # Needs "Allow GitHub Actions to create pull requests" (Settings → Actions → General). Without it the branch
+          # is still pushed and the link to open the pull request by hand is printed.
+          if ! gh pr create --base "${GITHUB_REF_NAME}" --head "$BRANCH" \
+            --title "docs(media): product video and GIFs" --body "$body"; then
+            link="${{ github.server_url }}/${{ github.repository }}/compare/${GITHUB_REF_NAME}...${BRANCH}?expand=1"
+            echo "::notice::Branch $BRANCH pushed; open the pull request: $link"
+            printf '### Media\nBranch `%s` pushed. [Open the pull request](%s)\n\n%s\n' "$BRANCH" "$link" "$sizes" >> "$GITHUB_STEP_SUMMARY"
+          fi

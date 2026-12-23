@@ -49,7 +49,11 @@ room back. Otherwise the guard could be bypassed.
 - + No guest can be left in, or booked into, a room that left the inventory — enforced in the database, not by timing.
 - + Module graph unchanged: FrontDesk → PropertySetup and FrontDesk → Reservations already exist. PropertySetup gains a
   contract write (`DeactivateRoomAsync`) that only FrontDesk calls, inside its unit of work (like ADR-0016's writes).
-- + The frontend and the E2E suite did not change: same path, same permission, same 204.
+- + The frontend did not change: same path, same permission, same 204. The E2E helper `releaseOwnRooms` now frees a
+  test's rooms (checks out guests, unassigns bookings a failed test left) before deactivating them and expects 204 —
+  before, a refused cleanup would silently leave rooms on the shared hotel's board.
+- − A migration that changes a cloned table means a new demo template snapshot (`deploy/demo/demo-templates.json.gz`,
+  Demo templates workflow) — done here for `housekeeping.task_cancellations`.
 - − Room setup is split across two modules: create/update/list in PropertySetup, deactivate in FrontDesk. The rooms
   endpoint group is mapped by both (tag `Rooms`), documented in both module docs.
 - − Every assignment takes a row lock on the room. It is held only for the assignment's transaction and blocks nothing

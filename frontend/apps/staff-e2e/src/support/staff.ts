@@ -158,7 +158,7 @@ const OWN_ROOMS_PRICED_DAYS = 60;
  * Gives the calling test rooms nobody else books or uses (the template hotel is shared by the whole suite and busy, so
  * "a free room" would depend on what ran before): a new room type with its own BAR prices and `count` new rooms on the
  * first floor. New rooms start Clean (owner, 2026-12-13). Returns once the board and the availability search know them.
- * `releaseOwnRooms` deactivates the rooms again (rooms are never deleted), so the board keeps its size.
+ * `releaseOwnRooms` frees and deactivates the rooms again (rooms are never deleted), so the board keeps its size.
  */
 export async function createOwnRooms(baseURL: string, count: number): Promise<OwnRooms> {
   const setup = await setupSession(baseURL);
@@ -228,11 +228,66 @@ export async function createOwnRooms(baseURL: string, count: number): Promise<Ow
   }
 }
 
-/** Deactivates a test's own rooms (their type stays: a room type with rooms is never deleted). */
+/** Days from the business date in which the suite books its own rooms (every test books today or tomorrow). */
+const OWN_ROOMS_BOOKED_DAYS = 14;
+
+/**
+ * Frees and deactivates a test's own rooms (their type stays: a room type with rooms is never deleted). A room with a
+ * guest in it or booked into it cannot be deactivated (ADR-0021, M6), and a test that failed half-way may leave either
+ * behind: guests still in the rooms are checked out (any balance paid first) and bookings still holding them are
+ * unassigned. Then every deactivation must succeed, so the template hotel's board keeps its size.
+ */
 export async function releaseOwnRooms(baseURL: string, own: OwnRooms): Promise<void> {
   const setup = await setupSession(baseURL);
-  for (const room of own.rooms) {
-    await setup.delete(`/api/rooms/${room.roomId}`);
+  try {
+    const ids = new Set(own.rooms.map((room) => room.roomId));
+    const stays = (await (await setup.get('/api/stays')).json()) as { id: string; roomId: string }[];
+    for (const stay of stays.filter((candidate) => ids.has(candidate.roomId))) {
+      await checkOutSettled(setup, stay.id);
+    }
+
+    const today = await businessDate(setup);
+    for (let from = -1; from < OWN_ROOMS_BOOKED_DAYS; from += 7) {
+      const list = await setup.get(
+        `/api/reservations?arrivalFrom=${addDays(today, from)}&arrivalTo=${addDays(today, from + 6)}&status=Confirmed`,
+      );
+      expect(list.status(), await list.text()).toBe(200);
+      const reservations = (await list.json()) as {
+        id: string;
+        lines: { id: string; rooms: { roomId: string }[] }[];
+      }[];
+      for (const reservation of reservations) {
+        for (const line of reservation.lines.filter((candidate) =>
+          candidate.rooms.some((room) => ids.has(room.roomId)),
+        )) {
+          const unassigned = await setup.delete(`/api/reservations/${reservation.id}/lines/${line.id}/room`);
+          expect(unassigned.ok(), await unassigned.text()).toBeTruthy();
+        }
+      }
+    }
+
+    for (const room of own.rooms) {
+      const deactivated = await setup.delete(`/api/rooms/${room.roomId}`);
+      expect(deactivated.status(), await deactivated.text()).toBe(204);
+    }
+  } finally {
+    await setup.dispose();
   }
-  await setup.dispose();
+}
+
+/** Checks an in-house stay out, paying its balance first when there is one (F6: check-out needs balance 0). */
+async function checkOutSettled(api: APIRequestContext, stayId: string): Promise<void> {
+  const folios = await api.get(`/api/folios?stayId=${stayId}`);
+  if (folios.ok()) {
+    const folio = (await folios.json()) as { id: string; balance: { amount: string | number; currency: string } };
+    if (Number(folio.balance.amount) !== 0) {
+      const paid = await api.post(`/api/folios/${folio.id}/payments`, {
+        headers: idempotencyHeaders(),
+        data: { amount: folio.balance, method: 'Cash' },
+      });
+      expect(paid.ok(), await paid.text()).toBeTruthy();
+    }
+  }
+  const checkedOut = await api.post(`/api/stays/${stayId}/check-out`, { headers: idempotencyHeaders() });
+  expect(checkedOut.ok(), await checkedOut.text()).toBeTruthy();
 }

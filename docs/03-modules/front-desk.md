@@ -58,7 +58,7 @@ fault injection from both sides).
 A failing step rolls back its own work, is recorded as `Failed` and stops the run; the business day stays `Auditing` (check-ins, walk-ins, check-outs and a second start answer 409). `resume` runs the steps that are not completed; a completed run is left as it is (re-running is a no-op).
 
 **Room deactivation** (ADR-0021, owner 2026-12-23): FrontDesk owns the guarded `DELETE /api/rooms/{id}` — same path and
-permission as before, so the Settings screens and the E2E suite did not change. One transaction: lock the room row
+permission as before, so the Settings screens did not change (the E2E `releaseOwnRooms` frees a test's rooms first). One transaction: lock the room row
 (`IPropertySetupApi.LockRoomAsync`, `FOR UPDATE`) → an in-house stay in the room → 409 `frontdesk.room_has_guest` →
 an active segment tonight or later (`IReservationsApi.IsRoomAssignedFromAsync`) → 409 `frontdesk.room_has_bookings` →
 `IPropertySetupApi.DeactivateRoomAsync` (room inactive, `property.room-changed`). Every assignment holds a shared lock

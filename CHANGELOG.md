@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Landing page on GitHub Pages at the product site: workflow **Pages** (push to `main` touching the landing page, or by hand) builds the new `pages` configuration of the landing app, prepares the site with `tools/landing/prepare-pages-site.mjs` (CNAME from `PRODUCT_SITE_URL`, no `index.csr.html`) and fails when the prerendered page, its canonical URL, `robots.txt`, `sitemap.xml`, the Open Graph image or any referenced file (fonts, screenshots, video, poster, captions) is missing; deploys with `actions/upload-pages-artifact` and `actions/deploy-pages`. The demo runs on its own server (`PRODUCT_DEMO_ORIGIN`, `demo.tonoz.app`); the split and the one-time Pages and DNS setup are in `docs/05-delivery/deployment.md` §5.
+
+### Changed
+- The landing page's settings come from `landing.settings.ts` (web image: staff sign-in link to `/login`) or, in the Pages build, `landing.settings.pages.ts` (no staff sign-in link, since Pages has no staff app). The demo button stays "Live demo coming soon" in both until the demo server runs.
+
 ## [0.1.1] — 2026-12-23
 
 A patch release with three changes hotel staff notice: a room freed by an early check-out can be sold and walked into

@@ -68,6 +68,7 @@ export class App {
 
   protected readonly productName = PRODUCT_NAME;
   protected readonly demoUrl = this.config.demoUrl;
+  protected readonly staffSignInUrl = this.config.staffSignInUrl;
   protected readonly linkedInUrl = this.config.linkedInUrl;
   protected readonly sourceUrl = SOURCE_REPOSITORY_URL;
   protected readonly licenseUrl = repo('LICENSE.md');

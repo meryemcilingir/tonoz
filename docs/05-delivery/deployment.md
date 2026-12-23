@@ -84,7 +84,50 @@ C="-f compose.production.yml -f compose.demo.yml --env-file .env"
 4. **Start API and web** — `docker compose $C up -d --wait` (runs migrator and seeder again first, both no-ops, and starts the API only after both exited 0).
 5. **Health check** — as in §3, plus `curl -fsS http://localhost:${WEB_PORT:-8080}/api/deployment` → `{"demo":true}`.
 
-## 5. Notes
+## 5. Landing page on GitHub Pages
+
+The public site is split across two hosts:
+
+| Host | What | Where it comes from |
+|---|---|---|
+| `tonoz.app` | The landing page only: static, prerendered, no API | GitHub Pages, workflow **Pages** |
+| `demo.tonoz.app` | The hosted demo: web + API + PostgreSQL (§4), including the landing page at `/` inside the web image | The demo server (pending server capacity) |
+
+The landing page is built twice from the same source. The web image uses `landing.settings.ts` (staff sign-in link to
+`/login` on the same origin); the Pages build (`nx build landing --configuration=pages`) replaces it with
+`landing.settings.pages.ts`: no staff sign-in link, because Pages has no staff app. The demo button says "Live demo
+coming soon" in both until the demo server runs; then `demoUrl` becomes `${PRODUCT_DEMO_ORIGIN}/demo`
+(`https://demo.tonoz.app/demo`) in both settings files, and the Pages file also gets
+`staffSignInUrl: ${PRODUCT_DEMO_ORIGIN}/login`. The demo's entry is `/demo` because `/` on the demo server is the
+landing page again.
+
+**Workflow** (`.github/workflows/pages.yml`): on a push to `main` that changes the landing page (or by hand), it builds
+the Pages configuration, runs `tools/landing/prepare-pages-site.mjs` — writes `CNAME` from `PRODUCT_SITE_URL`, removes
+`index.csr.html`, and fails when the prerendered page, its canonical URL, `robots.txt`, `sitemap.xml`, the Open Graph
+image, or any file the page and its stylesheets reference (fonts, screenshots, video, poster, captions) is missing —
+and deploys with `actions/upload-pages-artifact` and `actions/deploy-pages`. Pull requests that change the workflow or
+the script build and check without deploying.
+
+**One-time setup** (repository owner, not automated):
+
+1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+2. Settings → Pages → Custom domain: `tonoz.app` → Save; once the DNS check passes, tick **Enforce HTTPS**.
+3. DNS at the registrar for `tonoz.app` (GitHub Pages apex addresses):
+   - `A` `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+   - `AAAA` `@` → `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+   - `CNAME` `www` → `meryemcilingir.github.io` (GitHub redirects `www.tonoz.app` to `tonoz.app`)
+   - no other `A`/`AAAA`/`ALIAS` record on `@` or `www` (remove registrar parking records)
+4. Optional: verify the domain for the account (Settings of the GitHub account → Pages → Add a domain, a `TXT` record),
+   so no other repository can claim it.
+5. Run the **Pages** workflow by hand once (or push a landing change).
+
+Later, `demo.tonoz.app` gets an `A`/`AAAA` record to the demo server; it does not touch the Pages records.
+
+**Differences from the web image:** Pages sets its own response headers, so the nginx headers (CSP `frame-ancestors`,
+`X-Frame-Options`, cache lifetimes) do not apply on `tonoz.app`; the page has no forms, cookies or scripts from other
+origins. A path other than `/` and the site's files answers GitHub's 404 page.
+
+## 6. Notes
 
 - Migrations take EF Core's migration lock, so two migrator runs at the same time do not apply anything twice.
 - The migrator needs only `ConnectionStrings__Migrations`; the API's connection strings and signing key are not in its environment.

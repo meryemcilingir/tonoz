@@ -16,5 +16,11 @@ export function productTitle(pageTitle?: string): string {
  */
 export const PRODUCT_SITE_URL = 'https://tonoz.app';
 
+/**
+ * The hosted demo's own server (docs/05-delivery/deployment.md): the landing page is static on GitHub Pages at
+ * {@link PRODUCT_SITE_URL}, the demo needs the API and runs on this origin. The landing page links here once it runs.
+ */
+export const PRODUCT_DEMO_ORIGIN = 'https://demo.tonoz.app';
+
 /** The source repository (landing page, isolation playground). */
 export const SOURCE_REPOSITORY_URL = 'https://github.com/meryemcilingir/tonoz';

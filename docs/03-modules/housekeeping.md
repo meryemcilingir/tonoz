@@ -62,7 +62,7 @@ Sync dependencies: `PropertySetup.Contracts` (rooms, settings). Consumes FrontDe
   - `frontdesk.stay-room-moved` → old room `Dirty` + departure clean; the stay's not-started stayover follows it to the new room.
   - `frontdesk.business-date-advanced` → **stayovers, generated daily** (owner, 2026-12-13): one per in-house stay whose expected departure is after the new date; the room becomes `Dirty`. **H6** (owner, 2026-12-15): stayovers of earlier dates that never started (`Open`/`Assigned`) become `Expired`; one already `InProgress` is kept, its room gets no new stayover and stays `Cleaning`; departure tasks are never touched.
   - `frontdesk.stay-checked-in`, `frontdesk.stay-extended` → in-house copy.
-  - `property.room-changed` → a room Housekeeping does not know yet starts `Clean`.
+  - `property.room-changed` → a room Housekeeping does not know yet starts `Clean`; a deactivated room (`isActive: false`, ADR-0021, M7) has its unfinished tasks (open, assigned, in progress, deferred) cancelled — never deleted — each with a `task_cancellations` row (`[Audited]`: reason `room deactivated`, previous status) and the room-level `tasks-changed` hint.
 
 ## 6. Realtime
 `housekeeping.tasks-changed` `{taskId, roomId}` to the housekeeping department group (`t:…:p:…:d:housekeeping`, holders of
@@ -73,7 +73,7 @@ Also `{roomId}` (no task id) when a room with an unfinished task gains or loses 
 
 ## 7. Data
 `housekeeping.room_cleanliness`, `cleaning_tasks` (unique partial indexes above), `inspections` (unique per task),
-`in_house_stays`, `expected_arrivals`, `business_dates`, outbox, inbox; RLS forced on all. Migration: `dotnet ef migrations add <Name> --project src/Modules/Housekeeping/HospitalityOS.Modules.Housekeeping --startup-project src/Modules/Housekeeping/HospitalityOS.Modules.Housekeeping --output-dir Infrastructure/Migrations`.
+`in_house_stays`, `expected_arrivals`, `business_dates`, `task_cancellations` (ADR-0021; audited), outbox, inbox; RLS forced on all. Migration: `dotnet ef migrations add <Name> --project src/Modules/Housekeeping/HospitalityOS.Modules.Housekeeping --startup-project src/Modules/Housekeeping/HospitalityOS.Modules.Housekeeping --output-dir Infrastructure/Migrations`.
 
 ## 8. Tests
 `HospitalityOS.Modules.Housekeeping.Tests` (HTTP, Testcontainers, stays checked in and out through FrontDesk):
@@ -83,6 +83,7 @@ Also `{roomId}` (no task id) when a room with an unfinished task gains or loses 
 - **F1** through the real port: check-in into the dirty room → 422 `frontdesk.room_not_ready`; after the clean → 201.
 - Stayovers: night audit → one stayover for the stay that does not leave, room `Dirty`; a second one for the same date is refused by the index. `H6_new_business_date_expires_not_started_stayovers_keeps_the_one_in_progress_and_never_departures` (open and assigned → `Expired`, in progress kept with the room `Cleaning` and no new stayover, departure untouched); the demo seed test checks H6 over 30 days of history and at the next night audit. Room move → old room `Dirty` + departure clean. A room created through PropertySetup starts `Clean`.
 - Isolation suite: B's cleaning task in the routes.
+- **M7** (ADR-0021): deactivating two rooms cancels the open and the in-progress departure task, two audit entries with reason `room deactivated`, previous status kept, the room-level hint arrives and the tasks leave the list; a completed task of a deactivated room stays `Completed`. **H5 hint**: assigning today's arrival to a room with an open task sends `tasks-changed` `{roomId}` and the task shows the arrival (+30).
 - Task 2.2 (`HousekeepingUiSupportTests`): **assignee check** — a receptionist, a housekeeper of another tenant, one of another property of the same tenant and an unknown id all get 422 `assignee_not_eligible`, nothing is written, a housekeeper of the property is accepted; the assignee list contains only the property's housekeepers; a housekeeper cannot list it (403). **H5 arrival priority** — departures in rooms with arrivals at 13:00 and 18:00 come before the one without, the earlier ETA first, score +30.
 
 ## 9. Open issues / decisions

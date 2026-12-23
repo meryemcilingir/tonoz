@@ -19,6 +19,8 @@ internal sealed class HousekeepingDbContext(DbContextOptions<HousekeepingDbConte
 
     public DbSet<Inspection> Inspections => Set<Inspection>();
 
+    public DbSet<TaskCancellation> TaskCancellations => Set<TaskCancellation>();
+
     public DbSet<InHouseStay> InHouseStays => Set<InHouseStay>();
 
     public DbSet<ExpectedArrival> Arrivals => Set<ExpectedArrival>();
@@ -40,6 +42,7 @@ internal sealed class HousekeepingDbContext(DbContextOptions<HousekeepingDbConte
         modelBuilder.Entity<RoomCleanliness>().HasQueryFilter(room => room.TenantId == CurrentTenantId);
         modelBuilder.Entity<CleaningTask>().HasQueryFilter(task => task.TenantId == CurrentTenantId);
         modelBuilder.Entity<Inspection>().HasQueryFilter(inspection => inspection.TenantId == CurrentTenantId);
+        modelBuilder.Entity<TaskCancellation>().HasQueryFilter(cancellation => cancellation.TenantId == CurrentTenantId);
         modelBuilder.Entity<InHouseStay>().HasQueryFilter(stay => stay.TenantId == CurrentTenantId);
         modelBuilder.Entity<ExpectedArrival>().HasQueryFilter(arrival => arrival.TenantId == CurrentTenantId);
         modelBuilder.Entity<HousekeepingBusinessDate>().HasQueryFilter(date => date.TenantId == CurrentTenantId);

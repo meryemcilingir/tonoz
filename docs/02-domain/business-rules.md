@@ -35,6 +35,8 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **M3** OOS does not change inventory; it blocks new assignments and check-ins for that room until returned to service.
 - **M4** A room cannot be checked into while OOO or OOS.
 - **M5** Returning a room to service before `To` decrements `OutOfOrder` for the remaining dates.
+- **M6** A room is deactivated (taken out of the inventory) only when no guest is in it and no active room assignment holds it for the current business date or later; otherwise the request is refused with a message saying what to do first. A deactivation and a room assignment of the same room never both succeed (row lock, ADR-0021). `PUT` cannot deactivate a room. Tests: `M6_a_room_with_an_in_house_guest_cannot_be_deactivated`, `M6_a_room_assigned_to_a_future_guest_cannot_be_deactivated_until_the_booking_moves`, `M6_parallel_assignment_and_deactivation_of_one_room_never_both_succeed`.
+- **M7** When a room is deactivated, its unfinished housekeeping tasks are cancelled (never deleted) with an audited reason "room deactivated" and the housekeeping lists are refreshed; its open maintenance work orders stay open (the repair may still be needed) and are marked "room inactive" (owner, 2026-12-23).
 
 ## F — Stays and front desk
 - **F1** Check-in requires: reservation `Confirmed`, arrival = current business date (earlier arrival dates allowed only as "late arrival" before night audit of that date), an active assignment to a room not OOO/OOS. A room not `Clean`/`Inspected` produces a warning; overriding is audited.

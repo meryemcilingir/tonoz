@@ -3,7 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-13
 - Supersedes: [ADR-0004](0004-cross-module-transaction-exceptions.md)
-- Amended by: [ADR-0020](0020-check-out-releases-nights-atomically.md) — `CheckOut` also enlists Reservations (F7)
+- Amended by: [ADR-0020](0020-check-out-releases-nights-atomically.md) — `CheckOut` also enlists Reservations (F7);
+  [ADR-0021](0021-guarded-room-deactivation.md) — `DeactivateRoom` (FrontDesk → Reservations query, PropertySetup write)
 
 ## Context
 ADR-0004 allowed exactly two cross-module transactions: `CheckOut` (FrontDesk + Billing) and `MoveRoom` (FrontDesk +
@@ -23,6 +24,7 @@ database transaction that spans the modules they change:
 | `ExtendStay` | FrontDesk → Reservations | inventory for the added nights (R1), assignment (R6), expected departure (F4) |
 | `MoveRoom` | FrontDesk → Reservations | assignment segments (R6, R7) ⇔ the stay's room (F5) |
 | `CheckOut` | FrontDesk → Billing, Reservations (ADR-0020) | folio closed with balance 0 ⇔ stay checked out (F6); line departed, segment ended, an early leaver's nights released (F7) |
+| `DeactivateRoom` (ADR-0021) | FrontDesk → Reservations (query), PropertySetup (write) | no inactive room has an in-house guest or an active segment (M6); the room row lock serialises it with assignments |
 
 - The direction is always **FrontDesk → Reservations** (and **→ Billing** for `CheckOut`) — the existing synchronous
   dependency graph (modules.md §3) does not change.

@@ -184,6 +184,77 @@ public sealed class HousekeepingTests(PostgresFixture database)
     }
 
     [Fact]
+    public async Task M7_deactivating_a_room_cancels_its_unfinished_tasks_with_an_audit_entry_and_tells_the_lists()
+    {
+        // ADR-0021 (owner, 2026-12-23): open and in-progress tasks of a deactivated room are cancelled, never deleted,
+        // each with an audited reason; a finished task of another room is not touched.
+        var hotel = await database.StayHotelAsync(Token);
+        var rooms = hotel.Hotel.Type("DBL").RoomIds;
+        await CheckedOutAsync(hotel, rooms[0]);
+        await CheckedOutAsync(hotel, rooms[1]);
+        using var supervisor = await database.SignInAsync(hotel.Hotel.Tenant, "HKS", Token);
+        using var housekeeper = await database.SignInAsync(hotel.Hotel.Tenant, "HK", Token);
+        var open = Id(await DepartureTaskAsync(supervisor, rooms[0]));
+        var started = Id(await DepartureTaskAsync(supervisor, rooms[1]));
+        await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{started}/claim", new { }, Token);
+        await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{started}/start", new { }, Token);
+        var messages = new ConcurrentQueue<JsonElement>();
+        await using var connection = Connect(housekeeper);
+        connection.On<JsonElement>("message", envelope => messages.Enqueue(envelope.Clone()));
+        await connection.StartAsync(Token);
+
+        var first = await hotel.Manager.DeleteJsonAsync($"/api/rooms/{rooms[0]}", Token);
+        var second = await hotel.Manager.DeleteJsonAsync($"/api/rooms/{rooms[1]}", Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, first.Status);
+        Assert.Equal(HttpStatusCode.NoContent, second.Status);
+        await Eventually.UntilAsync(() => TaskStatusAsync(open), status => status == "Cancelled", Token);
+        await Eventually.UntilAsync(() => TaskStatusAsync(started), status => status == "Cancelled", Token);
+        await ArrivalHintAsync(messages, rooms[0]); // the room-level hint (no task id) reloads the lists
+        var audited = await SqlHelpers.ScalarAsync<long>(
+            database.SuperuserConnectionString,
+            """
+            SELECT count(*) FROM audit.audit_logs
+            WHERE tenant_id = @t AND entity_type = 'housekeeping.task_cancellations' AND action = 'Created'
+              AND after::jsonb ->> 'reason' = 'room deactivated'
+            """,
+            Token,
+            ("t", hotel.Hotel.Tenant.TenantId.Value));
+        Assert.Equal(2, audited);
+        Assert.Equal(
+            "InProgress",
+            await SqlHelpers.ScalarAsync<string>(
+                database.SuperuserConnectionString, "SELECT previous_status FROM housekeeping.task_cancellations WHERE cleaning_task_id = @id", Token, ("id", started)));
+        var list = await supervisor.GetJsonAsync("/api/housekeeping/tasks", Token);
+        var listed = list.Body.EnumerateArray().Select(task => task.GetProperty("id").GetGuid()).ToList();
+        Assert.DoesNotContain(open, listed);
+        Assert.DoesNotContain(started, listed);
+    }
+
+    [Fact]
+    public async Task M7_a_deactivated_room_keeps_its_finished_tasks()
+    {
+        var hotel = await database.StayHotelAsync(Token);
+        var room = hotel.Hotel.Type("DBL").RoomIds[0];
+        await CheckedOutAsync(hotel, room);
+        using var supervisor = await database.SignInAsync(hotel.Hotel.Tenant, "HKS", Token);
+        using var housekeeper = await database.SignInAsync(hotel.Hotel.Tenant, "HK", Token);
+        var id = Id(await DepartureTaskAsync(supervisor, room));
+        await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{id}/claim", new { }, Token);
+        await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{id}/start", new { }, Token);
+        await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{id}/completion", new { }, Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await hotel.Manager.DeleteJsonAsync($"/api/rooms/{room}", Token)).Status);
+        await Eventually.UntilAsync(
+            () => SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM housekeeping.inbox_messages WHERE tenant_id = @t AND consumer LIKE '%RoomChangedConsumer%'", Token, ("t", hotel.Hotel.Tenant.TenantId.Value)),
+            count => count == 1,
+            Token);
+
+        Assert.Equal("Completed", await TaskStatusAsync(id));
+        Assert.Equal(0, await SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM housekeeping.task_cancellations WHERE cleaning_task_id = @id", Token, ("id", id)));
+    }
+
+    [Fact]
     public async Task F1_check_in_reads_the_cleanliness_from_housekeeping()
     {
         var hotel = await database.StayHotelAsync(Token);

@@ -18,6 +18,7 @@ const order: WorkOrderResponse = {
   createdAt: '2026-12-12T09:00:00Z',
   startedAt: null,
   completedAt: null,
+  roomInactive: false,
 };
 
 describe('WorkOrderCardComponent', () => {
@@ -43,6 +44,17 @@ describe('WorkOrderCardComponent', () => {
     expect(card.querySelector('.text-hos-danger')).not.toBeNull();
     expect(card.querySelector('a')?.getAttribute('href')).toBe('/maintenance/work-orders/w-1');
     expect(card.textContent).toContain('305');
+  });
+
+  it('a_work_order_of_an_inactive_room_stays_visible_and_says_so_in_words', () => {
+    const active = render(order);
+    expect(active.querySelector('[data-testid="room-inactive"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const inactive = render({ ...order, roomInactive: true });
+    const marker = inactive.querySelector('[data-testid="room-inactive"]');
+    expect(marker?.textContent).toContain('maintenance.roomInactive');
+    expect(inactive.textContent).toContain('305');
   });
 
   it('normal_priority_stays_neutral', () => {

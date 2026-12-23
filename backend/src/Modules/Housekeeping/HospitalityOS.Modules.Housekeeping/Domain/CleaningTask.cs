@@ -140,6 +140,22 @@ internal sealed class CleaningTask
         return (int)Math.Max(0, Math.Round((now - StartedAt!.Value).TotalMinutes));
     }
 
+    /// <summary>
+    /// The room left the inventory (ADR-0021): every task that is not finished — open, assigned, in progress or deferred —
+    /// is cancelled. Returns the status it had, or <see langword="null"/> when it was already finished.
+    /// </summary>
+    public CleaningTaskStatus? CancelForInactiveRoom()
+    {
+        if (Status is not (CleaningTaskStatus.Open or CleaningTaskStatus.Assigned or CleaningTaskStatus.InProgress or CleaningTaskStatus.Deferred))
+        {
+            return null;
+        }
+
+        var previous = Status;
+        Status = CleaningTaskStatus.Cancelled;
+        return previous;
+    }
+
     /// <summary>A task not started yet is no longer needed (stay left, superseded stayover).</summary>
     public bool CancelIfNotStarted()
     {

@@ -1,12 +1,16 @@
+using HospitalityOS.BuildingBlocks.Messaging;
+using HospitalityOS.BuildingBlocks.Results;
 using HospitalityOS.BuildingBlocks.Tenancy;
+using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.PropertySetup.Contracts;
+using HospitalityOS.Modules.PropertySetup.Features.Common;
 using HospitalityOS.Modules.PropertySetup.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace HospitalityOS.Modules.PropertySetup.Api;
 
 /// <summary><see cref="IPropertySetupApi"/> over the module's tables, filtered to the current tenant (T1) and by RLS (T2).</summary>
-internal sealed class PropertySetupApi(PropertySetupDbContext db) : IPropertySetupApi
+internal sealed class PropertySetupApi(PropertySetupDbContext db, IIntegrationEventPublisher publisher, IClock clock) : IPropertySetupApi
 {
     public async Task<PropertySettingsInfo?> GetSettingsAsync(PropertyId propertyId, CancellationToken cancellationToken)
     {
@@ -44,5 +48,40 @@ internal sealed class PropertySetupApi(PropertySetupDbContext db) : IPropertySet
             .ThenBy(room => room.Number, StringComparer.Ordinal)
             .Select(room => new RoomInfo(room.Id, room.Number, room.Floor, room.RoomTypeId, room.IsActive))
             .ToList();
+    }
+
+    public async Task<RoomInfo?> LockRoomAsync(PropertyId propertyId, RoomId roomId, bool exclusive, CancellationToken cancellationToken)
+    {
+        // A row lock is held to the end of the transaction, so this only means something inside a unit of work.
+        if (exclusive)
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM property.rooms WHERE id = {roomId.Value} AND property_id = {propertyId.Value} FOR UPDATE", cancellationToken);
+        }
+        else
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM property.rooms WHERE id = {roomId.Value} AND property_id = {propertyId.Value} FOR SHARE", cancellationToken);
+        }
+
+        return (await GetRoomsAsync(propertyId, cancellationToken)).SingleOrDefault(room => room.Id == roomId);
+    }
+
+    public async Task<Result> DeactivateRoomAsync(PropertyId propertyId, RoomId roomId, CancellationToken cancellationToken)
+    {
+        var room = await db.Rooms.SingleOrDefaultAsync(candidate => candidate.Id == roomId && candidate.PropertyId == propertyId, cancellationToken);
+        if (room is null)
+        {
+            return PropertySetupErrors.RoomNotFound;
+        }
+
+        if (room.Deactivate(clock))
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            var floor = await db.Floors.SingleAsync(candidate => candidate.Id == room.FloorId, cancellationToken);
+            await publisher.PublishRoomChangedAsync(room, floor, previousRoomType: null, cancellationToken);
+        }
+
+        return Result.Success();
     }
 }

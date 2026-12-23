@@ -7,6 +7,7 @@ using HospitalityOS.Modules.FrontDesk.Features.Common;
 using HospitalityOS.Modules.FrontDesk.Features.ExtendStay;
 using HospitalityOS.Modules.FrontDesk.Features.MoveRoom;
 using HospitalityOS.Modules.FrontDesk.Features.NightAudit;
+using HospitalityOS.Modules.FrontDesk.Features.Rooms;
 using HospitalityOS.Modules.FrontDesk.Features.Stays;
 using HospitalityOS.Modules.FrontDesk.Features.WalkIn;
 using HospitalityOS.Modules.FrontDesk.Infrastructure;
@@ -43,7 +44,7 @@ public static class FrontDeskModule
             .AddRequestHandlers(typeof(FrontDeskModule).Assembly);
     }
 
-    /// <summary>Maps the module's endpoints: <c>/api/stays</c>, <c>/api/business-day</c> and <c>/api/night-audits</c>.</summary>
+    /// <summary>Maps the module's endpoints: <c>/api/stays</c>, <c>/api/business-day</c>, <c>/api/night-audits</c> and <c>DELETE /api/rooms/{id}</c>.</summary>
     public static IEndpointRouteBuilder MapFrontDeskEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
@@ -55,6 +56,7 @@ public static class FrontDeskModule
         CheckOutGuestEndpoint.Map(stays);
         StayEndpoints.Map(endpoints, stays);
         NightAuditEndpoints.Map(endpoints.MapGroup("/api/night-audits").WithTags("Night audit"));
+        DeactivateRoomEndpoint.Map(endpoints.MapGroup("/api/rooms").WithTags("Rooms")); // ADR-0021: the guarded DELETE of room setup
         return endpoints;
     }
 }

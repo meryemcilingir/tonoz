@@ -1454,6 +1454,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -1489,6 +1499,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8524,7 +8544,8 @@
           "reportedBy",
           "createdAt",
           "startedAt",
-          "completedAt"
+          "completedAt",
+          "roomInactive"
         ],
         "type": "object",
         "properties": {
@@ -8594,6 +8615,9 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "roomInactive": {
+            "type": "boolean"
           }
         }
       },

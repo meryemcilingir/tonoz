@@ -812,7 +812,8 @@
       "maintenance.room_not_found": "This room does not exist in this hotel.",
       "maintenance.concurrent_change": "The work order changed at the same moment. Try again.",
       "request.validation_failed": "Some details are missing or not valid."
-    }
+    },
+    "roomInactive": "Room inactive"
   },
   "notifications": {
     "title": "Notifications",

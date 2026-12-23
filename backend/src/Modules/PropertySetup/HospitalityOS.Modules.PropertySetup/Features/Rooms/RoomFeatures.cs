@@ -197,6 +197,11 @@ internal sealed class UpdateRoomHandler(PropertySetupDbContext db, ITenantContex
             return PropertySetupErrors.RoomNotFound;
         }
 
+        if (room.IsActive && !request.IsActive)
+        {
+            return PropertySetupErrors.DeactivateWithDelete;
+        }
+
         var references = await RoomReferences.LoadAsync(db, propertyId, new FloorId(request.FloorId), new RoomTypeId(request.RoomTypeId), cancellationToken);
         if (references.IsFailure)
         {
@@ -217,45 +222,12 @@ internal sealed class UpdateRoomHandler(PropertySetupDbContext db, ITenantContex
     }
 }
 
-// ---------- DeactivateRoom ----------
-
-/// <summary>
-/// <c>DELETE</c> deactivates (soft delete, data-and-persistence.md §2): the room leaves the physical inventory but
-/// keeps its history. <c>PUT</c> with <c>isActive: true</c> brings it back.
-/// </summary>
-internal sealed record DeactivateRoom(RoomId Id) : ICommand<Result>;
-
-internal sealed class DeactivateRoomHandler(PropertySetupDbContext db, ITenantContext tenant, IIntegrationEventPublisher publisher, IClock clock)
-    : ICommandHandler<DeactivateRoom, Result>
-{
-    public async Task<Result> HandleAsync(DeactivateRoom request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        if (tenant.PropertyId is not { } propertyId)
-        {
-            return TenancyErrors.PropertyContextMissing;
-        }
-
-        var room = await db.Rooms.SingleOrDefaultAsync(candidate => candidate.Id == request.Id && candidate.PropertyId == propertyId, cancellationToken);
-        if (room is null)
-        {
-            return PropertySetupErrors.RoomNotFound;
-        }
-
-        if (room.Deactivate(clock))
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            var floor = await db.Floors.SingleAsync(candidate => candidate.Id == room.FloorId, cancellationToken);
-            await publisher.PublishRoomChangedAsync(room, floor, previousRoomType: null, cancellationToken);
-        }
-
-        return Result.Success();
-    }
-}
-
 internal static class RoomEndpoints
 {
-    /// <summary><c>/api/rooms</c>: list, create, update, deactivate (property.setup.manage).</summary>
+    /// <summary>
+    /// <c>/api/rooms</c>: list, create, update (property.setup.manage). <c>DELETE</c> (deactivate) is FrontDesk's guarded
+    /// operation on the same path and permission (ADR-0021); <c>PUT</c> only brings an inactive room back.
+    /// </summary>
     public static void Map(IEndpointRouteBuilder rooms)
     {
         rooms.MapGet(
@@ -288,15 +260,8 @@ internal static class RoomEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .RequirePermission(Permissions.PropertySetup.Manage);
 
-        rooms.MapDelete(
-                "/{id:guid}",
-                async (Guid id, IDispatcher dispatcher, CancellationToken cancellationToken) =>
-                    (await dispatcher.SendAsync(new DeactivateRoom(new RoomId(id)), cancellationToken)).ToHttpResult())
-            .WithName("DeactivateRoom")
-            .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .RequirePermission(Permissions.PropertySetup.Manage);
     }
 }

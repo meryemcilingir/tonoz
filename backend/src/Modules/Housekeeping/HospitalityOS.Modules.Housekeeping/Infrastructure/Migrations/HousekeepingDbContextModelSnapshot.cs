@@ -313,6 +313,53 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                     b.ToTable("room_cleanliness", "housekeeping");
                 });
 
+            modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.TaskCancellation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid>("CleaningTaskId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cleaning_task_id");
+
+                    b.Property<string>("PreviousStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("previous_status");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_task_cancellations");
+
+                    b.HasIndex("TenantId", "CleaningTaskId")
+                        .HasDatabaseName("ix_task_cancellations_tenant_id_cleaning_task_id");
+
+                    b.ToTable("task_cancellations", "housekeeping");
+                });
+
             modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.Inspection", b =>
                 {
                     b.HasOne("HospitalityOS.Modules.Housekeeping.Domain.CleaningTask", null)

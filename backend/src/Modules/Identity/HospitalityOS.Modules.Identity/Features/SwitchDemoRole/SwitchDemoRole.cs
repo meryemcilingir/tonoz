@@ -22,6 +22,7 @@ internal static class DemoRoles
     public static readonly IReadOnlyDictionary<string, string> Codes = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["Receptionist"] = SystemRoleTemplates.Receptionist,
+        ["FrontOfficeManager"] = SystemRoleTemplates.FrontOfficeManager,
         ["Housekeeper"] = SystemRoleTemplates.Housekeeper,
         ["Technician"] = SystemRoleTemplates.Technician,
         ["Manager"] = SystemRoleTemplates.GeneralManager,
@@ -65,7 +66,7 @@ internal sealed class SwitchDemoRoleHandler(
     public static readonly Error SandboxNotFound = Error.NotFound("demo.sandbox_not_found", "This demo hotel no longer exists. Start a new one.");
 
     public static readonly Error InvalidRole = Error.Validation(
-        "demo.invalid_role", "Choose Receptionist, Housekeeper, Technician or Manager, in the Hotel or its Sibling.");
+        "demo.invalid_role", "Choose Receptionist, FrontOfficeManager, Housekeeper, Technician or Manager, in the Hotel or its Sibling.");
 
     public async Task<Result<SessionResponse>> HandleAsync(SwitchDemoRole request, CancellationToken cancellationToken)
     {

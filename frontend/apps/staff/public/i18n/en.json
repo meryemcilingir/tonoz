@@ -857,6 +857,7 @@
     "panels": "Demo panels",
     "roles": {
       "Receptionist": "Receptionist",
+      "FrontOfficeManager": "Front office manager",
       "Housekeeper": "Housekeeper",
       "Technician": "Technician",
       "Manager": "Manager"
@@ -873,6 +874,7 @@
       "conflict": "The arrival in that room becomes a conflict.",
       "workOrders": "The work order lands with maintenance.",
       "receptionist": "Arrivals, departures and reservations.",
+      "frontOffice": "Closes the day with the night audit.",
       "housekeeper": "Today's cleaning, one tap per step.",
       "technician": "Work orders to fix.",
       "manager": "The whole hotel at a glance."

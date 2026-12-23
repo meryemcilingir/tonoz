@@ -1,0 +1,87 @@
+# The landing page on GitHub Pages at the product site (PRODUCT_SITE_URL, libs/shared/util/src/lib/product.ts):
+# static, prerendered, free. The demo and the staff app need the API and run on their own server
+# (docs/05-delivery/deployment.md, "Landing page and demo").
+#
+#   push to main     build (configuration "pages"), prepare and check the site, deploy   (when the landing page changes)
+#   run by hand      the same
+#   pull request     build, prepare and check only, never deploy                         (when this workflow or the script changes)
+#
+# Needs Settings → Pages → Source "GitHub Actions" and the custom domain set there; the CNAME file in the site is
+# written from PRODUCT_SITE_URL by tools/landing/prepare-pages-site.mjs.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/apps/landing/**'
+      - 'frontend/libs/shared/**'
+      - 'frontend/tools/landing/**'
+      - 'frontend/package-lock.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'frontend/tools/landing/prepare-pages-site.mjs'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits instead of cancelling one that is half-way through.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and check the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js (npm cache)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The Pages settings (landing.settings.pages.ts): no staff sign-in link, the demo button as configured there.
+      - name: Build the landing page
+        run: npx nx build landing --configuration=pages --output-style=static
+
+      # CNAME, no client-only fallback page; fails when a referenced file (fonts, video, captions, screenshots, OG image)
+      # is missing or robots.txt, sitemap.xml or the canonical URL do not name the site.
+      - name: Prepare and check the site
+        run: node tools/landing/prepare-pages-site.mjs
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist/apps/landing/browser
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
-import { PRODUCT_NAME, PRODUCT_SITE_URL, SOURCE_REPOSITORY_URL } from '@hos/shared/util';
+import { PRODUCT_DEMO_ORIGIN, PRODUCT_NAME, PRODUCT_SITE_URL, SOURCE_REPOSITORY_URL } from '@hos/shared/util';
 import { App } from './app';
 import { LANDING_CONFIG, LandingConfig } from './landing.config';
+import { LANDING_SETTINGS } from './landing.settings';
+import { LANDING_SETTINGS as PAGES_SETTINGS } from './landing.settings.pages';
 
-function render(config: LandingConfig = { demoUrl: null, linkedInUrl: null }) {
+const defaults: LandingConfig = { demoUrl: null, staffSignInUrl: '/login', linkedInUrl: null };
+
+function render(config: LandingConfig = defaults) {
   TestBed.configureTestingModule({ imports: [App], providers: [{ provide: LANDING_CONFIG, useValue: config }] });
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();
@@ -35,11 +39,27 @@ describe('Landing page', () => {
   });
 
   it('with_a_demo_url_the_demo_button_links_to_it', () => {
-    const element = render({ demoUrl: 'https://demo.example.test/demo', linkedInUrl: null });
+    const element = render({ ...defaults, demoUrl: 'https://demo.example.test/demo' });
 
     const link = [...element.querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Try the live demo');
     expect(link?.getAttribute('href')).toBe('https://demo.example.test/demo');
     expect(element.querySelector('button.button-primary')).toBeNull();
+  });
+
+  it('the_staff_sign_in_link_is_shown_only_where_a_staff_app_is_deployed', () => {
+    const signIn = (element: HTMLElement) =>
+      [...element.querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Staff sign-in');
+
+    expect(signIn(render())?.getAttribute('href')).toBe('/login');
+
+    TestBed.resetTestingModule();
+    expect(signIn(render({ ...defaults, staffSignInUrl: null }))).toBeUndefined();
+  });
+
+  it('the_settings_of_both_builds_keep_the_demo_coming_soon_and_pages_has_no_sign_in', () => {
+    expect(LANDING_SETTINGS).toEqual({ demoUrl: null, staffSignInUrl: '/login', linkedInUrl: null });
+    expect(PAGES_SETTINGS).toEqual({ demoUrl: null, staffSignInUrl: null, linkedInUrl: null });
+    expect(PRODUCT_DEMO_ORIGIN).toBe(PRODUCT_SITE_URL.replace('https://', 'https://demo.'));
   });
 
   it('links_the_source_and_shows_linkedin_only_when_set', () => {
@@ -50,7 +70,7 @@ describe('Landing page', () => {
     expect([...without.querySelectorAll('a')].some((a) => a.textContent?.trim() === 'LinkedIn')).toBe(false);
 
     TestBed.resetTestingModule();
-    const withProfile = render({ demoUrl: null, linkedInUrl: 'https://www.linkedin.com/in/example' });
+    const withProfile = render({ ...defaults, linkedInUrl: 'https://www.linkedin.com/in/example' });
     const linkedIn = [...withProfile.querySelectorAll('a')].find((a) => a.textContent?.trim() === 'LinkedIn');
     expect(linkedIn?.getAttribute('href')).toBe('https://www.linkedin.com/in/example');
   });

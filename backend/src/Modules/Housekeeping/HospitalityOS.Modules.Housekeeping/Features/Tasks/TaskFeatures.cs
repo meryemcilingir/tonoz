@@ -103,6 +103,21 @@ internal static class TaskViews
     public static Task HintAsync(IRealtimeNotifier notifier, CleaningTask task, CancellationToken cancellationToken) =>
         notifier.NotifyDepartmentAsync(Department.Housekeeping, new RealtimeMessage(HousekeepingMessageTypes.TasksChanged, new { taskId = task.Id, roomId = task.RoomId.Value }), cancellationToken);
 
+    /// <summary>
+    /// The room gained or lost today's arrival (assigned, unassigned, checked in): the arrival bonus and ETA of its
+    /// unfinished tasks changed, so the lists reorder (H5 v0.1). Without this hint a list loaded between the check-out
+    /// and the next guest's room assignment kept the old order until something else changed.
+    /// </summary>
+    public static async Task HintArrivalChangedAsync(HousekeepingDbContext db, IRealtimeNotifier notifier, RoomId roomId, CancellationToken cancellationToken)
+    {
+        if (await db.Tasks.AnyAsync(
+                task => task.RoomId == roomId && (task.Status == CleaningTaskStatus.Open || task.Status == CleaningTaskStatus.Assigned || task.Status == CleaningTaskStatus.InProgress),
+                cancellationToken))
+        {
+            await notifier.NotifyDepartmentAsync(Department.Housekeeping, new RealtimeMessage(HousekeepingMessageTypes.TasksChanged, new { roomId = roomId.Value }), cancellationToken);
+        }
+    }
+
     public static Task<CleaningTask?> FindAsync(HousekeepingDbContext db, ITenantContext tenant, Guid id, CancellationToken cancellationToken) =>
         db.Tasks.SingleOrDefaultAsync(task => task.Id == id && task.PropertyId == tenant.PropertyId, cancellationToken);
 

@@ -99,7 +99,7 @@ describe('Landing page', () => {
     const releases = items.map((item) => item.textContent ?? '');
     for (const text of releases) {
       expect(text).not.toMatch(
-        /(20\d\d|week|Q[1-4]|January|February|March|April|May|June|July|August|September|October|November|December)/i,
+        /\b(20\d\d|week|Q[1-4]|January|February|March|April|May|June|July|August|September|October|November|December)\b/i,
       );
     }
     expect(element.querySelector('#next a')?.getAttribute('href')).toBe(

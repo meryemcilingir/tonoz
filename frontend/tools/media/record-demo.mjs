@@ -199,7 +199,8 @@ async function caption(recording, text) {
         position: 'fixed',
         zIndex: '2147483646',
         left: '50%',
-        bottom: 'var(--space-6)',
+        // Above the app's snack bar (bottom centre), which would otherwise cover it.
+        bottom: 'calc(var(--space-16) + var(--space-8))',
         transform: 'translateX(-50%)',
         maxWidth: 'calc(100% - var(--space-12))',
         whiteSpace: 'nowrap',
@@ -444,7 +445,6 @@ async function checkIn(sandbox) {
     await press(desk, page.getByRole('button', { name: 'Check in' }));
     await confirmCheckIn(desk);
     await expect(page.getByTestId('reservation-status')).toHaveText('In house');
-    await caption(desk, `Checked in to room ${room}: board, housekeeping and billing know`);
   } else {
     // Every arrival already has its room: check the first one in from the list.
     const row = arrivals
@@ -579,7 +579,7 @@ function cut(scene) {
 function encodeVideo(clips, file) {
   const list = path.join(WORK, 'clips.txt');
   fs.writeFileSync(list, clips.map((clip) => `file '${clip.replace(/\\/g, '/')}'`).join('\n'));
-  for (const crf of [24, 27, 30, 33]) {
+  for (const crf of [20, 23, 26, 29, 32]) {
     ffmpeg(
       '-f',
       'concat',
@@ -654,6 +654,7 @@ function writeCaptions(scenes, file) {
       const from = base + Math.max(0, (entry.at - scene.start) / 1000) + 0.2;
       const next = inScene[index + 1];
       const to = base + (next ? (next.at - scene.start) / 1000 : seconds(scene) - FADE);
+      if (to - from < 0.5) return;
       cues.push(`${vttTime(from)} --> ${vttTime(to)}\n${entry.text}`);
     });
     base += seconds(scene);

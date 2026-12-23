@@ -35,6 +35,14 @@ public interface IReservationsApi
     Task<Result<ExtensionOutcome>> ExtendStayAsync(ReservationId reservationId, Guid lineId, DateOnly newDeparture, DateOnly businessDate, CancellationToken cancellationToken);
 
     /// <summary>
+    /// ADR-0016 <c>CheckOut</c>, Reservations part (ADR-0020, F7): the line departs on <paramref name="businessDate"/>,
+    /// its room segment ends there, the nights an early departure leaves are released (sellable at once), and the
+    /// reservation is <c>CheckedOut</c> when every line has departed. Idempotent for a line that already departed.
+    /// Failures: <c>reservations.not_found</c>, <c>line_not_found</c>, <c>inventory_busy</c> (contention; retry).
+    /// </summary>
+    Task<Result> CheckOutAsync(ReservationId reservationId, Guid lineId, DateOnly businessDate, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Night audit step (F9, F10) — an orchestrated command, its own transaction: every reservation arriving on or before
     /// <paramref name="businessDate"/> that is still confirmed becomes a no-show; its inventory and rooms are released and
     /// the penalty from the snapshot policy is recorded as due. Idempotent: no-shows are not touched again. Returns the count.

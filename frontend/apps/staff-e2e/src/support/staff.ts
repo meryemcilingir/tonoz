@@ -98,23 +98,19 @@ export async function book(
   return { reservationId: body.id, lineId: body.lines[0]?.id ?? '' };
 }
 
-/** Assigns the room; retries while an early leaver's nights are still being released (F7 is asynchronous). */
+/**
+ * Assigns the room — one request: an early check-out ends the room's segment and releases its nights in its own
+ * transaction (ADR-0020), so there is nothing to wait for.
+ */
 export async function assignRoom(
   api: APIRequestContext,
   booking: { reservationId: string; lineId: string },
   roomId: string,
 ): Promise<void> {
-  await expect
-    .poll(
-      async () =>
-        (
-          await api.put(`/api/reservations/${booking.reservationId}/lines/${booking.lineId}/room`, {
-            data: { roomId, allowTypeChange: false },
-          })
-        ).status(),
-      { timeout: 15_000 },
-    )
-    .toBe(200);
+  const response = await api.put(`/api/reservations/${booking.reservationId}/lines/${booking.lineId}/room`, {
+    data: { roomId, allowTypeChange: false },
+  });
+  expect(response.status(), await response.text()).toBe(200);
 }
 
 /** The template hotel of the dev seed (scripts/seed/dev-seed.sql), where the API sessions above work. */

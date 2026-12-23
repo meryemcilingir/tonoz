@@ -4,7 +4,7 @@ using HospitalityOS.IntegrationTests;
 
 namespace HospitalityOS.Modules.FrontDesk.Tests;
 
-/// <summary>Task 1.11: check-out (F6) atomic with Billing (ADR-0016), early departure (F7).</summary>
+/// <summary>Task 1.11: check-out (F6) atomic with Billing and Reservations (ADR-0016, ADR-0020), early departure (F7).</summary>
 public sealed class CheckOutTests(PostgresFixture database)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -48,15 +48,73 @@ public sealed class CheckOutTests(PostgresFixture database)
         var (hotel, stay, _) = await InHouseAsync(nights: 3);
         var reservationId = (await StayAsync(hotel, stay)).GetProperty("reservationId").GetGuid();
 
+        // ADR-0020: in the check-out's own transaction — read right after the response, nothing to wait for.
         await CheckOutAsync(hotel, stay);
-        var reservation = await Eventually.UntilAsync(
-            () => hotel.ReservationAsync(reservationId, Token),
-            read => read.GetProperty("status").GetString() == "CheckedOut",
-            Token);
+        var reservation = await hotel.ReservationAsync(reservationId, Token);
 
         Assert.Equal("CheckedOut", reservation.GetProperty("status").GetString());
         Assert.Empty(reservation.GetProperty("lines")[0].GetProperty("rooms").EnumerateArray()); // the segment ended
         Assert.Equal("0,0,0", await SoldAsync(hotel, hotel.Today, hotel.Today.AddDays(1), hotel.Today.AddDays(2)));
+    }
+
+    [Fact]
+    public async Task F7_check_out_then_immediate_booking_for_the_same_night_succeeds()
+    {
+        // DBL ×3: the guest in room 0 for three nights, the other two rooms sold for tonight — the type is sold out.
+        var (hotel, stay, _) = await InHouseAsync(nights: 3);
+        await hotel.BookAsync(hotel.Today, 1, cancellationToken: Token);
+        await hotel.BookAsync(hotel.Today, 1, cancellationToken: Token);
+        Assert.Equal("reservations.no_availability", (await BookTonightAsync(hotel)).Code);
+
+        var checkedOut = await CheckOutAsync(hotel, stay);
+        var booked = await BookTonightAsync(hotel); // the very next request: the released night is sellable at once
+
+        Assert.Equal(HttpStatusCode.OK, checkedOut.Status);
+        Assert.Equal(HttpStatusCode.Created, booked.Status);
+        Assert.Equal("3", await SoldAsync(hotel, hotel.Today));
+    }
+
+    [Fact]
+    public async Task F7_check_out_then_immediate_walk_in_to_the_same_room_succeeds()
+    {
+        var (hotel, stay, _) = await InHouseAsync(nights: 3);
+        var room = hotel.Hotel.Type("DBL").RoomIds[0];
+
+        var checkedOut = await CheckOutAsync(hotel, stay);
+        // The room's segment ended and its nights were released with the check-out (R6, R1); housekeeping may still
+        // be on its way, hence the documented override (F1).
+        var walkIn = await hotel.Desk.PostJsonAsync(
+            "/api/stays/walk-in",
+            new
+            {
+                roomId = room,
+                departure = hotel.Today.AddDays(1),
+                ratePlanId = hotel.Rates.BasePlanId,
+                adults = 2,
+                children = 0,
+                booker = new { firstName = "Ada", lastName = "Lovelace", language = "en", vipLevel = 0 },
+                overrideReason = "Guest takes the room before the final clean",
+            },
+            Token,
+            Key());
+
+        Assert.Equal(HttpStatusCode.OK, checkedOut.Status);
+        Assert.Equal(HttpStatusCode.Created, walkIn.Status);
+    }
+
+    [Fact]
+    public async Task ADR0020_check_out_failing_in_Reservations_leaves_the_stay_in_house_and_the_nights_sold()
+    {
+        var (hotel, stay, folio) = await InHouseAsync(nights: 3);
+        await using (await FaultInjection.FailOnAsync(database, "reservations.reservations", "UPDATE", hotel.Hotel.Tenant.TenantId, Token))
+        {
+            Assert.Equal(HttpStatusCode.InternalServerError, (await CheckOutAsync(hotel, stay)).Status);
+        }
+
+        Assert.Equal("InHouse", (await StayAsync(hotel, stay)).GetProperty("status").GetString());
+        Assert.Equal("Open", (await FolioAsync(hotel, folio)).GetProperty("status").GetString());
+        Assert.Equal("1,1,1", await SoldAsync(hotel, hotel.Today, hotel.Today.AddDays(1), hotel.Today.AddDays(2)));
+        Assert.Empty(await database.EventsAsync("frontdesk", "frontdesk.stay-checked-out", hotel.Hotel.Tenant.TenantId, Token));
     }
 
     [Fact]
@@ -108,6 +166,20 @@ public sealed class CheckOutTests(PostgresFixture database)
     private static string Key() => Guid.NewGuid().ToString("N");
 
     private static Task<ApiResponse> CheckOutAsync(StayHotel hotel, Guid stay) => hotel.Desk.PostJsonAsync($"/api/stays/{stay}/check-out", new { }, Token, Key());
+
+    private static Task<ApiResponse> BookTonightAsync(StayHotel hotel) =>
+        hotel.Desk.PostJsonAsync(
+            "/api/reservations",
+            new
+            {
+                arrival = hotel.Today,
+                departure = hotel.Today.AddDays(1),
+                source = "Phone",
+                booker = new { firstName = "Grace", lastName = "Hopper", language = "en", vipLevel = 0 },
+                lines = new[] { new { roomTypeId = hotel.Type("DBL"), ratePlanId = hotel.Rates.BasePlanId, adults = 2, children = 0 } },
+            },
+            Token,
+            Key());
 
     private static Task<ApiResponse> ChargeAsync(StayHotel hotel, Guid folio, string amount) =>
         hotel.Desk.PostJsonAsync($"/api/folios/{folio}/charges", new { amount = new { amount, currency = "EUR" }, description = "Minibar", category = "FoodAndBeverage" }, Token, Key());

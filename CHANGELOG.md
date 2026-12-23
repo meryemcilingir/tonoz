@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Check-out releases an early leaver's nights in its own transaction (ADR-0020, amends ADR-0016): the reservation line departs, its room segment ends and the remaining nights are released together with the check-out, so the freed night can be booked and the same room walked into at once. Before, this followed from the `stay-checked-out` event and a booking right after an early check-out could get "no availability" (seen as the flaky F-2 E2E). A release held up by concurrent bookings answers 409 `reservations.inventory_busy` ("Availability is updating. Try again in a moment.") and changes nothing.
+
+### Fixed
+- The demo sandbox clone budget (2 s, ADR-0006) is measured as the median of five clones after a warm-up, with every timing in the test output, instead of one clone right after the seed.
+
 ## [0.1.0] — 2026-12-23
 
 **Live Operations Core** — the first release. One live state for front desk, housekeeping, maintenance and management

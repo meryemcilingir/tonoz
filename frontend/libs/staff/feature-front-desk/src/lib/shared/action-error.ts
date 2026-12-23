@@ -17,6 +17,7 @@ const KNOWN = new Set([
   'reservations.extension_multi_line',
   'reservations.extension_not_later',
   'reservations.same_room',
+  'reservations.inventory_busy',
   'frontdesk.room_not_ready',
   'frontdesk.room_out_of_service',
   'frontdesk.room_occupied',

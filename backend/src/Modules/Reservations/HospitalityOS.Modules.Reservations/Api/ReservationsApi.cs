@@ -10,6 +10,7 @@ using HospitalityOS.Modules.Reservations.Domain.Rates;
 using HospitalityOS.Modules.Reservations.Domain.Reservations;
 using HospitalityOS.Modules.Reservations.Features.Assignments;
 using HospitalityOS.Modules.Reservations.Features.CancelReservation;
+using HospitalityOS.Modules.Reservations.Features.CheckOut;
 using HospitalityOS.Modules.Reservations.Features.Common;
 using HospitalityOS.Modules.Reservations.Features.CreateReservation;
 using HospitalityOS.Modules.Reservations.Infrastructure;
@@ -29,6 +30,7 @@ internal sealed class ReservationsApi(
     InventoryConsumption inventory,
     RoomAssignments assignments,
     IIntegrationEventPublisher publisher,
+    LineCheckOut lineCheckOut,
     IClock clock) : IReservationsApi
 {
     public async Task<ReservationLineInfo?> GetLineAsync(ReservationId reservationId, Guid lineId, CancellationToken cancellationToken)
@@ -290,6 +292,11 @@ internal sealed class ReservationsApi(
             cancellationToken);
         return new RoomMoveInfo(fromRoom, roomId, segment.IsTypeChange);
     }
+
+    public async Task<Result> CheckOutAsync(ReservationId reservationId, Guid lineId, DateOnly businessDate, CancellationToken cancellationToken) =>
+        tenant.PropertyId is { } propertyId
+            ? await lineCheckOut.CheckOutAsync(propertyId, reservationId, lineId, businessDate, cancellationToken)
+            : TenancyErrors.PropertyContextMissing;
 
     public async Task<int> MarkNoShowsAsync(DateOnly businessDate, CancellationToken cancellationToken)
     {

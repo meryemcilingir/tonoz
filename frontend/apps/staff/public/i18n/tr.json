@@ -528,6 +528,7 @@
       "frontdesk.stale_version": "Konaklamayı başka biri değiştirdi. Yenileyip tekrar deneyin.",
       "frontdesk.night_audit_running": "Gece denetimi çalışıyor.",
       "frontdesk.night_audit_too_early": "Bu iş günü henüz bitmedi.",
+      "reservations.inventory_busy": "Müsaitlik güncelleniyor. Birazdan tekrar deneyin.",
       "billing.balance_not_zero": "Çıkış için bakiye sıfır olmalı. Önce ödemeyi kaydedin.",
       "billing.reversal_above_limit": "Bu tutarı ön büro müdürü iptal edebilir.",
       "billing.already_reversed": "Bu kayıt zaten iptal edildi.",

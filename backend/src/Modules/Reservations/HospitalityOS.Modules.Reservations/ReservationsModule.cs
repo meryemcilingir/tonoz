@@ -5,6 +5,7 @@ using HospitalityOS.BuildingBlocks.Infrastructure.Scheduling;
 using HospitalityOS.Modules.Reservations.Contracts;
 using HospitalityOS.Modules.Reservations.Features.Assignments;
 using HospitalityOS.Modules.Reservations.Features.CancelReservation;
+using HospitalityOS.Modules.Reservations.Features.CheckOut;
 using HospitalityOS.Modules.Reservations.Features.CreateReservation;
 using HospitalityOS.Modules.Reservations.Features.Inventory;
 using HospitalityOS.Modules.Reservations.Features.ListReservations;
@@ -39,6 +40,7 @@ public static class ReservationsModule
         services.AddScoped<IReservationsApi, Api.ReservationsApi>();
         services.AddScoped<InventorySync>();
         services.AddScoped<InventoryConsumption>();
+        services.AddScoped<LineCheckOut>();
         services.AddScoped<ReservationBooking>();
         services.AddScoped<RoomAssignments>();
         return services

@@ -147,6 +147,13 @@ public sealed class DemoTemplateSeedTests(SimulationDatabase database)
         var median = timings.Order().ElementAt(Measured / 2);
         TestContext.Current.TestOutputHelper?.WriteLine(
             $"Sandbox clone median {median:F0} ms over {Measured} (all: {string.Join(", ", timings.Select(timing => timing.ToString("F0", CultureInfo.InvariantCulture)))} ms)");
+
+        // Also on the CI run's summary page (ci.yml), like the tenant isolation report: the numbers are visible on a pass too.
+        await File.WriteAllTextAsync(
+            Path.Combine(AppContext.BaseDirectory, "sandbox-clone-timings.md"),
+            $"### Sandbox clone (ADR-0006, budget 2 s)\n\nWarm-up: {warmUp.Headers.GetValues("Server-Timing").Single()}. "
+            + $"Measured round trips: {string.Join(", ", timings.Select(timing => timing.ToString("F0", CultureInfo.InvariantCulture)))} ms; **median {median:F0} ms**.\n",
+            Token);
         Assert.True(median < 2000, $"Creating a sandbox took {median:F0} ms (median of {Measured}, budget 2 s).");
     }
 

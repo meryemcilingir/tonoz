@@ -68,6 +68,13 @@ jobs:
           report=tests/HospitalityOS.TenantIsolationTests/bin/Release/net10.0/tenant-isolation-report.md
           if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; else echo "No tenant isolation report was written." >> "$GITHUB_STEP_SUMMARY"; fi
 
+      # The demo sandbox clone time (ADR-0006): warm-up, five measured clones and their median.
+      - name: Sandbox clone timings
+        if: always()
+        run: |
+          report=tests/HospitalityOS.Simulation.Tests/bin/Release/net10.0/sandbox-clone-timings.md
+          if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; cat "$report"; fi
+
   frontend:
     name: Frontend (lint + test + build)
     runs-on: ubuntu-latest

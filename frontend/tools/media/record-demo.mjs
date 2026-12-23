@@ -502,7 +502,7 @@ async function nightAudit(sandbox) {
   const start = Date.now();
   await caption(office, `Night audit: closing ${before} step by step`);
   await sleep(3000);
-  await press(office, page.getByRole('button', { name: 'Run night audit' }));
+  await press(office, page.getByRole('button', { name: 'Run the night audit' }));
   await expect(page.getByTestId('audit-completed')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId('audit-steps').locator('[data-status="Completed"]')).toHaveCount(5);
   await expect(date).not.toHaveText(before ?? '');

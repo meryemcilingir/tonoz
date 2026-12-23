@@ -24,6 +24,23 @@ interface ProductBlock {
   readonly shot: Screenshot;
 }
 
+/** The product video (task 2.14): recorded by the Media workflow, copied here by tools/landing/make-landing-images.mjs. */
+interface ProductVideo {
+  readonly src: string;
+  readonly poster: string;
+  readonly captions: string;
+  readonly width: number;
+  readonly height: number;
+  readonly label: string;
+}
+
+/** A coming release (docs/05-delivery/roadmap.md, release-scope.md), one line, no dates. */
+interface NextRelease {
+  readonly version: string;
+  readonly title: string;
+  readonly text: string;
+}
+
 interface EngineeringPoint {
   readonly title: string;
   readonly text: string;
@@ -56,6 +73,39 @@ export class App {
   protected readonly licenseUrl = repo('LICENSE.md');
   protected readonly authorUrl = 'https://github.com/meryemcilingir';
   protected readonly year = 2026;
+  protected readonly roadmapUrl = repo('docs/05-delivery/roadmap.md');
+
+  protected readonly video: ProductVideo = {
+    src: '/video/product-video.mp4',
+    poster: '/video/product-video-poster.webp',
+    captions: '/video/product-video.en.vtt',
+    width: 1280,
+    height: 720,
+    label: `A one-minute recording of the ${PRODUCT_NAME} live demo, with captions`,
+  };
+
+  protected readonly next: readonly NextRelease[] = [
+    {
+      version: 'v0.2',
+      title: 'Guest experience',
+      text: 'a guest app in five languages, service requests with response times, room service and a kitchen display.',
+    },
+    {
+      version: 'v0.3',
+      title: 'Secure AI concierge',
+      text: 'an assistant that acts only through confirmed, permission-checked steps, and guest recovery.',
+    },
+    {
+      version: 'v0.4',
+      title: 'Automation and insights',
+      text: 'rules with a dry run, a KPI dashboard and price suggestions that explain themselves.',
+    },
+    {
+      version: 'v1.0',
+      title: 'Ready for many hotels',
+      text: 'self-service sign-up, custom roles, data protection tools and integration adapters.',
+    },
+  ];
 
   protected readonly hero: Screenshot = {
     stem: 'command-center',

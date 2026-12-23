@@ -3,7 +3,8 @@
 # frontend/tools/media/record-demo.mjs drives a visitor's sandbox like a real user, records it and encodes the MP4,
 # its poster and captions and three GIFs.
 #
-#   run by hand     record, then open a pull request that commits the files under docs/media
+#   run by hand     record, then open a pull request that commits the files under docs/media (and the landing page's
+#                   copy of the video under frontend/apps/landing/public/video)
 #   pull request    record only (when the recording script or this file changes), never commits
 #
 # A scene that does not show what it should (a selector that finds nothing, a room that does not change) fails the run
@@ -153,6 +154,21 @@ jobs:
           name: media
           path: docs/media
 
+      # The landing page serves its own copy (the web image is built from frontend/ only): MP4, captions, WebP poster.
+      - name: Set up Node.js (npm cache)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Copy the video to the landing page
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          node tools/landing/make-landing-images.mjs --media-only
+
       # A pull request opened with GITHUB_TOKEN starts no workflows; CI runs once someone pushes to it or re-opens it.
       - name: Commit and open the pull request
         env:
@@ -164,7 +180,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -b "$BRANCH"
-          git add docs/media
+          git add docs/media frontend/apps/landing/public/video
           if git diff --cached --quiet; then echo "No change in docs/media."; exit 0; fi
           sizes=$(cd docs/media && ls -l --block-size=K *.mp4 *.gif *.jpg *.vtt | awk '{print "- `" $9 "` " $5}')
           git commit -m "docs(media): product video and GIFs from the Media workflow" -m "Run: $RUN_URL"

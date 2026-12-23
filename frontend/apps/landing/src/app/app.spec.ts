@@ -67,4 +67,43 @@ describe('Landing page', () => {
     expect(levels[0]).toBe(1);
     levels.slice(1).forEach((level, index) => expect(level - (levels[index] ?? 0)).toBeLessThanOrEqual(1));
   });
+  it('the_product_video_is_self_hosted_loads_nothing_until_played_and_has_captions', () => {
+    const element = render();
+
+    const video = element.querySelector('video');
+    expect(video?.getAttribute('preload')).toBe('none');
+    expect(video?.hasAttribute('controls')).toBe(true);
+    expect(video?.hasAttribute('muted')).toBe(true);
+    expect(video?.getAttribute('poster')).toBe('/video/product-video-poster.webp');
+    expect(video?.getAttribute('width')).toBe('1280');
+    expect(video?.getAttribute('height')).toBe('720');
+    expect(video?.querySelector('source')?.getAttribute('src')).toBe('/video/product-video.mp4');
+    expect(video?.querySelector('source')?.getAttribute('type')).toBe('video/mp4');
+    const track = video?.querySelector('track');
+    expect(track?.getAttribute('kind')).toBe('captions');
+    expect(track?.getAttribute('src')).toBe('/video/product-video.en.vtt');
+    expect(track?.getAttribute('srclang')).toBe('en');
+    expect(video?.getAttribute('aria-label')).toContain(PRODUCT_NAME);
+  });
+
+  it('whats_next_lists_the_coming_releases_one_line_each_without_dates', () => {
+    const element = render();
+
+    const items = [...element.querySelectorAll('#next li')];
+    expect(items.map((item) => item.querySelector('.next-version')?.textContent?.trim())).toEqual([
+      'v0.2',
+      'v0.3',
+      'v0.4',
+      'v1.0',
+    ]);
+    const releases = items.map((item) => item.textContent ?? '');
+    for (const text of releases) {
+      expect(text).not.toMatch(
+        /(20\d\d|week|Q[1-4]|January|February|March|April|May|June|July|August|September|October|November|December)/i,
+      );
+    }
+    expect(element.querySelector('#next a')?.getAttribute('href')).toBe(
+      `${SOURCE_REPOSITORY_URL}/blob/main/docs/05-delivery/roadmap.md`,
+    );
+  });
 });

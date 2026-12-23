@@ -24,6 +24,7 @@ download the artifact "screenshots" and replace the files.
 | `demo-shell-{light,dark}.png`, `demo-shell-{light,dark}-360.png` | Demo shell: three panels side by side; on the phone one panel with tabs and the bars as scrollable rows | Visitor |
 | `isolation-playground-light.png` | Tenant Isolation Playground after "Run the query" | Visitor |
 | `night-audit-{light,dark}.png` | Night Audit after a completed run (added 2026-12-22 for the landing page; shot last, since the audit moves the hotel to the next day) | Front office manager |
+| `landing-{light,dark}.png`, `landing-{light,dark}-360.png` | The landing page at the site root, the whole page (added 2026-12-23 for the design review; the theme follows the system) | Nobody (public) |
 
 What the 2.12 pass changed on these screens: load errors with a retry instead of endless skeletons, the connection-lost
 banner, a phone header that fits 360 px (theme switch in the account menu), the demo shell's compact phone bars, and

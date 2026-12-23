@@ -1,6 +1,7 @@
 # Screenshots of the staff app (task 2.12) for docs/design/screenshots: the Docker Compose stack with today's demo
 # seed, then tools/screenshots/take-screenshots.mjs (light/dark, 1440/360 px, EN/TR, error and offline states, demo
-# shell). Started by hand; the images are uploaded as the artifact "screenshots" and committed in a separate PR.
+# shell, the landing page). Started by hand; the images are uploaded as the artifact "screenshots" and committed in a
+# separate PR.
 name: Screenshots
 
 on:

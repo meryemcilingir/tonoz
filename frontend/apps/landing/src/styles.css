@@ -181,6 +181,22 @@
     justify-self: center;
   }
 
+  .next-release {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    font-size: var(--text-md);
+    line-height: var(--leading-md);
+    color: var(--color-text-secondary);
+  }
+
+  .next-version {
+    flex: none;
+    min-width: var(--space-12);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
   .card {
     display: flex;
     flex-direction: column;

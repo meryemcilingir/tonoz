@@ -4,8 +4,10 @@
 // scaling and encoding on a canvas, so no image library is needed.
 // Run in frontend/ after the screenshots changed: `node tools/landing/make-landing-images.mjs`. The output is
 // committed (apps/landing/public/landing/ and apps/landing/public/og-image.png).
+// The product video (task 2.14, docs/media) goes to apps/landing/public/video/: the MP4 and its WebVTT captions as they
+// are, the poster as WebP. `--media-only` does only that (the Media workflow runs it before committing new media).
 import { chromium } from '@playwright/test';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +26,9 @@ const images = [
   { stem: 'night-audit', source: (theme) => `night-audit-${theme}.png`, widths: [1440, 960, 640], cropHeight: 540 },
 ];
 const QUALITY = 0.82;
+const mediaOnly = process.argv.includes('--media-only');
+const media = join(workspace, '..', 'docs', 'media');
+const mediaOut = join(publicDir, 'video');
 
 const productName = /export const PRODUCT_NAME = '([^']+)';/.exec(
   readFileSync(join(workspace, 'libs', 'shared', 'util', 'src', 'lib', 'product.ts'), 'utf8'),
@@ -56,6 +61,22 @@ function encode(source, width, type, quality, cropHeight) {
     },
     { source, width, type, quality, cropHeight: cropHeight ?? null },
   );
+}
+
+// The product video: one poster width (a <video> poster has no srcset); the page shows it at most 1120 px wide.
+mkdirSync(mediaOut, { recursive: true });
+for (const file of ['product-video.mp4', 'product-video.en.vtt']) {
+  copyFileSync(join(media, file), join(mediaOut, file));
+  console.log(`video/${file} copied`);
+}
+const poster = fromDataUrl(
+  await encode(dataUrl(join(media, 'product-video-poster.jpg'), 'image/jpeg'), 1280, 'image/webp', QUALITY),
+);
+writeFileSync(join(mediaOut, 'product-video-poster.webp'), poster);
+console.log(`video/product-video-poster.webp ${Math.round(poster.length / 1024)} kB`);
+if (mediaOnly) {
+  await browser.close();
+  process.exit(0);
 }
 
 for (const { stem, source, widths, cropHeight } of images) {

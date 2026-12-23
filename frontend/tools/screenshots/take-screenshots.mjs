@@ -1,5 +1,6 @@
 // Screenshots for docs/design/screenshots (task 2.12): the staff screens (light/dark, 1440/360 px, EN and TR), a load
-// error with the offline banner, the demo shell and the isolation playground, from a freshly seeded stack.
+// error with the offline banner, the demo shell and the isolation playground, the landing page (whole page), from a
+// freshly seeded stack.
 // Run in frontend/: `node tools/screenshots/take-screenshots.mjs` (BASE_URL, default http://localhost:4200; OUT, default
 // ../docs/design/screenshots). CI runs it in the "Screenshots" workflow and uploads the files as an artifact.
 // A screen that fails is reported and skipped; the exit code says whether any failed.
@@ -160,6 +161,28 @@ for (const width of [1440, 360]) {
     });
   }
 }
+// The landing page at the site root (task 2.13), for the design review: light and dark (it follows the system), at 1440
+// and 360 px, the whole page. No sign-in; the video stays on its poster (preload="none").
+for (const width of [1440, 360]) {
+  for (const theme of ['light', 'dark']) {
+    const name = `landing-${theme}${width === 360 ? '-360' : ''}`;
+    await screen(name, { width, theme }, async (page) => {
+      await page.goto(`${BASE}/`);
+      await page.getByRole('heading', { level: 1 }).waitFor();
+      // Lazy images load once scrolled to: scroll through the page first.
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 600) {
+          window.scrollTo(0, y);
+          await new Promise((resolve) => setTimeout(resolve, 120));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForFunction(() => [...document.images].every((image) => image.complete && image.naturalWidth > 0));
+      await shot(page, name, { full: true });
+    });
+  }
+}
+
 // Night audit (landing page, task 2.13), last on purpose: running it moves the template hotel to the next business
 // date, which would change every screen above. The completed wizard is shot in light, then in dark on the same page
 // (a second run the same night would only say the day is not over yet).

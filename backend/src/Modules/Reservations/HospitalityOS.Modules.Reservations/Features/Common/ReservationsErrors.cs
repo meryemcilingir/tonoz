@@ -45,6 +45,11 @@ internal static class ReservationsErrors
         "reservations.no_availability",
         "No availability for the requested room type and dates — the last room was just sold (R1).");
 
+    /// <summary>A check-out's release of nights (F7) met concurrent bookings longer than the retries allow: nothing changed.</summary>
+    public static readonly Error InventoryBusy = Error.Conflict(
+        "reservations.inventory_busy",
+        "Availability is being updated by another booking right now. Try again in a moment.");
+
     public static readonly Error OccupancyExceeded = Error.BusinessRule(
         "reservations.occupancy_exceeded",
         "The party is larger than the room type's maximum occupancy (R9).");

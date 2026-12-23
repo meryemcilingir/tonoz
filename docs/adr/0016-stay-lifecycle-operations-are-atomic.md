@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-13
 - Supersedes: [ADR-0004](0004-cross-module-transaction-exceptions.md)
+- Amended by: [ADR-0020](0020-check-out-releases-nights-atomically.md) — `CheckOut` also enlists Reservations (F7)
 
 ## Context
 ADR-0004 allowed exactly two cross-module transactions: `CheckOut` (FrontDesk + Billing) and `MoveRoom` (FrontDesk +
@@ -21,7 +22,7 @@ database transaction that spans the modules they change:
 | `WalkIn` | FrontDesk → Reservations | reservation, inventory (R1), assignment (R6), stay (F3) |
 | `ExtendStay` | FrontDesk → Reservations | inventory for the added nights (R1), assignment (R6), expected departure (F4) |
 | `MoveRoom` | FrontDesk → Reservations | assignment segments (R6, R7) ⇔ the stay's room (F5) |
-| `CheckOut` | FrontDesk → Billing | folio closed with balance 0 ⇔ stay checked out (F6) |
+| `CheckOut` | FrontDesk → Billing, Reservations (ADR-0020) | folio closed with balance 0 ⇔ stay checked out (F6); line departed, segment ended, an early leaver's nights released (F7) |
 
 - The direction is always **FrontDesk → Reservations** (and **→ Billing** for `CheckOut`) — the existing synchronous
   dependency graph (modules.md §3) does not change.
@@ -31,7 +32,8 @@ database transaction that spans the modules they change:
 - Dates are passed explicitly: the FrontDesk business date is a parameter of every such contract method; Reservations
   never derives it on its own for these operations.
 - Effects that are not invariants stay eventual (integration events): folio opening after check-in, the reservation's
-  `CheckedOut` status and the release of the nights an early check-out leaves (F7).
+  `CheckedOut` status and the release of the nights an early check-out leaves (F7) — the latter two moved into
+  `CheckOut` with ADR-0020.
 - Orchestrated processes (night audit, Concierge, Automation, Simulation) still call public commands as separate,
   idempotent, resumable steps.
 - Adding an operation to this list requires a new ADR.

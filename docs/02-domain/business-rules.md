@@ -43,7 +43,7 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **F4** Extension consumes inventory for added nights (R1) and extends the assignment (R6); if the current room is not available, the response proposes a room move instead of failing silently.
 - **F5** Room move ends the current assignment segment and starts a new one from the move date; old room → Dirty; occupancy of both rooms updated. Transactional exception (ADR-0004).
 - **F6** Check-out requires folio balance = 0; closing the folio and checking out happen atomically (transactional exception). Closed folios reject new postings.
-- **F7** Early check-out releases inventory for the remaining nights.
+- **F7** Early check-out releases inventory for the remaining nights, in the check-out's own transaction (ADR-0020): the nights can be sold and the room assigned again the moment the check-out answers.
 - **F8** The business date advances only through a completed night audit and never moves backward.
 - **F9** Night audit (minimal): lock business day → mark no-shows (reservations arriving that date, not checked in) and release their inventory → emit `RoomChargeDue` for each in-house stay for that business date → snapshot daily figures → advance business date. Each step is idempotent; a failed audit can be resumed.
 - **F10** No-show penalty follows the snapshot cancellation policy.

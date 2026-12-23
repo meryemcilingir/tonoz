@@ -528,6 +528,7 @@
       "frontdesk.stale_version": "Someone else changed this stay. Reload and try again.",
       "frontdesk.night_audit_running": "The night audit is running.",
       "frontdesk.night_audit_too_early": "This business date is not over yet.",
+      "reservations.inventory_busy": "Availability is updating. Try again in a moment.",
       "billing.balance_not_zero": "The balance must be zero to check out. Record the payment first.",
       "billing.reversal_above_limit": "This amount needs a front office manager to reverse it.",
       "billing.already_reversed": "This entry was already reversed.",

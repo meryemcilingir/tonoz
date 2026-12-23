@@ -25,6 +25,7 @@ An ADR records one significant decision: context, decision, consequences, altern
 | [0017](0017-icon-font-subset-at-build-time.md) | Subset the icon font at build time with HarfBuzz | Accepted |
 | [0018](0018-demo-sandbox-cloning.md) | Demo sandboxes: frozen templates, a catalog-driven clone under RLS, prefix id remapping | Accepted |
 | [0019](0019-product-name-vs-internal-code-name.md) | Product name (Tonoz) vs internal code name (HospitalityOS / `hos`) | Accepted |
+| [0020](0020-check-out-releases-nights-atomically.md) | Check-out releases an early leaver's nights in its own transaction (amends 0016) | Accepted |
 
 ## Template
 

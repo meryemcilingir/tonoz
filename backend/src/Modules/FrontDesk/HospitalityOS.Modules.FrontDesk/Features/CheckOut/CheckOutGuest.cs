@@ -12,6 +12,7 @@ using HospitalityOS.Modules.FrontDesk.Features.Common;
 using HospitalityOS.Modules.FrontDesk.Features.Stays;
 using HospitalityOS.Modules.FrontDesk.Infrastructure;
 using HospitalityOS.Modules.PropertySetup.Contracts;
+using HospitalityOS.Modules.Reservations.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -19,10 +20,11 @@ using Microsoft.AspNetCore.Routing;
 namespace HospitalityOS.Modules.FrontDesk.Features.CheckOut;
 
 /// <summary>
-/// F6: checks the guest out — the folio closes with balance 0 (Billing) and the stay checks out, atomically (ADR-0016).
-/// A balance ≠ 0 answers 422 <c>billing.balance_not_zero</c> and nothing changes. The room becomes vacant; the
-/// reservation's status, the release of the nights of an early departure (F7), housekeeping and guest access follow from
-/// <c>frontdesk.stay-checked-out</c>. Idempotent (E5).
+/// F6: checks the guest out — the folio closes with balance 0 (Billing), the reservation line departs with its room
+/// segment ended and an early leaver's remaining nights released (Reservations, F7, ADR-0020), and the stay checks out,
+/// atomically (ADR-0016): the room and its nights can be sold and assigned again the moment the response arrives.
+/// A balance ≠ 0 answers 422 <c>billing.balance_not_zero</c> and nothing changes. Housekeeping and guest access follow
+/// from <c>frontdesk.stay-checked-out</c>. Idempotent (E5).
 /// </summary>
 internal sealed record CheckOutGuest(Guid StayId) : ICommand<Result<StayResponse>>, IIdempotentCommand;
 
@@ -30,6 +32,7 @@ internal sealed class CheckOutGuestHandler(
     FrontDeskDbContext db,
     StayOperations operations,
     IBillingApi billing,
+    IReservationsApi reservations,
     IPropertySetupApi setup,
     IIntegrationEventPublisher publisher,
     IClock clock)
@@ -60,6 +63,14 @@ internal sealed class CheckOutGuestHandler(
         }
 
         var businessDate = day.Value.Date;
+
+        // ADR-0016/ADR-0020: the Reservations part enlists too — line departed, segment ended, nights released (F7).
+        var departed = await reservations.CheckOutAsync(stay.ReservationId, stay.LineId, businessDate, cancellationToken);
+        if (departed.IsFailure)
+        {
+            return departed.Error;
+        }
+
         var early = stay.CheckOut(businessDate, clock.UtcNow);
         await operations.VacateAsync(stay.CurrentRoomId, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);

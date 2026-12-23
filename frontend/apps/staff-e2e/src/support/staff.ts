@@ -239,16 +239,18 @@ const OWN_ROOMS_BOOKED_DAYS = 14;
  */
 export async function releaseOwnRooms(baseURL: string, own: OwnRooms): Promise<void> {
   const setup = await setupSession(baseURL);
+  // The owner manages rooms but does not work the desk: check-outs and room assignments are the receptionist's.
+  const desk = await apiSession(baseURL, users.receptionist);
   try {
     const ids = new Set(own.rooms.map((room) => room.roomId));
-    const stays = (await (await setup.get('/api/stays')).json()) as { id: string; roomId: string }[];
+    const stays = (await (await desk.get('/api/stays')).json()) as { id: string; roomId: string }[];
     for (const stay of stays.filter((candidate) => ids.has(candidate.roomId))) {
-      await checkOutSettled(setup, stay.id);
+      await checkOutSettled(desk, stay.id);
     }
 
-    const today = await businessDate(setup);
+    const today = await businessDate(desk);
     for (let from = -1; from < OWN_ROOMS_BOOKED_DAYS; from += 7) {
-      const list = await setup.get(
+      const list = await desk.get(
         `/api/reservations?arrivalFrom=${addDays(today, from)}&arrivalTo=${addDays(today, from + 6)}&status=Confirmed`,
       );
       expect(list.status(), await list.text()).toBe(200);
@@ -260,7 +262,7 @@ export async function releaseOwnRooms(baseURL: string, own: OwnRooms): Promise<v
         for (const line of reservation.lines.filter((candidate) =>
           candidate.rooms.some((room) => ids.has(room.roomId)),
         )) {
-          const unassigned = await setup.delete(`/api/reservations/${reservation.id}/lines/${line.id}/room`);
+          const unassigned = await desk.delete(`/api/reservations/${reservation.id}/lines/${line.id}/room`);
           expect(unassigned.ok(), await unassigned.text()).toBeTruthy();
         }
       }
@@ -271,6 +273,7 @@ export async function releaseOwnRooms(baseURL: string, own: OwnRooms): Promise<v
       expect(deactivated.status(), await deactivated.text()).toBe(204);
     }
   } finally {
+    await desk.dispose();
     await setup.dispose();
   }
 }

@@ -1,7 +1,10 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 using System.Text.Json;
 using HospitalityOS.IntegrationTests;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR.Client;
 using Npgsql;
 
 namespace HospitalityOS.Modules.Housekeeping.Tests;
@@ -154,6 +157,30 @@ public sealed class HousekeepingTests(PostgresFixture database)
         Assert.Equal("housekeeping.task_not_assignable", reassignStarted.Code);
         Assert.Equal(HttpStatusCode.Forbidden, housekeeperAssigns.Status);
         Assert.Equal(HttpStatusCode.Forbidden, housekeeperListsAll.Status);
+    }
+
+    [Fact]
+    public async Task H5_assigning_today_s_arrival_to_a_room_with_an_open_task_tells_the_housekeeping_lists()
+    {
+        // The housekeeper's list was loaded after the check-out; the next guest is assigned to the room afterwards. The
+        // task's arrival priority changes with that assignment, so the lists must get a hint (not wait for an unrelated one).
+        var hotel = await database.StayHotelAsync(Token);
+        var room = hotel.Hotel.Type("DBL").RoomIds[0];
+        await CheckedOutAsync(hotel, room);
+        using var supervisor = await database.SignInAsync(hotel.Hotel.Tenant, "HKS", Token);
+        Assert.False((await DepartureTaskAsync(supervisor, room)).GetProperty("arrivalToday").GetBoolean());
+        using var housekeeper = await database.SignInAsync(hotel.Hotel.Tenant, "HK", Token);
+        var messages = new ConcurrentQueue<JsonElement>();
+        await using var connection = Connect(housekeeper);
+        connection.On<JsonElement>("message", envelope => messages.Enqueue(envelope.Clone()));
+        await connection.StartAsync(Token);
+
+        await hotel.ArrivalAsync(room, nights: 1, cancellationToken: Token);
+
+        await ArrivalHintAsync(messages, room);
+        var task = await DepartureTaskAsync(supervisor, room);
+        Assert.True(task.GetProperty("arrivalToday").GetBoolean());
+        Assert.Equal(50 + 20 + 30, task.GetProperty("priorityScore").GetInt32()); // departure + VIP + arrival today
     }
 
     [Fact]
@@ -326,6 +353,35 @@ public sealed class HousekeepingTests(PostgresFixture database)
         Assert.True(checkedOut.Status == HttpStatusCode.OK, checkedOut.ToString());
         return stayId;
     }
+
+    /// <summary>The arrival hint of the room: <c>housekeeping.tasks-changed</c> without a task id (a task's own hints carry one).</summary>
+    private static async Task ArrivalHintAsync(ConcurrentQueue<JsonElement> messages, Guid room)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (messages.Any(message => message.GetProperty("type").GetString() == "housekeeping.tasks-changed"
+                    && message.GetProperty("data").GetProperty("roomId").GetGuid() == room
+                    && !message.GetProperty("data").TryGetProperty("taskId", out _)))
+            {
+                return;
+            }
+
+            await Task.Delay(10, Token);
+        }
+
+        throw new TimeoutException($"No housekeeping hint for the arrival in room {room} arrived.");
+    }
+
+    private HubConnection Connect(HttpClient client) =>
+        new HubConnectionBuilder()
+            .WithUrl(new Uri(database.Api.Server.BaseAddress, "/hubs/ops"), options =>
+            {
+                options.HttpMessageHandlerFactory = _ => database.Api.Server.CreateHandler();
+                options.Transports = HttpTransportType.LongPolling;
+                options.AccessTokenProvider = () => Task.FromResult<string?>(client.DefaultRequestHeaders.Authorization!.Parameter);
+            })
+            .Build();
 
     private static async Task<JsonElement> DepartureTaskAsync(HttpClient supervisor, Guid room)
     {

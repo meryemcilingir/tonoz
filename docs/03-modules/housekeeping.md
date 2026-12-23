@@ -68,6 +68,8 @@ Sync dependencies: `PropertySetup.Contracts` (rooms, settings). Consumes FrontDe
 `housekeeping.tasks-changed` `{taskId, roomId}` to the housekeeping department group (`t:…:p:…:d:housekeeping`, holders of
 `hk.tasks.execute` or `hk.tasks.assign`) after every task creation, claim, assignment, start, completion and inspection —
 a hint: "My tasks" and the supervisor page reload through the API. Sent after the commit (realtime.md §6).
+Also `{roomId}` (no task id) when a room with an unfinished task gains or loses today's arrival (`room-assigned`,
+`room-unassigned`, check-in): the task's arrival bonus and ETA changed, so the lists reorder.
 
 ## 7. Data
 `housekeeping.room_cleanliness`, `cleaning_tasks` (unique partial indexes above), `inspections` (unique per task),

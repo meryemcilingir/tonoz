@@ -22,7 +22,7 @@ import path from 'node:path';
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:8080';
 const OUT = path.resolve(process.env.OUT ?? '../docs/media');
-const WORK = path.resolve(process.env.WORK ?? fs.mkdtempSync(path.join(os.tmpdir(), 'tonoz-media-')));
+const WORK = path.resolve(process.env.WORK ?? fs.mkdtempSync(path.join(os.tmpdir(), 'product-media-')));
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 const STEP_TIMEOUT = 20_000;
 
@@ -31,7 +31,17 @@ const BOARD = { width: 920, height: 720 };
 const PHONE = { width: 360, height: 720 };
 const MB = 1024 * 1024;
 const BUDGET = { video: 8 * MB, gif: 3 * MB };
-const NAME = 'tonoz-demo';
+const NAME = 'product-video';
+
+// The product name and site from their single source (libs/shared/util/src/lib/product.ts), for the title and end cards.
+const productSource = fs.readFileSync(new URL('../../libs/shared/util/src/lib/product.ts', import.meta.url), 'utf8');
+const productConstant = (constant) => {
+  const value = new RegExp(`export const ${constant} = '([^']+)';`).exec(productSource)?.[1];
+  if (!value) throw new Error(`${constant} not found in product.ts.`);
+  return value;
+};
+const PRODUCT_NAME = productConstant('PRODUCT_NAME');
+const PRODUCT_SITE = new URL(productConstant('PRODUCT_SITE_URL')).host;
 
 // Playwright's own assertions, with timeouts that suit a recording (the default 5 s is short for a cold sandbox).
 const expect = playwrightExpect.configure({ timeout: STEP_TIMEOUT });
@@ -335,7 +345,7 @@ async function type(locator, text) {
 async function commandCenter(sandbox) {
   const manager = await recordedPage(sandbox, 'Manager', { viewport: VIDEO, name: 'a-command-center' });
   await open(manager, '/command-center', 'Command Center');
-  await card(manager, { title: 'Tonoz', line: 'One live hotel, six departments, one shared state' });
+  await card(manager, { title: PRODUCT_NAME, line: 'One live hotel, six departments, one shared state' });
   await sleep(800);
   const start = Date.now();
   await sleep(2600);
@@ -351,6 +361,13 @@ async function commandCenter(sandbox) {
   await sleep(1800);
   await page.mouse.wheel(0, -280);
   await sleep(1200);
+  // One room of the rack: every dimension is its own signal (and its own accessible name).
+  const room = page.locator('hos-room-cell button[data-room]').nth(6);
+  await expect(room).toBeVisible();
+  const box = await room.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 25 });
+  await caption(manager, 'Occupancy, cleanliness and service state: separate signals per room');
+  await sleep(4200);
   const end = Date.now();
   await finish(manager);
   return { kind: 'single', name: 'command-center', recording: manager, start, end, poster: 3.6 };
@@ -377,21 +394,21 @@ async function liveSync(sandbox) {
 
   const start = Date.now();
   await caption(board, `Live sync: the housekeeper cleans room ${room} on the phone`);
-  await sleep(2600);
+  await sleep(3600);
   const take = phone.page.getByRole('button', { name: `Take room ${room}` });
   if (await take.isVisible()) {
     await press(phone, take, { phone: true });
-    await sleep(1600);
+    await sleep(2400);
   }
   await press(phone, phone.page.getByRole('button', { name: `Start room ${room}` }), { phone: true });
   await expect(cell).toHaveAttribute('data-cleanliness', 'Cleaning');
   await caption(board, 'The front desk board follows every tap, without a reload');
-  await sleep(2800);
+  await sleep(3600);
   await press(phone, phone.page.getByRole('button', { name: `Room ${room} is clean` }), { phone: true });
   await expect(cell).toHaveAttribute('data-cleanliness', /^(Clean|Inspected)$/);
   await expect(phone.page.locator(`[data-task-room="${room}"]`)).toHaveCount(0);
   await caption(board, `Room ${room} is clean: everyone sees it at once`);
-  await sleep(3000);
+  await sleep(4000);
   const end = Date.now();
   log(`live sync: room ${room} ${before} → ${await cell.getAttribute('data-cleanliness')}`);
   await finish(board, phone);
@@ -409,6 +426,7 @@ async function checkIn(sandbox) {
   await caption(desk, "Check-in: today's arrivals at the front desk");
   await sleep(2400);
   const assign = arrivals.getByRole('link', { name: 'Assign room' }).first();
+  let room;
   if (await assign.isVisible()) {
     // An arrival still without a room: open it, take the first suggested room, check the guest in.
     await press(desk, assign);
@@ -419,7 +437,7 @@ async function checkIn(sandbox) {
     await expect(suggestion).toBeVisible();
     await caption(desk, 'Suggested rooms: clean and vacant ones come first');
     await sleep(2200);
-    const room = await suggestion.getAttribute('data-room');
+    room = await suggestion.getAttribute('data-room');
     await press(desk, suggestion);
     await expect(page.getByTestId('line-room')).toContainText(`Room ${room}`);
     await sleep(1400);
@@ -433,15 +451,23 @@ async function checkIn(sandbox) {
       .locator('tr[data-reservation]')
       .filter({ has: page.getByRole('button', { name: 'Check in' }) });
     await expect(row.first()).toBeVisible();
-    const room = (await row.first().locator('td').nth(2).locator('.data-text').textContent())?.trim();
+    room = (await row.first().locator('td').nth(2).locator('.data-text').textContent())?.trim();
     await caption(desk, `The guest's room ${room} is already assigned`);
     await sleep(2000);
     await press(desk, row.first().getByRole('button', { name: 'Check in' }));
     await confirmCheckIn(desk);
     await expect(page.getByText(`checked in to room ${room}`)).toBeVisible();
-    await caption(desk, `Checked in to room ${room}: board, housekeeping and billing know`);
   }
+  await caption(desk, `Checked in to room ${room}: board, housekeeping and billing know`);
   await sleep(3200);
+  // The same room on the Room Board, occupied now.
+  await press(desk, page.getByRole('navigation').getByRole('link', { name: 'Room Board' }));
+  await expect(page.getByRole('heading', { name: 'Room Board', level: 1 })).toBeVisible();
+  const cell = page.locator(`hos-room-cell button[data-room="${room}"]`);
+  await expect(cell).toHaveAttribute('data-occupancy', 'Occupied');
+  await spotlight(desk, cell);
+  await caption(desk, `On the Room Board, room ${room} is occupied`);
+  await sleep(3800);
   const end = Date.now();
   await finish(desk);
   return { kind: 'single', name: 'check-in', recording: desk, start, end };
@@ -475,17 +501,17 @@ async function nightAudit(sandbox) {
 
   const start = Date.now();
   await caption(office, `Night audit: closing ${before} step by step`);
-  await sleep(2200);
+  await sleep(3000);
   await press(office, page.getByRole('button', { name: 'Run night audit' }));
   await expect(page.getByTestId('audit-completed')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId('audit-steps').locator('[data-status="Completed"]')).toHaveCount(5);
   await expect(date).not.toHaveText(before ?? '');
   const after = (await date.textContent())?.trim();
   await caption(office, `The business date moves to ${after} for every department`);
-  await sleep(3400);
+  await sleep(4000);
   await hideCaption(office);
-  await card(office, { title: 'Tonoz', line: 'Source-available on GitHub · tonoz.app' });
-  await sleep(3000);
+  await card(office, { title: PRODUCT_NAME, line: `Source-available on GitHub · ${PRODUCT_SITE}` });
+  await sleep(3600);
   const end = Date.now();
   log(`night audit: ${before} → ${after}`);
   await finish(office);
@@ -675,6 +701,18 @@ try {
     path.join(staged, `${NAME}-poster.jpg`),
   );
   writeCaptions(scenes, path.join(staged, `${NAME}.en.vtt`));
+  // For review only (not committed): one frame every 3 s of the final video.
+  ffmpeg(
+    '-i',
+    path.join(staged, `${NAME}.mp4`),
+    '-vf',
+    'fps=1/3,scale=640:-2,tile=4x7',
+    '-frames:v',
+    '1',
+    '-q:v',
+    '4',
+    path.join(WORK, 'contact-sheet.jpg'),
+  );
   for (const name of ['live-sync', 'check-in', 'night-audit']) {
     encodeGif(clips.find((clip) => clip.scene.name === name).file, path.join(staged, `${name}.gif`));
   }

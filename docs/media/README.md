@@ -8,9 +8,9 @@ The workflow then opens a pull request with them.
 
 | File | What |
 |---|---|
-| `tonoz-demo.mp4` | The product video, about 60–90 s, H.264, no audio, under 8 MB |
-| `tonoz-demo-poster.jpg` | Its poster (the Command Center) |
-| `tonoz-demo.en.vtt` | The video's captions as WebVTT, on the video's time line |
+| `product-video.mp4` | The product video, about 60–90 s, H.264, no audio, under 8 MB |
+| `product-video-poster.jpg` | Its poster (the Command Center) |
+| `product-video.en.vtt` | The video's captions as WebVTT, on the video's time line |
 | `live-sync.gif` | The housekeeper cleans a room on the phone; the front desk's Room Board follows without a reload |
 | `check-in.gif` | A check-in from the arrivals list to the assigned room |
 | `night-audit.gif` | The night audit closes the day and advances the business date |

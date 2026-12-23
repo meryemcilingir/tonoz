@@ -118,9 +118,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      # On failure: the raw recordings and what each page showed when the step failed.
+      # For review: a contact sheet of the final video; on failure, the raw recordings and what each page showed.
       - name: Upload raw recordings
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: media-raw
@@ -169,6 +169,12 @@ jobs:
           sizes=$(cd docs/media && ls -l --block-size=K *.mp4 *.gif *.jpg *.vtt | awk '{print "- `" $9 "` " $5}')
           git commit -m "docs(media): product video and GIFs from the Media workflow" -m "Run: $RUN_URL"
           git push origin "$BRANCH"
-          gh pr create --base "${GITHUB_REF_NAME}" --head "$BRANCH" \
-            --title "docs(media): product video and GIFs" \
-            --body "$(printf 'Recorded by the Media workflow on the Demo environment: %s\n\n%s\n\nThis pull request was opened with the workflow token, which starts no workflows: push to it or close and re-open it to run CI.\n' "$RUN_URL" "$sizes")"
+          body="$(printf 'Recorded by the Media workflow on the Demo environment: %s\n\n%s\n' "$RUN_URL" "$sizes")"
+          # Needs "Allow GitHub Actions to create pull requests" (Settings → Actions → General). Without it the branch
+          # is still pushed and the link to open the pull request by hand is printed.
+          if ! gh pr create --base "${GITHUB_REF_NAME}" --head "$BRANCH" \
+            --title "docs(media): product video and GIFs" --body "$body"; then
+            link="${{ github.server_url }}/${{ github.repository }}/compare/${GITHUB_REF_NAME}...${BRANCH}?expand=1"
+            echo "::notice::Branch $BRANCH pushed; open the pull request: $link"
+            printf '### Media\nBranch `%s` pushed. [Open the pull request](%s)\n\n%s\n' "$BRANCH" "$link" "$sizes" >> "$GITHUB_STEP_SUMMARY"
+          fi

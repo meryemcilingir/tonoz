@@ -88,8 +88,10 @@ public sealed class DemoTemplateSeedTests(SimulationDatabase database)
         Assert.Equal(["103", "207", "301"], await StayoverRoomsAsync("business_date = @d AND status = 'InProgress'", today));
         Assert.Equal(["102", "204", "206"], await StayoverRoomsAsync("business_date = @d AND status = 'Open'", today));
 
-        // A sandbox: both hotels cloned in under 2 s, Aurora shows the exact picture on today's dates; the template is untouched.
+        // Sandboxes: both hotels cloned in under 2 s (median of five after a warm-up), Aurora shows the exact picture on
+        // today's dates; the template is untouched.
         var templateRows = await TenantRowsAsync(await TemplateTenantAsync(AuroraTemplate.TemplateKey));
+        await AssertSandboxCloneTimeAsync(api);
         await AssertSandboxAsync(api, clock, today);
         Assert.Equal(templateRows, await TenantRowsAsync(await TemplateTenantAsync(AuroraTemplate.TemplateKey)));
 
@@ -118,19 +120,46 @@ public sealed class DemoTemplateSeedTests(SimulationDatabase database)
     }
 
     /// <summary>
-    /// Creates a sandbox through the API and checks it: created in under 2 s (ADR-0006), Aurora's business date is
+    /// ADR-0006's budget: a sandbox (both hotels) is cloned in under 2 s. One clone first as a warm-up (the first one
+    /// after the seed pays for cold caches and plans), then the median of five must be under 2 s; all five timings —
+    /// round trip and the server's own (Server-Timing) — go to the test output, so a miss shows where the time went.
+    /// </summary>
+    private static async Task AssertSandboxCloneTimeAsync(ApiFactory api)
+    {
+        const int Measured = 5;
+        using var visitor = api.CreateHttpsClient();
+        var warmUp = await visitor.PostJsonAsync("/api/demo/sandboxes", new { }, Token);
+        Assert.Equal(System.Net.HttpStatusCode.Created, warmUp.Status);
+        TestContext.Current.TestOutputHelper?.WriteLine($"Sandbox warm-up: {warmUp.Headers.GetValues("Server-Timing").Single()}");
+
+        var timings = new List<double>();
+        for (var run = 1; run <= Measured; run++)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var created = await visitor.PostJsonAsync("/api/demo/sandboxes", new { }, Token);
+            watch.Stop();
+            Assert.Equal(System.Net.HttpStatusCode.Created, created.Status);
+            timings.Add(watch.Elapsed.TotalMilliseconds);
+            TestContext.Current.TestOutputHelper?.WriteLine(
+                $"Sandbox {run}/{Measured}: {watch.ElapsedMilliseconds} ms round trip ({created.Headers.GetValues("Server-Timing").Single()})");
+        }
+
+        var median = timings.Order().ElementAt(Measured / 2);
+        TestContext.Current.TestOutputHelper?.WriteLine(
+            $"Sandbox clone median {median:F0} ms over {Measured} (all: {string.Join(", ", timings.Select(timing => timing.ToString("F0", CultureInfo.InvariantCulture)))} ms)");
+        Assert.True(median < 2000, $"Creating a sandbox took {median:F0} ms (median of {Measured}, budget 2 s).");
+    }
+
+    /// <summary>
+    /// Creates a sandbox through the API and checks it (the clone time is measured by <see cref="AssertSandboxCloneTimeAsync"/>): Aurora's business date is
     /// <paramref name="today"/> with the design brief's picture, today's arrivals and tomorrow's conflict; Harbor City
     /// Hotel is a different hotel in its own tenant, with its own accent colour, and neither sees the other's data.
     /// </summary>
     private async Task AssertSandboxAsync(ApiFactory api, VirtualClock clock, DateOnly today)
     {
         using var visitor = api.CreateHttpsClient();
-        var watch = System.Diagnostics.Stopwatch.StartNew();
         var created = await visitor.PostJsonAsync("/api/demo/sandboxes", new { }, Token);
-        watch.Stop();
         Assert.Equal(System.Net.HttpStatusCode.Created, created.Status);
-        TestContext.Current.TestOutputHelper?.WriteLine($"Sandbox created in {watch.ElapsedMilliseconds} ms ({created.Headers.GetValues("Server-Timing").Single()})");
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), $"Creating a sandbox took {watch.ElapsedMilliseconds} ms (budget 2 s).");
 
         var hotel = created.Body.GetProperty("hotel");
         var sibling = created.Body.GetProperty("sibling");

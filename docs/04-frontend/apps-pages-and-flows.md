@@ -72,15 +72,15 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - Sandbox expiry banner and reset [v0.1]
 
 ## 2. Guest app (`guest`)
-- **Entry**: QR token → home; static room QR → last-name verification → home; no stay → "please contact reception" [v0.2]
-- **Home**: welcome, room, stay dates, quick actions, language switch [v0.2]
+- **Entry**: QR token → home; static room QR → last-name verification → home; no stay → "please contact reception" [v0.2] — **done (task 3.2):** `/enter#t=…`, `/room#c=…` (the secret is read from the fragment and removed from the address bar), `/welcome` (no access on this device), `/ended` (after check-out or revocation)
+- **Home**: welcome, room, stay dates, quick actions, language switch [v0.2] — **done (task 3.2):** greeting with the hotel's name, room, arrival and departure, check-out time; language switch in the header (EN, TR, DE, RU, AR in their own names; Arabic right to left); quick actions come with the features they open
 - **Room service**: menu (allergens, availability), cart, order, live order tracking [v0.2]
 - **Requests**: quick requests (towels, pillows, cleaning, maintenance issue) + free text in own language, live status [v0.2]
 - **Privacy**: DND / Make up room toggle [v0.2]
 - **My bill**: folio summary [v0.2]
 - **Concierge chat** with confirmation cards [v0.3]
 - **Preferences & consents** [v0.2]
-- **Hotel info** (FAQ, hours, Wi-Fi) [v0.2]
+- **Hotel info** (FAQ, hours, Wi-Fi) [v0.2] — **started (task 3.2):** name, check-in and check-out times, the hotel's local time; FAQ and Wi-Fi need content the hotel enters (later)
 
 ## 3. Landing (`landing`)
 **v1 (task 2.13, 2026-12-22):** one prerendered page at the site root (`/`), English, light and dark as the system prefers: hero (wordmark, value statement, "Try the live demo" — "Live demo coming soon" and disabled while `LANDING_SETTINGS.demoUrl` is not set — and "View source on GitHub"), four product blocks with real screenshots (Command Center, front desk, housekeeping on the phone, night audit), "How it's built" (six decisions, each linked to its ADR or doc), the name line and a footer (licence, author, GitHub, LinkedIn when set). No analytics, no third-party requests, no cookies or storage. The staff app's home moved to `/command-center`; every other staff path is unchanged.

@@ -21,6 +21,9 @@
     "forceConsistentCasingInFileNames": true,
     "useDefineForClassFields": true,
     "paths": {
+      "@hos/guest/data-access": ["./libs/guest/data-access/src/index.ts"],
+      "@hos/guest/feature-home": ["./libs/guest/feature-home/src/index.ts"],
+      "@hos/guest/shell": ["./libs/guest/shell/src/index.ts"],
       "@hos/shared/api-client": ["./libs/shared/api-client/src/index.ts"],
       "@hos/shared/auth": ["./libs/shared/auth/src/index.ts"],
       "@hos/shared/realtime": ["./libs/shared/realtime/src/index.ts"],

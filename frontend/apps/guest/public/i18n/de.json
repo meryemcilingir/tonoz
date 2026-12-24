@@ -1,0 +1,54 @@
+{
+  "common": {
+    "loading": "Wird geladen",
+    "retry": "Erneut versuchen"
+  },
+  "language": {
+    "label": "Sprache"
+  },
+  "offline": "Sie sind offline. Ihre Aufenthaltsdaten werden aktualisiert, sobald Sie wieder verbunden sind.",
+  "welcome": {
+    "title": "Willkommen",
+    "body": "Scannen Sie den QR-Code in Ihrem Zimmer oder fragen Sie an der Rezeption nach Ihrem persönlichen Code."
+  },
+  "ended": {
+    "title": "Ihr Gastzugang ist beendet",
+    "body": "Vielen Dank für Ihren Aufenthalt. Wenn Sie noch unser Gast sind, erhalten Sie an der Rezeption einen neuen Code."
+  },
+  "enter": {
+    "opening": "Ihre Gast-App wird geöffnet …",
+    "failedTitle": "Etwas ist schiefgelaufen",
+    "failed": "Wir konnten Ihre Gast-App nicht öffnen. Bitte prüfen Sie Ihre Verbindung und scannen Sie den Code erneut."
+  },
+  "room": {
+    "title": "Willkommen in Ihrem Zimmer",
+    "intro": "Zum Schutz Ihrer Privatsphäre geben Sie bitte den Nachnamen ein, unter dem das Zimmer gebucht wurde.",
+    "lastName": "Nachname",
+    "submit": "Weiter",
+    "required": "Bitte geben Sie den Nachnamen ein.",
+    "mismatch": "Dieser Name passt nicht zum Gast dieses Zimmers. Bitte prüfen Sie die Schreibweise oder wenden Sie sich an die Rezeption.",
+    "throttled": "Zu viele Versuche für dieses Zimmer. Bitte warten Sie {{ minutes }} Minuten oder wenden Sie sich an die Rezeption.",
+    "error": "Wir konnten den Namen gerade nicht prüfen. Bitte versuchen Sie es erneut.",
+    "noStayTitle": "Bitte wenden Sie sich an die Rezeption",
+    "noStay": "In diesem Zimmer ist gerade kein Gast eingecheckt. Die Rezeption hilft Ihnen gern weiter.",
+    "unknownTitle": "Code nicht erkannt",
+    "unknown": "Dieser Zimmercode wurde nicht erkannt. Bitte scannen Sie den Code in Ihrem Zimmer erneut oder wenden Sie sich an die Rezeption."
+  },
+  "home": {
+    "greeting": "Willkommen im {{ hotel }}",
+    "stay": "Ihr Aufenthalt",
+    "room": "Zimmer {{ number }}",
+    "arrival": "Anreise",
+    "departure": "Abreise",
+    "checkOut": "Check-out am Abreisetag bis {{ time }}.",
+    "hotelInfo": "Hotelinformationen",
+    "loadFailed": "Wir konnten Ihren Aufenthalt nicht laden. Bitte versuchen Sie es erneut."
+  },
+  "hotel": {
+    "title": "Hotelinformationen",
+    "back": "Startseite",
+    "checkIn": "Check-in ab",
+    "checkOut": "Check-out bis",
+    "localTime": "Ortszeit im Hotel"
+  }
+}

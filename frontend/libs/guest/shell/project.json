@@ -1,0 +1,19 @@
+{
+  "name": "guest-shell",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/guest/shell/src",
+  "prefix": "hos",
+  "projectType": "library",
+  "tags": ["scope:guest", "type:feature"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "guest:build:development",
+        "tsConfig": "libs/guest/shell/tsconfig.spec.json",
+        "runner": "vitest",
+        "watch": false
+      }
+    }
+  }
+}

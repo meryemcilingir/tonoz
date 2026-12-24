@@ -1,0 +1,5 @@
+{
+  "name": "@hos/guest/shell",
+  "private": true,
+  "sideEffects": false
+}

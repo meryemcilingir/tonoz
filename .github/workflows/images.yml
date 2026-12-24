@@ -148,6 +148,11 @@ jobs:
           # The site root is the prerendered landing page (named in its HTML), every other path the staff app.
           curl -fsS "http://localhost:8080/" | grep -q 'property="og:site_name"'
           curl -fsS "http://localhost:8080/login" | grep -q '<hos-root></hos-root>'
+          # The guest app on its own port (task 3.2): served with its strict CSP; the staff API is not reachable there.
+          curl -fsS "http://localhost:8081/healthz"; echo
+          curl -fsS -D guest-headers.txt "http://localhost:8081/welcome" | grep -q '<hos-root></hos-root>'
+          grep -qi "content-security-policy: default-src 'none'; script-src 'self'" guest-headers.txt
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8081/api/sessions)" = 404
 
           # The one-shot migrator ran before the API (exit 0); running it again is a no-op.
           test "$(docker compose ps -a migrator --format '{{.ExitCode}}')" = 0

@@ -1,1 +1,13 @@
-/* Global styles. Design tokens and Tailwind are wired in task 0.12. */
+/* Global styles of the guest app (task 3.2): Tailwind, the design tokens (light/dark, tenant accent), the Tailwind
+   theme and the base layer, as in the staff app — but no Material and no component styles, so the CSP can allow
+   stylesheets from 'self' only (ADR-0022). The Arabic font is a separate stylesheet loaded for `ar` only (Q19). */
+@import 'tailwindcss';
+@import '../../../libs/shared/design-tokens/src/styles/design-tokens.css';
+@import '../../../libs/shared/design-tokens/src/styles/tailwind-theme.css';
+@import '../../../libs/shared/design-tokens/src/styles/base.css';
+@source '../../../libs/guest';
+@source '../src';
+
+html[lang='ar'] body {
+  font-family: 'IBM Plex Sans Arabic', var(--font-ui);
+}

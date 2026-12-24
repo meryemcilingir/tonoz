@@ -1,0 +1,11 @@
+{
+  "/api/guest": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/hubs/guest": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "ws": true
+  }
+}

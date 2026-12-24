@@ -1,14 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
     <!-- <title> and the product name meta tags come from PRODUCT_NAME at startup (provideProductIdentity). -->
     <title></title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F6F2EB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)" />
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
   </head>
   <body>
     <hos-root></hos-root>
+    <noscript>Please turn on JavaScript to use the guest app.</noscript>
   </body>
 </html>

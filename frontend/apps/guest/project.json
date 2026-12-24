@@ -18,25 +18,39 @@
           {
             "glob": "**/*",
             "input": "apps/guest/public"
+          },
+          {
+            "glob": "ibm-plex-sans-arabic-arabic-{400,600}-normal.woff2",
+            "input": "node_modules/@fontsource/ibm-plex-sans-arabic/files",
+            "output": "fonts/arabic"
           }
         ],
-        "styles": ["apps/guest/src/styles.css"]
+        "styles": ["apps/guest/src/fonts.css", "apps/guest/src/styles.css"],
+        "serviceWorker": "apps/guest/ngsw-config.json"
       },
       "configurations": {
         "production": {
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "1mb"
+              "maximumWarning": "350kb",
+              "maximumError": "500kb"
             },
             {
               "type": "anyComponentStyle",
-              "maximumWarning": "4kb",
-              "maximumError": "8kb"
+              "maximumWarning": "1b",
+              "maximumError": "1b"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": true,
+              "inlineCritical": false
+            },
+            "fonts": false
+          }
         },
         "development": {
           "optimization": false,
@@ -53,7 +67,8 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "port": 4201
+        "port": 4201,
+        "proxyConfig": "apps/guest/proxy.conf.json"
       },
       "configurations": {
         "production": {

@@ -50,7 +50,7 @@ PropertySetup   → Platform
 Reservations    → PropertySetup
 Billing         → PropertySetup
 Guests          → (none)
-FrontDesk       → Reservations*, Billing*, Housekeeping, Maintenance, Guests, PropertySetup
+FrontDesk       → Reservations*, Billing*, Housekeeping, Maintenance, Guests, PropertySetup, Platform (guest app hotel info: name and accent, task 3.2)
                   (Housekeeping, Maintenance: room readiness queries for F1 and M4, tasks 2.1 and 2.3)
 Housekeeping    → PropertySetup, Identity (query: may this user clean here — assignee check; who can be assigned; task 2.2)
 Maintenance     → PropertySetup, Identity (query: may this user carry out work orders here; who can be assigned; task 2.4)

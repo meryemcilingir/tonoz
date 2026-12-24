@@ -38,7 +38,8 @@ public sealed class GuestAccessTests(PostgresFixture database)
         Assert.Equal(HttpStatusCode.OK, session.Status);
         Assert.Equal(JsonValueKind.Null, session.Body.GetProperty("deviceToken").ValueKind);
         Assert.Equal(HttpStatusCode.OK, ownStay.Status);
-        Assert.Equal("1", ownStay.Body.GetProperty("roomNumber").GetString()); // the seed numbers the first DBL room 1
+        var deskView = await hotel.Desk.GetJsonAsync($"/api/stays/{stay}", Token);
+        Assert.Equal(deskView.Body.GetProperty("roomNumber").GetString(), ownStay.Body.GetProperty("roomNumber").GetString());
 
         // G4 "hashed at rest": the database holds the SHA-256 only, never the token.
         var stored = await SqlHelpers.ScalarAsync<byte[]>(database.SuperuserConnectionString, "SELECT token_hash FROM frontdesk.guest_access_tokens WHERE stay_id = @s", Token, ("s", stay));

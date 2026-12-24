@@ -1,3 +1,4 @@
+using HospitalityOS.BuildingBlocks.Auditing;
 using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
 
@@ -108,7 +109,8 @@ internal sealed class GuestAccessToken
 
 /// <summary>
 /// A failed last-name verification on a room's static QR (G4). Five within <see cref="Window"/> lock the room's
-/// verification until the oldest of them leaves the window, whatever IP the attempts come from. No name and no IP is kept.
+/// verification until the oldest of them leaves the window, whatever IP the attempts come from, or until reception
+/// releases the lock (<see cref="GuestVerificationRelease"/>). No name and no IP is kept.
 /// </summary>
 internal sealed class GuestVerificationFailure
 {
@@ -137,5 +139,47 @@ internal sealed class GuestVerificationFailure
         PropertyId = propertyId,
         RoomId = roomId,
         FailedAt = now,
+    };
+}
+
+/// <summary>
+/// Reception released a room's verification lock (G4) for the stay in it — the guest is at the desk and proved who they
+/// are. Failures up to <see cref="ReleasedAt"/> no longer count. Audited: the insert writes who, when and for which room;
+/// the failures themselves stay as they were.
+/// </summary>
+[Audited]
+internal sealed class GuestVerificationRelease
+{
+    private GuestVerificationRelease()
+    {
+    }
+
+    public Guid Id { get; private set; }
+
+    public TenantId TenantId { get; private set; }
+
+    public PropertyId PropertyId { get; private set; }
+
+    public Guid RoomId { get; private set; }
+
+    public Guid StayId { get; private set; }
+
+    /// <summary>Failures in the window when the lock was released (five or more: the room was locked).</summary>
+    public int FailuresCleared { get; private set; }
+
+    public UserId? ReleasedBy { get; private set; }
+
+    public DateTimeOffset ReleasedAt { get; private set; }
+
+    public static GuestVerificationRelease Record(TenantId tenantId, PropertyId propertyId, Guid roomId, Guid stayId, int failuresCleared, UserId? by, DateTimeOffset now) => new()
+    {
+        Id = Guid.CreateVersion7(now),
+        TenantId = tenantId,
+        PropertyId = propertyId,
+        RoomId = roomId,
+        StayId = stayId,
+        FailuresCleared = failuresCleared,
+        ReleasedBy = by,
+        ReleasedAt = now,
     };
 }

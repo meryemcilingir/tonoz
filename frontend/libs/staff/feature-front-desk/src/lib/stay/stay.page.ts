@@ -70,6 +70,9 @@ import { FrontDeskPermissions } from '../shared/permissions';
               <button mat-button type="button" (click)="revokeGuestAccess()">
                 {{ 'frontDesk.guestAccess.revoke' | transloco }}
               </button>
+              <button mat-button type="button" (click)="releaseRoomLock()">
+                {{ 'frontDesk.guestAccess.unlock' | transloco }}
+              </button>
             }
             @if (can(permissions.checkOut)) {
               <button mat-flat-button type="button" (click)="checkOut()">
@@ -323,6 +326,13 @@ export class StayPage {
     const stay = this.stay.value();
     if (stay) {
       await this.actions.revokeGuestAccess(stay.id, this.guest());
+    }
+  }
+
+  protected async releaseRoomLock(): Promise<void> {
+    const stay = this.stay.value();
+    if (stay) {
+      await this.actions.releaseRoomLock(stay.id, stay.roomNumber);
     }
   }
 

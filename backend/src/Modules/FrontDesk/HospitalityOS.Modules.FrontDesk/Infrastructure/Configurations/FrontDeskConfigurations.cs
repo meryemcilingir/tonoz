@@ -92,3 +92,14 @@ internal sealed class GuestVerificationFailureConfiguration : IEntityTypeConfigu
         builder.HasIndex(failure => new { failure.TenantId, failure.RoomId, failure.FailedAt });
     }
 }
+
+internal sealed class GuestVerificationReleaseConfiguration : IEntityTypeConfiguration<GuestVerificationRelease>
+{
+    public void Configure(EntityTypeBuilder<GuestVerificationRelease> builder)
+    {
+        builder.ToTable("guest_verification_releases");
+        builder.HasKey(release => release.Id);
+        builder.Property(release => release.Id).ValueGeneratedNever();
+        builder.HasIndex(release => new { release.TenantId, release.RoomId, release.ReleasedAt });
+    }
+}

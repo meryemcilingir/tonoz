@@ -46,7 +46,11 @@ Identity → FrontDesk would close a cycle in the synchronous dependency graph (
    dead after their check-out; the next guest of the room must pass the surname check for their own stay.
 6. **Throttling (G4).** Per client IP, fixed windows on the guest entry endpoints. Per room, failed verifications are
    stored; five within 15 minutes lock that room's verification for 15 minutes (429 `guest.verification_throttled`
-   with `Retry-After`, even for the correct name), so a distributed attempt across many IPs gets no further.
+   with `Retry-After`, even for the correct name), so a distributed attempt across many IPs gets no further. The lock
+   covers the room-QR path only; the check-in QR and devices verified before keep working (tested). Reception can
+   release the lock of the room an in-house stay is in (`DELETE /api/stays/{id}/guest-verification-lock`,
+   `stays.check-in`; owner follow-up, 2026-12-24): an audited `GuestVerificationRelease`, after which earlier failures
+   stop counting.
 7. **Secrets stay out of logs.** QR URLs carry the secret in the fragment (`/enter#t=…`, `/room#c=…`), which browsers
    never send to a server or in a `Referer`; the app posts it in a body. SignalR's `access_token` query parameter is
    redacted from request logs and traces (tested). The guest app keeps its device token in `localStorage`, accepted

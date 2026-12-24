@@ -36,6 +36,8 @@ internal sealed class FrontDeskDbContext(DbContextOptions<FrontDeskDbContext> op
 
     public DbSet<GuestVerificationFailure> GuestVerificationFailures => Set<GuestVerificationFailure>();
 
+    public DbSet<GuestVerificationRelease> GuestVerificationReleases => Set<GuestVerificationRelease>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -59,6 +61,7 @@ internal sealed class FrontDeskDbContext(DbContextOptions<FrontDeskDbContext> op
         modelBuilder.Entity<DailyFigures>().HasQueryFilter(figures => figures.TenantId == CurrentTenantId);
         modelBuilder.Entity<GuestAccessToken>().HasQueryFilter(token => token.TenantId == CurrentTenantId);
         modelBuilder.Entity<GuestVerificationFailure>().HasQueryFilter(failure => failure.TenantId == CurrentTenantId);
+        modelBuilder.Entity<GuestVerificationRelease>().HasQueryFilter(release => release.TenantId == CurrentTenantId);
     }
 
     private sealed class RoomIdConverter() : ValueConverter<RoomId, Guid>(id => id.Value, value => new RoomId(value));

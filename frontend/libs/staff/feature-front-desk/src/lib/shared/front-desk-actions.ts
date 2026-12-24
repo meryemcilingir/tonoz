@@ -1,6 +1,13 @@
 import { inject, Injectable, Injector } from '@angular/core';
 import { Router } from '@angular/router';
-import { Api, FolioEntryResponse, FolioResponse, revokeGuestAccess, StayResponse } from '@hos/shared/api-client';
+import {
+  Api,
+  FolioEntryResponse,
+  FolioResponse,
+  releaseGuestVerificationLock,
+  revokeGuestAccess,
+  StayResponse,
+} from '@hos/shared/api-client';
 import { TranslocoService } from '@hos/shared/i18n';
 import { MatDialog, MatSnackBar } from '@hos/shared/ui';
 import { actionErrorKey } from './action-error';
@@ -113,6 +120,31 @@ export class FrontDeskActions {
     try {
       await this.api.invoke(revokeGuestAccess, { id: stayId });
       this.done('frontDesk.guestAccess.revoked');
+      return true;
+    } catch (error) {
+      this.done(actionErrorKey(error));
+      return false;
+    }
+  }
+
+  /**
+   * Lets the guest of the room sign in with the room's QR and their last name again after too many wrong names were
+   * tried there (the guest is at the desk). Recorded in the audit log.
+   */
+  async releaseRoomLock(stayId: string, roomNumber: string | null | undefined): Promise<boolean> {
+    const confirmed = await this.confirm({
+      title: 'frontDesk.guestAccess.unlockTitle',
+      message: 'frontDesk.guestAccess.unlockMessage',
+      confirm: 'frontDesk.guestAccess.unlock',
+      params: { number: roomNumber },
+    });
+    if (!confirmed) {
+      return false;
+    }
+
+    try {
+      await this.api.invoke(releaseGuestVerificationLock, { id: stayId });
+      this.done('frontDesk.guestAccess.unlocked', { number: roomNumber });
       return true;
     } catch (error) {
       this.done(actionErrorKey(error));

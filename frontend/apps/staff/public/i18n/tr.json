@@ -545,7 +545,11 @@
       "revoke": "Misafir erişimini sonlandır",
       "revokeTitle": "Misafir erişimi sonlandırılsın mı?",
       "revokeMessage": "{{ guest }} için tüm telefonlar ve kodlar hemen çalışmayı durdurur. Sonrasında yeni bir kod gösterebilirsiniz.",
-      "revoked": "Misafir erişimi sonlandırıldı."
+      "revoked": "Misafir erişimi sonlandırıldı.",
+      "unlock": "Oda girişinin kilidini aç",
+      "unlockTitle": "Oda girişinin kilidi açılsın mı?",
+      "unlockMessage": "{{ number }} numaralı odanın misafiri, orada çok sayıda yanlış soyadı denendiği için odanın QR koduyla giriş yapamıyorsa kullanın. Kilidi yalnızca resepsiyondaki misafir için açın.",
+      "unlocked": "{{ number }} numaralı oda: odanın QR koduyla giriş yeniden çalışıyor."
     }
   },
   "availability": {

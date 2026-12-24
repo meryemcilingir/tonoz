@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 - The guest QR opens by itself at the end of a successful check-in or walk-in; showing it again later ends the previous code (a stay has one check-in QR at a time; devices verified through the room QR keep working). The 409 `guest.too_many_tokens` is gone.
+- Reception can unlock a room's guest sign-in (room QR and last name) after too many wrong names were tried, from the stay page (**Unlock room sign-in**, `DELETE /api/stays/{id}/guest-verification-lock`); the unlock is in the audit log. The lock never blocked the check-in QR or devices verified before; now tested.
 - Static room QR codes are stored only as SHA-256 hashes; the migration gives every room a new code (the old ones had been stored in clear), so cards are printed after a rotation. Production needs `HOS_GUEST_APP_URL` (the guest app's public URL for QR links).
 - `access_token` query values (SignalR) are redacted from request logs and traces.
 - Decisions for v0.2 recorded (Q11, Q13, Q18–Q22; ADR-0023 guest PWA caches the app shell only).

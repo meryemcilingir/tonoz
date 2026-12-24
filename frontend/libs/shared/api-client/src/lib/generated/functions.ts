@@ -115,6 +115,8 @@ export type { IssueGuestAccess$Params as IssueGuestAccess$Params } from './fn/st
 export { issueGuestAccess as issueGuestAccess } from './fn/stays/issue-guest-access';
 export type { RevokeGuestAccess$Params as RevokeGuestAccess$Params } from './fn/stays/revoke-guest-access';
 export { revokeGuestAccess as revokeGuestAccess } from './fn/stays/revoke-guest-access';
+export type { ReleaseGuestVerificationLock$Params as ReleaseGuestVerificationLock$Params } from './fn/stays/release-guest-verification-lock';
+export { releaseGuestVerificationLock as releaseGuestVerificationLock } from './fn/stays/release-guest-verification-lock';
 export type { StartGuestSession$Params as StartGuestSession$Params } from './fn/guest/start-guest-session';
 export { startGuestSession as startGuestSession } from './fn/guest/start-guest-session';
 export type { GetGuestRoomEntry$Params as GetGuestRoomEntry$Params } from './fn/guest/get-guest-room-entry';

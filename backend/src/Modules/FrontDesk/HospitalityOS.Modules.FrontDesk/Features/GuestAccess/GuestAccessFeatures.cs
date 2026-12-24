@@ -253,12 +253,7 @@ internal sealed class VerifyRoomGuestHandler(
             return new RoomVerificationOutcome(RoomVerificationResult.RoomUnknown);
         }
 
-        var since = now - GuestVerificationFailure.Window;
-        var failures = await db.GuestVerificationFailures
-            .Where(failure => failure.RoomId == room.Id.Value && failure.FailedAt > since)
-            .OrderBy(failure => failure.FailedAt)
-            .Select(failure => failure.FailedAt)
-            .ToListAsync(cancellationToken);
+        var failures = await GuestVerificationLock.FailuresAsync(db, room.Id.Value, now, cancellationToken);
         if (failures.Count >= GuestVerificationFailure.Limit)
         {
             var retryAfter = failures[^GuestVerificationFailure.Limit] + GuestVerificationFailure.Window - now;
@@ -293,6 +288,60 @@ internal sealed class VerifyRoomGuestHandler(
         await db.SaveChangesAsync(cancellationToken);
         var jwt = issuer.Issue(stay.TenantId, stay.PropertyId, stay.Id, issued.Id);
         return new RoomVerificationOutcome(RoomVerificationResult.Verified, new GuestSessionResponse(jwt.Token, jwt.ExpiresAt, secret));
+    }
+}
+
+/// <summary>The G4 lock of a room's verification: failures in the window, after the room's last release by reception.</summary>
+internal static class GuestVerificationLock
+{
+    /// <summary>The times of the failures that count now, oldest first; five or more lock the room.</summary>
+    public static async Task<List<DateTimeOffset>> FailuresAsync(FrontDeskDbContext db, Guid roomId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var since = now - GuestVerificationFailure.Window;
+        var released = await db.GuestVerificationReleases
+            .Where(release => release.RoomId == roomId && release.ReleasedAt > since)
+            .MaxAsync(release => (DateTimeOffset?)release.ReleasedAt, cancellationToken);
+        var from = released ?? since;
+        return await db.GuestVerificationFailures
+            .Where(failure => failure.RoomId == roomId && failure.FailedAt > from)
+            .OrderBy(failure => failure.FailedAt)
+            .Select(failure => failure.FailedAt)
+            .ToListAsync(cancellationToken);
+    }
+}
+
+// ---------- ReleaseGuestVerificationLock (staff) ----------
+
+/// <summary>
+/// G4: reception lifts the verification lock of the room an in-house stay is in (the guest is at the desk; someone
+/// guessed names on the room's card). Failures so far stop counting; audited when there was anything to release.
+/// Idempotent: a room without failures in the window is left as it is. The check-in QR never depends on the lock.
+/// </summary>
+internal sealed record ReleaseGuestVerificationLock(Guid StayId) : ICommand<Result>;
+
+internal sealed class ReleaseGuestVerificationLockHandler(FrontDeskDbContext db, StayOperations operations, ICurrentUser user, IClock clock)
+    : ICommandHandler<ReleaseGuestVerificationLock, Result>
+{
+    public async Task<Result> HandleAsync(ReleaseGuestVerificationLock request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var found = await operations.InHouseStayAsync(request.StayId, cancellationToken);
+        if (found.IsFailure)
+        {
+            return found.Error;
+        }
+
+        var stay = found.Value;
+        var now = clock.UtcNow;
+        var failures = await GuestVerificationLock.FailuresAsync(db, stay.CurrentRoomId.Value, now, cancellationToken);
+        if (failures.Count == 0)
+        {
+            return Result.Success();
+        }
+
+        db.GuestVerificationReleases.Add(GuestVerificationRelease.Record(stay.TenantId, stay.PropertyId, stay.CurrentRoomId.Value, stay.Id, failures.Count, user.UserId, now));
+        await db.SaveChangesAsync(cancellationToken);
+        return Result.Success();
     }
 }
 
@@ -392,8 +441,9 @@ internal static class GuestAccessEndpoints
     private const string AnonymousGuestEntry = "Guest entry (ADR-0022): the guest proves a stay-bound secret here; the tenant is located from it, rate-limited per IP";
 
     /// <summary>
-    /// Staff: <c>POST /api/stays/{id}/guest-access</c> (a new check-in QR) and <c>DELETE /api/stays/{id}/guest-access</c>
-    /// (revoke all), both <c>stays.check-in</c>.
+    /// Staff: <c>POST /api/stays/{id}/guest-access</c> (a new check-in QR), <c>DELETE /api/stays/{id}/guest-access</c>
+    /// (revoke all) and <c>DELETE /api/stays/{id}/guest-verification-lock</c> (release the room's G4 lock), all
+    /// <c>stays.check-in</c>.
     /// </summary>
     public static void MapStaff(IEndpointRouteBuilder stays)
     {
@@ -416,6 +466,16 @@ internal static class GuestAccessEndpoints
                 async (Guid id, IDispatcher dispatcher, CancellationToken cancellationToken) =>
                     (await dispatcher.SendAsync(new RevokeGuestAccess(id), cancellationToken)).ToHttpResult())
             .WithName("RevokeGuestAccess")
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .RequirePermission(Permissions.Stays.CheckIn);
+
+        stays.MapDelete(
+                "/{id:guid}/guest-verification-lock",
+                async (Guid id, IDispatcher dispatcher, CancellationToken cancellationToken) =>
+                    (await dispatcher.SendAsync(new ReleaseGuestVerificationLock(id), cancellationToken)).ToHttpResult())
+            .WithName("ReleaseGuestVerificationLock")
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)

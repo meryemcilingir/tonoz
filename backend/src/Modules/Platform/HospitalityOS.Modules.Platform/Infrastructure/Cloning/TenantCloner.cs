@@ -67,7 +67,7 @@ internal sealed class TenantCloner
         [(CloneCatalog.UsersTable, "lockout_ends_at")] = "NULL",
         [(CloneCatalog.UsersTable, "last_login_at")] = "NULL",
         [(CloneCatalog.UsersTable, "is_platform_admin")] = "false",
-        [("property.rooms", "static_qr_code")] = "left(md5(@prefix || x.static_qr_code), length(x.static_qr_code))",
+        [("property.rooms", "static_qr_code_hash")] = "sha256(convert_to(@prefix::text, 'UTF8') || x.static_qr_code_hash)",
     };
 
     private IReadOnlyList<CloneTable>? _tables;

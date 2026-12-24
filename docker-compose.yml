@@ -44,6 +44,8 @@ services:
         Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=hos_platform;Password=${HOS_PLATFORM_PASSWORD:?Set HOS_PLATFORM_PASSWORD in .env};GSS Encryption Mode=Disable
       # Access-token signing key (base64, >= 32 bytes); the API does not start without it.
       Auth__Jwt__SigningKey: ${HOS_JWT_SIGNING_KEY:?Set HOS_JWT_SIGNING_KEY in .env}
+      # Base URL of the guest app, printed into guest QR codes (ADR-0022).
+      GuestApp__BaseUrl: ${HOS_GUEST_APP_URL:-http://localhost:4300}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
       OTEL_EXPORTER_OTLP_HEADERS: x-otlp-api-key=${OTLP_API_KEY:?Set OTLP_API_KEY in .env}

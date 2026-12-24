@@ -28,6 +28,8 @@ internal static class SerilogSetup
                 .ReadFrom.Configuration(builder.Configuration)
                 .ReadFrom.Services(services)
                 .Enrich.FromLogContext()
+                // Last enricher: tokens in query strings never reach a sink (ADR-0022 §7).
+                .Enrich.With<SecretRedactionEnricher>()
                 .WriteTo.Console(new RenderedCompactJsonFormatter()),
             writeToProviders: true);
 

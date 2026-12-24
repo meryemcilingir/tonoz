@@ -19,6 +19,12 @@ public sealed class JwtOptions
     [Required]
     public string Audience { get; set; } = "hospitality-os";
 
+    /// <summary>
+    /// Audience of guest JWTs (ADR-0022): derived from <see cref="Audience"/>, never equal to it, so the staff scheme
+    /// rejects every guest token and the guest scheme every staff token.
+    /// </summary>
+    public string GuestAudience => Audience + "-guest";
+
     /// <summary>Base64 of at least <see cref="MinimumKeyBytes"/> random bytes.</summary>
     [Required]
     public string SigningKey { get; set; } = string.Empty;

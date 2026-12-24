@@ -138,10 +138,15 @@ internal static class EndpointIsolationSuite
             : ForeignReference.None;
 
         var session = await SignInAsAAsync(client, seed, cancellationToken);
+
+        // Guest endpoints (ADR-0022) accept guest JWTs only: they are called as A's guest, so the check reaches the handler.
+        var bearer = endpoint.Metadata.GetMetadata<GuestCapabilityMetadata>() is not null
+            ? await GuestSessionOfAAsync(client, seed, cancellationToken)
+            : session.AccessToken;
         var before = await ForeignDataChecksum.ComputeAsync(database, seed, cancellationToken);
 
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         request.Headers.Add("Cookie", $"hos_refresh={session.RefreshToken}");
         request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
         if (body is not null)
@@ -189,6 +194,7 @@ internal static class EndpointIsolationSuite
 
     private static string Access(RouteEndpoint endpoint) =>
         endpoint.Metadata.GetMetadata<PermissionMetadata>()?.Permission
+        ?? endpoint.Metadata.GetMetadata<GuestCapabilityMetadata>()?.Capability
         ?? (endpoint.Metadata.GetMetadata<PermissionExemptionMetadata>() is not null ? "exempt" : "fallback");
 
     private static (string Path, string? Unresolved) BuildPath(RoutePattern pattern, IsolationSeed seed)
@@ -325,6 +331,14 @@ internal static class EndpointIsolationSuite
         }
 
         return (null, false);
+    }
+
+    /// <summary>A guest JWT of A's in-house guest, through the real exchange endpoint.</summary>
+    private static async Task<string> GuestSessionOfAAsync(HttpClient client, IsolationSeed seed, CancellationToken cancellationToken)
+    {
+        using var exchange = await client.PostAsJsonAsync("/api/guest/sessions", new { token = seed.GuestSecretA }, cancellationToken);
+        exchange.EnsureSuccessStatusCode();
+        return (await exchange.Content.ReadFromJsonAsync<JsonElement>(cancellationToken)).GetProperty("accessToken").GetString()!;
     }
 
     /// <summary>A fresh session of A's user in A's property, through the real sign-in endpoints.</summary>

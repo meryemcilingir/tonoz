@@ -26,6 +26,7 @@ public static class AuthorizationSetup
             .Build());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IAuthorizationHandler, TenantContextAuthorizationHandler>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IAuthorizationHandler, PermissionAuthorizationHandler>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IAuthorizationHandler, GuestAccessAuthorizationHandler>());
         services.Replace(ServiceDescriptor.Singleton<IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationResultHandler>());
 
         return services;
@@ -51,6 +52,13 @@ internal sealed class ProblemDetailsAuthorizationResultHandler : IAuthorizationM
             if (failure.FailedRequirements.OfType<TenantContextRequirement>().Any())
             {
                 return TenantErrors.ContextMissing.ToProblem().ExecuteAsync(context);
+            }
+
+            if (failure.FailedRequirements.OfType<GuestAccessRequirement>().Any())
+            {
+                // The JWT is fine but the access behind it ended: the guest app tries its device token once more, then
+                // shows "please contact reception".
+                return GuestAuthorizationErrors.AccessEnded.ToProblem().ExecuteAsync(context);
             }
 
             if (failure.FailedRequirements.OfType<PermissionRequirement>().Any())

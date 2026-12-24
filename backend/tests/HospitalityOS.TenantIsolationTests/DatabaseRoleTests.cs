@@ -185,4 +185,51 @@ public sealed class DatabaseRoleTests(PostgresFixture database)
         Assert.Equal("property_id,tenant_id", readable);
         Assert.Equal(0L, tableWide);
     }
+
+    [Fact]
+    public async Task Platform_role_reads_exactly_the_locator_columns_of_guest_secrets()
+    {
+        // ADR-0022 (owner decision): a scanned guest token or room code finds its tenant as hos_platform through a
+        // column-level grant on (key hash, tenant_id, property_id) — no stay, no channel, no room number, nothing writable.
+        var locators = database.Api.Services.GetServices<HospitalityOS.BuildingBlocks.Infrastructure.Tenancy.TenantLocatorTable>()
+            .OrderBy(table => table.Name, StringComparer.Ordinal)
+            .ToList();
+        Assert.Equal(["frontdesk.guest-access-token", "property.room-qr-code"], locators.Select(table => table.Name));
+
+        foreach (var locator in locators)
+        {
+            var qualified = $"{locator.Schema}.{locator.Table}";
+            var readable = await SqlHelpers.ScalarAsync<string>(
+                database.SuperuserConnectionString,
+                """
+                SELECT string_agg(a.attname, ',' ORDER BY a.attname)
+                FROM pg_attribute a
+                WHERE a.attrelid = @table::regclass AND a.attnum > 0 AND NOT a.attisdropped
+                  AND has_column_privilege(@role, a.attrelid, a.attnum, 'SELECT')
+                """,
+                Token,
+                ("table", qualified),
+                ("role", DatabaseRoles.Platform));
+            var writable = await SqlHelpers.ScalarAsync<long>(
+                database.SuperuserConnectionString,
+                """
+                SELECT count(*) FROM pg_attribute a
+                WHERE a.attrelid = @table::regclass AND a.attnum > 0 AND NOT a.attisdropped
+                  AND (has_column_privilege(@role, a.attrelid, a.attnum, 'UPDATE') OR has_column_privilege(@role, a.attrelid, a.attnum, 'INSERT'))
+                """,
+                Token,
+                ("table", qualified),
+                ("role", DatabaseRoles.Platform));
+
+            Assert.Equal(string.Join(',', new[] { locator.KeyColumn, "property_id", "tenant_id" }.Order(StringComparer.Ordinal)), readable);
+            Assert.Equal(0L, writable);
+        }
+
+        await using var connection = new NpgsqlConnection(database.PlatformConnectionString);
+        await connection.OpenAsync(Token);
+        var refused = await Assert.ThrowsAsync<PostgresException>(() => connection.ExecuteAsync("SELECT stay_id FROM frontdesk.guest_access_tokens", null, Token));
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+        refused = await Assert.ThrowsAsync<PostgresException>(() => connection.ExecuteAsync("SELECT number FROM property.rooms", null, Token));
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+    }
 }

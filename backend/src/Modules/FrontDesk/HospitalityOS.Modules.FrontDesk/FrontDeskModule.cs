@@ -1,10 +1,14 @@
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Infrastructure.Messaging;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
+using HospitalityOS.BuildingBlocks.Infrastructure.Security;
+using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
+using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.Modules.FrontDesk.Features.CheckIn;
 using HospitalityOS.Modules.FrontDesk.Features.CheckOut;
 using HospitalityOS.Modules.FrontDesk.Features.Common;
 using HospitalityOS.Modules.FrontDesk.Features.ExtendStay;
+using HospitalityOS.Modules.FrontDesk.Features.GuestAccess;
 using HospitalityOS.Modules.FrontDesk.Features.MoveRoom;
 using HospitalityOS.Modules.FrontDesk.Features.NightAudit;
 using HospitalityOS.Modules.FrontDesk.Features.Rooms;
@@ -38,13 +42,18 @@ public static class FrontDeskModule
 
         // M4/F1: sync queries to Maintenance and Housekeeping; module tests replace the port.
         services.TryAddScoped<IRoomReadiness, ModuleRoomReadiness>();
+
+        // ADR-0022: guest access tokens find their tenant through the platform role's three-column grant; every guest
+        // request asks whether its token is still active.
+        services.AddTenantLocator(GuestAccessLocator.Table);
+        services.AddScoped<IGuestAccessValidator, GuestAccessValidator>();
         return services
             .AddModuleDbContext<FrontDeskDbContext>(FrontDeskDbContext.Schema)
             .AddModuleMessaging(FrontDeskDbContext.Schema, hasOutbox: true, consumerAssembly: null)
             .AddRequestHandlers(typeof(FrontDeskModule).Assembly);
     }
 
-    /// <summary>Maps the module's endpoints: <c>/api/stays</c>, <c>/api/business-day</c>, <c>/api/night-audits</c> and <c>DELETE /api/rooms/{id}</c>.</summary>
+    /// <summary>Maps the module's endpoints: <c>/api/stays</c> (with guest access), the guest surface <c>/api/guest</c>, <c>/api/business-day</c>, <c>/api/night-audits</c> and <c>DELETE /api/rooms/{id}</c>.</summary>
     public static IEndpointRouteBuilder MapFrontDeskEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
@@ -55,6 +64,8 @@ public static class FrontDeskModule
         MoveRoomEndpoint.Map(stays);
         CheckOutGuestEndpoint.Map(stays);
         StayEndpoints.Map(endpoints, stays);
+        GuestAccessEndpoints.MapStaff(stays);
+        GuestAccessEndpoints.MapGuest(endpoints.MapGroup(GuestAuthentication.ApiPathPrefix).WithTags("Guest"));
         NightAuditEndpoints.Map(endpoints.MapGroup("/api/night-audits").WithTags("Night audit"));
         DeactivateRoomEndpoint.Map(endpoints.MapGroup("/api/rooms").WithTags("Rooms")); // ADR-0021: the guarded DELETE of room setup
         return endpoints;

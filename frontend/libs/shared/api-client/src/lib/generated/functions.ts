@@ -61,6 +61,8 @@ export type { UpdateRoom$Params as UpdateRoom$Params } from './fn/rooms/update-r
 export { updateRoom as updateRoom } from './fn/rooms/update-room';
 export type { DeactivateRoom$Params as DeactivateRoom$Params } from './fn/rooms/deactivate-room';
 export { deactivateRoom as deactivateRoom } from './fn/rooms/deactivate-room';
+export type { RotateRoomQrCode$Params as RotateRoomQrCode$Params } from './fn/rooms/rotate-room-qr-code';
+export { rotateRoomQrCode as rotateRoomQrCode } from './fn/rooms/rotate-room-qr-code';
 export type { ListCancellationPolicies$Params as ListCancellationPolicies$Params } from './fn/cancellation-policies/list-cancellation-policies';
 export { listCancellationPolicies as listCancellationPolicies } from './fn/cancellation-policies/list-cancellation-policies';
 export type { CreateCancellationPolicy$Params as CreateCancellationPolicy$Params } from './fn/cancellation-policies/create-cancellation-policy';
@@ -109,6 +111,18 @@ export type { CheckOutGuest$Params as CheckOutGuest$Params } from './fn/stays/ch
 export { checkOutGuest as checkOutGuest } from './fn/stays/check-out-guest';
 export type { GetStay$Params as GetStay$Params } from './fn/stays/get-stay';
 export { getStay as getStay } from './fn/stays/get-stay';
+export type { IssueGuestAccess$Params as IssueGuestAccess$Params } from './fn/stays/issue-guest-access';
+export { issueGuestAccess as issueGuestAccess } from './fn/stays/issue-guest-access';
+export type { RevokeGuestAccess$Params as RevokeGuestAccess$Params } from './fn/stays/revoke-guest-access';
+export { revokeGuestAccess as revokeGuestAccess } from './fn/stays/revoke-guest-access';
+export type { StartGuestSession$Params as StartGuestSession$Params } from './fn/guest/start-guest-session';
+export { startGuestSession as startGuestSession } from './fn/guest/start-guest-session';
+export type { GetGuestRoomEntry$Params as GetGuestRoomEntry$Params } from './fn/guest/get-guest-room-entry';
+export { getGuestRoomEntry as getGuestRoomEntry } from './fn/guest/get-guest-room-entry';
+export type { VerifyRoomGuest$Params as VerifyRoomGuest$Params } from './fn/guest/verify-room-guest';
+export { verifyRoomGuest as verifyRoomGuest } from './fn/guest/verify-room-guest';
+export type { GetGuestStay$Params as GetGuestStay$Params } from './fn/guest/get-guest-stay';
+export { getGuestStay as getGuestStay } from './fn/guest/get-guest-stay';
 export type { StartNightAudit$Params as StartNightAudit$Params } from './fn/night-audit/start-night-audit';
 export { startNightAudit as startNightAudit } from './fn/night-audit/start-night-audit';
 export type { ResumeNightAudit$Params as ResumeNightAudit$Params } from './fn/night-audit/resume-night-audit';

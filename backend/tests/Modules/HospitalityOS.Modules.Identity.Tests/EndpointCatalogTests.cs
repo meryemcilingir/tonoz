@@ -21,7 +21,21 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
     }
 
     [Fact]
-    public void Only_infrastructure_probes_the_sign_in_flow_own_permissions_the_realtime_hub_the_public_demo_and_the_deployment_kind_are_exempt()
+    public void Guest_endpoints_live_under_the_guest_surface_and_declare_guest_capabilities_only()
+    {
+        // ADR-0022: every endpoint on /api/guest is a guest capability or anonymous guest entry; nothing else is.
+        var endpoints = Endpoints();
+        var guestSurface = endpoints.Where(endpoint => endpoint.RoutePattern.RawText!.StartsWith("/api/guest/", StringComparison.Ordinal)).ToList();
+        var capabilities = endpoints.Where(endpoint => endpoint.Metadata.GetMetadata<GuestCapabilityMetadata>() is not null).ToList();
+
+        Assert.NotEmpty(capabilities);
+        Assert.All(capabilities, endpoint => Assert.Contains(endpoint, guestSurface));
+        Assert.All(guestSurface, endpoint => Assert.Null(endpoint.Metadata.GetMetadata<PermissionMetadata>()));
+        Assert.Equal(["GET /api/guest/stay"], capabilities.Select(Describe).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Only_infrastructure_probes_the_sign_in_flow_own_permissions_the_realtime_hub_the_public_demo_the_deployment_kind_and_guest_entry_are_exempt()
     {
         var exempt = Endpoints()
             .Where(endpoint => endpoint.Metadata.GetMetadata<PermissionExemptionMetadata>() is not null)
@@ -42,6 +56,9 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
                 "GET /api/me/permissions",
                 "POST /api/demo/sandboxes/",
                 "POST /api/demo/sandboxes/{sandboxId:guid}/switch-role",
+                "POST /api/guest/room-entry",
+                "POST /api/guest/room-entry/verifications",
+                "POST /api/guest/sessions",
                 "POST /api/sessions/",
                 "POST /api/sessions/current/refresh",
                 "POST /api/sessions/current/select-property",

@@ -22,6 +22,12 @@ public static class RateLimitPolicies
     /// <summary>New demo sandboxes: per client IP, <see cref="RateLimitingOptions.DemoSandboxesPerHour"/> (ADR-0006).</summary>
     public const string DemoSandboxes = "demo-sandboxes";
 
+    /// <summary>Guest token exchange: per client IP, <see cref="RateLimitingOptions.GuestSessionsPerMinute"/> (G4).</summary>
+    public const string GuestSessions = "guest-sessions";
+
+    /// <summary>Static room QR (lookup and last-name verification): per client IP, <see cref="RateLimitingOptions.GuestRoomEntriesPerMinute"/> (G4).</summary>
+    public const string GuestRoomEntries = "guest-room-entries";
+
     /// <summary>The code of the 429 ProblemDetails.</summary>
     public const string ExceededCode = "rate_limit.exceeded";
 }
@@ -39,6 +45,10 @@ public sealed class RateLimitingOptions
     public int RefreshPerMinute { get; set; } = 30;
 
     public int DemoSandboxesPerHour { get; set; } = 3;
+
+    public int GuestSessionsPerMinute { get; set; } = 30;
+
+    public int GuestRoomEntriesPerMinute { get; set; } = 10;
 }
 
 /// <summary>
@@ -94,6 +104,8 @@ public static class RateLimitingSetup
 
             limiter.AddPolicy(RateLimitPolicies.SignIn, context => PerClientIp(context, RateLimitPolicies.SignIn, options => options.SignInPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.Refresh, context => PerClientIp(context, RateLimitPolicies.Refresh, options => options.RefreshPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.GuestSessions, context => PerClientIp(context, RateLimitPolicies.GuestSessions, options => options.GuestSessionsPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.GuestRoomEntries, context => PerClientIp(context, RateLimitPolicies.GuestRoomEntries, options => options.GuestRoomEntriesPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.DemoSandboxes, context => PerClientIp(context, RateLimitPolicies.DemoSandboxes, options => options.DemoSandboxesPerHour, TimeSpan.FromHours(1)));
         });
 

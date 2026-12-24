@@ -1,6 +1,7 @@
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Infrastructure.Messaging;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
+using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
 using HospitalityOS.Modules.PropertySetup.Api;
 using HospitalityOS.Modules.PropertySetup.Contracts;
 using HospitalityOS.Modules.PropertySetup.Features.Floors;
@@ -29,6 +30,10 @@ public static class PropertySetupModule
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IPropertySetupApi, PropertySetupApi>();
+
+        // ADR-0022: a scanned static room code finds its tenant through the platform role's three-column grant.
+        services.AddTenantLocator(RoomQrCodeLocator.Table);
+        services.AddScoped<IRoomQrCodeLocator, RoomQrCodeLocator>();
         return services
             .AddModuleDbContext<PropertySetupDbContext>(PropertySetupDbContext.Schema)
             .AddModuleMessaging(PropertySetupDbContext.Schema, hasOutbox: true, consumerAssembly: null)
@@ -50,7 +55,9 @@ public static class PropertySetupModule
 
         FloorEndpoints.Map(endpoints.MapGroup("/api/floors").WithTags("Floors"));
         RoomTypeEndpoints.Map(endpoints.MapGroup("/api/room-types").WithTags("Room types"));
-        RoomEndpoints.Map(endpoints.MapGroup("/api/rooms").WithTags("Rooms"));
+        var rooms = endpoints.MapGroup("/api/rooms").WithTags("Rooms");
+        RoomEndpoints.Map(rooms);
+        RotateRoomQrCodeEndpoint.Map(rooms);
         return endpoints;
     }
 }

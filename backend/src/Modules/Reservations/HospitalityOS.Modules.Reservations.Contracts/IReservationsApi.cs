@@ -64,6 +64,13 @@ public interface IReservationsApi
     /// deactivation (ADR-0021), which has locked the room first so no new segment can appear before it commits.
     /// </summary>
     Task<bool> IsRoomAssignedFromAsync(RoomId roomId, DateOnly businessDate, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Whether <paramref name="lastName"/> is the last name of the reservation's booker — the guest verification of the
+    /// static room QR (G2 path b, ADR-0022). Case, accents, spaces, hyphens and apostrophes are ignored ("Müller" matches
+    /// "muller", "O'Brien" matches "obrien"). A yes/no answer: the name never leaves the Reservations module.
+    /// </summary>
+    Task<bool> BookerLastNameMatchesAsync(ReservationId reservationId, string lastName, CancellationToken cancellationToken);
 }
 
 /// <summary>A walk-in (F3): the room, the departure, the plan and party, and the booker (personal data).</summary>

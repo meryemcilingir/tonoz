@@ -1,4 +1,5 @@
 using HospitalityOS.Modules.FrontDesk.Domain.BusinessDays;
+using HospitalityOS.Modules.FrontDesk.Domain.GuestAccess;
 using HospitalityOS.Modules.FrontDesk.Domain.Occupancy;
 using HospitalityOS.Modules.FrontDesk.Domain.Stays;
 using Microsoft.EntityFrameworkCore;
@@ -60,5 +61,34 @@ internal sealed class CheckInOverrideConfiguration : IEntityTypeConfiguration<Ch
         builder.Property(entry => entry.Cleanliness).HasMaxLength(32);
         builder.Property(entry => entry.Reason).HasMaxLength(CheckInOverride.ReasonMaxLength);
         builder.HasIndex(entry => new { entry.TenantId, entry.StayId });
+    }
+}
+
+internal sealed class GuestAccessTokenConfiguration : IEntityTypeConfiguration<GuestAccessToken>
+{
+    public void Configure(EntityTypeBuilder<GuestAccessToken> builder)
+    {
+        builder.ToTable("guest_access_tokens");
+        builder.HasKey(token => token.Id);
+        builder.Property(token => token.Id).ValueGeneratedNever();
+        builder.Property(token => token.TokenHash).HasMaxLength(32);
+        builder.Property(token => token.Channel).HasConversion<string>().HasMaxLength(32);
+        builder.Property(token => token.RevocationReason).HasConversion<string>().HasMaxLength(32);
+        builder.HasOne<Stay>().WithMany().HasForeignKey(token => token.StayId).OnDelete(DeleteBehavior.Restrict);
+
+        // Global: a scanned token is located before any tenant is known (ADR-0022, TenantLocator).
+        builder.HasIndex(token => token.TokenHash).IsUnique();
+        builder.HasIndex(token => new { token.TenantId, token.StayId });
+    }
+}
+
+internal sealed class GuestVerificationFailureConfiguration : IEntityTypeConfiguration<GuestVerificationFailure>
+{
+    public void Configure(EntityTypeBuilder<GuestVerificationFailure> builder)
+    {
+        builder.ToTable("guest_verification_failures");
+        builder.HasKey(failure => failure.Id);
+        builder.Property(failure => failure.Id).ValueGeneratedNever();
+        builder.HasIndex(failure => new { failure.TenantId, failure.RoomId, failure.FailedAt });
     }
 }

@@ -20,13 +20,24 @@ public static class EndpointPermissionVerifier
         foreach (var endpoint in endpoints)
         {
             var permissions = endpoint.Metadata.GetOrderedMetadata<PermissionMetadata>().Count;
+            var capabilities = endpoint.Metadata.GetOrderedMetadata<GuestCapabilityMetadata>().Count;
             var exemptions = endpoint.Metadata.GetOrderedMetadata<PermissionExemptionMetadata>().Count;
-            var problem = (permissions, exemptions) switch
+            var onGuestPath = (endpoint as RouteEndpoint)?.RoutePattern.RawText is { } raw
+                && Security.GuestAuthentication.IsGuestPath(new PathString(raw.StartsWith('/') ? raw : "/" + raw));
+            var problem = (permissions + capabilities, exemptions) switch
             {
                 (1, 0) or (0, 1) => null,
                 (0, 0) => "declares no permission",
                 ( > 1, _) => "declares more than one permission",
                 _ => "declares a permission and an exemption",
+            };
+
+            // ADR-0022: the guest surface and the staff surface never mix.
+            problem ??= (onGuestPath, permissions, capabilities) switch
+            {
+                (true, > 0, _) => "is on the guest surface but requires a staff permission",
+                (false, _, > 0) => "requires a guest capability outside the guest surface (/api/guest)",
+                _ => null,
             };
 
             if (problem is not null)

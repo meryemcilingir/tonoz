@@ -534,6 +534,19 @@
       "billing.already_reversed": "This entry was already reversed.",
       "auth.permission_denied": "You do not have permission to do this.",
       "request.validation_failed": "Some fields are not valid."
+    },
+    "guestAccess": {
+      "action": "Guest QR",
+      "title": "Guest app QR code",
+      "instructions": "Ask {{ guest }} to scan this code with their phone camera. It opens the guest app for room {{ number }}.",
+      "qrAlt": "QR code that opens the guest app for {{ guest }}",
+      "validity": "Works until check-out. Each code you show is a new one.",
+      "close": "Close",
+      "tooMany": "This stay already has the most guest links allowed. End guest access first, then show a new code.",
+      "revoke": "End guest access",
+      "revokeTitle": "End guest access?",
+      "revokeMessage": "Every phone and code of {{ guest }} stops working at once. You can show a new code afterwards.",
+      "revoked": "Guest access ended."
     }
   },
   "availability": {

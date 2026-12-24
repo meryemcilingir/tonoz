@@ -63,6 +63,14 @@ import { FrontDeskPermissions } from '../shared/permissions';
                 <hos-icon matButtonIcon name="swap_horiz" size="sm" />{{ 'frontDesk.move.action' | transloco }}
               </button>
             }
+            @if (can(permissions.checkIn)) {
+              <button mat-stroked-button type="button" (click)="guestQr()">
+                <hos-icon matButtonIcon name="qr_code_2" size="sm" />{{ 'frontDesk.guestAccess.action' | transloco }}
+              </button>
+              <button mat-button type="button" (click)="revokeGuestAccess()">
+                {{ 'frontDesk.guestAccess.revoke' | transloco }}
+              </button>
+            }
             @if (can(permissions.checkOut)) {
               <button mat-flat-button type="button" (click)="checkOut()">
                 <hos-icon matButtonIcon name="logout" size="sm" />{{ 'frontDesk.checkOut.action' | transloco }}
@@ -301,6 +309,20 @@ export class StayPage {
     const stay = this.stay.value();
     if (stay && (await this.actions.move({ stay, roomTypeCode: this.line()?.roomTypeCode ?? null }))) {
       this.reloadAll();
+    }
+  }
+
+  protected async guestQr(): Promise<void> {
+    const stay = this.stay.value();
+    if (stay) {
+      await this.actions.guestAccess({ stayId: stay.id, guest: this.guest(), roomNumber: stay.roomNumber });
+    }
+  }
+
+  protected async revokeGuestAccess(): Promise<void> {
+    const stay = this.stay.value();
+    if (stay) {
+      await this.actions.revokeGuestAccess(stay.id, this.guest());
     }
   }
 

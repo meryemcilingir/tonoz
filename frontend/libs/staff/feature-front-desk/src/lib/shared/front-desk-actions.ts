@@ -1,8 +1,9 @@
 import { inject, Injectable, Injector } from '@angular/core';
 import { Router } from '@angular/router';
-import { FolioEntryResponse, FolioResponse, StayResponse } from '@hos/shared/api-client';
+import { Api, FolioEntryResponse, FolioResponse, revokeGuestAccess, StayResponse } from '@hos/shared/api-client';
 import { TranslocoService } from '@hos/shared/i18n';
 import { MatDialog, MatSnackBar } from '@hos/shared/ui';
+import { actionErrorKey } from './action-error';
 import { FrontDeskStore } from '@hos/staff/data-access-front-desk';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { firstValueFrom } from 'rxjs';
@@ -10,6 +11,7 @@ import { CheckInDialog, CheckInDialogData } from '../dialogs/check-in.dialog';
 import { CheckOutDialog, CheckOutDialogData } from '../dialogs/check-out.dialog';
 import { ConfirmDialog, ConfirmDialogData } from '../dialogs/confirm.dialog';
 import { ChargeDialog, PaymentDialog, ReverseDialog } from '../dialogs/folio.dialogs';
+import { GuestAccessDialog, GuestAccessDialogData } from '../dialogs/guest-access.dialog';
 import { ExtendStayDialog, MoveRoomDialog, StayChangeData } from '../dialogs/stay-change.dialogs';
 import { WalkInDialog } from '../dialogs/walk-in.dialog';
 
@@ -27,6 +29,7 @@ export class FrontDeskActions {
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
+  private readonly api = inject(Api);
 
   async checkIn(
     data: CheckInDialogData,
@@ -84,6 +87,33 @@ export class FrontDeskActions {
 
   reverse(folio: FolioResponse, entry: FolioEntryResponse): Promise<FolioResponse | undefined> {
     return this.afterChange(this.open<FolioResponse>(ReverseDialog, { folio, entry }), 'frontDesk.reverse.done');
+  }
+
+  /** The check-in QR for the guest to scan (task 3.1); every opening shows a new code. */
+  async guestAccess(data: GuestAccessDialogData): Promise<void> {
+    await this.open<void>(GuestAccessDialog, data, '400px');
+  }
+
+  /** Ends every guest link and device of the stay after a confirmation (lost phone, wrong person). */
+  async revokeGuestAccess(stayId: string, guest: string): Promise<boolean> {
+    const confirmed = await this.confirm({
+      title: 'frontDesk.guestAccess.revokeTitle',
+      message: 'frontDesk.guestAccess.revokeMessage',
+      confirm: 'frontDesk.guestAccess.revoke',
+      params: { guest },
+    });
+    if (!confirmed) {
+      return false;
+    }
+
+    try {
+      await this.api.invoke(revokeGuestAccess, { id: stayId });
+      this.done('frontDesk.guestAccess.revoked');
+      return true;
+    } catch (error) {
+      this.done(actionErrorKey(error));
+      return false;
+    }
   }
 
   async confirm(data: ConfirmDialogData): Promise<boolean> {

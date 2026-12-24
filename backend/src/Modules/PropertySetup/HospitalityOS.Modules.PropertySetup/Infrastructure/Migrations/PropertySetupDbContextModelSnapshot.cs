@@ -168,11 +168,11 @@ namespace HospitalityOS.Modules.PropertySetup.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("room_type_id");
 
-                    b.Property<string>("StaticQrCode")
+                    b.Property<byte[]>("StaticQrCodeHash")
                         .IsRequired()
-                        .HasMaxLength(22)
-                        .HasColumnType("character varying(22)")
-                        .HasColumnName("static_qr_code");
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("static_qr_code_hash");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -191,9 +191,9 @@ namespace HospitalityOS.Modules.PropertySetup.Infrastructure.Migrations
                     b.HasIndex("RoomTypeId")
                         .HasDatabaseName("ix_rooms_room_type_id");
 
-                    b.HasIndex("StaticQrCode")
+                    b.HasIndex("StaticQrCodeHash")
                         .IsUnique()
-                        .HasDatabaseName("ix_rooms_static_qr_code");
+                        .HasDatabaseName("ix_rooms_static_qr_code_hash");
 
                     b.HasIndex("TenantId", "FloorId")
                         .HasDatabaseName("ix_rooms_tenant_id_floor_id");

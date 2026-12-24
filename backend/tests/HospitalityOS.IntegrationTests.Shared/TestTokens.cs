@@ -52,6 +52,34 @@ public static class TestTokens
         });
     }
 
+    /// <summary>
+    /// A guest JWT (ADR-0022) for the given tenant, property, stay and guest access token id, signed with the API's key —
+    /// for break attempts that pair claims no exchange would ever issue.
+    /// </summary>
+    public static string IssueGuest(ApiFactory api, Guid tenantId, Guid propertyId, Guid stayId, Guid accessTokenId)
+    {
+        ArgumentNullException.ThrowIfNull(api);
+        var jwt = api.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
+        var now = DateTime.UtcNow;
+        return _handler.CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = jwt.Issuer,
+            Audience = jwt.GuestAudience,
+            Claims = new Dictionary<string, object>
+            {
+                [GuestAuthentication.TypeClaim] = GuestAuthentication.GuestType,
+                [GuestAuthentication.AccessTokenClaim] = accessTokenId.ToString(),
+                [GuestAuthentication.StayClaim] = stayId.ToString(),
+                [TenantClaimTypes.TenantId] = tenantId.ToString(),
+                [TenantClaimTypes.PropertyId] = propertyId.ToString(),
+            },
+            IssuedAt = now,
+            NotBefore = now,
+            Expires = now.AddMinutes(5),
+            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(jwt.SigningKeyBytes()), JwtAuthenticationSetup.SigningAlgorithm),
+        });
+    }
+
     /// <summary>A client over HTTPS with cookie handling, without credentials.</summary>
     public static HttpClient CreateHttpsClient(this ApiFactory api)
     {

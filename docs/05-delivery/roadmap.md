@@ -184,7 +184,7 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 |---|---|---|
 | 3.1 | Guest access | G1–G4; check-in QR and static room QR with verification; revocation on check-out tested |
 | 3.2 | Guest app shell | Home, hotel info, language switch at runtime, RTL for Arabic; initial JS < 200 kB gzip |
-| 3.3 | GuestServices | Requests, routing (S6), SLA (S1–S3), escalations, privacy dimension (DND/MUR) with HK reactions (H4) |
+| 3.3 | GuestServices | Requests, routing (S6), SLA (S1–S3), escalations, privacy dimension (DND/MUR) with HK reactions (H4); **request-driven housekeeping tasks** and **smarter priority (early check-in requests)** (release-scope v0.2; added by owner, 2026-12-24) |
 | 3.4 | Dining | Menus (i18n), orders (D1–D5), KDS, runner flow, stock with atomic decrement, low-stock events |
 | 3.5 | Billing integration | Charge on delivery, reversal on post-charge cancellation; live update on guest bill |
 | 3.6 | Translation | `IAiProvider.TranslateAsync`; simulated + Gemini; async fill-in; cache; original/translated toggle |
@@ -195,6 +195,8 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 3.11 | Simulator v1 | Virtual clock, scenarios "Busy morning", "Room service evening", "Broken AC"; speed control; deterministic replay test; nightly CI run. **Core exists since 2026-12-14 (owner):** `HospitalityOS.Simulation` — `VirtualClock`, `SimulationApi` (actors on the real endpoints), `OutboxQuiescence`, `HotelOperations`; build the scenarios on it and add the per-tenant clock for demo tenants (demo-and-simulation.md §6a) |
 | 3.12 | UI | Guest app pages, KDS, Service, F&B management, requests queue, new demo presets |
 | 3.13 | Release v0.2 | F-6, F-7 green; article: "Event-driven hotel: outbox, inbox and realtime without a broker" |
+
+**Note — v0.2 decisions (owner, 2026-12-24):** e-mail Q11, file storage Q13, QR Q18, Arabic font Q19, PWA Q20 (ADR-0023), AI in v0.2 Q21, translations Q22 (open-questions.md, Resolved); hosted demo not part of v0.2 (Q10). The week estimates of this phase are not binding; tasks run in the order of this table.
 
 ## Phase 4 — Secure AI & Recovery → v0.3 (weeks 26–31)
 

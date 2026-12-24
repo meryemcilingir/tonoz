@@ -136,6 +136,8 @@ Nx module boundary rules (`@nx/enforce-module-boundaries` with tags): `scope:gue
 
 ## 7. i18n
 
+> **Translation quality (owner, 2026-12-24, Q22):** the guest app's **German, Russian and Arabic texts were drafted by an AI assistant and have not been reviewed by native speakers.** English is the source; Turkish is reviewed by the owner.
+
 - Staff: EN (default), TR. Guest: EN, TR, DE, RU, AR (RTL).
 - Runtime language switch (Transloco — Q6); lazy-loaded translation files per feature.
 - Dates/times always shown in **property timezone**, money in property currency, formatted with the user's locale.

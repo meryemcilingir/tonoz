@@ -27,6 +27,8 @@ An ADR records one significant decision: context, decision, consequences, altern
 | [0019](0019-product-name-vs-internal-code-name.md) | Product name (Tonoz) vs internal code name (HospitalityOS / `hos`) | Accepted |
 | [0020](0020-check-out-releases-nights-atomically.md) | Check-out releases an early leaver's nights in its own transaction (amends 0016) | Accepted |
 | [0021](0021-guarded-room-deactivation.md) | Guarded room deactivation, orchestrated by FrontDesk (amends 0016) | Accepted |
+| [0022](0022-guest-access.md) | Guest access: stay-bound secrets in FrontDesk, tenant lookup through the platform role, short guest JWTs | Accepted |
+| [0023](0023-guest-pwa-caches-the-shell-only.md) | The guest app is a PWA that caches its app shell only | Accepted |
 
 ## Template
 

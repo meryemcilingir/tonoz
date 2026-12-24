@@ -14,7 +14,7 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.HasKey(room => room.Id);
         builder.Property(room => room.Id).ValueGeneratedNever();
         builder.Property(room => room.Number).HasMaxLength(Room.NumberMaxLength);
-        builder.Property(room => room.StaticQrCode).HasMaxLength(Room.StaticQrCodeLength);
+        builder.Property(room => room.StaticQrCodeHash).HasMaxLength(32);
         builder.Property(room => room.Features);
 
         // Restrict: a floor or room type with rooms cannot be deleted (the handlers answer 409 first).
@@ -25,7 +25,7 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.HasIndex(room => new { room.TenantId, room.RoomTypeId });
         builder.HasIndex(room => new { room.TenantId, room.FloorId });
 
-        // Global: the guest app resolves a scanned code before any tenant is known (task 3.1).
-        builder.HasIndex(room => room.StaticQrCode).IsUnique();
+        // Global: the guest app's scanned code is located before any tenant is known (ADR-0022, TenantLocator).
+        builder.HasIndex(room => room.StaticQrCodeHash).IsUnique();
     }
 }

@@ -61,7 +61,7 @@ public sealed class DemoSandboxTests(PostgresFixture database)
             "SELECT count(*) FROM property.rooms r WHERE r.tenant_id = @s AND NOT EXISTS (SELECT 1 FROM property.room_types t WHERE t.id = r.room_type_id AND t.tenant_id = @s)",
             ("s", sandbox)));
         Assert.Equal(0L, await Scalar<long>(
-            "SELECT count(*) FROM property.rooms r WHERE r.tenant_id = @s AND static_qr_code IN (SELECT static_qr_code FROM property.rooms WHERE tenant_id = @t)", ("s", sandbox), ("t", template)));
+            "SELECT count(*) FROM property.rooms r WHERE r.tenant_id = @s AND static_qr_code_hash IN (SELECT static_qr_code_hash FROM property.rooms WHERE tenant_id = @t)", ("s", sandbox), ("t", template)));
 
         // Dates move by three days, ids inside text follow their row, a non-date stays as it is.
         Assert.Equal(3, await Scalar<int>(

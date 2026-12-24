@@ -303,6 +303,21 @@ internal sealed class ReservationsApi(
             assignment => assignment.RoomId == roomId && assignment.Status == AssignmentStatus.Active && assignment.To > businessDate,
             cancellationToken);
 
+    public async Task<bool> BookerLastNameMatchesAsync(ReservationId reservationId, string lastName, CancellationToken cancellationToken)
+    {
+        var typed = Booker.NormalizeName(lastName);
+        if (typed.Length == 0 || tenant.PropertyId is not { } propertyId)
+        {
+            return false;
+        }
+
+        var booked = await db.Reservations.AsNoTracking()
+            .Where(reservation => reservation.Id == reservationId && reservation.PropertyId == propertyId)
+            .Select(reservation => reservation.Booker.LastName)
+            .SingleOrDefaultAsync(cancellationToken);
+        return booked is not null && string.Equals(Booker.NormalizeName(booked), typed, StringComparison.Ordinal);
+    }
+
     public async Task<int> MarkNoShowsAsync(DateOnly businessDate, CancellationToken cancellationToken)
     {
         var loaded = await PropertyScope.LoadAsync(tenant, setup, clock, cancellationToken, db);

@@ -17,6 +17,8 @@ session (403 `tenant.property_context_missing` without one).
 | **Stay** | One per reservation line (unique `tenant_id, line_id`); `InHouse` → `CheckedOut`; arrival = business date of the check-in; `expected_departure > arrival`; current room; walk-in flag; `xmin`. |
 | **RoomOccupancy** | Dimension 1 of the room status: `Vacant`/`Occupied` with the stay; at most one occupied room per stay (unique partial index); a room occupied by another stay cannot be checked into (409 `frontdesk.room_occupied`). |
 | **CheckInOverride** | F1: check-in into a room that is not clean/inspected, with the receptionist's reason; `[Audited]` (who, when, why in `audit.audit_logs`). |
+| **GuestAccessToken** (task 3.1, ADR-0022) | SHA-256 of a 256-bit random secret (globally unique), bound to one stay; channel `CheckInQr` (shown at the desk, `IssuedBy`) or `RoomQrVerified` (one per verified device); active while not revoked, not expired (30 days hard cap) and the stay in house (G1); at most 10 active per stay (the desk gets 409 `guest.too_many_tokens`; a verification gives up the oldest verified device instead). Revoked in the check-out transaction (`CheckedOut`) or by reception (`RevokedByStaff`). |
+| **GuestVerificationFailure** | A failed last-name check on a room's static QR: room and time only (no name, no IP). Five within 15 minutes lock that room's verification until the oldest leaves the window (G4). |
 
 ## 3. Features (vertical slices)
 | Feature | Type | Endpoint | Permission | Rules | Release | Status |
@@ -70,6 +72,21 @@ of work (task 2.1, sync dependency FrontDesk → Housekeeping); a room Housekeep
 warning). The operational dimension comes from `IMaintenanceApi.GetOperationalStateAsync(…, businessDate)` (task 2.3,
 FrontDesk → Maintenance): a period covering the business date blocks the check-in (M4). Module tests keep the fake port.
 
+**Guest access** (task 3.1, ADR-0022, G1–G4):
+| Feature | Endpoint | Access | Notes |
+|---|---|---|---|
+| `IssueGuestAccess` | `POST /api/stays/{id}/guest-access` | `stays.check-in` | In-house stay → `{ url, qrSvg, expiresAt }` (`/enter#t=<token>`, QRCoder SVG), `no-store`; each call a new token |
+| `RevokeGuestAccess` | `DELETE /api/stays/{id}/guest-access` | `stays.check-in` | Revokes every active token of the stay; 204, idempotent |
+| `StartGuestSession` | `POST /api/guest/sessions` `{ token }` | anonymous, `guest-sessions` per-IP limit | `TenantLocator` (`frontdesk.guest-access-token`) → token active + stay in house under RLS → `{ accessToken, accessTokenExpiresAt, deviceToken: null }`; else 401 `guest.access_invalid` |
+| `GetGuestRoomEntry` | `POST /api/guest/room-entry` `{ roomCode }` | anonymous, `guest-room-entries` | PropertySetup's `IRoomQrCodeLocator` → `{ status: "verify" \| "no-stay" }`; unknown code 404 `guest.room_unknown` |
+| `VerifyRoomGuest` | `POST /api/guest/room-entry/verifications` `{ roomCode, lastName }` | anonymous, `guest-room-entries` | Per-room lock (429 `guest.verification_throttled` + `Retry-After`) → in-house stay of the room **now** (G3) or 422 `guest.no_stay_in_room` → `IReservationsApi.BookerLastNameMatchesAsync` (yes/no; case, accents, spaces, hyphens, apostrophes ignored) → failure recorded, 401 `guest.verification_failed` (outcome pattern, ADR-0013 §6) or a new `RoomQrVerified` token as `deviceToken` + guest JWT |
+| `GetGuestStay` | `GET /api/guest/stay` | `guest.stay.view` | `{ roomNumber, arrival, expectedDeparture }` of the JWT's stay |
+| `IsGuestAccessActive` | — (every guest request, `IGuestAccessValidator`) | — | Token id + stay + **property** of the JWT, not revoked, not expired, stay in house |
+
+Check-out revokes the stay's tokens in its own transaction (G1). The static room code belongs to PropertySetup (rotation
+`POST /api/rooms/{id}/qr-code`). Staff app: **Guest QR** (dialog with the QR as an image) and **End guest access** on
+the stay page.
+
 ## 4. Contracts exposed (`FrontDesk.Contracts`)
 - Integration events only (below). Queries for GuestServices and Dining (active stay lookup) follow in v0.2.
 
@@ -85,7 +102,7 @@ None yet (board updates come with Insights, 2.5).
 
 ## 7. Data
 `frontdesk.business_days` (PK `property_id`), `frontdesk.stays` (unique `tenant_id, line_id`), `frontdesk.room_occupancy`
-(PK `tenant_id, room_id`; unique partial `tenant_id, stay_id`), `frontdesk.check_in_overrides`, `frontdesk.night_audit_runs` (unique `tenant_id, property_id, business_date`) with `night_audit_steps`, `frontdesk.room_charges_emitted` (PK `tenant_id, stay_id, business_date`), `frontdesk.daily_figures`, outbox. Migration:
+(PK `tenant_id, room_id`; unique partial `tenant_id, stay_id`), `frontdesk.check_in_overrides`, `frontdesk.night_audit_runs` (unique `tenant_id, property_id, business_date`) with `night_audit_steps`, `frontdesk.room_charges_emitted` (PK `tenant_id, stay_id, business_date`), `frontdesk.daily_figures`, `frontdesk.guest_access_tokens` (unique `token_hash`; `hos_platform` may read only `token_hash, tenant_id, property_id`, ADR-0022) and `frontdesk.guest_verification_failures` (task 3.1), outbox. Migration:
 `dotnet ef migrations add <Name> --project src/Modules/FrontDesk/HospitalityOS.Modules.FrontDesk --startup-project src/Modules/FrontDesk/HospitalityOS.Modules.FrontDesk --output-dir Infrastructure/Migrations`.
 
 ## 8. Tests
@@ -101,6 +118,7 @@ None yet (board updates come with Insights, 2.5).
 - Night audit (`NightAuditTests`): **F9** full run — all steps completed, date + 1, the no-show released and charged its first night (F10), tonight's room charge on the in-house folio (100), completion event with figures, and Reservations' copy makes the audited day "in the past" for availability; **F8** a second audit of the next day waits for the calendar (422); **resume** — a fault on step 4 leaves steps 1–3 completed and the run `Failed`, a second start and a walk-in answer 409 `night_audit_running`, step 3's bookkeeping is wiped to force a second emission, `resume` completes the run and **each room charge is posted once (B3)** although two `room-charge-due` events were processed; resuming a completed run changes nothing; REC 403 (the template does not grant `night-audit.run`). Deliberate break: without Billing's source check and unique index the charge is posted twice.
 - Check-out (`CheckOutTests`): F6 balance ≠ 0 → 422, stay and folio unchanged; paid stay → checked out, folio closed and rejecting postings, room vacant, events; **F7** early departure (3-night stay left on day 1) → reservation `CheckedOut`, segment ended, all three nights released, read right after the response; check-out of a sold-out type then an immediate booking for the same night → 201; check-out then an immediate walk-in into the same room → 201; **ADR-0020 rollback** — fault on `reservations.reservations` UPDATE → stay in house, folio open, nights still sold, no `stay-checked-out`; **ADR-0016 rollback** — fault on `frontdesk.stays` UPDATE → folio still open and no `folio-closed`; fault on `billing.folios` UPDATE → stay in house, room occupied; HKS 403. Deliberate break: closing without the balance check fails the F6 test.
 - Deliberate break: letting a reason bypass M4 fails both M4 cases.
+- Guest access (`GuestAccessTests`, task 3.1): G2a QR → session → own stay, token stored only as its hash, HK 403, unknown stay 404; **G1** check-out → the still-unexpired JWT answers 401 `guest.access_ended` and the token 401 at once (no outbox wait), reason `CheckedOut`; reception revocation; expired token; G2b room QR + "celik ozturk" for "Çelik-Öztürk" → device token that exchanges again; wrong surname 401, recorded without the name; empty room → `no-stay` / 422; rotated, unknown and oversized codes → 404; codes are 22-character base64url of 16 bytes, distinct, stored as SHA-256, absent from rows and audit log, old `static_qr_code` column gone; **G3** room move keeps tokens, the old room's QR finds nobody, the new one finds the stay; 10 active links per stay. **Break attempts:** the next guest of the room — the left-behind check-in QR and the previous guest's device token are dead, the previous surname fails, the new surname opens only the new stay; brute force — five wrong names lock the room even for the right name (429, `Retry-After` ≤ 900 s) and the lock ends after the window (fake clock); per-IP limit on both entry endpoints (4th request 429); a guest of tenant B presenting A's token is refused, correctly signed JWTs pairing A's token with B's tenant or another property of A get 401 while the genuine pairing works; guest JWT on staff endpoints and staff JWT on guest endpoints → 401; tampered tokens and JWTs → 401.
 - Room deactivation (`RoomDeactivationTests`, ADR-0021): **M6** in-house guest → 409 `room_has_guest`, room active, no event; future assignment → 409 `room_has_bookings`, after moving the booking → 204; after check-out → 204 and a second `DELETE` → 204 with one event; receptionist 403, unknown room 404; `PUT` with `isActive: false` → 422 `property.room_deactivate_with_delete`, the booking keeps its room. **Break attempt**: 12 rounds of an assignment and a deactivation of the same room sent at once — exactly one wins each round (`room_has_bookings` or `reservations.room_inactive`), and no active segment holds an inactive room.
 
 ## 9. Open issues / decisions

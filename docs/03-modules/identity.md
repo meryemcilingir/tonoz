@@ -3,7 +3,7 @@
 Status: In progress (sign-in, sessions, role templates and permissions, task 0.7) · Schema: `identity` · Owner docs: `modules.md` row #2 · First release: v0.1
 
 ## 1. Purpose
-Source of truth for users, memberships, roles, permissions, scoped role assignments, invitations, guest access tokens and token issuing. It does **not** own guest profile data (Guests).
+Source of truth for users, memberships, roles, permissions, scoped role assignments, invitations and staff token issuing. It does **not** own guest profile data (Guests) nor guest access tokens (FrontDesk, next to the stay — ADR-0022, task 3.1).
 
 ## 2. Aggregates and key entities
 | Entity | Scope | Notes |

@@ -9,6 +9,7 @@ import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CheckInDialog } from './dialogs/check-in.dialog';
 import { trimAmount } from './dialogs/folio.dialogs';
+import { GuestAccessDialog } from './dialogs/guest-access.dialog';
 import { NightAuditPage } from './night-audit/night-audit.page';
 import { actionErrorKey } from './shared/action-error';
 
@@ -34,6 +35,12 @@ function configure(extra: unknown[] = []) {
       ...(extra as never[]),
     ],
   });
+}
+
+/** Lets the dialog's request promise resolve and the view render it. */
+async function settle(fixture: { whenStable(): Promise<unknown> }): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve));
+  await fixture.whenStable();
 }
 
 describe('front desk', () => {
@@ -71,6 +78,42 @@ describe('front desk', () => {
     second.flush({ id: 's1', roomNumber: '208' });
     await fixture.whenStable();
     expect(close).toHaveBeenCalledWith(expect.objectContaining({ id: 's1' }));
+  });
+
+  it('guest QR asks for a new link and shows the server SVG only as an image, never as markup', async () => {
+    configure([{ provide: MAT_DIALOG_DATA, useValue: { stayId: 's1', guest: 'Amelia Foster', roomNumber: '208' } }]);
+    const fixture = TestBed.createComponent(GuestAccessDialog);
+    const http = TestBed.inject(HttpTestingController);
+    await fixture.whenStable();
+
+    const request = http.expectOne('/api/stays/s1/guest-access');
+    expect(request.request.method).toBe('POST');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect/></svg>';
+    request.flush({ url: 'https://guest.test/enter#t=secret', qrSvg: svg, expiresAt: '2027-01-23T10:00:00Z' });
+    await settle(fixture);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const image = element.querySelector('img[data-testid="guest-qr"]') as HTMLImageElement;
+    expect(image.getAttribute('src')).toBe(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+    expect(element.querySelector('svg script')).toBeNull();
+    // The link carries the secret: it is not printed on the screen.
+    expect(element.textContent).not.toContain('secret');
+  });
+
+  it('guest QR at the stay limit explains what to do', async () => {
+    configure([{ provide: MAT_DIALOG_DATA, useValue: { stayId: 's1', guest: 'Amelia Foster', roomNumber: '208' } }]);
+    const fixture = TestBed.createComponent(GuestAccessDialog);
+    const http = TestBed.inject(HttpTestingController);
+    await fixture.whenStable();
+
+    http
+      .expectOne('/api/stays/s1/guest-access')
+      .flush(problem('guest.too_many_tokens', 409).body, problem('guest.too_many_tokens', 409));
+    await settle(fixture);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
+      'frontDesk.guestAccess.tooMany',
+    );
   });
 
   it('night audit of a business date that is not over says so and changes nothing', async () => {

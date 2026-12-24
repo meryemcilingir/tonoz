@@ -19,7 +19,7 @@ The production configuration never enables the demo endpoints (`Demo:Enabled`, r
 
 1. Docker Engine with the Compose plugin (ARM64 or x86-64).
 2. Copy the `deploy/` folder (at least `compose.production.yml` and `postgres/init/`) to the server.
-3. `cp .env.production.example .env` in that folder and replace every `change-me` (`openssl rand -base64 32`; the JWT key needs at least 32 bytes). Set `HOS_IMAGE_TAG` to a released version. `.env` stays on the server only.
+3. `cp .env.production.example .env` in that folder and replace every `change-me` (`openssl rand -base64 32`; the JWT key needs at least 32 bytes). Set `HOS_IMAGE_TAG` to a released version and `HOS_GUEST_APP_URL` to the guest app's public URL (guest QR codes link to it, ADR-0022). `.env` stays on the server only.
 4. If the packages on ghcr.io are still private after the first push, make them public once (GitHub → Packages → `hos-api` / `hos-web` → Package settings → Change visibility); the server pulls without credentials.
 
 ## 3. Deploy order (every release)

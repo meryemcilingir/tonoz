@@ -8,7 +8,9 @@ using HospitalityOS.BuildingBlocks.Results;
 using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.Billing.Contracts;
 using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
+using HospitalityOS.Modules.FrontDesk.Domain.GuestAccess;
 using HospitalityOS.Modules.FrontDesk.Features.Common;
+using HospitalityOS.Modules.FrontDesk.Features.GuestAccess;
 using HospitalityOS.Modules.FrontDesk.Features.Stays;
 using HospitalityOS.Modules.FrontDesk.Infrastructure;
 using HospitalityOS.Modules.PropertySetup.Contracts;
@@ -23,8 +25,8 @@ namespace HospitalityOS.Modules.FrontDesk.Features.CheckOut;
 /// F6: checks the guest out — the folio closes with balance 0 (Billing), the reservation line departs with its room
 /// segment ended and an early leaver's remaining nights released (Reservations, F7, ADR-0020), and the stay checks out,
 /// atomically (ADR-0016): the room and its nights can be sold and assigned again the moment the response arrives.
-/// A balance ≠ 0 answers 422 <c>billing.balance_not_zero</c> and nothing changes. Housekeeping and guest access follow
-/// from <c>frontdesk.stay-checked-out</c>. Idempotent (E5).
+/// The stay's guest access tokens are revoked in the same transaction (G1). A balance ≠ 0 answers 422
+/// <c>billing.balance_not_zero</c> and nothing changes. Housekeeping follows from <c>frontdesk.stay-checked-out</c>. Idempotent (E5).
 /// </summary>
 internal sealed record CheckOutGuest(Guid StayId) : ICommand<Result<StayResponse>>, IIdempotentCommand;
 
@@ -73,6 +75,9 @@ internal sealed class CheckOutGuestHandler(
 
         var early = stay.CheckOut(businessDate, clock.UtcNow);
         await operations.VacateAsync(stay.CurrentRoomId, cancellationToken);
+
+        // G1 (ADR-0022): every guest access token of the stay ends in this transaction — no window after check-out.
+        await GuestAccessTokens.RevokeAllAsync(db, stay.Id, GuestAccessRevocation.CheckedOut, clock.UtcNow, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await publisher.PublishAsync(
             new StayCheckedOut(stay.Id, stay.ReservationId.Value, stay.LineId, stay.CurrentRoomId.Value, businessDate, stay.ExpectedDeparture, early),

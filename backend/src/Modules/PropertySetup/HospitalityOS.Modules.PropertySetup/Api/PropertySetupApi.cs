@@ -1,5 +1,7 @@
+using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
 using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Results;
+using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.PropertySetup.Contracts;
@@ -10,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HospitalityOS.Modules.PropertySetup.Api;
 
 /// <summary><see cref="IPropertySetupApi"/> over the module's tables, filtered to the current tenant (T1) and by RLS (T2).</summary>
-internal sealed class PropertySetupApi(PropertySetupDbContext db, IIntegrationEventPublisher publisher, IClock clock) : IPropertySetupApi
+internal sealed class PropertySetupApi(PropertySetupDbContext db, ITenantContext tenant, IIntegrationEventPublisher publisher, IClock clock) : IPropertySetupApi
 {
     public async Task<PropertySettingsInfo?> GetSettingsAsync(PropertyId propertyId, CancellationToken cancellationToken)
     {
@@ -84,4 +86,36 @@ internal sealed class PropertySetupApi(PropertySetupDbContext db, IIntegrationEv
 
         return Result.Success();
     }
+
+    public async Task<RoomInfo?> FindRoomByQrCodeAsync(string code, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(code) || code.Length > GuestSecret.MaxLength || tenant.PropertyId is not { } propertyId)
+        {
+            return null;
+        }
+
+        var hash = GuestSecret.Hash(code);
+        var room = await db.Rooms.AsNoTracking()
+            .SingleOrDefaultAsync(candidate => candidate.PropertyId == propertyId && candidate.IsActive && candidate.StaticQrCodeHash == hash, cancellationToken);
+        if (room is null)
+        {
+            return null;
+        }
+
+        var floor = await db.Floors.AsNoTracking().SingleAsync(candidate => candidate.Id == room.FloorId, cancellationToken);
+        return new RoomInfo(room.Id, room.Number, floor.Number, room.RoomTypeId, room.IsActive);
+    }
+}
+
+/// <summary><see cref="IRoomQrCodeLocator"/> over the building block's tenant locator (<see cref="RoomQrCodeLocator.Name"/>).</summary>
+internal sealed class RoomQrCodeLocator(ITenantLocator locator) : IRoomQrCodeLocator
+{
+    public const string Name = "property.room-qr-code";
+
+    public static readonly TenantLocatorTable Table = new(Name, PropertySetupDbContext.Schema, "rooms", "static_qr_code_hash");
+
+    public Task<bool> EnterTenantAsync(string code, CancellationToken cancellationToken) =>
+        string.IsNullOrEmpty(code) || code.Length > GuestSecret.MaxLength
+            ? Task.FromResult(false)
+            : locator.EnterAsync(Name, GuestSecret.Hash(code), cancellationToken);
 }

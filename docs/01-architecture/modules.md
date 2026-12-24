@@ -7,10 +7,10 @@
 | # | Module | Schema | Owns (source of truth) | Does NOT own | First release |
 |---|---|---|---|---|---|
 | 1 | **Platform** | `platform` | Tenants, property registry, plans/limits, feature flags, demo sandbox lifecycle | Users, room structure | v0.1 |
-| 2 | **Identity** | `identity` | Users, memberships, roles, permissions, scoped role assignments, invitations, guest access tokens, token issuing | Guest profile data | v0.1 |
+| 2 | **Identity** | `identity` | Users, memberships, roles, permissions, scoped role assignments, invitations, staff token issuing | Guest profile data, guest access tokens (FrontDesk, ADR-0022) | v0.1 |
 | 3 | **PropertySetup** | `property` | Property settings (timezone, currency, check-in/out times, policies), floors, room types, rooms, departments, outlets | Room status, prices | v0.1 |
 | 4 | **Reservations** | `reservations` | Rate plans, daily rates, room-type inventory, reservations, room assignments, cancellation policies, availability search | Stay lifecycle, money | v0.1 |
-| 5 | **FrontDesk** | `frontdesk` | Stays, check-in/out, walk-in, extension, room move, no-show, business date, night audit, **Occupancy dimension** | Folio entries | v0.1 |
+| 5 | **FrontDesk** | `frontdesk` | Stays, check-in/out, walk-in, extension, room move, no-show, business date, night audit, **Occupancy dimension**, **guest access** (stay-bound tokens, room QR verification, guest sessions; ADR-0022, v0.2) | Folio entries | v0.1 |
 | 6 | **Billing** | `billing` | Folios, append-only folio entries, recorded payments, invoice requests (adapter) | Prices, orders | v0.1 |
 | 7 | **Guests** | `guests` | Guest profiles, preferences, stay history, consents, retention/erasure | ID document processing (adapter) | v0.1 (basic) / v0.2 |
 | 8 | **Housekeeping** | `housekeeping` | **Cleanliness dimension**, cleaning tasks, sequencing, inspections, assignments | Guest request intake | v0.1 |
@@ -69,8 +69,8 @@ Insights        → (none; event-fed — the manual rebuild job of phase 5 is an
 
 | Producer → Event | Consumers → Effect |
 |---|---|
-| FrontDesk → `StayCheckedIn` | Billing: open folio · Identity: issue guest access token · Guests: history · Insights: board/timeline |
-| FrontDesk → `StayCheckedOut` | Housekeeping: room → Dirty + departure task · Identity: revoke guest token · Guests: history · Insights |
+| FrontDesk → `StayCheckedIn` | Billing: open folio · Guests: history · Insights: board/timeline (guest access tokens are minted at the desk on demand, ADR-0022) |
+| FrontDesk → `StayCheckedOut` | Housekeeping: room → Dirty + departure task · Guests: history · Insights (guest tokens are revoked inside the check-out, ADR-0022) |
 | FrontDesk → `RoomChargeDue` | Billing: post room charge (idempotent per stay + business date) |
 | FrontDesk → `StayRoomMoved` | Housekeeping: old room → Dirty · Insights |
 | FrontDesk → `NightAuditCompleted` | Insights: daily KPIs · Notifications |

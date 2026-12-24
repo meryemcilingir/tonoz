@@ -38,6 +38,26 @@ public static class EndpointAccess
         return builder.RequireAuthorization(policy.Build());
     }
 
+    /// <summary>
+    /// A guest with an active guest access token (ADR-0022) and a tenant context, for a guest endpoint under
+    /// <c>/api/guest</c>. Guests hold every <see cref="GuestCapabilities"/> entry for their own stay; the endpoint names the
+    /// one it needs. Staff tokens are not accepted on the guest surface.
+    /// </summary>
+    public static TBuilder RequireGuestCapability<TBuilder>(this TBuilder builder, string capability)
+        where TBuilder : IEndpointConventionBuilder
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var policy = new AuthorizationPolicyBuilder(Security.GuestAuthentication.Scheme)
+            .RequireAuthenticatedUser()
+            .RequireClaim(Security.GuestAuthentication.TypeClaim, Security.GuestAuthentication.GuestType)
+            .AddRequirements(TenantContextRequirement.Instance)
+            .AddRequirements(new GuestAccessRequirement(capability))
+            .Build();
+
+        builder.WithMetadata(new GuestCapabilityMetadata(capability));
+        return builder.RequireAuthorization(policy);
+    }
+
     /// <summary>Anonymous access without a permission: infrastructure probes and the anonymous sign-in endpoints.</summary>
     public static TBuilder AllowAnonymousWithoutPermission<TBuilder>(this TBuilder builder, string reason)
         where TBuilder : IEndpointConventionBuilder

@@ -33,6 +33,23 @@ public interface IPropertySetupApi
     /// the caller has locked the room and checked that no guest is in it and no segment holds it.
     /// </summary>
     Task<Result> DeactivateRoomAsync(PropertyId propertyId, RoomId roomId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The active room of the current property whose static QR code is <paramref name="code"/> (G2 path b, ADR-0022), or
+    /// <see langword="null"/>. Compares hashes; the code itself is not stored.
+    /// </summary>
+    Task<RoomInfo?> FindRoomByQrCodeAsync(string code, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// The tenant of a scanned static room code, before any tenant is known (ADR-0022): enters the tenant and property of
+/// the room through the platform role's three-column lookup. Afterwards <see cref="IPropertySetupApi.FindRoomByQrCodeAsync"/>
+/// reads the room under RLS.
+/// </summary>
+public interface IRoomQrCodeLocator
+{
+    /// <summary>Sets the scope's tenant context to the code's tenant and property; <see langword="false"/> for an unknown code.</summary>
+    Task<bool> EnterTenantAsync(string code, CancellationToken cancellationToken);
 }
 
 /// <summary>A physical room as other modules see it (assignment, occupancy, boards).</summary>

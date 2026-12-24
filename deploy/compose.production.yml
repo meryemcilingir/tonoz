@@ -59,6 +59,8 @@ services:
         Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=hos_platform;Password=${HOS_PLATFORM_PASSWORD};GSS Encryption Mode=Disable
       # Access-token signing key (base64, >= 32 bytes); the API does not start without it.
       Auth__Jwt__SigningKey: ${HOS_JWT_SIGNING_KEY:?Set HOS_JWT_SIGNING_KEY in .env}
+      # Public base URL of the guest app, printed into guest QR codes (ADR-0022), e.g. https://guest.example.com.
+      GuestApp__BaseUrl: ${HOS_GUEST_APP_URL:?Set HOS_GUEST_APP_URL in .env (public URL of the guest app)}
       # The client address is taken from X-Forwarded-For only when the request comes from the web container's network.
       ForwardedHeaders__KnownNetworks__0: ${HOS_NETWORK_SUBNET:-172.28.0.0/24}
     depends_on:

@@ -82,6 +82,37 @@ public static class ReservationSeed
         return stayId;
     }
 
+    /// <summary>
+    /// A guest access token (check-in QR, ADR-0022) for a seeded in-house stay (raw SQL as <c>hos_app</c>): returns the row
+    /// id and the secret, which is stored only as its SHA-256.
+    /// </summary>
+    public static async Task<(Guid TokenId, string Secret)> SeedGuestAccessTokenAsync(this PostgresFixture database, SeededHotel hotel, Guid stayId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(hotel);
+        var tokenId = Guid.CreateVersion7();
+        var secret = HospitalityOS.BuildingBlocks.Security.GuestSecret.New(HospitalityOS.BuildingBlocks.Security.GuestSecret.AccessTokenBytes);
+        await using var connection = new NpgsqlConnection(database.AppConnectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await HotelSeed.ExecuteAsync(connection, transaction, "SELECT set_config('app.tenant_id', @tenant_id::text, true)", cancellationToken, ("tenant_id", hotel.Tenant.TenantId.Value));
+        await HotelSeed.ExecuteAsync(
+            connection,
+            transaction,
+            """
+            INSERT INTO frontdesk.guest_access_tokens (id, tenant_id, property_id, stay_id, token_hash, channel, issued_at, expires_at, issued_by, revoked_at, revocation_reason)
+            VALUES (@id, @tenant_id, @property_id, @stay, @hash, 'CheckInQr', now(), now() + interval '30 days', NULL, NULL, NULL)
+            """,
+            cancellationToken,
+            ("id", tokenId),
+            ("tenant_id", hotel.Tenant.TenantId.Value),
+            ("property_id", hotel.Tenant.PropertyId.Value),
+            ("stay", stayId),
+            ("hash", HospitalityOS.BuildingBlocks.Security.GuestSecret.Hash(secret)));
+        await transaction.CommitAsync(cancellationToken);
+        return (tokenId, secret);
+    }
+
     /// <summary>An open folio with one charge for a seeded stay (raw SQL as <c>hos_app</c>); returns (folio, entry).</summary>
     public static async Task<(Guid FolioId, Guid EntryId)> SeedFolioAsync(this PostgresFixture database, SeededHotel hotel, Guid stayId, CancellationToken cancellationToken)
     {

@@ -60,6 +60,16 @@ test('F-1 a receptionist books, assigns a room and checks the guest in', async (
   await expect(page.getByText('No entries yet. Room charges are posted by the night audit.')).toBeVisible({
     timeout: 10_000,
   });
+
+  // Task 3.1: the check-in QR for the guest's phone — a new link each time, shown as an image only.
+  await page.getByRole('button', { name: 'Guest QR' }).click();
+  const qr = page.getByRole('dialog').getByTestId('guest-qr');
+  await expect(qr).toBeVisible();
+  await expect(qr).toHaveAttribute('src', /^data:image\/svg\+xml/);
+  await expect(page.getByRole('dialog')).not.toContainText('#t=');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+
   await page.getByRole('navigation').getByRole('link', { name: 'Room Board' }).click();
   await expect(page.locator(`hos-room-cell button[data-room="${room}"]`)).toHaveAttribute('data-occupancy', 'Occupied');
 

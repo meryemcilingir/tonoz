@@ -67,7 +67,8 @@ public sealed partial class RoutineDays(HotelOperations operations, IReadOnlyLis
 
     /// <summary>
     /// A few new bookings a day for the next two weeks, in room types that still have rooms (deterministic per hotel and
-    /// date). Arrivals start the same day, so a young hotel fills up within its first days.
+    /// date). The first arrives the same day for two nights or more, so a young hotel fills up within its first days and
+    /// always has a guest in house.
     /// </summary>
     private async Task GeneratedBookingsAsync(DateOnly day, string keyTag, CancellationToken cancellationToken)
     {
@@ -75,8 +76,11 @@ public sealed partial class RoutineDays(HotelOperations operations, IReadOnlyLis
         var count = random.Next(2, 6);
         for (var number = 0; number < count; number++)
         {
-            var arrival = day.AddDays(random.Next(0, 12));
-            var departure = arrival.AddDays(random.Next(1, 5));
+            // The first booking of each day arrives that day for at least two nights, so the hotel always has guests
+            // in house the next morning; without it some dates' seeds booked only future arrivals and left a young hotel
+            // (Harbor's seven days of history) empty on the day it is frozen.
+            var arrival = number == 0 ? day : day.AddDays(random.Next(0, 12));
+            var departure = arrival.AddDays(number == 0 ? random.Next(2, 5) : random.Next(1, 5));
             var types = await operations.AvailableTypesAsync(arrival, departure, 2, cancellationToken);
             if (types.Count == 0)
             {

@@ -152,16 +152,17 @@ ON CONFLICT (id) DO UPDATE
       max_occupancy = EXCLUDED.max_occupancy, description = EXCLUDED.description, amenities = EXCLUDED.amenities,
       updated_at = now();
 
--- 42 rooms, 14 per floor (x01–x14). Id = …-8001-<room number>; the static QR code is fixed for local use only.
+-- 42 rooms, 14 per floor (x01–x14). Id = …-8001-<room number>. The static QR code is stored only as the SHA-256 of a
+-- random secret (ADR-0022): here the hash of random bytes nobody knows — staff rotate a room's code to print its card.
 -- Layout of the design brief: 204 is a Deluxe, 207 a Superior; 305 and 307 (flow F-3) are both Deluxe.
-INSERT INTO property.rooms (id, tenant_id, property_id, number, floor_id, room_type_id, features, static_qr_code, is_active,
+INSERT INTO property.rooms (id, tenant_id, property_id, number, floor_id, room_type_id, features, static_qr_code_hash, is_active,
                             created_at, updated_at)
 SELECT ('0193c000-0000-7000-8001-' || lpad(number::text, 12, '0'))::uuid,
        '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011',
        number::text,
        ('0193c000-0000-7000-8000-00000000040' || number / 100)::uuid,
        ('0193c000-0000-7000-8000-00000000050' || type_no)::uuid,
-       features, left(md5('aurora-room-' || number), 22), true, now(), now()
+       features, sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), true, now(), now()
 FROM (
   SELECT number,
          CASE
@@ -330,12 +331,12 @@ ON CONFLICT (id) DO NOTHING;
 
 -- 24 rooms, 8 per floor (x01–x08). Id = …-8003-<room number>. Classic x01–x05 (and 301–304), Harbour View 106–108,
 -- 206–208, 305–306, Lofts 307–308.
-INSERT INTO property.rooms (id, tenant_id, property_id, number, floor_id, room_type_id, features, static_qr_code, is_active,
+INSERT INTO property.rooms (id, tenant_id, property_id, number, floor_id, room_type_id, features, static_qr_code_hash, is_active,
                             created_at, updated_at)
 SELECT ('0193c000-0000-7000-8003-' || lpad(number::text, 12, '0'))::uuid, '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', number::text,
        ('0193c000-0000-7000-8002-00000000040' || number / 100)::uuid,
        ('0193c000-0000-7000-8002-00000000050' || type_no)::uuid,
-       ARRAY[]::text[], left(md5('harbor-room-' || number), 22), true, now(), now()
+       ARRAY[]::text[], sha256(uuid_send(gen_random_uuid()) || uuid_send(gen_random_uuid())), true, now(), now()
 FROM (
   SELECT number,
          CASE

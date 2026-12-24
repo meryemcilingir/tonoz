@@ -1,5 +1,5 @@
-using System.Security.Cryptography;
 using HospitalityOS.BuildingBlocks.Auditing;
+using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.PropertySetup.Contracts;
@@ -17,15 +17,15 @@ internal sealed class Room
     public const int MaxFeatures = 30;
     public const int FeatureMaxLength = 50;
 
-    /// <summary>Length of <see cref="StaticQrCode"/>: 16 random bytes as base64url.</summary>
-    public const int StaticQrCodeLength = 22;
+    /// <summary>Random bytes of a static room code (ADR-0022: at least 128 bits, never derived from the room).</summary>
+    public const int StaticQrCodeBytes = 16;
 
-    private Room(RoomId id, TenantId tenantId, PropertyId propertyId, string staticQrCode, DateTimeOffset createdAt)
+    private Room(RoomId id, TenantId tenantId, PropertyId propertyId, byte[] staticQrCodeHash, DateTimeOffset createdAt)
     {
         Id = id;
         TenantId = tenantId;
         PropertyId = propertyId;
-        StaticQrCode = staticQrCode;
+        StaticQrCodeHash = staticQrCodeHash;
         IsActive = true;
         CreatedAt = createdAt;
         UpdatedAt = createdAt;
@@ -48,10 +48,12 @@ internal sealed class Room
     public string[] Features { get; private set; }
 
     /// <summary>
-    /// Unguessable code printed as the in-room QR (G2 path b). It identifies the room, never a stay: the guest app
-    /// resolves the room's current stay and asks for verification (task 3.1).
+    /// SHA-256 of the unguessable code printed as the in-room QR (G2 path b, ADR-0022). The code itself is never stored:
+    /// it is shown once by <see cref="RotateQrCode"/>. It identifies the room, never a stay: the guest app resolves the
+    /// room's current stay and asks for the last name. Not audited (a hash of a secret is no business fact).
     /// </summary>
-    public string StaticQrCode { get; private set; }
+    [NotAudited]
+    public byte[] StaticQrCodeHash { get; private set; }
 
     public bool IsActive { get; private set; }
 
@@ -69,7 +71,8 @@ internal sealed class Room
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        var room = new Room(RoomId.New(clock.UtcNow), tenantId, propertyId, NewQrCode(), clock.UtcNow);
+        // A code nobody knows: the room gets a printable code when staff rotate it.
+        var room = new Room(RoomId.New(clock.UtcNow), tenantId, propertyId, GuestSecret.Hash(GuestSecret.New(StaticQrCodeBytes)), clock.UtcNow);
         room.Apply(number, floorId, roomTypeId, features);
         return room;
     }
@@ -114,6 +117,13 @@ internal sealed class Room
         Features = SetupText.List(features, MaxFeatures, FeatureMaxLength);
     }
 
-    private static string NewQrCode() =>
-        Convert.ToBase64String(RandomNumberGenerator.GetBytes(16)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    /// <summary>A new static code for the room's QR card; the old card stops working. Returns the code, shown once.</summary>
+    public string RotateQrCode(IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        var code = GuestSecret.New(StaticQrCodeBytes);
+        StaticQrCodeHash = GuestSecret.Hash(code);
+        UpdatedAt = clock.UtcNow;
+        return code;
+    }
 }

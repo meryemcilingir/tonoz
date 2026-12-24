@@ -35,8 +35,13 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         }
 
         // A is a configured hotel too, so property-scoped features get past their configuration checks to the lookup
-        // of B's resource that must fail.
-        await database.SeedHotelAsync(a, cancellationToken);
+        // of B's resource that must fail. A also has a guest in house (task 3.1): guest endpoints run as A's guest.
+        var hotelA = await database.SeedHotelAsync(a, cancellationToken);
+        var todayA = RateSeed.LocalToday();
+        var ratesA = await database.SeedRatesAsync(hotelA, todayA, todayA.AddDays(30), cancellationToken);
+        var reservationA = await database.SeedReservationAsync(hotelA, ratesA, todayA, cancellationToken);
+        var stayA = await database.SeedStayAsync(hotelA, reservationA, todayA, cancellationToken);
+        var (_, guestSecretA) = await database.SeedGuestAccessTokenAsync(hotelA, stayA, cancellationToken);
 
         var userB = await database.CreateStaffAsync(b, "GM", cancellationToken);
         var hotelB = await database.SeedHotelAsync(b, cancellationToken);
@@ -49,8 +54,14 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         var cleaningTaskB = await database.SeedCleaningTaskAsync(hotelB, hotelB.RoomTypes[0].RoomIds[0], stayB, today, cancellationToken);
         var maintenanceB = await database.SeedMaintenanceAsync(hotelB, hotelB.RoomTypes[0].RoomIds[0], today.AddDays(5), cancellationToken);
         var notificationB = await database.SeedNotificationAsync(hotelB, userB.UserId, cancellationToken);
-        return new IsolationSeed(a, userA, b, userB, hotelB, ratesB, reservationB, stayB, folioB, nightAuditB, cleaningTaskB, maintenanceB, notificationB);
+        return new IsolationSeed(a, userA, b, userB, hotelB, ratesB, reservationB, stayB, folioB, nightAuditB, cleaningTaskB, maintenanceB, notificationB)
+        {
+            GuestSecretA = guestSecretA,
+        };
     }
+
+    /// <summary>A's guest's access token (ADR-0022): guest-capability endpoints are called with the guest JWT exchanged for it.</summary>
+    public string GuestSecretA { get; init; } = string.Empty;
 
     /// <summary>
     /// A demo sandbox that is not A's (task 2.10): its routes need the sandbox's demo token, which A's session does not

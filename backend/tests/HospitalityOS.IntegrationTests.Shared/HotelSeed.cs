@@ -118,7 +118,7 @@ public static class HotelSeed
                     connection,
                     transaction,
                     """
-                    INSERT INTO property.rooms (id, tenant_id, property_id, number, floor_id, room_type_id, features, static_qr_code, is_active, created_at, updated_at)
+                    INSERT INTO property.rooms (id, tenant_id, property_id, number, floor_id, room_type_id, features, static_qr_code_hash, is_active, created_at, updated_at)
                     VALUES (@id, @tenant_id, @property_id, @number, @floor_id, @type_id, ARRAY[]::text[], @qr, true, now(), now())
                     """,
                     cancellationToken,
@@ -128,7 +128,7 @@ public static class HotelSeed
                     ("number", (++roomNumber).ToString(System.Globalization.CultureInfo.InvariantCulture)),
                     ("floor_id", floorId),
                     ("type_id", typeId),
-                    ("qr", Guid.NewGuid().ToString("N")[..22]));
+                    ("qr", System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
 
                 // ... and the room as property.room-changed would have (vacant, cleanliness not reported yet).
                 await ExecuteAsync(

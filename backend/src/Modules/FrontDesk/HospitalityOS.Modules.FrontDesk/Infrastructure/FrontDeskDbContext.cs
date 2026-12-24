@@ -1,6 +1,7 @@
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.Modules.FrontDesk.Domain.BusinessDays;
+using HospitalityOS.Modules.FrontDesk.Domain.GuestAccess;
 using HospitalityOS.Modules.FrontDesk.Domain.NightAudit;
 using HospitalityOS.Modules.FrontDesk.Domain.Occupancy;
 using HospitalityOS.Modules.FrontDesk.Domain.Stays;
@@ -31,6 +32,10 @@ internal sealed class FrontDeskDbContext(DbContextOptions<FrontDeskDbContext> op
 
     public DbSet<DailyFigures> DailyFigures => Set<DailyFigures>();
 
+    public DbSet<GuestAccessToken> GuestAccessTokens => Set<GuestAccessToken>();
+
+    public DbSet<GuestVerificationFailure> GuestVerificationFailures => Set<GuestVerificationFailure>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -52,6 +57,8 @@ internal sealed class FrontDeskDbContext(DbContextOptions<FrontDeskDbContext> op
         modelBuilder.Entity<NightAuditStep>().HasQueryFilter(step => step.TenantId == CurrentTenantId);
         modelBuilder.Entity<RoomChargeMarker>().HasQueryFilter(marker => marker.TenantId == CurrentTenantId);
         modelBuilder.Entity<DailyFigures>().HasQueryFilter(figures => figures.TenantId == CurrentTenantId);
+        modelBuilder.Entity<GuestAccessToken>().HasQueryFilter(token => token.TenantId == CurrentTenantId);
+        modelBuilder.Entity<GuestVerificationFailure>().HasQueryFilter(failure => failure.TenantId == CurrentTenantId);
     }
 
     private sealed class RoomIdConverter() : ValueConverter<RoomId, Guid>(id => id.Value, value => new RoomId(value));

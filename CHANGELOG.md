@@ -5,9 +5,13 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Guest access (task 3.1, ADR-0022): the front desk shows a **guest QR** for an in-house stay (each a new 256-bit token, stored only as its hash) and can **end guest access**; the guest exchanges the token or the static room code plus the booker's last name for a 15-minute guest JWT (`/api/guest/sessions`, `/api/guest/room-entry`, `/api/guest/room-entry/verifications`, `/api/guest/stay`). Check-out revokes every token in the same transaction; failed verifications lock a room for 15 minutes after five tries; per-IP limits on the guest entry endpoints. Staff rotate a room's static QR code (`POST /api/rooms/{id}/qr-code`).
 - Landing page on GitHub Pages at the product site: workflow **Pages** (push to `main` touching the landing page, or by hand) builds the new `pages` configuration of the landing app, prepares the site with `tools/landing/prepare-pages-site.mjs` (CNAME from `PRODUCT_SITE_URL`, no `index.csr.html`) and fails when the prerendered page, its canonical URL, `robots.txt`, `sitemap.xml`, the Open Graph image or any referenced file (fonts, screenshots, video, poster, captions) is missing; deploys with `actions/upload-pages-artifact` and `actions/deploy-pages`. The demo runs on its own server (`PRODUCT_DEMO_ORIGIN`, `demo.tonoz.app`); the split and the one-time Pages and DNS setup are in `docs/05-delivery/deployment.md` §5.
 
 ### Changed
+- Static room QR codes are stored only as SHA-256 hashes; the migration gives every room a new code (the old ones had been stored in clear), so cards are printed after a rotation. Production needs `HOS_GUEST_APP_URL` (the guest app's public URL for QR links).
+- `access_token` query values (SignalR) are redacted from request logs and traces.
+- Decisions for v0.2 recorded (Q11, Q13, Q18–Q22; ADR-0023 guest PWA caches the app shell only).
 - The landing page's settings come from `landing.settings.ts` (web image: staff sign-in link to `/login`) or, in the Pages build, `landing.settings.pages.ts` (no staff sign-in link, since Pages has no staff app). The demo button stays "Live demo coming soon" in both until the demo server runs.
 
 ## [0.1.1] — 2026-12-23

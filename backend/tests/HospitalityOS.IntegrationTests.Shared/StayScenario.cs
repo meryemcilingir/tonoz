@@ -9,7 +9,7 @@ public sealed record StayHotel(PostgresFixture Database, ApiFactory Api, SeededH
     public Guid Type(string code) => Hotel.Type(code).Id;
 
     /// <summary>Books one room of <paramref name="type"/> for <c>[arrival, arrival + nights)</c> through the API (BAR, 2 adults, optional ETA "HH:mm:ss").</summary>
-    public async Task<(Guid ReservationId, Guid LineId)> BookAsync(DateOnly arrival, int nights, string type = "DBL", string? expectedArrivalTime = null, CancellationToken cancellationToken = default)
+    public async Task<(Guid ReservationId, Guid LineId)> BookAsync(DateOnly arrival, int nights, string type = "DBL", string? expectedArrivalTime = null, string lastName = "Hopper", CancellationToken cancellationToken = default)
     {
         var response = await Desk.PostJsonAsync(
             "/api/reservations",
@@ -19,7 +19,7 @@ public sealed record StayHotel(PostgresFixture Database, ApiFactory Api, SeededH
                 departure = arrival.AddDays(nights),
                 source = "Phone",
                 expectedArrivalTime,
-                booker = new { firstName = "Grace", lastName = "Hopper", language = "en", vipLevel = 1 },
+                booker = new { firstName = "Grace", lastName, language = "en", vipLevel = 1 },
                 lines = new[] { new { roomTypeId = Type(type), ratePlanId = Rates.BasePlanId, adults = 2, children = 0 } },
             },
             cancellationToken,
@@ -35,9 +35,9 @@ public sealed record StayHotel(PostgresFixture Database, ApiFactory Api, SeededH
     }
 
     /// <summary>Books for today and assigns the room: ready to check in.</summary>
-    public async Task<(Guid ReservationId, Guid LineId)> ArrivalAsync(Guid roomId, int nights = 2, string type = "DBL", CancellationToken cancellationToken = default)
+    public async Task<(Guid ReservationId, Guid LineId)> ArrivalAsync(Guid roomId, int nights = 2, string type = "DBL", string lastName = "Hopper", CancellationToken cancellationToken = default)
     {
-        var booking = await BookAsync(Today, nights, type, cancellationToken: cancellationToken);
+        var booking = await BookAsync(Today, nights, type, cancellationToken: cancellationToken, lastName: lastName);
         await AssignAsync(booking, roomId, cancellationToken);
         return booking;
     }

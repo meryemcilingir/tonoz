@@ -30,7 +30,7 @@ Cheap tenants matter: the public demo creates one tenant per visitor (ADR-0006).
 | Caller | Source of tenant/property | Notes |
 |---|---|---|
 | Staff | JWT claims `tid` + active `pid` (selected property) | Property switch issues a new token after checking assignments |
-| Guest | Guest access token → Stay → Tenant/Property | Resolved server-side |
+| Guest | Guest access token or static room code → Tenant/Property through `TenantLocator` (`hos_platform`, three-column grant), then the stay under RLS; afterwards the guest JWT's `tid`/`pid` (ADR-0022) | Resolved server-side |
 | Background job / outbox consumer | Message envelope `TenantId`/`PropertyId` | Restored into `TenantContext` before handling |
 | Platform admin | No tenant by default; impersonation sets one explicitly, audited | v1.0 |
 | Anonymous (landing, demo start) | None | May only hit platform endpoints |

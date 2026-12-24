@@ -28,6 +28,8 @@ internal static class PropertySetupErrors
 
     public static readonly Error RoomNotFound = Error.NotFound("property.room_not_found", "The room does not exist.");
 
+    public static readonly Error RoomInactive = Error.BusinessRule("property.room_inactive", "The room is not in use; reactivate it first.");
+
     public static readonly Error RoomNumberTaken = Error.Conflict("property.room_number_taken", "Another room of the property has this number.");
 
     public static readonly Error DeactivateWithDelete = Error.BusinessRule(

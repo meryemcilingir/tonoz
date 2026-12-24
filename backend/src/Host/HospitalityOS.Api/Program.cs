@@ -58,6 +58,8 @@ try
     builder.Services.AddHealthProbes();
     // Staff access tokens (JWT, issued by Identity); fails at startup without a signing key of at least 256 bits.
     builder.Services.AddJwtAuthentication(builder.Configuration);
+    // Guest links and QR codes (ADR-0022): the guest app's base URL (GuestApp:BaseUrl) and QRCoder's SVG output (Q18).
+    builder.Services.AddGuestLinks(builder.Configuration);
     // Fallback policy: authenticated (else 401) with a tenant context (else 403 tenant.context_missing); endpoints
     // declare a permission (403 auth.permission_denied) or an explicit exemption.
     builder.Services.AddHospitalityAuthorization();

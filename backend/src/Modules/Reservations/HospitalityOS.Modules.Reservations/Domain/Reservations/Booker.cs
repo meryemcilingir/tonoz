@@ -14,6 +14,30 @@ internal sealed record Booker(string FirstName, string LastName, string? Email, 
     public const int LanguageMaxLength = 8;
     public const int MaxVipLevel = 3;
 
+    /// <summary>
+    /// A name for comparison only (guest verification, ADR-0022): letters and digits of the name without accents, upper
+    /// case — "Çelik-Öztürk" and "celik ozturk" compare equal; "ı" counts as "i" and "ß" as "ss".
+    /// </summary>
+    public static string NormalizeName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > NameMaxLength * 2)
+        {
+            return string.Empty;
+        }
+
+        var decomposed = name.Replace('ı', 'i').Replace("ß", "ss", StringComparison.Ordinal).Normalize(System.Text.NormalizationForm.FormD);
+        var builder = new System.Text.StringBuilder(decomposed.Length);
+        foreach (var character in decomposed)
+        {
+            if (char.IsLetterOrDigit(character))
+            {
+                builder.Append(char.ToUpperInvariant(character));
+            }
+        }
+
+        return builder.ToString();
+    }
+
     public static Booker Create(string firstName, string lastName, string? email, string? phone, string language, int vipLevel)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(firstName);

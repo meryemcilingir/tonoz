@@ -27,8 +27,13 @@ internal static class OpenTelemetrySetup
             .ConfigureResource(resource => resource.AddService(ServiceName))
             .WithTracing(tracing => tracing
                 .AddAspNetCoreInstrumentation(options =>
+                {
                     // Probes are polled every few seconds; tracing them would drown real requests.
-                    options.Filter = context => !context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase))
+                    options.Filter = context => !context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase);
+
+                    // The hubs' access_token query parameter never reaches a trace (ADR-0022 §7).
+                    options.EnrichWithHttpRequest = SecretRedaction.EnrichRequestSpan;
+                })
                 .AddHttpClientInstrumentation()
                 .AddSource(DispatcherDiagnostics.ActivitySourceName)
                 .AddSource("Npgsql"))

@@ -60,6 +60,11 @@ import { FrontDeskPermissions } from '../shared/permissions';
             ><hos-icon matButtonIcon name="person" size="sm" />{{ 'reservation.openStay' | transloco }}</a
           >
         }
+        @if (canSeeGuest()) {
+          <a mat-stroked-button [routerLink]="['/guests/reservation', r.id]"
+            ><hos-icon matButtonIcon name="badge" size="sm" />{{ 'reservation.guestProfile' | transloco }}</a
+          >
+        }
         @if (canCancel()) {
           <button mat-stroked-button type="button" (click)="cancel()">{{ 'reservation.cancel' | transloco }}</button>
         }
@@ -254,6 +259,8 @@ export class ReservationDetailPage {
   );
   protected readonly canAssign = computed(() => this.confirmed() && this.can(FrontDeskPermissions.assignRoom));
   protected readonly canCancel = computed(() => this.confirmed() && this.can(FrontDeskPermissions.cancel));
+  /** Task 3.7: the booker's guest profile (linked at booking). */
+  protected readonly canSeeGuest = computed(() => this.can('guests.view'));
   protected readonly canCheckIn = computed(
     () =>
       this.confirmed() &&

@@ -42,7 +42,8 @@
     "departure": "Çıkış",
     "checkOut": "Ayrılış gününüzde çıkış en geç {{ time }}.",
     "hotelInfo": "Otel bilgileri",
-    "loadFailed": "Konaklama bilgilerinizi yükleyemedik. Lütfen tekrar deneyin."
+    "loadFailed": "Konaklama bilgilerinizi yükleyemedik. Lütfen tekrar deneyin.",
+    "privacy": "Gizlilik"
   },
   "hotel": {
     "title": "Otel bilgileri",
@@ -50,5 +51,25 @@
     "checkIn": "Giriş saati",
     "checkOut": "Çıkış saati",
     "localTime": "Oteldeki yerel saat"
+  },
+  "privacy": {
+    "title": "Gizlilik",
+    "intro": "Verilerinizle neler yapabileceğimizi seçin. Siz söyleyene kadar hiçbiri açık değildir; istediğiniz zaman değiştirebilirsiniz.",
+    "saved": "Kaydedildi.",
+    "unavailable": "Seçimleriniz henüz gösterilemiyor. Biraz sonra tekrar deneyin ya da resepsiyona sorun.",
+    "types": {
+      "Marketing": {
+        "title": "Kampanyalar ve haberler",
+        "text": "Otelden kampanya ve haber gönderebiliriz."
+      },
+      "ProfileStorage": {
+        "title": "Beni hatırla",
+        "text": "Tercihlerinizi bir sonraki konaklamanız için saklarız."
+      },
+      "AiProcessing": {
+        "title": "Çeviri ve yapay zekâ desteği",
+        "text": "Mesajlarınız otomatik çevrilebilir ve bir yapay zekâ hizmetinin yardımıyla yanıtlanabilir."
+      }
+    }
   }
 }

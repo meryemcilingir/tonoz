@@ -78,7 +78,8 @@
     "housekeepingTasks": "Tasks & inspection",
     "workOrders": "Work orders",
     "roomBlocks": "Out of order & service",
-    "staff": "Staff"
+    "staff": "Staff",
+    "guests": "Guests"
   },
   "common": {
     "retry": "Try again",
@@ -620,7 +621,8 @@
     "assigned": "Room {{ number }} assigned.",
     "nightlyPrices": "Nightly prices and policy",
     "guestStillIn": "guest still in",
-    "notCleanYet": "not clean yet"
+    "notCleanYet": "not clean yet",
+    "guestProfile": "Guest profile"
   },
   "stay": {
     "title": "Stay",
@@ -1072,6 +1074,59 @@
       "identity.invitation_closed": "This invitation has already been accepted or withdrawn.",
       "identity.property_required": "Choose a hotel first, then invite staff to it.",
       "request.validation_failed": "Check the e-mail address and the role."
+    }
+  },
+  "guests": {
+    "title": "Guests",
+    "subtitle": "Find a guest and see what your team needs to know.",
+    "search": "Search by last name or e-mail",
+    "loadFailed": "The guests could not be loaded.",
+    "empty": "No guests found.",
+    "possibleDuplicate": "Possible duplicate",
+    "possibleDuplicateHint": "Another profile has the same e-mail address. It may be the same person; profiles are merged by hand later.",
+    "language": "Language",
+    "erased": "This guest's personal data has been erased.",
+    "contact": "Contact",
+    "preferences": "Preferences",
+    "noPreferences": "No preferences recorded for your department.",
+    "remove": "Remove",
+    "kind": "Type",
+    "value": "Details",
+    "add": "Add",
+    "consents": "Consents",
+    "given": "Given",
+    "notGiven": "Not given",
+    "give": "Record as given",
+    "withdraw": "Record as withdrawn",
+    "neverDecided": "Never decided — not given",
+    "byGuest": "Set by the guest in the app, {{ when }}",
+    "byStaff": "Recorded by staff, {{ when }}",
+    "history": "Stay history",
+    "eraseAction": "Erase personal data",
+    "eraseHint": "Removes name, contact data, preferences, consents and stay history of this guest, also from their reservations. This cannot be undone.",
+    "eraseConfirm": "Erase permanently",
+    "cancel": "Cancel",
+    "failed": "That did not work. Please try again.",
+    "kinds": {
+      "Pillow": "Pillow",
+      "RoomLocation": "Room location",
+      "RoomAllergy": "Allergy (room: feathers, fragrance, cleaning products, latex)",
+      "FoodAllergy": "Allergy (food)",
+      "Dietary": "Dietary need",
+      "HousekeepingNote": "Note for housekeeping",
+      "FoodAndBeverageNote": "Note for food & beverage",
+      "FrontOfficeNote": "Note for the front office"
+    },
+    "consentTypes": {
+      "Marketing": "Marketing messages",
+      "ProfileStorage": "Keep my profile for future stays",
+      "AiProcessing": "Automatic translation and AI assistance"
+    },
+    "historyKinds": {
+      "Booked": "Booked",
+      "Cancelled": "Cancelled",
+      "CheckedIn": "Checked in",
+      "CheckedOut": "Checked out"
     }
   }
 }

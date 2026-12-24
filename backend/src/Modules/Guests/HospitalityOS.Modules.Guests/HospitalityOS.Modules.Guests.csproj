@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Guests module internals (task 3.7): guest profiles, preferences, consents, stay history, GDPR erasure. Everything is
+       internal except GuestsModule. Sync dependencies (modules.md §3): Identity (the caller's roles decide the
+       department view, matrix note 7). FrontDesk and Reservations Contracts are referenced for their events only;
+       Reservations calls Guests (ADR-0025). -->
+
+  <ItemGroup>
+    <!-- Design-time only (`dotnet ef migrations add`); not shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\HospitalityOS.BuildingBlocks.Infrastructure\HospitalityOS.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\HospitalityOS.Modules.Guests.Contracts\HospitalityOS.Modules.Guests.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\HospitalityOS.Modules.Identity.Contracts\HospitalityOS.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Reservations\HospitalityOS.Modules.Reservations.Contracts\HospitalityOS.Modules.Reservations.Contracts.csproj" />
+    <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HospitalityOS.Modules.Guests.Tests" />
+  </ItemGroup>
+
+</Project>

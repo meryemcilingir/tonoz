@@ -43,6 +43,13 @@ import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
           {{ 'home.hotelInfo' | transloco }}
           <span aria-hidden="true" class="rtl:rotate-180">›</span>
         </a>
+        <a
+          routerLink="/privacy"
+          class="flex min-h-hos-touch items-center justify-between rounded-hos-lg border border-hos-border bg-hos-surface px-5 py-3 text-hos-base font-medium text-hos-text-primary no-underline hover:bg-hos-surface-hover"
+        >
+          {{ 'home.privacy' | transloco }}
+          <span aria-hidden="true" class="rtl:rotate-180">›</span>
+        </a>
       }
       @case ('failed') {
         <section class="flex flex-col gap-3 rounded-hos-lg border border-hos-border bg-hos-surface p-6" role="alert">

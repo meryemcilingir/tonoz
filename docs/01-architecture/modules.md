@@ -47,9 +47,9 @@
 ```
 Identity        → Platform
 PropertySetup   → Platform
-Reservations    → PropertySetup
+Reservations    → PropertySetup, Guests (writes in the booking transaction: the booker's profile, ADR-0025)
 Billing         → PropertySetup
-Guests          → (none)
+Guests          → Identity (the caller's roles decide the department view, matrix note 7)
 FrontDesk       → Reservations*, Billing*, Housekeeping, Maintenance, Guests, PropertySetup, Platform (guest app hotel info: name and accent, task 3.2)
                   (Housekeeping, Maintenance: room readiness queries for F1 and M4, tasks 2.1 and 2.3)
 Housekeeping    → PropertySetup, Identity (query: may this user clean here — assignee check; who can be assigned; task 2.2)
@@ -74,7 +74,7 @@ Insights        → (none; event-fed — the manual rebuild job of phase 5 is an
 | FrontDesk → `RoomChargeDue` | Billing: post room charge (idempotent per stay + business date) |
 | FrontDesk → `StayRoomMoved` | Housekeeping: old room → Dirty · Insights |
 | FrontDesk → `NightAuditCompleted` | Insights: daily KPIs · Notifications |
-| Reservations → `ReservationCreated/Modified/Cancelled` | Guests: history · Housekeeping: sequencing inputs · Insights |
+| Reservations → `ReservationCreated/Modified/Cancelled` | Guests: history (created, cancelled; task 3.7) · Housekeeping: sequencing inputs · Insights |
 | Maintenance → `RoomOperationalStatusChanged` | Reservations: adjust sellable inventory, raise conflicts · Housekeeping · Insights |
 | Reservations → `InventoryConflictDetected` | Notifications: front desk alert (holders of `reservations.assign-room`) · Insights |
 | Reservations → `RoomAssigned` (with ETA) | Housekeeping: arrival priority · Insights: board flags |

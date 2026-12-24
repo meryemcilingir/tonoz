@@ -48,7 +48,7 @@ internal sealed class Reservation
 
     public Booker Booker { get; private set; }
 
-    /// <summary>The Guests profile once that module links it; <see langword="null"/> in v0.1.</summary>
+    /// <summary>The booker's Guests profile, linked in the booking transaction (task 3.7, ADR-0025); null for older bookings.</summary>
     public Guid? BookerGuestId { get; private set; }
 
     public string? Notes { get; private set; }
@@ -242,4 +242,15 @@ internal sealed class Reservation
                 chars[i] = ConfirmationAlphabet[RandomNumberGenerator.GetInt32(ConfirmationAlphabet.Length)];
             }
         });
+
+    /// <summary>The booker's guest profile (ADR-0025).</summary>
+    public void LinkGuest(Guid guestId) => BookerGuestId = guestId;
+
+    /// <summary>GDPR erasure of the guest (task 3.7): the booker snapshot keeps no name or contact data.</summary>
+    public void EraseBooker(DateTimeOffset now)
+    {
+        Booker = new Booker("Erased", "guest", null, null, Booker.Language, 0);
+        Notes = null;
+        UpdatedAt = now;
+    }
 }

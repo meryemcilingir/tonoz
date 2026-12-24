@@ -23,6 +23,29 @@ internal sealed class IdentityApi(IdentityDbContext db, ITenantContext tenant, I
     public Task<IReadOnlyList<StaffMember>> ListWithPermissionAsync(string permission, CancellationToken cancellationToken) =>
         HoldersAsync(permission, only: null, cancellationToken);
 
+    public async Task<IReadOnlyList<string>> RoleCodesAsync(UserId userId, CancellationToken cancellationToken)
+    {
+        var tenantId = tenant.RequireTenantId();
+        if (tenant.PropertyId is not { } propertyId || !await properties.IsActivePropertyAsync(propertyId, cancellationToken))
+        {
+            return [];
+        }
+
+        var property = propertyId.Value;
+        return await (
+                from assignment in db.RoleAssignments
+                join membership in db.Memberships on new { assignment.TenantId, assignment.UserId } equals new { membership.TenantId, membership.UserId }
+                join user in db.Users on assignment.UserId equals user.Id
+                where assignment.TenantId == tenantId
+                    && assignment.UserId == userId
+                    && (assignment.ScopeType == RoleScopeType.Organization || assignment.ScopeId == property)
+                    && membership.Status == MembershipStatus.Active
+                    && user.Status == UserStatus.Active
+                select assignment.RoleCode)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+    }
+
     private async Task<IReadOnlyList<StaffMember>> HoldersAsync(string permission, UserId? only, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(permission);

@@ -12,6 +12,7 @@
     <ProjectReference Include="..\HospitalityOS.Modules.Reservations.Contracts\HospitalityOS.Modules.Reservations.Contracts.csproj" />
     <!-- Sync dependency Reservations → PropertySetup (modules.md §3): contracts only. -->
     <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
+    <ProjectReference Include="..\..\Guests\HospitalityOS.Modules.Guests.Contracts\HospitalityOS.Modules.Guests.Contracts.csproj" />
     <!-- Integration events consumed from FrontDesk (contracts only; asynchronous, no synchronous dependency). -->
     <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
     <!-- Integration events consumed from Maintenance (M1–M3, M5; contracts only, no synchronous call). -->

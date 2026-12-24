@@ -52,7 +52,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 ### Reservations
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|
-| `reservations.reservation-created` | reservationId, confirmationNo, arrival, departure, roomTypes, guestId (null until Guests links profiles), source, vip — no names or contact data | Guests, Housekeeping (sequencing), Insights | v0.1 | ● | ● |
+| `reservations.reservation-created` | reservationId, confirmationNo, arrival, departure, roomTypes, guestId (the booker's profile, linked in the booking transaction since task 3.7, ADR-0025; null for older reservations), source, vip — no names or contact data | Guests, Housekeeping (sequencing), Insights | v0.1 | ● | ● |
 | `reservations.reservation-modified` | reservationId, changes (`dates`, `roomTypes`, `ratePlans`, `occupancy`) | Guests, Housekeeping, Insights | v0.1 | ● | ● |
 | `reservations.reservation-cancelled` | reservationId, penaltyAmount, currency (recorded as due, R4) | Guests, Insights | v0.1 | ● | ● |
 | `reservations.reservation-no-show` | reservationId, businessDate, penaltyAmount, currency (recorded as due, F10) | Billing (penalty if folio), Insights | v0.1 | ● | ● |
@@ -86,7 +86,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|
 | `guests.preference-updated` | guestId, category | Housekeeping (sequencing notes), Dining (allergies) | v0.2 | ● | — |
-| `guests.guest-data-erased` | guestId | All modules holding guest copies (anonymise) | v1.0 | — | — |
+| `guests.guest-data-erased` | guestId, reservationIds | Reservations (anonymise the booker snapshots); all modules holding guest copies | v0.2 (task 3.7) | — | — |
 
 ### Housekeeping
 | Event | Key data | Consumers | Rel | Auto | TL |

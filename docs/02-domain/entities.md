@@ -61,9 +61,10 @@ Stay N—1 Room; Stay 1—1 ReservationLine (walk-in creates the reservation in 
 Stay 1—1 Folio (v1); Folio 1—N FolioEntry.
 
 ## Guests
-- **GuestProfile** (FirstName, LastName, Email?, Phone?, Language, Nationality, VipLevel, Tags[], LastStayAt, AnonymisedAt?)
-- GuestPreference (Category: Pillow/Allergy/RoomLocation/Dietary/Other, Value, Source: Guest/Staff)
-- Consent (Type: Marketing/ProfileStorage/AiProcessing, Granted, At, Source)
+- **GuestProfile** (FirstName, LastName, Email?, Phone?, Language, VipLevel, PossibleDuplicateOf?, ErasedAt?) — task 3.7, ADR-0025; nationality and tags later
+- GuestPreference (Category: Pillow/RoomLocation/Allergy/Dietary/Note, AllergyTag: Food/Room (required for allergies), Department (notes), Value, Source: Guest/Staff, RecordedBy, RecordedAt)
+- Consent (Type: Marketing/ProfileStorage/AiProcessing, Granted, Source: Staff/Guest, RecordedBy?, RecordedAt) — append-only, latest wins, none = not given
+- GuestReservation (ReservationId, GuestId) and StayHistoryEntry (Kind: Booked/Cancelled/CheckedIn/CheckedOut, ReservationId, StayId?, Date) — task 3.7
 - StayHistoryEntry (StayId, PropertyId, Arrival, Departure, RoomTypeName, TotalSpent) — projection
 - IdentityDocument (Type, Number (encrypted), Country, ExpiresAt, RetainUntil) — v1.0
 

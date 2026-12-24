@@ -20,6 +20,8 @@ export type { CleaningTaskResponse } from './models/cleaning-task-response';
 export type { CleaningTaskStatus } from './models/cleaning-task-status';
 export type { CleaningTaskType } from './models/cleaning-task-type';
 export type { ConfigurePropertySettings } from './models/configure-property-settings';
+export type { ConsentBody } from './models/consent-body';
+export type { ConsentView } from './models/consent-view';
 export type { CreateCancellationPolicy } from './models/create-cancellation-policy';
 export type { CreateFloor } from './models/create-floor';
 export type { CreateRatePlan } from './models/create-rate-plan';
@@ -49,6 +51,9 @@ export type { GuestRoomVerificationBody } from './models/guest-room-verification
 export type { GuestSessionBody } from './models/guest-session-body';
 export type { GuestSessionResponse } from './models/guest-session-response';
 export type { GuestStayResponse } from './models/guest-stay-response';
+export type { GuestSummary } from './models/guest-summary';
+export type { GuestView } from './models/guest-view';
+export type { HistoryView } from './models/history-view';
 export type { HttpValidationProblemDetails } from './models/http-validation-problem-details';
 export type { InspectCleaningTaskBody } from './models/inspect-cleaning-task-body';
 export type { InspectionResult } from './models/inspection-result';
@@ -80,6 +85,8 @@ export type { PasswordResetRequestBody } from './models/password-reset-request-b
 export type { PaymentMethod } from './models/payment-method';
 export type { PenaltyType } from './models/penalty-type';
 export type { PostChargeBody } from './models/post-charge-body';
+export type { PreferenceBody } from './models/preference-body';
+export type { PreferenceView } from './models/preference-view';
 export type { ProblemDetails } from './models/problem-details';
 export type { PropertySettingsResponse } from './models/property-settings-response';
 export type { ProposedRoom } from './models/proposed-room';

@@ -21,4 +21,10 @@ public interface IIdentityApi
 
     /// <summary>Every user for whom <see cref="HasPermissionAsync"/> is true, ordered by display name.</summary>
     Task<IReadOnlyList<StaffMember>> ListWithPermissionAsync(string permission, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The role codes of <paramref name="userId"/> that cover the current (active) property, with the same rules as
+    /// <see cref="HasPermissionAsync"/> (Guests: which department's view of a guest the caller gets, task 3.7).
+    /// </summary>
+    Task<IReadOnlyList<string>> RoleCodesAsync(UserId userId, CancellationToken cancellationToken);
 }

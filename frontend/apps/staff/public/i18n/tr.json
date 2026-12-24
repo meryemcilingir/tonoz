@@ -78,7 +78,8 @@
     "housekeepingTasks": "Görevler ve kontrol",
     "workOrders": "İş emirleri",
     "roomBlocks": "Arızalı ve kapalı odalar",
-    "staff": "Personel"
+    "staff": "Personel",
+    "guests": "Misafirler"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -620,7 +621,8 @@
     "assigned": "{{ number }} numaralı oda atandı.",
     "nightlyPrices": "Gecelik fiyatlar ve koşullar",
     "guestStillIn": "misafir hâlâ odada",
-    "notCleanYet": "henüz temiz değil"
+    "notCleanYet": "henüz temiz değil",
+    "guestProfile": "Misafir profili"
   },
   "stay": {
     "title": "Konaklama",
@@ -1072,6 +1074,59 @@
       "identity.invitation_closed": "Bu davet zaten kabul edildi ya da geri çekildi.",
       "identity.property_required": "Önce bir otel seçin, sonra o otele personel davet edin.",
       "request.validation_failed": "E-posta adresini ve rolü kontrol edin."
+    }
+  },
+  "guests": {
+    "title": "Misafirler",
+    "subtitle": "Misafiri bulun ve ekibinizin bilmesi gerekenleri görün.",
+    "search": "Soyadı veya e-posta ile arayın",
+    "loadFailed": "Misafirler yüklenemedi.",
+    "empty": "Misafir bulunamadı.",
+    "possibleDuplicate": "Olası mükerrer",
+    "possibleDuplicateHint": "Aynı e-posta adresine sahip başka bir profil var. Aynı kişi olabilir; profiller ileride elle birleştirilir.",
+    "language": "Dil",
+    "erased": "Bu misafirin kişisel verileri silindi.",
+    "contact": "İletişim",
+    "preferences": "Tercihler",
+    "noPreferences": "Departmanınız için kayıtlı tercih yok.",
+    "remove": "Kaldır",
+    "kind": "Tür",
+    "value": "Ayrıntı",
+    "add": "Ekle",
+    "consents": "Onaylar",
+    "given": "Verildi",
+    "notGiven": "Verilmedi",
+    "give": "Verildi olarak kaydet",
+    "withdraw": "Geri çekildi olarak kaydet",
+    "neverDecided": "Hiç karar verilmedi — verilmedi",
+    "byGuest": "Misafir uygulamada belirledi, {{ when }}",
+    "byStaff": "Personel kaydetti, {{ when }}",
+    "history": "Konaklama geçmişi",
+    "eraseAction": "Kişisel verileri sil",
+    "eraseHint": "Bu misafirin adını, iletişim bilgilerini, tercihlerini, onaylarını ve konaklama geçmişini rezervasyonlarından da siler. Geri alınamaz.",
+    "eraseConfirm": "Kalıcı olarak sil",
+    "cancel": "Vazgeç",
+    "failed": "İşlem yapılamadı. Lütfen tekrar deneyin.",
+    "kinds": {
+      "Pillow": "Yastık",
+      "RoomLocation": "Oda konumu",
+      "RoomAllergy": "Alerji (oda: tüy, koku, temizlik ürünleri, lateks)",
+      "FoodAllergy": "Alerji (yiyecek)",
+      "Dietary": "Beslenme ihtiyacı",
+      "HousekeepingNote": "Kat hizmetleri notu",
+      "FoodAndBeverageNote": "Yiyecek-içecek notu",
+      "FrontOfficeNote": "Ön büro notu"
+    },
+    "consentTypes": {
+      "Marketing": "Pazarlama mesajları",
+      "ProfileStorage": "Profilimi sonraki konaklamalar için sakla",
+      "AiProcessing": "Otomatik çeviri ve yapay zekâ desteği"
+    },
+    "historyKinds": {
+      "Booked": "Rezervasyon",
+      "Cancelled": "İptal",
+      "CheckedIn": "Giriş",
+      "CheckedOut": "Çıkış"
     }
   }
 }

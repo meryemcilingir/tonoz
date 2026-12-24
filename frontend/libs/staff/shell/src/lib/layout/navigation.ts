@@ -37,6 +37,13 @@ export const NAVIGATION: readonly NavSection[] = [
         requiresProperty: true,
       },
       {
+        path: '/guests',
+        label: 'nav.guests',
+        icon: 'badge',
+        permission: 'guests.view',
+        requiresProperty: true,
+      },
+      {
         path: '/ops-timeline',
         label: 'nav.opsTimeline',
         icon: 'timeline',

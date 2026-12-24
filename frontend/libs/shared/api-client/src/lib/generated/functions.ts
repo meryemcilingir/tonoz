@@ -147,6 +147,10 @@ export type { GetGuestStay$Params as GetGuestStay$Params } from './fn/guest/get-
 export { getGuestStay as getGuestStay } from './fn/guest/get-guest-stay';
 export type { GetGuestHotel$Params as GetGuestHotel$Params } from './fn/guest/get-guest-hotel';
 export { getGuestHotel as getGuestHotel } from './fn/guest/get-guest-hotel';
+export type { GetMyConsents$Params as GetMyConsents$Params } from './fn/guest/get-my-consents';
+export { getMyConsents as getMyConsents } from './fn/guest/get-my-consents';
+export type { SetMyConsent$Params as SetMyConsent$Params } from './fn/guest/set-my-consent';
+export { setMyConsent as setMyConsent } from './fn/guest/set-my-consent';
 export type { StartNightAudit$Params as StartNightAudit$Params } from './fn/night-audit/start-night-audit';
 export { startNightAudit as startNightAudit } from './fn/night-audit/start-night-audit';
 export type { ResumeNightAudit$Params as ResumeNightAudit$Params } from './fn/night-audit/resume-night-audit';
@@ -213,3 +217,17 @@ export type { MarkNotificationRead$Params as MarkNotificationRead$Params } from 
 export { markNotificationRead as markNotificationRead } from './fn/notifications/mark-notification-read';
 export type { MarkAllNotificationsRead$Params as MarkAllNotificationsRead$Params } from './fn/notifications/mark-all-notifications-read';
 export { markAllNotificationsRead as markAllNotificationsRead } from './fn/notifications/mark-all-notifications-read';
+export type { SearchGuests$Params as SearchGuests$Params } from './fn/guests/search-guests';
+export { searchGuests as searchGuests } from './fn/guests/search-guests';
+export type { GetGuest$Params as GetGuest$Params } from './fn/guests/get-guest';
+export { getGuest as getGuest } from './fn/guests/get-guest';
+export type { GetReservationGuest$Params as GetReservationGuest$Params } from './fn/guests/get-reservation-guest';
+export { getReservationGuest as getReservationGuest } from './fn/guests/get-reservation-guest';
+export type { AddGuestPreference$Params as AddGuestPreference$Params } from './fn/guests/add-guest-preference';
+export { addGuestPreference as addGuestPreference } from './fn/guests/add-guest-preference';
+export type { RemoveGuestPreference$Params as RemoveGuestPreference$Params } from './fn/guests/remove-guest-preference';
+export { removeGuestPreference as removeGuestPreference } from './fn/guests/remove-guest-preference';
+export type { RecordGuestConsent$Params as RecordGuestConsent$Params } from './fn/guests/record-guest-consent';
+export { recordGuestConsent as recordGuestConsent } from './fn/guests/record-guest-consent';
+export type { EraseGuest$Params as EraseGuest$Params } from './fn/guests/erase-guest';
+export { eraseGuest as eraseGuest } from './fn/guests/erase-guest';

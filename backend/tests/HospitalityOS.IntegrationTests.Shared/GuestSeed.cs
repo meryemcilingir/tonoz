@@ -22,11 +22,11 @@ public static class GuestSeed
             """
             INSERT INTO guests.profiles (id, tenant_id, first_name, last_name, normalized_last_name, email, normalized_email, phone, language, vip_level,
                 possible_duplicate_of, created_at, updated_at, erased_at)
-            VALUES (@guest, @tenant_id, 'Seeded', 'Guest', 'GUEST', 'seeded.guest@example.test', 'SEEDED.GUEST@EXAMPLE.TEST', NULL, 'en', 0, NULL, now(), now(), NULL);
+            VALUES (@guest, @tenant_id, 'Seeded', 'Guest', 'GUEST', 'seeded.guest@example.test', 'SEEDED.GUEST@EXAMPLE.TEST', NULL, 'en', 0, NULL, @now, @now, NULL);
             INSERT INTO guests.preferences (id, tenant_id, guest_id, category, allergy_tag, department, value, source, recorded_by, recorded_at)
-            VALUES (@preference, @tenant_id, @guest, 'Allergy', 'Food', NULL, 'Peanuts', 'Staff', NULL, now());
+            VALUES (@preference, @tenant_id, @guest, 'Allergy', 'Food', NULL, 'Peanuts', 'Staff', NULL, @now);
             INSERT INTO guests.consents (id, tenant_id, guest_id, type, granted, source, recorded_by, recorded_at)
-            VALUES (gen_random_uuid(), @tenant_id, @guest, 'Marketing', true, 'Staff', NULL, now());
+            VALUES (gen_random_uuid(), @tenant_id, @guest, 'Marketing', true, 'Staff', NULL, @now);
             """,
             cancellationToken,
             ("guest", guestId),

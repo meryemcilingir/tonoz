@@ -83,22 +83,41 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libfaketime
-          library=$(dpkg -L libfaketime | grep 'libfaketimeMT.so.1$' | head -n 1)
+          library=$(dpkg -L libfaketime | grep '/libfaketime.so.1$' | head -n 1)
           echo "FAKETIME_LIBRARY=$library" >> "$GITHUB_ENV"
           grep -rhoE 'postgres:[0-9][0-9.a-z-]*' tests/HospitalityOS.IntegrationTests.Shared/PostgresFixture.cs | sort -u | xargs -r -n 1 docker pull
           docker pull testcontainers/ryuk:0.11.0 || true
 
+      # Not `dotnet test`: MSBuild itself hangs under libfaketime. Each test project is its own executable
+      # (Microsoft.Testing.Platform), run directly with the preload; the small unit-test assembly goes first and proves
+      # that .NET sees the moved date (ClockTests, HOS_EXPECT_SYSTEM_DATE) before the long integration suites start.
       - name: Test with the system date on ${{ matrix.label }} (${{ matrix.iso }})
         env:
           TZ: UTC
           FAKETIME: '@${{ matrix.instant }}'
           FAKETIME_DONT_FAKE_MONOTONIC: '1'
+          FAKETIME_FORCE_MONOTONIC_FIX: '1'
           FAKETIME_DONT_RESET: '1'
           HOS_TEST_NOW: ${{ matrix.iso }}
           HOS_EXPECT_SYSTEM_DATE: ${{ matrix.date }}
         run: |
           LD_PRELOAD="$FAKETIME_LIBRARY" date -u
-          LD_PRELOAD="$FAKETIME_LIBRARY" dotnet test --configuration Release --no-build
+          mapfile -t suites < <(find tests -path '*/bin/Release/net10.0/*' -type f -name 'HospitalityOS.*Tests' -perm -u+x | sort)
+          echo "Test executables:"; for suite in "${suites[@]}"; do echo "  $suite"; done
+          first=""
+          for suite in "${suites[@]}"; do case "$suite" in */HospitalityOS.BuildingBlocks.Tests) first="$suite" ;; esac; done
+          (cd "$(dirname "$first")" && LD_PRELOAD="$FAKETIME_LIBRARY" timeout 5m "./$(basename "$first")")
+          failed=0
+          for suite in "${suites[@]}"; do
+            [ "$suite" = "$first" ] && continue
+            echo "::group::$(basename "$suite")"
+            if ! (cd "$(dirname "$suite")" && LD_PRELOAD="$FAKETIME_LIBRARY" timeout 15m "./$(basename "$suite")"); then
+              failed=1
+              echo "::error::$(basename "$suite") failed on ${{ matrix.label }}"
+            fi
+            echo "::endgroup::"
+          done
+          exit $failed
 
       - name: Summary
         if: always()

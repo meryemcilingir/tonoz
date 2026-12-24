@@ -41,10 +41,6 @@ internal static class GuestAccessErrors
         "guest.verification_failed",
         "The last name does not match the guest of this room.");
 
-    public static readonly Error TooManyTokens = Error.Conflict(
-        "guest.too_many_tokens",
-        "This stay already has the most guest links allowed. Revoke the guest access first, then show a new code.");
-
     /// <summary>Answered as 429 with <c>Retry-After</c> (there is no error category for it).</summary>
     public const string VerificationThrottledCode = "guest.verification_throttled";
 }
@@ -76,8 +72,8 @@ internal sealed record GuestStayResponse(string? RoomNumber, DateOnly Arrival, D
 
 /// <summary>
 /// G2 path a: a new guest access token for an in-house stay, answered once as a link and a QR for the guest to scan
-/// (shown in the check-in dialog and on the stay). Every call is a new token; at most
-/// <see cref="GuestAccessToken.MaxActivePerStay"/> are active per stay.
+/// (shown right after check-in and on the stay). A stay has at most one check-in QR: a new one revokes the previous
+/// one (and the session of whoever scanned it, at their next request); devices verified through the room QR stay.
 /// </summary>
 internal sealed record IssueGuestAccess(Guid StayId) : ICommand<Result<GuestAccessQrResponse>>;
 
@@ -95,10 +91,12 @@ internal sealed class IssueGuestAccessHandler(FrontDeskDbContext db, StayOperati
 
         var stay = found.Value;
         var now = clock.UtcNow;
-        var active = await db.GuestAccessTokens.CountAsync(token => token.StayId == stay.Id && token.RevokedAt == null && token.ExpiresAt > now, cancellationToken);
-        if (active >= GuestAccessToken.MaxActivePerStay)
+        var active = await db.GuestAccessTokens
+            .Where(token => token.StayId == stay.Id && token.RevokedAt == null && token.ExpiresAt > now)
+            .ToListAsync(cancellationToken);
+        foreach (var previous in active.Where(token => token.Channel == GuestAccessChannel.CheckInQr))
         {
-            return GuestAccessErrors.TooManyTokens;
+            previous.Revoke(GuestAccessRevocation.Replaced, now);
         }
 
         var (issued, secret) = GuestAccessToken.Issue(stay.TenantId, stay.PropertyId, stay.Id, GuestAccessChannel.CheckInQr, user.UserId, now);
@@ -281,18 +279,13 @@ internal sealed class VerifyRoomGuestHandler(
         }
 
         // One token per device; a stay at its limit gives up its oldest verified device instead of refusing the guest.
-        var active = await db.GuestAccessTokens
-            .Where(token => token.StayId == stay.Id && token.RevokedAt == null && token.ExpiresAt > now)
+        var devices = await db.GuestAccessTokens
+            .Where(token => token.StayId == stay.Id && token.Channel == GuestAccessChannel.RoomQrVerified && token.RevokedAt == null && token.ExpiresAt > now)
             .OrderBy(token => token.IssuedAt)
             .ToListAsync(cancellationToken);
-        if (active.Count >= GuestAccessToken.MaxActivePerStay
-            && active.FirstOrDefault(token => token.Channel == GuestAccessChannel.RoomQrVerified) is { } oldest)
+        foreach (var oldest in devices.Take(devices.Count - GuestAccessToken.MaxActivePerStay + 1))
         {
-            oldest.Revoke(GuestAccessRevocation.RevokedByStaff, now);
-        }
-        else if (active.Count >= GuestAccessToken.MaxActivePerStay)
-        {
-            return GuestAccessErrors.TooManyTokens;
+            oldest.Revoke(GuestAccessRevocation.Replaced, now);
         }
 
         var (issued, secret) = GuestAccessToken.Issue(stay.TenantId, stay.PropertyId, stay.Id, GuestAccessChannel.RoomQrVerified, issuedBy: null, now);

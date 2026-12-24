@@ -100,7 +100,7 @@ describe('front desk', () => {
     expect(element.textContent).not.toContain('secret');
   });
 
-  it('guest QR at the stay limit explains what to do', async () => {
+  it('guest QR for a stay that has left explains it instead of showing a code', async () => {
     configure([{ provide: MAT_DIALOG_DATA, useValue: { stayId: 's1', guest: 'Amelia Foster', roomNumber: '208' } }]);
     const fixture = TestBed.createComponent(GuestAccessDialog);
     const http = TestBed.inject(HttpTestingController);
@@ -108,12 +108,14 @@ describe('front desk', () => {
 
     http
       .expectOne('/api/stays/s1/guest-access')
-      .flush(problem('guest.too_many_tokens', 409).body, problem('guest.too_many_tokens', 409));
+      .flush(problem('frontdesk.stay_not_in_house').body, problem('frontdesk.stay_not_in_house'));
     await settle(fixture);
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
-      'frontDesk.guestAccess.tooMany',
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+      'frontDesk.errors.frontdesk.stay_not_in_house',
     );
+    expect(element.querySelector('img[data-testid="guest-qr"]')).toBeNull();
   });
 
   it('night audit of a business date that is not over says so and changes nothing', async () => {

@@ -13,7 +13,7 @@ import { ConfirmDialog, ConfirmDialogData } from '../dialogs/confirm.dialog';
 import { ChargeDialog, PaymentDialog, ReverseDialog } from '../dialogs/folio.dialogs';
 import { GuestAccessDialog, GuestAccessDialogData } from '../dialogs/guest-access.dialog';
 import { ExtendStayDialog, MoveRoomDialog, StayChangeData } from '../dialogs/stay-change.dialogs';
-import { WalkInDialog } from '../dialogs/walk-in.dialog';
+import { WalkInDialog, WalkInResult } from '../dialogs/walk-in.dialog';
 
 const DIALOG_WIDTH = '480px';
 
@@ -40,6 +40,8 @@ export class FrontDeskActions {
     if (stay) {
       this.done('frontDesk.checkIn.done', { guest: data.guest, number: stay.roomNumber });
       this.refresh(frontDesk, businessDay);
+      // The last step of a check-in: the guest scans their app link at the desk (F-1).
+      await this.guestAccess({ stayId: stay.id, guest: data.guest, roomNumber: stay.roomNumber });
     }
     return stay;
   }
@@ -61,11 +63,13 @@ export class FrontDeskActions {
     frontDesk: InstanceType<typeof FrontDeskStore>,
     businessDay: InstanceType<typeof BusinessDayStore>,
   ): Promise<void> {
-    const stay = await this.open<StayResponse>(WalkInDialog, null, '560px');
-    if (stay) {
+    const result = await this.open<WalkInResult>(WalkInDialog, null, '560px');
+    if (result) {
+      const { stay, guest } = result;
       this.done('frontDesk.walkIn.done', { number: stay.roomNumber });
       this.refresh(frontDesk, businessDay);
       await this.router.navigate(['/stays', stay.id]);
+      await this.guestAccess({ stayId: stay.id, guest, roomNumber: stay.roomNumber });
     }
   }
 
@@ -89,7 +93,7 @@ export class FrontDeskActions {
     return this.afterChange(this.open<FolioResponse>(ReverseDialog, { folio, entry }), 'frontDesk.reverse.done');
   }
 
-  /** The check-in QR for the guest to scan (task 3.1); every opening shows a new code. */
+  /** The check-in QR for the guest to scan (task 3.1); every opening shows a new code and ends the previous one. */
   async guestAccess(data: GuestAccessDialogData): Promise<void> {
     await this.open<void>(GuestAccessDialog, data, '400px');
   }

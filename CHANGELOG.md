@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Landing page on GitHub Pages at the product site: workflow **Pages** (push to `main` touching the landing page, or by hand) builds the new `pages` configuration of the landing app, prepares the site with `tools/landing/prepare-pages-site.mjs` (CNAME from `PRODUCT_SITE_URL`, no `index.csr.html`) and fails when the prerendered page, its canonical URL, `robots.txt`, `sitemap.xml`, the Open Graph image or any referenced file (fonts, screenshots, video, poster, captions) is missing; deploys with `actions/upload-pages-artifact` and `actions/deploy-pages`. The demo runs on its own server (`PRODUCT_DEMO_ORIGIN`, `demo.tonoz.app`); the split and the one-time Pages and DNS setup are in `docs/05-delivery/deployment.md` §5.
 
 ### Changed
+- The guest QR opens by itself at the end of a successful check-in or walk-in; showing it again later ends the previous code (a stay has one check-in QR at a time; devices verified through the room QR keep working). The 409 `guest.too_many_tokens` is gone.
 - Static room QR codes are stored only as SHA-256 hashes; the migration gives every room a new code (the old ones had been stored in clear), so cards are printed after a rotation. Production needs `HOS_GUEST_APP_URL` (the guest app's public URL for QR links).
 - `access_token` query values (SignalR) are redacted from request logs and traces.
 - Decisions for v0.2 recorded (Q11, Q13, Q18–Q22; ADR-0023 guest PWA caches the app shell only).

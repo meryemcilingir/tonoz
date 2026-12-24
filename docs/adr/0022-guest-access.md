@@ -52,6 +52,12 @@ Identity → FrontDesk would close a cycle in the synchronous dependency graph (
    redacted from request logs and traces (tested). The guest app keeps its device token in `localStorage`, accepted
    only together with a strict CSP (no inline or third-party scripts; tested with the guest app shell, task 3.2).
 
+8. **One check-in QR at a time (owner, 2026-12-24, follow-up).** The staff app opens the QR dialog by itself at the end
+   of a successful check-in or walk-in, which mints the token then. Showing the QR again later revokes the stay's
+   previous check-in QR (reason `Replaced`), so a code left on the desk or on a screen stops working when a new one is
+   shown. Devices verified through the room QR keep their tokens (at most 10, an 11th replaces the oldest); the 409
+   `guest.too_many_tokens` of the first version is gone.
+
 ## Consequences
 - + Check-out and revocation commit together: there is no window in which a departed guest's token still works.
 - + RLS stays the second layer for guests: the platform role can read three columns, never a stay, a name or a token.

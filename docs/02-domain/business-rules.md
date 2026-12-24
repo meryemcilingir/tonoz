@@ -40,7 +40,7 @@ Single source of truth for behaviour. Other docs and test names reference these 
 
 ## F — Stays and front desk
 - **F1** Check-in requires: reservation `Confirmed`, arrival = current business date (earlier arrival dates allowed only as "late arrival" before night audit of that date), an active assignment to a room not OOO/OOS. A room not `Clean`/`Inspected` produces a warning; overriding is audited.
-- **F2** Check-in atomically creates the Stay, sets occupancy and reservation status `InHouse`; folio opening follows via events, idempotently. Guest access tokens are minted on demand at the desk (shown once as a QR, ADR-0022), not by an event consumer: a hashed token could not be shown afterwards.
+- **F2** Check-in atomically creates the Stay, sets occupancy and reservation status `InHouse`; folio opening follows via events, idempotently. Guest access tokens are minted on demand at the desk (shown once as a QR, ADR-0022), not by an event consumer: a hashed token could not be shown afterwards. The staff app shows the QR right after a successful check-in; a stay has one check-in QR at a time, so showing it again revokes the previous one.
 - **F3** Walk-in = create reservation + assign + check in, in one command, obeying R1, R6, M4.
 - **F4** Extension consumes inventory for added nights (R1) and extends the assignment (R6); if the current room is not available, the response proposes a room move instead of failing silently.
 - **F5** Room move ends the current assignment segment and starts a new one from the move date; old room → Dirty; occupancy of both rooms updated. Transactional exception (ADR-0004).

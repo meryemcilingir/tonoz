@@ -21,6 +21,9 @@ internal enum GuestAccessRevocation
 
     /// <summary>Reception revoked the stay's guest access (lost phone, wrong person).</summary>
     RevokedByStaff,
+
+    /// <summary>A newer check-in QR (or verified device, at the stay's limit) took this token's place.</summary>
+    Replaced,
 }
 
 /// <summary>
@@ -32,7 +35,10 @@ internal sealed class GuestAccessToken
     /// <summary>Hard cap of a token's life; longer stays get a new QR at the desk.</summary>
     public static readonly TimeSpan MaxLifetime = TimeSpan.FromDays(30);
 
-    /// <summary>Active tokens per stay (QRs shown plus verified devices); more is refused until some are revoked.</summary>
+    /// <summary>
+    /// Active verified devices per stay; one more replaces the oldest. A stay also has at most one check-in QR — a new one
+    /// replaces it — so a stay never has more than this plus one active token.
+    /// </summary>
     public const int MaxActivePerStay = 10;
 
     private GuestAccessToken()

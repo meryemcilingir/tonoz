@@ -387,17 +387,31 @@ public sealed class GuestAccessTests(PostgresFixture database)
     }
 
     [Fact]
-    public async Task G2a_a_stay_has_at_most_ten_active_guest_links()
+    public async Task G2a_a_new_check_in_qr_revokes_the_previous_one_and_keeps_verified_devices()
     {
-        var (hotel, stay, _) = await InHouseAsync();
-        for (var i = 0; i < 10; i++)
-        {
-            Assert.Equal(HttpStatusCode.OK, (await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/guest-access", new { }, Token)).Status);
-        }
+        var (hotel, stay, _) = await InHouseAsync(lastName: "Hopper");
+        var code = await RotateAsync(hotel, hotel.Hotel.Type("DBL").RoomIds[0]);
+        var device = (await VerifyAsync(hotel.Api, code, "Hopper")).Body.GetProperty("deviceToken").GetString()!;
+        var first = TokenOf(await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/guest-access", new { }, Token));
+        var firstJwt = Jwt(await ExchangeAsync(hotel.Api, first));
 
-        Assert.Equal("guest.too_many_tokens", (await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/guest-access", new { }, Token)).Code);
-        await hotel.Desk.DeleteJsonAsync($"/api/stays/{stay}/guest-access", Token);
-        Assert.Equal(HttpStatusCode.OK, (await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/guest-access", new { }, Token)).Status);
+        // The desk shows the QR again (the guest did not scan it, or a new phone): the earlier QR stops working at once.
+        var second = TokenOf(await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/guest-access", new { }, Token));
+
+        Assert.Equal("guest.access_invalid", (await ExchangeAsync(hotel.Api, first)).Code);
+        Assert.Equal("guest.access_ended", (await GuestGetAsync(hotel.Api, firstJwt, "/api/guest/stay")).Code);
+        Assert.Equal(HttpStatusCode.OK, (await ExchangeAsync(hotel.Api, second)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await ExchangeAsync(hotel.Api, device)).Status); // a verified device is not a QR
+        Assert.Equal("Replaced", await SqlHelpers.ScalarAsync<string>(
+            database.SuperuserConnectionString,
+            "SELECT string_agg(revocation_reason, ',') FROM frontdesk.guest_access_tokens WHERE stay_id = @s AND revoked_at IS NOT NULL",
+            Token,
+            ("s", stay)));
+        Assert.Equal(1L, await SqlHelpers.ScalarAsync<long>(
+            database.SuperuserConnectionString,
+            "SELECT count(*) FROM frontdesk.guest_access_tokens WHERE stay_id = @s AND channel = 'CheckInQr' AND revoked_at IS NULL",
+            Token,
+            ("s", stay)));
     }
 
     // ---------- Helpers ----------

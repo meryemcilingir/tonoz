@@ -18,7 +18,8 @@ session (403 `tenant.property_context_missing` without one).
 | **RoomOccupancy** | Dimension 1 of the room status: `Vacant`/`Occupied` with the stay; at most one occupied room per stay (unique partial index); a room occupied by another stay cannot be checked into (409 `frontdesk.room_occupied`). |
 | **CheckInOverride** | F1: check-in into a room that is not clean/inspected, with the receptionist's reason; `[Audited]` (who, when, why in `audit.audit_logs`). |
 | **GuestAccessToken** (task 3.1, ADR-0022) | SHA-256 of a 256-bit random secret (globally unique), bound to one stay; channel `CheckInQr` (shown at the desk, `IssuedBy`) or `RoomQrVerified` (one per verified device); active while not revoked, not expired (30 days hard cap) and the stay in house (G1); at most one active check-in QR per stay (a new one revokes the previous one, `Replaced`) and at most 10 verified devices (an 11th replaces the oldest, `Replaced`). Revoked in the check-out transaction (`CheckedOut`) or by reception (`RevokedByStaff`). |
-| **GuestVerificationFailure** | A failed last-name check on a room's static QR: room and time only (no name, no IP). Five within 15 minutes lock that room's verification until the oldest leaves the window (G4). |
+| **GuestVerificationFailure** | A failed last-name check on a room's static QR: room and time only (no name, no IP). Five within 15 minutes lock that room's verification until the oldest leaves the window (G4), or until reception releases it. |
+| **GuestVerificationRelease** (audited) | Reception released a room's lock for the stay in it: room, stay, failures cleared, who, when. Failures up to then stop counting; the failures themselves are kept. |
 
 ## 3. Features (vertical slices)
 | Feature | Type | Endpoint | Permission | Rules | Release | Status |
@@ -77,6 +78,7 @@ FrontDesk → Maintenance): a period covering the business date blocks the check
 |---|---|---|---|
 | `IssueGuestAccess` | `POST /api/stays/{id}/guest-access` | `stays.check-in` | In-house stay → `{ url, qrSvg, expiresAt }` (`/enter#t=<token>`, QRCoder SVG), `no-store`; each call a new token that revokes the stay's previous check-in QR (verified devices stay) |
 | `RevokeGuestAccess` | `DELETE /api/stays/{id}/guest-access` | `stays.check-in` | Revokes every active token of the stay; 204, idempotent |
+| `ReleaseGuestVerificationLock` | `DELETE /api/stays/{id}/guest-verification-lock` | `stays.check-in` | In-house stay → releases the G4 lock of its current room (audited `GuestVerificationRelease` when there were failures in the window); 204, idempotent |
 | `StartGuestSession` | `POST /api/guest/sessions` `{ token }` | anonymous, `guest-sessions` per-IP limit | `TenantLocator` (`frontdesk.guest-access-token`) → token active + stay in house under RLS → `{ accessToken, accessTokenExpiresAt, deviceToken: null }`; else 401 `guest.access_invalid` |
 | `GetGuestRoomEntry` | `POST /api/guest/room-entry` `{ roomCode }` | anonymous, `guest-room-entries` | PropertySetup's `IRoomQrCodeLocator` → `{ status: "verify" \| "no-stay" }`; unknown code 404 `guest.room_unknown` |
 | `VerifyRoomGuest` | `POST /api/guest/room-entry/verifications` `{ roomCode, lastName }` | anonymous, `guest-room-entries` | Per-room lock (429 `guest.verification_throttled` + `Retry-After`) → in-house stay of the room **now** (G3) or 422 `guest.no_stay_in_room` → `IReservationsApi.BookerLastNameMatchesAsync` (yes/no; case, accents, spaces, hyphens, apostrophes ignored) → failure recorded, 401 `guest.verification_failed` (outcome pattern, ADR-0013 §6) or a new `RoomQrVerified` token as `deviceToken` + guest JWT |
@@ -102,7 +104,7 @@ None yet (board updates come with Insights, 2.5).
 
 ## 7. Data
 `frontdesk.business_days` (PK `property_id`), `frontdesk.stays` (unique `tenant_id, line_id`), `frontdesk.room_occupancy`
-(PK `tenant_id, room_id`; unique partial `tenant_id, stay_id`), `frontdesk.check_in_overrides`, `frontdesk.night_audit_runs` (unique `tenant_id, property_id, business_date`) with `night_audit_steps`, `frontdesk.room_charges_emitted` (PK `tenant_id, stay_id, business_date`), `frontdesk.daily_figures`, `frontdesk.guest_access_tokens` (unique `token_hash`; `hos_platform` may read only `token_hash, tenant_id, property_id`, ADR-0022) and `frontdesk.guest_verification_failures` (task 3.1), outbox. Migration:
+(PK `tenant_id, room_id`; unique partial `tenant_id, stay_id`), `frontdesk.check_in_overrides`, `frontdesk.night_audit_runs` (unique `tenant_id, property_id, business_date`) with `night_audit_steps`, `frontdesk.room_charges_emitted` (PK `tenant_id, stay_id, business_date`), `frontdesk.daily_figures`, `frontdesk.guest_access_tokens` (unique `token_hash`; `hos_platform` may read only `token_hash, tenant_id, property_id`, ADR-0022) `frontdesk.guest_verification_failures` (task 3.1) and `frontdesk.guest_verification_releases`, outbox. Migration:
 `dotnet ef migrations add <Name> --project src/Modules/FrontDesk/HospitalityOS.Modules.FrontDesk --startup-project src/Modules/FrontDesk/HospitalityOS.Modules.FrontDesk --output-dir Infrastructure/Migrations`.
 
 ## 8. Tests

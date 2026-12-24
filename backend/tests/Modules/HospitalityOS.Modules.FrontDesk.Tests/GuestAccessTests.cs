@@ -307,6 +307,65 @@ public sealed class GuestAccessTests(PostgresFixture database)
     }
 
     [Fact]
+    public async Task G4_a_locked_room_does_not_block_the_check_in_qr_or_a_verified_device()
+    {
+        var (hotel, stay, _) = await InHouseAsync(lastName: "Hopper");
+        var code = await RotateAsync(hotel, hotel.Hotel.Type("DBL").RoomIds[0]);
+        var device = (await VerifyAsync(hotel.Api, code, "Hopper")).Body.GetProperty("deviceToken").GetString()!;
+        await LockAsync(hotel, code);
+
+        // The room's verification is locked (someone guessed names on its card) …
+        Assert.Equal("guest.verification_throttled", (await VerifyAsync(hotel.Api, code, "Hopper")).Code);
+
+        // … but the desk's QR and a device verified before are other paths: the lock never touches them.
+        var qr = await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/guest-access", new { }, Token);
+        var session = await ExchangeAsync(hotel.Api, TokenOf(qr));
+        Assert.Equal(HttpStatusCode.OK, session.Status);
+        Assert.Equal(HttpStatusCode.OK, (await GuestGetAsync(hotel.Api, Jwt(session), "/api/guest/stay")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await ExchangeAsync(hotel.Api, device)).Status);
+    }
+
+    [Fact]
+    public async Task G4_front_desk_releases_a_rooms_lock_audited_and_only_for_its_own_stays()
+    {
+        var (hotel, stay, _) = await InHouseAsync(lastName: "Hopper");
+        var room = hotel.Hotel.Type("DBL").RoomIds[0];
+        var code = await RotateAsync(hotel, room);
+        await LockAsync(hotel, code);
+        var housekeeper = await database.SignInAsync(hotel.Hotel.Tenant, "HK", Token);
+        var (otherHotel, _, _) = await InHouseAsync();
+
+        // Housekeeping may not, and another tenant's receptionist cannot even find the stay.
+        Assert.Equal(HttpStatusCode.Forbidden, (await housekeeper.DeleteJsonAsync($"/api/stays/{stay}/guest-verification-lock", Token)).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await otherHotel.Desk.DeleteJsonAsync($"/api/stays/{stay}/guest-verification-lock", Token)).Status);
+        Assert.Equal("guest.verification_throttled", (await VerifyAsync(hotel.Api, code, "Hopper")).Code);
+
+        var released = await hotel.Desk.DeleteJsonAsync($"/api/stays/{stay}/guest-verification-lock", Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, released.Status);
+        Assert.Equal(HttpStatusCode.OK, (await VerifyAsync(hotel.Api, code, "Hopper")).Status);
+        var audited = await SqlHelpers.ScalarAsync<string>(
+            database.SuperuserConnectionString,
+            "SELECT after::text FROM audit.audit_logs WHERE tenant_id = @t AND entity_type = 'frontdesk.guest_verification_releases' AND action = 'Created' AND user_id IS NOT NULL",
+            Token,
+            ("t", hotel.Hotel.Tenant.TenantId.Value));
+        Assert.Contains(room.ToString(), audited, StringComparison.Ordinal);
+        Assert.Contains("\"failuresCleared\": 5", audited, StringComparison.Ordinal);
+
+        // Releasing again with nothing to release changes nothing and writes no second entry (idempotent).
+        Assert.Equal(HttpStatusCode.NoContent, (await hotel.Desk.DeleteJsonAsync($"/api/stays/{stay}/guest-verification-lock", Token)).Status);
+        Assert.Equal(1L, await SqlHelpers.ScalarAsync<long>(
+            database.SuperuserConnectionString,
+            "SELECT count(*) FROM audit.audit_logs WHERE tenant_id = @t AND entity_type = 'frontdesk.guest_verification_releases'",
+            Token,
+            ("t", hotel.Hotel.Tenant.TenantId.Value)));
+
+        // The lock comes back after five new failures: a release forgives the past, it does not switch the limit off.
+        await LockAsync(hotel, code);
+        Assert.Equal("guest.verification_throttled", (await VerifyAsync(hotel.Api, code, "Hopper")).Code);
+    }
+
+    [Fact]
     public async Task Break_brute_force_from_one_ip_hits_the_per_ip_limit()
     {
         await using var api = new ApiFactory(database, settings: new Dictionary<string, string>
@@ -432,6 +491,15 @@ public sealed class GuestAccessTests(PostgresFixture database)
         _ = folio; // opened before (check-out needs it); nothing was charged, so the balance is 0
         var response = await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/check-out", new { }, Token, Guid.NewGuid().ToString("N"));
         Assert.Equal(HttpStatusCode.OK, response.Status);
+    }
+
+    /// <summary>Five wrong surnames: the room's verification is locked for 15 minutes (G4).</summary>
+    private static async Task LockAsync(StayHotel hotel, string code)
+    {
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            Assert.Equal("guest.verification_failed", (await VerifyAsync(hotel.Api, code, $"Guess{attempt}")).Code);
+        }
     }
 
     private static async Task<string> RotateAsync(StayHotel hotel, Guid room)

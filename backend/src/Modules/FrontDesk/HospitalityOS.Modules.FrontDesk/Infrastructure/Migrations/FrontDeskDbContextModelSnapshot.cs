@@ -157,6 +157,49 @@ namespace HospitalityOS.Modules.FrontDesk.Infrastructure.Migrations
                     b.ToTable("guest_verification_failures", "frontdesk");
                 });
 
+            modelBuilder.Entity("HospitalityOS.Modules.FrontDesk.Domain.GuestAccess.GuestVerificationRelease", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("FailuresCleared")
+                        .HasColumnType("integer")
+                        .HasColumnName("failures_cleared");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<DateTimeOffset>("ReleasedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("released_at");
+
+                    b.Property<Guid?>("ReleasedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("released_by");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.Property<Guid>("StayId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stay_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_guest_verification_releases");
+
+                    b.HasIndex("TenantId", "RoomId", "ReleasedAt")
+                        .HasDatabaseName("ix_guest_verification_releases_tenant_id_room_id_released_at");
+
+                    b.ToTable("guest_verification_releases", "frontdesk");
+                });
+
             modelBuilder.Entity("HospitalityOS.Modules.FrontDesk.Domain.NightAudit.DailyFigures", b =>
                 {
                     b.Property<Guid>("TenantId")

@@ -545,7 +545,11 @@
       "revoke": "End guest access",
       "revokeTitle": "End guest access?",
       "revokeMessage": "Every phone and code of {{ guest }} stops working at once. You can show a new code afterwards.",
-      "revoked": "Guest access ended."
+      "revoked": "Guest access ended.",
+      "unlock": "Unlock room sign-in",
+      "unlockTitle": "Unlock room sign-in?",
+      "unlockMessage": "Use this when the guest of room {{ number }} cannot sign in with the room's QR code because too many wrong names were tried there. Unlock only for the guest standing at the desk.",
+      "unlocked": "Room {{ number }}: signing in with the room's QR code works again."
     }
   },
   "availability": {

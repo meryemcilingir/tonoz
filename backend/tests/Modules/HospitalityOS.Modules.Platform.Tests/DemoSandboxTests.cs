@@ -31,7 +31,7 @@ public sealed class DemoSandboxTests(PostgresFixture database)
             INSERT INTO notifications.notifications (id, tenant_id, property_id, recipient_id, kind, severity, parameters, link, source_event_id, created_at)
             SELECT '0193c000-0000-7000-8009-000000000001', @t, p.id, m.user_id, 'conflict', 'Critical',
                    '{"date": "2026-01-10", "at": "2026-01-10T09:30:00Z", "roomId": "{{room}}", "odd": "2026-02-30"}', '/rooms/{{room}}',
-                   '0193c000-0000-7000-8009-000000000002', now()
+                   '0193c000-0000-7000-8009-000000000002', @now
             FROM platform.properties p JOIN identity.memberships m ON m.tenant_id = p.tenant_id
             WHERE p.tenant_id = @t LIMIT 1
             """,
@@ -55,7 +55,7 @@ public sealed class DemoSandboxTests(PostgresFixture database)
         // Same rows, new tenant and new ids (keys and references), a demo tenant that expires in 3 h.
         Assert.Equal(templateRows, await TenantRowsAsync(sandbox));
         Assert.Equal(templateRows, await TenantRowsAsync(template));
-        Assert.True(await Scalar<bool>("SELECT is_demo AND demo_expires_at > now() + interval '2 hours 59 minutes' FROM platform.tenants WHERE id = @t", ("t", sandbox)));
+        Assert.True(await Scalar<bool>("SELECT is_demo AND demo_expires_at > @now + interval '2 hours 59 minutes' FROM platform.tenants WHERE id = @t", ("t", sandbox)));
         Assert.Equal(0L, await Scalar<long>("SELECT count(*) FROM property.rooms r WHERE r.tenant_id = @s AND r.id IN (SELECT id FROM property.rooms WHERE tenant_id = @t)", ("s", sandbox), ("t", template)));
         Assert.Equal(0L, await Scalar<long>(
             "SELECT count(*) FROM property.rooms r WHERE r.tenant_id = @s AND NOT EXISTS (SELECT 1 FROM property.room_types t WHERE t.id = r.room_type_id AND t.tenant_id = @s)",
@@ -178,7 +178,7 @@ public sealed class DemoSandboxTests(PostgresFixture database)
         var users = await Scalar<long>("SELECT count(*) FROM identity.memberships WHERE tenant_id = ANY (@t)", ("t", tenants));
         Assert.True(users > 0);
 
-        await Superuser("UPDATE platform.demo_sandboxes SET expires_at = now() - interval '1 minute' WHERE id = @id", ("id", id));
+        await Superuser("UPDATE platform.demo_sandboxes SET expires_at = @now - interval '1 minute' WHERE id = @id", ("id", id));
 
         Assert.Equal(0L, await Eventually.UntilAsync(() => Scalar<long>("SELECT count(*) FROM platform.demo_sandboxes WHERE id = @id", ("id", id)), count => count == 0, Token));
         foreach (var tenant in tenants)
@@ -194,7 +194,7 @@ public sealed class DemoSandboxTests(PostgresFixture database)
     public async Task At_most_the_configured_number_of_sandboxes_is_active_the_oldest_goes_first()
     {
         await EnsureTemplatesAsync();
-        await Superuser("UPDATE platform.demo_sandboxes SET expires_at = now() - interval '1 minute'");
+        await Superuser("UPDATE platform.demo_sandboxes SET expires_at = @now - interval '1 minute'");
         await using var api = new ApiFactory(database, settings: new Dictionary<string, string> { ["Demo:MaxActiveSandboxes"] = "1" });
         await api.StartAsync();
         using var visitor = api.CreateHttpsClient();
@@ -205,7 +205,7 @@ public sealed class DemoSandboxTests(PostgresFixture database)
         Assert.Equal(HttpStatusCode.Created, second.Status);
         var firstTenant = first.Body.GetProperty("hotel").GetProperty("tenantId").GetGuid();
         Assert.False(await Scalar<bool>("SELECT EXISTS (SELECT 1 FROM platform.tenants WHERE id = @t)", ("t", firstTenant)));
-        Assert.Equal(1L, await Scalar<long>("SELECT count(*) FROM platform.demo_sandboxes WHERE expires_at > now()"));
+        Assert.Equal(1L, await Scalar<long>("SELECT count(*) FROM platform.demo_sandboxes WHERE expires_at > @now"));
     }
 
     [Fact]
@@ -299,6 +299,7 @@ public sealed class DemoSandboxTests(PostgresFixture database)
             command.Parameters.AddWithValue(name, value);
         }
 
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(Token);
     }
 }

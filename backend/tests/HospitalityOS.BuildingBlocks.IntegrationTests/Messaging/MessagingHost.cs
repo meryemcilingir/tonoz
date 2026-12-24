@@ -18,7 +18,7 @@ public sealed class MessagingHost(PostgresFixture database) : IAsyncLifetime
     public const int MaxAttempts = 3;
     public const int BatchSize = 5;
 
-    public FakeClock Clock { get; } = new(DateTimeOffset.UtcNow);
+    public FakeClock Clock { get; } = new(TestClock.Now);
 
     public FlakyState Flaky { get; } = new();
 

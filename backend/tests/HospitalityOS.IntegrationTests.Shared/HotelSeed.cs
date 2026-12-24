@@ -50,7 +50,7 @@ public static class HotelSeed
             INSERT INTO property.property_settings (property_id, tenant_id, time_zone_id, currency, check_in_time, check_out_time,
                 default_language, languages, inspection_required, room_charge_allowed, created_at, updated_at,
                 reversal_limit_amount, reversal_limit_currency)
-            VALUES (@property_id, @tenant_id, @tz, @currency, '14:00', '12:00', 'en', ARRAY['en'], true, true, now(), now(), 100, @currency)
+            VALUES (@property_id, @tenant_id, @tz, @currency, '14:00', '12:00', 'en', ARRAY['en'], true, true, @now, @now, 100, @currency)
             ON CONFLICT (property_id) DO NOTHING
             """,
             cancellationToken,
@@ -73,7 +73,7 @@ public static class HotelSeed
         await ExecuteAsync(
             connection,
             transaction,
-            "INSERT INTO property.floors (id, tenant_id, property_id, number, name, created_at, updated_at) VALUES (@id, @tenant_id, @property_id, 1, 'First', now(), now())",
+            "INSERT INTO property.floors (id, tenant_id, property_id, number, name, created_at, updated_at) VALUES (@id, @tenant_id, @property_id, 1, 'First', @now, @now)",
             cancellationToken,
             ("id", floorId),
             ("tenant_id", tenant.TenantId.Value),
@@ -89,7 +89,7 @@ public static class HotelSeed
                 transaction,
                 """
                 INSERT INTO property.room_types (id, tenant_id, property_id, code, name, base_occupancy, max_occupancy, description, amenities, created_at, updated_at)
-                VALUES (@id, @tenant_id, @property_id, @code, @code, 1, @max, NULL, ARRAY[]::text[], now(), now())
+                VALUES (@id, @tenant_id, @property_id, @code, @code, 1, @max, NULL, ARRAY[]::text[], @now, @now)
                 """,
                 cancellationToken,
                 ("id", typeId),
@@ -119,7 +119,7 @@ public static class HotelSeed
                     transaction,
                     """
                     INSERT INTO property.rooms (id, tenant_id, property_id, number, floor_id, room_type_id, features, static_qr_code_hash, is_active, created_at, updated_at)
-                    VALUES (@id, @tenant_id, @property_id, @number, @floor_id, @type_id, ARRAY[]::text[], @qr, true, now(), now())
+                    VALUES (@id, @tenant_id, @property_id, @number, @floor_id, @type_id, ARRAY[]::text[], @qr, true, @now, @now)
                     """,
                     cancellationToken,
                     ("id", roomId),
@@ -136,7 +136,7 @@ public static class HotelSeed
                     transaction,
                     """
                     INSERT INTO insights.board_rooms (tenant_id, room_id, property_id, number, floor, room_type_id, is_active, occupancy, stay_id, cleanliness, sequence, updated_at)
-                    VALUES (@tenant_id, @id, @property_id, @number, 1, @type_id, true, 'Vacant', NULL, NULL, 0, now())
+                    VALUES (@tenant_id, @id, @property_id, @number, 1, @type_id, true, 'Vacant', NULL, NULL, 0, @now)
                     """,
                     cancellationToken,
                     ("id", roomId),
@@ -168,6 +168,7 @@ public static class HotelSeed
             command.Parameters.AddWithValue(name, value);
         }
 
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 

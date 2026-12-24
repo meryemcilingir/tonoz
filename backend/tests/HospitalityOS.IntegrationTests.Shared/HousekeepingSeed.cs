@@ -20,11 +20,11 @@ public static class HousekeepingSeed
             transaction,
             """
             INSERT INTO housekeeping.room_cleanliness (tenant_id, room_id, property_id, state, updated_at, updated_by)
-            VALUES (@tenant_id, @room, @property_id, 'Dirty', now(), NULL)
+            VALUES (@tenant_id, @room, @property_id, 'Dirty', @now, NULL)
             ON CONFLICT DO NOTHING;
             INSERT INTO housekeeping.cleaning_tasks (id, tenant_id, property_id, room_id, type, status, assignee_id, priority_score, due_by,
                 source_request_id, notes, stay_id, business_date, created_at, started_at, completed_at)
-            VALUES (@task, @tenant_id, @property_id, @room, 'Departure', 'Open', NULL, 50, NULL, NULL, NULL, @stay, @date, now(), NULL, NULL);
+            VALUES (@task, @tenant_id, @property_id, @room, 'Departure', 'Open', NULL, 50, NULL, NULL, NULL, @stay, @date, @now, NULL, NULL);
             """,
             cancellationToken,
             ("task", taskId),
@@ -57,9 +57,9 @@ public static class MaintenanceSeed
             transaction,
             """
             INSERT INTO maintenance.work_orders (id, tenant_id, property_id, room_id, location, category, priority, status, description, created_at)
-            VALUES (@order, @tenant_id, @property_id, @room, NULL, 'Hvac', 'High', 'Open', 'Seeded', now());
+            VALUES (@order, @tenant_id, @property_id, @room, NULL, 'Hvac', 'High', 'Open', 'Seeded', @now);
             INSERT INTO maintenance.operational_periods (id, tenant_id, property_id, room_id, state, from_date, to_date, reason, work_order_id, created_at)
-            VALUES (@period, @tenant_id, @property_id, @room, 'OutOfService', @from, NULL, 'Seeded', @order, now());
+            VALUES (@period, @tenant_id, @property_id, @room, 'OutOfService', @from, NULL, 'Seeded', @order, @now);
             """,
             cancellationToken,
             ("order", workOrderId),

@@ -46,6 +46,21 @@ authentication, tenant context and authorization with their own metadata), tenan
 (`multi-tenancy.md` §7) runs on the shared database: it creates fresh tenants A and B and compares checksums of B's rows
 only, so it needs no exclusive state.
 
+**Time in tests (owner, 2026-12-24).** A test result never depends on the day it runs. Backend tests run on the run's
+`TestClock` (`HospitalityOS.Testing`): a fixed start (Wednesday 12 June 2030, 07:00 UTC; `HOS_TEST_NOW` moves it) that
+runs at real speed. `ApiFactory` registers it as the API's `IClock` and validates both JWT schemes' lifetimes against the
+host's final clock, so a test's own `FakeClock` (started at `TestClock.Now`) still works. Seeds and test SQL write
+`@now` (bound to the run's clock by `RunClockSql`) and pass dates explicitly, never `now()` or `current_date`; timeouts
+use a `Stopwatch`; the demo seed's "real time" is the run's clock. `TestClockGuardTests` fails on any read of the
+machine's clock in `backend/tests` (and on `new Date()` in the E2E projects, which take today from the API's business
+date). Frontend unit tests only use offsets from `Date.now()` (expiry in 15 minutes) and assert no calendar day.
+`.github/workflows/backend-dates.yml` (nightly, by hand, and on pull requests touching tests or time code)
+runs the whole backend suite three times with the runner's system clock moved (`date -s`, NTP off — the test process,
+Docker and PostgreSQL alike) and the run's clock started on the same instant: the coming month end (22:30 UTC, already
+the 1st in Istanbul), 31 December (21:30 UTC, already 1 January in Istanbul) and the next EU daylight-saving change
+(00:30 UTC, London changes during the run). Builds and image pulls happen on the real date; the clock goes back after
+the tests. (libfaketime was tried first: the .NET host build hangs under it.)
+
 ## 4. CI (GitHub Actions)
 
 ```

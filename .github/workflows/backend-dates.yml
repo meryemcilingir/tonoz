@@ -1,0 +1,128 @@
+# Backend tests on awkward dates (owner, 2026-12-24, after the second date-dependent failure).
+# Every backend test runs on the run's TestClock (a fixed start, at real speed) and never reads the machine's date
+# (TestClockGuardTests). This workflow proves both halves: the runner's system clock is moved (`date -s`, NTP off) to an
+# awkward instant — the test process, Docker and PostgreSQL all see it; HOS_EXPECT_SYSTEM_DATE checks that .NET does —
+# and the run's clock starts on the same instant (HOS_TEST_NOW), so the business logic is exercised on that day too.
+# The instants are the coming ones, computed from the run's day:
+#   - month end: the last day of this month, 22:30 UTC — already the 1st in Istanbul;
+#   - year end: 31 December, 21:30 UTC — already 1 January in Istanbul;
+#   - DST change: the next EU change (last Sunday of March or October), 00:30 UTC — London changes during the run.
+# Restore, build and image pulls happen on the real date (TLS certificates, package feeds); the clock goes back when the
+# tests end. libfaketime was tried first: the .NET host build hangs under it.
+name: Backend on awkward dates
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'backend/tests/**'
+      - 'backend/src/BuildingBlocks/HospitalityOS.BuildingBlocks/Time/**'
+      - 'backend/src/Host/HospitalityOS.Simulation/**'
+      - '.github/workflows/backend-dates.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  dates:
+    name: Backend tests on ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: month end
+            kind: month-end
+          - label: year end
+            kind: year-end
+          - label: DST change day
+            kind: dst
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET SDK (from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/global.json', 'backend/Directory.Packages.props', 'backend/Directory.Build.props', 'backend/**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore and build
+        run: |
+          dotnet restore
+          dotnet build --configuration Release --no-restore
+
+      # Testcontainers would otherwise pull on the moved date (TLS certificates are checked against the clock).
+      - name: Pull the test images
+        run: |
+          grep -rhoE 'postgres:[0-9][0-9.a-z-]*' tests/HospitalityOS.IntegrationTests.Shared/PostgresFixture.cs | sort -u | xargs -r -n 1 docker pull
+          ryuk=$(grep -rhoE 'testcontainers/ryuk:[0-9.]+' ~/.nuget/packages/testcontainers/*/lib/*/Testcontainers.dll 2>/dev/null | sort -u | tail -n 1)
+          docker pull "${ryuk:-testcontainers/ryuk:0.14.0}"
+
+      - name: Pick the ${{ matrix.label }} instant
+        id: instant
+        run: |
+          python3 - "${{ matrix.kind }}" >> "$GITHUB_OUTPUT" <<'EOF'
+          import calendar, datetime, sys
+          kind, today = sys.argv[1], datetime.datetime.now(datetime.timezone.utc).date()
+          def last_sunday(year, month):
+              day = calendar.monthrange(year, month)[1]
+              date = datetime.date(year, month, day)
+              return date - datetime.timedelta(days=(date.weekday() + 1) % 7)
+          if kind == "month-end":
+              date = today.replace(day=calendar.monthrange(today.year, today.month)[1])
+              if date <= today:
+                  nxt = (today.replace(day=1) + datetime.timedelta(days=32)).replace(day=1)
+                  date = nxt.replace(day=calendar.monthrange(nxt.year, nxt.month)[1])
+              time = "22:30:00"
+          elif kind == "year-end":
+              date = datetime.date(today.year, 12, 31)
+              if date <= today:
+                  date = datetime.date(today.year + 1, 12, 31)
+              time = "21:30:00"
+          else:
+              candidates = [last_sunday(y, m) for y in (today.year, today.year + 1) for m in (3, 10)]
+              date = min(c for c in candidates if c > today)
+              time = "00:30:00"
+          print(f"date={date.isoformat()}")
+          print(f"iso={date.isoformat()}T{time}Z")
+          EOF
+
+      - name: Test with the system date on ${{ matrix.label }} (${{ steps.instant.outputs.iso }})
+        env:
+          HOS_TEST_NOW: ${{ steps.instant.outputs.iso }}
+          HOS_EXPECT_SYSTEM_DATE: ${{ steps.instant.outputs.date }}
+        run: |
+          real=$(date -u +%s)
+          sudo timedatectl set-ntp false || true
+          restore() { sudo date -u -s "@$((real + SECONDS))" > /dev/null; sudo timedatectl set-ntp true || true; date -u; }
+          trap restore EXIT
+          sudo date -u -s "$HOS_TEST_NOW"
+          date -u
+          dotnet test --configuration Release --no-build
+
+      - name: Summary
+        if: always()
+        run: echo "Backend tests with the system date and the test clock on **${{ matrix.label }}** (${{ steps.instant.outputs.iso }}) — ${{ job.status }}." >> "$GITHUB_STEP_SUMMARY"

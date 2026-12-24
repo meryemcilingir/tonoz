@@ -255,7 +255,7 @@ public sealed class MaintenanceTests(PostgresFixture database)
         await using var command = new NpgsqlCommand(
             """
             INSERT INTO maintenance.operational_periods (id, tenant_id, property_id, room_id, state, from_date, to_date, reason, created_at)
-            VALUES (gen_random_uuid(), @t, @p, @r, 'OutOfOrder', @f, @to, 'raw', now())
+            VALUES (gen_random_uuid(), @t, @p, @r, 'OutOfOrder', @f, @to, 'raw', @now)
             """,
             connection,
             transaction);
@@ -264,6 +264,7 @@ public sealed class MaintenanceTests(PostgresFixture database)
         command.Parameters.AddWithValue("r", room);
         command.Parameters.AddWithValue("f", from);
         command.Parameters.AddWithValue("to", to);
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(Token);
         await transaction.CommitAsync(Token);
     }

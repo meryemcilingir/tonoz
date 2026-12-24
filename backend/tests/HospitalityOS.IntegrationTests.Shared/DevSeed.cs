@@ -46,8 +46,9 @@ public static class DevSeed
             await using var connection = new NpgsqlConnection(database.AppConnectionString);
             await connection.OpenAsync(cancellationToken);
 #pragma warning disable CA2100 // The repository's own seed script.
-            await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 120 };
+            await using var command = new NpgsqlCommand(RunClockSql.OnRunClock(sql), connection) { CommandTimeout = 120 };
 #pragma warning restore CA2100
+            command.BindRunClock(); // the seed's "today" (rates, inventory) is the run's day, not the machine's
             await command.ExecuteNonQueryAsync(cancellationToken);
             _loaded.Add(database);
         }

@@ -64,6 +64,7 @@ public sealed class AssignmentTests(PostgresFixture database)
         await using (var tenant = new NpgsqlCommand("SELECT set_config('app.tenant_id', @t::text, true)", connection, transaction))
         {
             tenant.Parameters.AddWithValue("t", booking.Hotel.Tenant.TenantId.Value);
+            tenant.BindRunClock();
             await tenant.ExecuteNonQueryAsync(Token);
         }
 
@@ -71,7 +72,7 @@ public sealed class AssignmentTests(PostgresFixture database)
             """
             INSERT INTO reservations.room_assignments (id, tenant_id, property_id, reservation_id, line_id, room_id, room_type_id,
                 is_type_change, from_date, to_date, status, assigned_at, assigned_by)
-            VALUES (gen_random_uuid(), @t, @p, @r, @l, @room, @type, false, @from, @to, 'Active', now(), NULL)
+            VALUES (gen_random_uuid(), @t, @p, @r, @l, @room, @type, false, @from, @to, 'Active', @now, NULL)
             """,
             connection,
             transaction);
@@ -83,6 +84,7 @@ public sealed class AssignmentTests(PostgresFixture database)
         insert.Parameters.AddWithValue("type", booking.Type("DBL"));
         insert.Parameters.AddWithValue("from", arrival.AddDays(1));
         insert.Parameters.AddWithValue("to", arrival.AddDays(2));
+        insert.BindRunClock();
         var exception = await Assert.ThrowsAsync<PostgresException>(() => insert.ExecuteNonQueryAsync(Token));
 
         Assert.Equal(PostgresErrorCodes.ExclusionViolation, exception.SqlState); // 23P01

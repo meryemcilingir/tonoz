@@ -3,6 +3,7 @@ using System.Security.Claims;
 using HospitalityOS.BuildingBlocks.Infrastructure.Security;
 using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
 using HospitalityOS.BuildingBlocks.Tenancy;
+using HospitalityOS.Testing.Time;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -23,8 +24,8 @@ public static class TestTokens
     /// <summary>HTTPS base address: the refresh cookie is <c>Secure</c> and a cookie container only returns it over HTTPS.</summary>
     public static readonly Uri BaseAddress = new("https://localhost");
 
-    /// <summary>A token for <paramref name="claims"/> plus a random <c>sub</c> unless one is given.</summary>
-    public static string Issue(ApiFactory api, params (string Type, string Value)[] claims) => IssueAt(api, DateTimeOffset.UtcNow, claims);
+    /// <summary>A token for <paramref name="claims"/> plus a random <c>sub</c> unless one is given, issued at the run's now.</summary>
+    public static string Issue(ApiFactory api, params (string Type, string Value)[] claims) => IssueAt(api, NowOf(api), claims);
 
     /// <summary>Like <see cref="Issue"/>, issued at <paramref name="issuedAt"/> (for an API on a virtual clock).</summary>
     public static string IssueAt(ApiFactory api, DateTimeOffset issuedAt, params (string Type, string Value)[] claims)
@@ -60,7 +61,7 @@ public static class TestTokens
     {
         ArgumentNullException.ThrowIfNull(api);
         var jwt = api.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
-        var now = DateTime.UtcNow;
+        var now = NowOf(api).UtcDateTime;
         return _handler.CreateToken(new SecurityTokenDescriptor
         {
             Issuer = jwt.Issuer,
@@ -108,5 +109,12 @@ public static class TestTokens
         ArgumentNullException.ThrowIfNull(client);
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         return client;
+    }
+
+    /// <summary>The run's clock (<c>TestClock</c>), which the API validates token lifetimes against.</summary>
+    private static DateTimeOffset NowOf(ApiFactory api)
+    {
+        ArgumentNullException.ThrowIfNull(api);
+        return TestClock.Now;
     }
 }

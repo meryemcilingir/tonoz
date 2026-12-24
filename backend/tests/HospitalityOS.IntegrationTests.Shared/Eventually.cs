@@ -8,11 +8,13 @@ public static class Eventually
     {
         ArgumentNullException.ThrowIfNull(probe);
         ArgumentNullException.ThrowIfNull(done);
-        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(20));
+        // A timeout, not a date: measured on the monotonic clock.
+        var limit = timeout ?? TimeSpan.FromSeconds(20);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         while (true)
         {
             var value = await probe();
-            if (done(value) || DateTime.UtcNow > deadline)
+            if (done(value) || watch.Elapsed > limit)
             {
                 return value;
             }

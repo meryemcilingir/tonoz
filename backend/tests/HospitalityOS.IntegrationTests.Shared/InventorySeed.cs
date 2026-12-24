@@ -50,6 +50,7 @@ public static class InventorySeed
             command.Parameters.AddWithValue(name, value);
         }
 
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 }

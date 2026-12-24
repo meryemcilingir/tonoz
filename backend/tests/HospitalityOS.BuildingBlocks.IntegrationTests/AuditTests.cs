@@ -5,6 +5,7 @@ using HospitalityOS.BuildingBlocks.Infrastructure.Security;
 using HospitalityOS.BuildingBlocks.IntegrationTests.Probes;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.IntegrationTests;
+using HospitalityOS.Testing.Time;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -160,7 +161,7 @@ public sealed class AuditTests(PostgresFixture database, ProbeHost host) : IClas
         await PostAsync(client, "/_test/rooms/create", new { id = inMarch, number = "1", secret = "a" });
         host.Clock.Set(new DateTimeOffset(2031, 1, 1, 0, 0, 0, TimeSpan.Zero));
         await PostAsync(client, "/_test/rooms/create", new { id = farFuture, number = "2", secret = "a" });
-        host.Clock.Set(DateTimeOffset.UtcNow);
+        host.Clock.Set(TestClock.Now);
 
         Assert.Equal("audit.audit_logs_2027_03", await PartitionAsync(tenant, inMarch));
         Assert.Equal("audit.audit_logs_default", await PartitionAsync(tenant, farFuture));

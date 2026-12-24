@@ -1,3 +1,4 @@
+using HospitalityOS.Testing.Time;
 using Npgsql;
 
 namespace HospitalityOS.IntegrationTests;
@@ -11,8 +12,8 @@ public sealed record SeededRates(Guid PolicyId, Guid BasePlanId, Guid DerivedPla
 /// </summary>
 public static class RateSeed
 {
-    public static DateOnly LocalToday(string timeZoneId = "Europe/Istanbul") =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)).DateTime);
+    /// <summary>The run's "today" in the hotel's time zone (<see cref="TestClock"/>), the same day the API sees.</summary>
+    public static DateOnly LocalToday(string timeZoneId = "Europe/Istanbul") => TestClock.LocalToday(timeZoneId);
 
     public static async Task<SeededRates> SeedRatesAsync(
         this PostgresFixture database,
@@ -37,11 +38,11 @@ public static class RateSeed
             transaction,
             """
             INSERT INTO reservations.cancellation_policies (id, tenant_id, property_id, code, name, free_until_hours_before_arrival, penalty_type, penalty_value, created_at, updated_at)
-            VALUES (@policy, @tenant_id, @property_id, 'FLEX', 'Flexible', 48, 'FirstNight', 0, now(), now());
+            VALUES (@policy, @tenant_id, @property_id, 'FLEX', 'Flexible', 48, 'FirstNight', 0, @now, @now);
             INSERT INTO reservations.rate_plans (id, tenant_id, property_id, code, name, meal_plan, cancellation_policy_id, is_derived,
                                                  parent_rate_plan_id, derivation, derivation_value, is_active, created_at, updated_at)
-            VALUES (@base, @tenant_id, @property_id, 'BAR', 'Best available rate', 'RoomOnly', @policy, false, NULL, NULL, NULL, true, now(), now()),
-                   (@derived, @tenant_id, @property_id, 'NRF', 'Non-refundable', 'RoomOnly', @policy, true, @base, 'PercentOff', @percent, true, now(), now());
+            VALUES (@base, @tenant_id, @property_id, 'BAR', 'Best available rate', 'RoomOnly', @policy, false, NULL, NULL, NULL, true, @now, @now),
+                   (@derived, @tenant_id, @property_id, 'NRF', 'Non-refundable', 'RoomOnly', @policy, true, @base, 'PercentOff', @percent, true, @now, @now);
             INSERT INTO reservations.daily_rates (tenant_id, rate_plan_id, room_type_id, date, property_id, amount, currency)
             SELECT @tenant_id, @base, room_type_id, day::date, @property_id, @amount, @currency
             FROM unnest(@room_types) AS room_type_id, generate_series(@from::date, @to::date, interval '1 day') AS day;

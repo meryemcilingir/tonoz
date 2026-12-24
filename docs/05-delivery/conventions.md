@@ -6,7 +6,7 @@
 - Strongly typed ids (`readonly record struct ReservationId(Guid Value)`).
 - Async all the way; every async method takes a `CancellationToken`.
 - Expected business failures → `Result<T>` with typed errors (`Error.NotFound`, `Error.Conflict`, `Error.Validation`, `Error.Forbidden`, domain-specific codes like `reservations.no_availability`). Exceptions only for bugs and infrastructure failures.
-- No static `DateTime.Now`/`UtcNow`; inject `IClock`.
+- No static `DateTime.Now`/`UtcNow`; inject `IClock`. Tests use the run's `TestClock` (`@now` in test SQL, `Stopwatch` for timeouts), never the machine's date (`TestClockGuardTests`).
 - No service locator; constructor injection.
 - Domain objects protect invariants: private setters, factory methods, no public collections (expose `IReadOnlyList`).
 - Logging with message templates, never string interpolation.

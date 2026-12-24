@@ -428,8 +428,8 @@ public sealed class HousekeepingTests(PostgresFixture database)
     /// <summary>The arrival hint of the room: <c>housekeeping.tasks-changed</c> without a task id (a task's own hints carry one).</summary>
     private static async Task ArrivalHintAsync(ConcurrentQueue<JsonElement> messages, Guid room)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(15);
-        while (DateTime.UtcNow < deadline)
+        var waited = System.Diagnostics.Stopwatch.StartNew(); // a timeout, not a date
+        while (waited.Elapsed < TimeSpan.FromSeconds(15))
         {
             if (messages.Any(message => message.GetProperty("type").GetString() == "housekeeping.tasks-changed"
                     && message.GetProperty("data").GetProperty("roomId").GetGuid() == room
@@ -481,7 +481,7 @@ public sealed class HousekeepingTests(PostgresFixture database)
         await using var command = new NpgsqlCommand(
             """
             INSERT INTO housekeeping.cleaning_tasks (id, tenant_id, property_id, room_id, type, status, priority_score, stay_id, business_date, created_at)
-            VALUES (@id, @t, @p, @r, @type, 'Open', 0, @s, @d, now())
+            VALUES (@id, @t, @p, @r, @type, 'Open', 0, @s, @d, @now)
             """,
             connection,
             transaction);
@@ -492,6 +492,7 @@ public sealed class HousekeepingTests(PostgresFixture database)
         command.Parameters.AddWithValue("type", type);
         command.Parameters.AddWithValue("s", stayId);
         command.Parameters.AddWithValue("d", businessDate);
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(Token);
         await transaction.CommitAsync(Token);
         return id;

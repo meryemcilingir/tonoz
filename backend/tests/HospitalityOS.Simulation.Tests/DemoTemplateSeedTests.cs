@@ -1,6 +1,7 @@
 using System.Globalization;
 using HospitalityOS.IntegrationTests;
 using HospitalityOS.Simulation.DemoTemplate;
+using HospitalityOS.Testing.Time;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace HospitalityOS.Simulation.Tests;
@@ -311,12 +312,13 @@ public sealed class DemoTemplateSeedTests(SimulationDatabase database)
     internal static Dictionary<string, BoardRoom> Picture(IEnumerable<BoardRoom> rooms) => rooms.ToDictionary(room => room.Number);
 
     /// <summary>Real time that the test can move forward ("the developer starts the stack a day later").</summary>
+    /// <summary>The run's clock (<see cref="TestClock"/>), shiftable: the "real time" under the virtual clock.</summary>
     internal sealed class ShiftableTimeProvider : TimeProvider
     {
         private TimeSpan _shift;
 
         public void Shift(TimeSpan by) => _shift += by;
 
-        public override DateTimeOffset GetUtcNow() => System.GetUtcNow() + _shift;
+        public override DateTimeOffset GetUtcNow() => TestClock.Now + _shift;
     }
 }

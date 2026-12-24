@@ -26,6 +26,35 @@ public sealed class ClockTests
         Assert.Equal(TimeSpan.Zero, now.Offset);
     }
 
+    /// <summary>
+    /// The "Backend on awkward dates" workflow moves the runner's clock (date -s) and names the date in
+    /// <c>HOS_EXPECT_SYSTEM_DATE</c>: proves the fake reaches .NET, so a green run there means something. Elsewhere a no-op.
+    /// </summary>
+    [Fact]
+    public void System_date_is_the_one_the_awkward_dates_workflow_set()
+    {
+        if (Environment.GetEnvironmentVariable("HOS_EXPECT_SYSTEM_DATE") is not { Length: > 0 } expected)
+        {
+            return;
+        }
+
+        Assert.Equal(DateOnly.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), DateOnly.FromDateTime(DateTime.UtcNow));
+    }
+
+    [Fact]
+    public void Test_clock_starts_at_the_fixed_instant_and_runs()
+    {
+        var first = TestClock.Now;
+        var second = TestClock.Now;
+
+        Assert.True(first >= TestClock.Start && second >= first);
+        Assert.Equal(TimeSpan.Zero, first.Offset);
+        if (Environment.GetEnvironmentVariable(TestClock.StartVariable) is null)
+        {
+            Assert.Equal(TestClock.DefaultStart, TestClock.Start);
+        }
+    }
+
     [Fact]
     public void SystemClock_rejects_null_time_provider() =>
         Assert.Throws<ArgumentNullException>(() => new SystemClock(null!));

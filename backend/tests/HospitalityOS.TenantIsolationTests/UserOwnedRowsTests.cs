@@ -71,7 +71,7 @@ public sealed class UserOwnedRowsTests(PostgresFixture database)
         await SetAsync(connection, transaction, "app.user_id", userA.UserId);
 
         var exception = await Assert.ThrowsAsync<PostgresException>(() => connection.ExecuteAsync(
-            $"INSERT INTO identity.memberships (id, tenant_id, user_id, status, created_at) VALUES ('{Guid.CreateVersion7()}', '{tenant2.TenantId}', '{userA.UserId}', 'Active', now())",
+            $"INSERT INTO identity.memberships (id, tenant_id, user_id, status, created_at) VALUES ('{Guid.CreateVersion7()}', '{tenant2.TenantId}', '{userA.UserId}', 'Active', @now)",
             transaction,
             Token));
 

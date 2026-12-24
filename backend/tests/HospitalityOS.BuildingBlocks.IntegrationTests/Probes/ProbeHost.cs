@@ -18,7 +18,7 @@ namespace HospitalityOS.BuildingBlocks.IntegrationTests.Probes;
 /// </summary>
 public sealed class ProbeHost(PostgresFixture database) : IAsyncLifetime
 {
-    public FakeClock Clock { get; } = new(DateTimeOffset.UtcNow);
+    public FakeClock Clock { get; } = new(TestClock.Now);
 
     public ProbeGate Gate { get; } = new();
 

@@ -28,6 +28,7 @@ public static class SqlHelpers
             command.Parameters.AddWithValue(name, value);
         }
 
+        command.BindRunClock();
         var result = await command.ExecuteScalarAsync(cancellationToken);
         return result is null or DBNull ? default! : (T)result;
     }
@@ -38,6 +39,7 @@ public static class SqlHelpers
 #pragma warning disable CA2100 // Test SQL is constant.
         await using var command = new NpgsqlCommand(sql, connection, transaction);
 #pragma warning restore CA2100
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 }

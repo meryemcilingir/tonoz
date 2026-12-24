@@ -391,10 +391,10 @@ public sealed class OutboxNotificationTests(PostgresFixture database, ListeningM
 
     private async Task WaitUntilHandledAsync(TenantId tenantId, Guid noteId, string consumer, string context)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(15);
+        var waited = System.Diagnostics.Stopwatch.StartNew(); // a timeout, not a date
         while (await OutboxSql.HandledAsync(database, tenantId, noteId, consumer, Token) == 0)
         {
-            Assert.True(DateTime.UtcNow < deadline, $"{consumer} did not handle the event within 15 s {context}.");
+            Assert.True(waited.Elapsed < TimeSpan.FromSeconds(15), $"{consumer} did not handle the event within 15 s {context}.");
             await Task.Delay(100, Token);
         }
     }

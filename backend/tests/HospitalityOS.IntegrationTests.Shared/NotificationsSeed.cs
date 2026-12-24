@@ -20,7 +20,7 @@ public static class NotificationsSeed
             transaction,
             """
             INSERT INTO notifications.notifications (id, tenant_id, property_id, recipient_id, kind, severity, parameters, link, source_event_id, created_at, read_at)
-            VALUES (@id, @tenant_id, @property_id, @recipient, 'task-assigned', 'info', '{"room":"101"}'::jsonb, '/housekeeping/my-tasks', @id, now(), NULL);
+            VALUES (@id, @tenant_id, @property_id, @recipient, 'task-assigned', 'info', '{"room":"101"}'::jsonb, '/housekeeping/my-tasks', @id, @now, NULL);
             """,
             cancellationToken,
             ("id", notificationId),

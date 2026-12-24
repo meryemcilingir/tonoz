@@ -31,7 +31,7 @@ public static class ReservationSeed
                 booker_first_name, booker_last_name, booker_email, booker_phone, booker_language, booker_vip_level, booker_guest_id,
                 notes, currency, created_at, updated_at, created_by)
             VALUES (@id, @tenant_id, @property_id, upper(substr(md5(@id::text), 1, 8)), 'Confirmed', @arrival, @arrival + 1, 'Direct',
-                'Seeded', 'Guest', 'seeded.guest@example.test', NULL, 'en', 0, NULL, NULL, @currency, now(), now(), NULL);
+                'Seeded', 'Guest', 'seeded.guest@example.test', NULL, 'en', 0, NULL, NULL, @currency, @now, @now, NULL);
             INSERT INTO reservations.reservation_lines (id, tenant_id, reservation_id, room_type_id, rate_plan_id, rate_plan_code, rate_plan_name,
                 meal_plan, adults, children, policy_code, policy_name, policy_free_until_hours_before_arrival, policy_penalty_type, policy_penalty_value)
             VALUES (@line, @tenant_id, @id, @room_type, @plan, 'BAR', 'Best available rate', 'RoomOnly', 2, 0, 'FLEX', 'Flexible', 48, 'FirstNight', 0);
@@ -68,7 +68,7 @@ public static class ReservationSeed
             """
             INSERT INTO frontdesk.stays (id, tenant_id, property_id, reservation_id, line_id, current_room_id, status, arrival, expected_departure,
                 checked_in_at, checked_in_by, checked_out_at, departed_on, is_walk_in, vip)
-            VALUES (@id, @tenant_id, @property_id, @reservation, @line, @room, 'InHouse', @arrival, @arrival + 1, now(), NULL, NULL, NULL, false, false)
+            VALUES (@id, @tenant_id, @property_id, @reservation, @line, @room, 'InHouse', @arrival, @arrival + 1, @now, NULL, NULL, NULL, false, false)
             """,
             cancellationToken,
             ("id", stayId),
@@ -101,7 +101,7 @@ public static class ReservationSeed
             transaction,
             """
             INSERT INTO frontdesk.guest_access_tokens (id, tenant_id, property_id, stay_id, token_hash, channel, issued_at, expires_at, issued_by, revoked_at, revocation_reason)
-            VALUES (@id, @tenant_id, @property_id, @stay, @hash, 'CheckInQr', now(), now() + interval '30 days', NULL, NULL, NULL)
+            VALUES (@id, @tenant_id, @property_id, @stay, @hash, 'CheckInQr', @now, @now + interval '30 days', NULL, NULL, NULL)
             """,
             cancellationToken,
             ("id", tokenId),
@@ -129,14 +129,15 @@ public static class ReservationSeed
             transaction,
             """
             INSERT INTO billing.folios (id, tenant_id, property_id, stay_id, status, currency, balance, opened_at, closed_at)
-            VALUES (@folio, @tenant_id, @property_id, @stay, 'Open', @currency, 40, now(), NULL);
+            VALUES (@folio, @tenant_id, @property_id, @stay, 'Open', @currency, 40, @now, NULL);
             INSERT INTO billing.folio_entries (id, tenant_id, property_id, folio_id, type, amount, currency, description, category, source_type, source_id,
                 business_date, reverses_entry_id, reversed_type, payment_method, payment_reference, posted_by, posted_at)
-            VALUES (@entry, @tenant_id, @property_id, @folio, 'Charge', 40, @currency, 'Minibar', 'FoodAndBeverage', NULL, NULL, current_date, NULL, NULL, NULL, NULL, NULL, now());
+            VALUES (@entry, @tenant_id, @property_id, @folio, 'Charge', 40, @currency, 'Minibar', 'FoodAndBeverage', NULL, NULL, @today, NULL, NULL, NULL, NULL, NULL, @now);
             """,
             cancellationToken,
             ("folio", folioId),
             ("entry", entryId),
+            ("today", RateSeed.LocalToday(hotel.TimeZoneId)),
             ("stay", stayId),
             ("tenant_id", hotel.Tenant.TenantId.Value),
             ("property_id", hotel.Tenant.PropertyId.Value),
@@ -160,9 +161,9 @@ public static class ReservationSeed
             transaction,
             """
             INSERT INTO frontdesk.night_audit_runs (id, tenant_id, property_id, business_date, status, started_by, started_at, completed_at, last_error)
-            VALUES (@run, @tenant_id, @property_id, @date, 'Completed', NULL, now(), now(), NULL);
+            VALUES (@run, @tenant_id, @property_id, @date, 'Completed', NULL, @now, @now, NULL);
             INSERT INTO frontdesk.night_audit_steps (tenant_id, run_id, number, name, status, result, completed_at)
-            SELECT @tenant_id, @run, n, name, 'Completed', 'seeded', now()
+            SELECT @tenant_id, @run, n, name, 'Completed', 'seeded', @now
             FROM (VALUES (1, 'LockBusinessDay'), (2, 'MarkNoShows'), (3, 'PostRoomCharges'), (4, 'SnapshotDailyFigures'), (5, 'AdvanceBusinessDate')) AS steps(n, name);
             """,
             cancellationToken,

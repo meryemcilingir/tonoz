@@ -167,7 +167,7 @@ public sealed class RowLevelSecurityTests(PostgresFixture database)
         {
             await connection.ExecuteAsync($"SELECT set_config('app.tenant_id', '{tenantA.TenantId}', true)", transaction, Token);
             var insert = await Assert.ThrowsAsync<PostgresException>(() => connection.ExecuteAsync(
-                $"INSERT INTO platform.properties (id, tenant_id, name, status, created_at) VALUES ('{Guid.CreateVersion7()}', '{tenantB.TenantId}', 'Foreign', 'Active', now())",
+                $"INSERT INTO platform.properties (id, tenant_id, name, status, created_at) VALUES ('{Guid.CreateVersion7()}', '{tenantB.TenantId}', 'Foreign', 'Active', @now)",
                 transaction,
                 Token));
             Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, insert.SqlState);

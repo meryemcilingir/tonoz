@@ -167,7 +167,7 @@ internal static class SessionProbe
     {
         var sql = $"""
             INSERT INTO platform.properties (id, tenant_id, name, status, created_at)
-            VALUES ('{propertyId}', '{tenantId}', 'Probe hotel', 'Active', now())
+            VALUES ('{propertyId}', '{tenantId}', 'Probe hotel', 'Active', @now)
             """;
         return session.Connection.ExecuteAsync(sql, session.CurrentTransaction, cancellationToken);
     }

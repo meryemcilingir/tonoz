@@ -1,0 +1,105 @@
+# Backend tests on awkward dates (owner, 2026-12-24, after the second date-dependent failure).
+# Every backend test runs on the run's TestClock (a fixed start, at real speed) and never reads the machine's date
+# (TestClockGuardTests). This workflow proves both halves: the machine's date of the test process is moved with
+# libfaketime (HOS_EXPECT_SYSTEM_DATE checks that .NET sees it), and the run's clock starts on the same awkward instant
+# (HOS_TEST_NOW), so the business logic is exercised on that day too:
+#   - month end: 28 Feb 2027 22:30 UTC — still February in UTC and London, already 1 March in Istanbul;
+#   - year end: 31 Dec 2027 21:30 UTC — 1 January 2028 in Istanbul, the last day of the year in UTC;
+#   - DST change: 28 Mar 2027 00:30 UTC — London (Harbor) springs forward at 01:00 UTC, during the run.
+# PostgreSQL runs in its own container on the real date; the application never reads the database's clock.
+name: Backend on awkward dates
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'backend/tests/**'
+      - 'backend/src/BuildingBlocks/HospitalityOS.BuildingBlocks/Time/**'
+      - 'backend/src/Host/HospitalityOS.Simulation/**'
+      - '.github/workflows/backend-dates.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  dates:
+    name: Backend tests on ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: month end
+            instant: '2027-02-28 22:30:00'
+            iso: '2027-02-28T22:30:00Z'
+            date: '2027-02-28'
+          - label: year end
+            instant: '2027-12-31 21:30:00'
+            iso: '2027-12-31T21:30:00Z'
+            date: '2027-12-31'
+          - label: DST change day
+            instant: '2027-03-28 00:30:00'
+            iso: '2027-03-28T00:30:00Z'
+            date: '2027-03-28'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET SDK (from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/global.json', 'backend/Directory.Packages.props', 'backend/Directory.Build.props', 'backend/**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      # Restore, build and image pulls on the real date (TLS certificates, package feeds); only the tests are moved.
+      - name: Restore and build
+        run: |
+          dotnet restore
+          dotnet build --configuration Release --no-restore
+
+      - name: Install libfaketime and pull the test images
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libfaketime
+          library=$(dpkg -L libfaketime | grep 'libfaketimeMT.so.1$' | head -n 1)
+          echo "FAKETIME_LIBRARY=$library" >> "$GITHUB_ENV"
+          grep -rhoE 'postgres:[0-9][0-9.a-z-]*' tests/HospitalityOS.IntegrationTests.Shared/PostgresFixture.cs | sort -u | xargs -r -n 1 docker pull
+          docker pull testcontainers/ryuk:0.11.0 || true
+
+      - name: Test with the system date on ${{ matrix.label }} (${{ matrix.iso }})
+        env:
+          TZ: UTC
+          FAKETIME: '@${{ matrix.instant }}'
+          FAKETIME_DONT_FAKE_MONOTONIC: '1'
+          FAKETIME_DONT_RESET: '1'
+          HOS_TEST_NOW: ${{ matrix.iso }}
+          HOS_EXPECT_SYSTEM_DATE: ${{ matrix.date }}
+        run: |
+          LD_PRELOAD="$FAKETIME_LIBRARY" date -u
+          LD_PRELOAD="$FAKETIME_LIBRARY" dotnet test --configuration Release --no-build
+
+      - name: Summary
+        if: always()
+        run: echo "Backend tests with the system date and the test clock on **${{ matrix.label }}** (${{ matrix.iso }}) — ${{ job.status }}." >> "$GITHUB_STEP_SUMMARY"

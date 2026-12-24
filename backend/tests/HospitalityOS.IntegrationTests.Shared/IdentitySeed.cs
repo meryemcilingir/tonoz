@@ -34,7 +34,7 @@ public static class IdentitySeed
             """
             INSERT INTO identity.users (id, email, normalized_email, display_name, locale, status, password_hash,
                                         failed_login_count, lockout_ends_at, is_platform_admin, created_at, last_login_at)
-            VALUES (@id, @email, upper(@email), 'Test User', 'en', @status, @hash, 0, NULL, @platform, now(), NULL)
+            VALUES (@id, @email, upper(@email), 'Test User', 'en', @status, @hash, 0, NULL, @platform, @now, NULL)
             """,
             connection);
         command.Parameters.AddWithValue("id", id);
@@ -42,6 +42,7 @@ public static class IdentitySeed
         command.Parameters.AddWithValue("status", active ? "Active" : "Disabled");
         command.Parameters.AddWithValue("hash", _hasher.HashPassword(new object(), DefaultPassword));
         command.Parameters.AddWithValue("platform", isPlatformAdmin);
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(cancellationToken);
 
         return new SeededUser(id, email, DefaultPassword);
@@ -57,7 +58,7 @@ public static class IdentitySeed
         ExecuteForTenantAsync(
             database,
             tenantId,
-            "INSERT INTO identity.memberships (id, tenant_id, user_id, status, created_at) VALUES (@id, @tenant_id, @user_id, @status, now())",
+            "INSERT INTO identity.memberships (id, tenant_id, user_id, status, created_at) VALUES (@id, @tenant_id, @user_id, @status, @now)",
             cancellationToken,
             ("id", Guid.CreateVersion7()),
             ("user_id", user.UserId),
@@ -76,7 +77,7 @@ public static class IdentitySeed
             tenantId,
             """
             INSERT INTO identity.role_assignments (id, tenant_id, user_id, role_code, scope_type, scope_id, created_at)
-            VALUES (@id, @tenant_id, @user_id, @role, @scope_type, @scope_id, now())
+            VALUES (@id, @tenant_id, @user_id, @role, @scope_type, @scope_id, @now)
             """,
             cancellationToken,
             ("id", Guid.CreateVersion7()),
@@ -114,6 +115,7 @@ public static class IdentitySeed
         await using (var setTenant = new NpgsqlCommand("SELECT set_config('app.tenant_id', @tenant_id::text, true)", connection, transaction))
         {
             setTenant.Parameters.AddWithValue("tenant_id", tenantId.Value);
+            setTenant.BindRunClock();
             await setTenant.ExecuteNonQueryAsync(cancellationToken);
         }
 
@@ -127,6 +129,7 @@ public static class IdentitySeed
                 command.Parameters.AddWithValue(name, value);
             }
 
+            command.BindRunClock();
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
 

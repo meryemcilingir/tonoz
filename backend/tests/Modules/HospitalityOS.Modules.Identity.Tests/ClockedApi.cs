@@ -7,12 +7,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace HospitalityOS.Modules.Identity.Tests;
 
 /// <summary>
-/// The API with a <see cref="FakeClock"/> for lockout and refresh-token expiry. Only anonymous session endpoints are
-/// called through it: access-token lifetimes are validated against real time by JWT bearer.
+/// The API with a <see cref="FakeClock"/> (starting at the run's <see cref="TestClock"/>) for lockout and refresh-token
+/// expiry. Access-token lifetimes are validated against the same fake clock (ApiFactory).
 /// </summary>
 public sealed class ClockedApi(PostgresFixture database) : IAsyncLifetime
 {
-    public FakeClock Clock { get; } = new(DateTimeOffset.UtcNow);
+    public FakeClock Clock { get; } = new(TestClock.Now);
 
     public ApiFactory Api { get; private set; } = null!;
 

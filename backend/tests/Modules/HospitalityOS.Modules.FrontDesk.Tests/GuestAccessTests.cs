@@ -132,7 +132,7 @@ public sealed class GuestAccessTests(PostgresFixture database)
 
         await SqlHelpers.ScalarAsync<long>(
             database.SuperuserConnectionString,
-            "WITH changed AS (UPDATE frontdesk.guest_access_tokens SET expires_at = now() - interval '1 second' WHERE stay_id = @s RETURNING 1) SELECT count(*) FROM changed",
+            "WITH changed AS (UPDATE frontdesk.guest_access_tokens SET expires_at = @now - interval '1 second' WHERE stay_id = @s RETURNING 1) SELECT count(*) FROM changed",
             Token,
             ("s", stay));
 
@@ -283,7 +283,7 @@ public sealed class GuestAccessTests(PostgresFixture database)
     [Fact]
     public async Task Break_brute_force_on_the_surname_locks_the_room_across_ips_and_unlocks_after_the_window()
     {
-        var clock = new FakeClock(DateTimeOffset.UtcNow);
+        var clock = new FakeClock(TestClock.Now);
         await using var api = new ApiFactory(database, configureServices: services => services.Replace(ServiceDescriptor.Singleton<IClock>(clock)));
         await api.StartAsync();
         var (hotel, _, _) = await InHouseAsync(api: api, lastName: "Hopper");

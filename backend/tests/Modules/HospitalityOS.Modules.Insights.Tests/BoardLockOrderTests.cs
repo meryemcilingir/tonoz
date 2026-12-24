@@ -5,6 +5,7 @@ using HospitalityOS.IntegrationTests;
 using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Housekeeping.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Insights.Consumers;
+using HospitalityOS.Testing.Time;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -83,7 +84,7 @@ public sealed class BoardLockOrderTests(PostgresFixture database)
         await using var transaction = await session.BeginAsync(TransactionMode.ReadWrite, Token);
         var handler = ActivatorUtilities.CreateInstance<THandler>(services);
         var context = new IntegrationEventContext(
-            Guid.NewGuid(), TEvent.EventType, TEvent.SchemaVersion, tenant.TenantId, tenant.PropertyId, null, null, "System", null, DateTimeOffset.UtcNow);
+            Guid.NewGuid(), TEvent.EventType, TEvent.SchemaVersion, tenant.TenantId, tenant.PropertyId, null, null, "System", null, TestClock.Now);
         await handler.HandleAsync(integrationEvent, context, Token);
         await transaction.CommitAsync(Token);
     }

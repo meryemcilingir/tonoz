@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using HospitalityOS.BuildingBlocks.Infrastructure.Scheduling;
 using HospitalityOS.IntegrationTests;
+using HospitalityOS.Testing.Time;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
@@ -107,9 +108,9 @@ public sealed class TimelineTests(PostgresFixture database)
         var timeline = await Eventually.UntilAsync(() => TimelineAsync(hotel.Desk, null), body => Entries(body).Count == 1, Token);
         var eventId = Entries(timeline)[0].GetProperty("eventId").GetGuid();
 
-        var duplicate = await Assert.ThrowsAsync<PostgresException>(() => InsertAsync(hotel, 9_000, eventId, DateTimeOffset.UtcNow));
-        await InsertAsync(hotel, 9_001, Guid.NewGuid(), DateTimeOffset.UtcNow.AddDays(-91));
-        await InsertAsync(hotel, 9_002, Guid.NewGuid(), DateTimeOffset.UtcNow.AddDays(-89));
+        var duplicate = await Assert.ThrowsAsync<PostgresException>(() => InsertAsync(hotel, 9_000, eventId, TestClock.Now));
+        await InsertAsync(hotel, 9_001, Guid.NewGuid(), TestClock.Now.AddDays(-91));
+        await InsertAsync(hotel, 9_002, Guid.NewGuid(), TestClock.Now.AddDays(-89));
         var failures = await database.Api.Services.GetRequiredService<PropertyJobRunner>().RunAsync(Token);
         var remaining = await SqlHelpers.ScalarAsync<long>(
             database.SuperuserConnectionString, "SELECT count(*) FROM insights.timeline_entries WHERE tenant_id = @t", Token, ("t", hotel.Hotel.Tenant.TenantId.Value));

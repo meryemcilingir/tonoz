@@ -104,7 +104,7 @@ public sealed class MaintenanceTests(PostgresFixture database, ProbeHost host) :
             await connection.ExecuteAsync(
                 $"""
                 INSERT INTO idempotency.idempotency_records (id, tenant_id, key, request_type, request_hash, response, created_at, expires_at)
-                VALUES (gen_random_uuid(), '{tenant.TenantId}', '{key}', 'probe', '\x00', 'null', now() - interval '2 days', now() - interval '1 day')
+                VALUES (gen_random_uuid(), '{tenant.TenantId}', '{key}', 'probe', '\x00', 'null', @now - interval '2 days', @now - interval '1 day')
                 """,
                 transaction,
                 Token);
@@ -118,10 +118,10 @@ public sealed class MaintenanceTests(PostgresFixture database, ProbeHost host) :
         });
         await api.StartAsync();
 
-        var deadline = DateTime.UtcNow.AddSeconds(20);
+        var waited = System.Diagnostics.Stopwatch.StartNew(); // a timeout, not a date
         while (await RecordsAsync(tenant, key) > 0)
         {
-            Assert.True(DateTime.UtcNow < deadline, "The background maintenance did not delete the expired record within 20 s.");
+            Assert.True(waited.Elapsed < TimeSpan.FromSeconds(20), "The background maintenance did not delete the expired record within 20 s.");
             await Task.Delay(200, Token);
         }
     }

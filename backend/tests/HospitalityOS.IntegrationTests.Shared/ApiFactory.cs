@@ -1,17 +1,22 @@
 using System.Security.Cryptography;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
 using HospitalityOS.BuildingBlocks.Infrastructure.Security;
+using HospitalityOS.BuildingBlocks.Time;
+using HospitalityOS.Testing.Time;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace HospitalityOS.IntegrationTests;
 
 /// <summary>
 /// The real API in process (environment <c>Testing</c>), connected as <c>hos_app</c>, with real JWT bearer
 /// authentication: a random signing key per instance; tests get tokens through the Identity endpoints or
-/// <see cref="TestTokens"/>, which signs with the same key.
+/// <see cref="TestTokens"/>, which signs with the same key. Its clock is the run's <see cref="TestClock"/> unless a test
+/// replaces <see cref="IClock"/>; token lifetimes are validated against that clock too.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
@@ -91,11 +96,34 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             builder.UseSetting(key, value);
         }
 
+        // The run's fixed clock first, so a test's own clock (configureServices) still replaces it.
+        builder.ConfigureTestServices(UseRunClock);
         if (_configureServices is { } configureServices)
         {
             builder.ConfigureTestServices(configureServices);
         }
 
         _configureWebHost?.Invoke(builder);
+    }
+
+    /// <summary>
+    /// <see cref="TestClock.Shared"/> as the API's clock, and both JWT schemes validating lifetimes against the host's
+    /// final <see cref="IClock"/> (JWT bearer would use the machine's clock, which is not the run's day).
+    /// </summary>
+    private static void UseRunClock(IServiceCollection services)
+    {
+        services.Replace(ServiceDescriptor.Singleton<IClock>(TestClock.Shared));
+        foreach (var scheme in new[] { JwtBearerDefaults.AuthenticationScheme, GuestAuthentication.Scheme })
+        {
+            services.AddOptions<JwtBearerOptions>(scheme).PostConfigure<IClock>((bearer, clock) =>
+            {
+                var skew = bearer.TokenValidationParameters.ClockSkew;
+                bearer.TokenValidationParameters.LifetimeValidator = (notBefore, expires, _, _) =>
+                {
+                    var now = clock.UtcNow.UtcDateTime;
+                    return (notBefore is null || notBefore.Value <= now + skew) && expires is { } until && until >= now - skew;
+                };
+            });
+        }
     }
 }

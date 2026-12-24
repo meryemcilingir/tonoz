@@ -188,10 +188,10 @@ public sealed class RealtimeTests(PostgresFixture database)
 
         public async Task WaitForAsync(string marker)
         {
-            var deadline = DateTime.UtcNow.AddSeconds(15);
+            var waited = System.Diagnostics.Stopwatch.StartNew(); // a timeout, not a date
             while (!_markers.Contains(marker))
             {
-                Assert.True(DateTime.UtcNow < deadline, $"Message '{marker}' did not arrive within 15 s.");
+                Assert.True(waited.Elapsed < TimeSpan.FromSeconds(15), $"Message '{marker}' did not arrive within 15 s.");
                 await Task.Delay(50, Token);
             }
         }

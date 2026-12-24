@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using HospitalityOS.BuildingBlocks.Infrastructure.Authorization;
 using HospitalityOS.IntegrationTests;
+using HospitalityOS.Testing.Time;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -294,7 +295,7 @@ internal static class EndpointIsolationSuite
         {
             // End dates after start dates (departure > arrival), so date-range validation lets the request through.
             var days = name.EndsWith("Departure", StringComparison.Ordinal) || name.EndsWith("To", StringComparison.Ordinal) ? 2 : 1;
-            return (DateOnly.FromDateTime(DateTime.UtcNow).AddDays(days).ToString("O", CultureInfo.InvariantCulture), false);
+            return (DateOnly.FromDateTime(TestClock.Now.UtcDateTime).AddDays(days).ToString("O", CultureInfo.InvariantCulture), false);
         }
 
         if (type == typeof(TimeOnly))
@@ -304,7 +305,7 @@ internal static class EndpointIsolationSuite
 
         if (type == typeof(DateTimeOffset) || type == typeof(DateTime))
         {
-            return (DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture), false);
+            return (TestClock.Now.ToString("O", CultureInfo.InvariantCulture), false);
         }
 
         if (type.IsEnum)

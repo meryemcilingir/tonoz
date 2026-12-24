@@ -93,7 +93,7 @@ public sealed class FolioTests(PostgresFixture database)
         const string Insert = """
             INSERT INTO billing.folio_entries (id, tenant_id, property_id, folio_id, type, amount, currency, description, category, source_type, source_id,
                 business_date, reverses_entry_id, reversed_type, payment_method, payment_reference, posted_by, posted_at)
-            VALUES (gen_random_uuid(), @t, @p, @f, 'Charge', 100, 'EUR', 'Room', 'Room', 'RoomCharge', 'stay-x:2026-12-13', current_date, NULL, NULL, NULL, NULL, NULL, now())
+            VALUES (gen_random_uuid(), @t, @p, @f, 'Charge', 100, 'EUR', 'Room', 'Room', 'RoomCharge', 'stay-x:2026-12-13', @today, NULL, NULL, NULL, NULL, NULL, @now)
             """;
         async Task InsertAsync()
         {
@@ -103,6 +103,8 @@ public sealed class FolioTests(PostgresFixture database)
             command.Parameters.AddWithValue("t", hotel.Hotel.Tenant.TenantId.Value);
             command.Parameters.AddWithValue("p", hotel.Hotel.Tenant.PropertyId.Value);
             command.Parameters.AddWithValue("f", Id(folio));
+            command.Parameters.AddWithValue("today", hotel.Today);
+            command.BindRunClock();
             await command.ExecuteNonQueryAsync(Token);
             await transaction.CommitAsync(Token);
         }

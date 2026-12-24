@@ -165,8 +165,8 @@ public sealed class RoomBoardTests(PostgresFixture database)
 
     private static async Task<(JsonElement Envelope, long At)> HintAsync(ConcurrentQueue<(JsonElement Envelope, long At)> messages, Guid room)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(15);
-        while (DateTime.UtcNow < deadline)
+        var waited = System.Diagnostics.Stopwatch.StartNew(); // a timeout, not a date
+        while (waited.Elapsed < TimeSpan.FromSeconds(15))
         {
             var found = messages.FirstOrDefault(message => message.Envelope.GetProperty("type").GetString() == "insights.room-board-changed"
                 && message.Envelope.GetProperty("data").GetProperty("rooms").EnumerateArray()

@@ -161,7 +161,7 @@ public sealed class MaintenanceUiSupportTests(PostgresFixture database)
         await using var command = new NpgsqlCommand(
             """
             INSERT INTO maintenance.operational_periods (id, tenant_id, property_id, room_id, state, from_date, to_date, reason, created_at)
-            VALUES (@id, @t, @p, @r, 'OutOfService', @f, NULL, 'Bathroom refit', now())
+            VALUES (@id, @t, @p, @r, 'OutOfService', @f, NULL, 'Bathroom refit', @now)
             """,
             connection,
             transaction);
@@ -170,6 +170,7 @@ public sealed class MaintenanceUiSupportTests(PostgresFixture database)
         command.Parameters.AddWithValue("p", hotel.Hotel.Tenant.PropertyId.Value);
         command.Parameters.AddWithValue("r", room);
         command.Parameters.AddWithValue("f", from);
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(Token);
         await transaction.CommitAsync(Token);
         return id;
@@ -181,6 +182,7 @@ public sealed class MaintenanceUiSupportTests(PostgresFixture database)
         await connection.OpenAsync(Token);
         await using var command = new NpgsqlCommand("SELECT prolonged_warned_at FROM maintenance.operational_periods WHERE id = @id", connection);
         command.Parameters.AddWithValue("id", periodId);
+        command.BindRunClock();
         return await command.ExecuteScalarAsync(Token) is not (null or DBNull);
     }
 

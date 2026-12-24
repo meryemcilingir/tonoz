@@ -106,7 +106,7 @@ public sealed class DemoRoleSwitchTests(PostgresFixture database)
 
         var wrongToken = await SwitchAsync(visitor, sandbox with { Token = "not-the-token" }, "Receptionist");
         var unknown = await SwitchAsync(visitor, sandbox with { Id = Guid.CreateVersion7() }, "Receptionist");
-        await SuperuserAsync("UPDATE platform.demo_sandboxes SET expires_at = now() - interval '1 second' WHERE id = @id", sandbox.Id);
+        await SuperuserAsync("UPDATE platform.demo_sandboxes SET expires_at = @now - interval '1 second' WHERE id = @id", sandbox.Id);
         var expired = await SwitchAsync(visitor, sandbox, "Receptionist");
 
         Assert.All([wrongToken, unknown, expired], response => Assert.Equal(HttpStatusCode.NotFound, response.Status));
@@ -157,7 +157,7 @@ public sealed class DemoRoleSwitchTests(PostgresFixture database)
         var sandbox = await CreateSandboxAsync();
         // A forged registry row with a known token, whose "hotel" is a real (non-demo) tenant.
         await SuperuserAsync(
-            "UPDATE platform.demo_sandboxes SET primary_tenant_id = @t, expires_at = now() + interval '1 hour' WHERE id = @id", sandbox.Id, ("t", real.TenantId.Value));
+            "UPDATE platform.demo_sandboxes SET primary_tenant_id = @t, expires_at = @now + interval '1 hour' WHERE id = @id", sandbox.Id, ("t", real.TenantId.Value));
         using var visitor = database.Api.CreateHttpsClient();
 
         var switched = await SwitchAsync(visitor, sandbox, "Receptionist");
@@ -233,6 +233,7 @@ public sealed class DemoRoleSwitchTests(PostgresFixture database)
             command.Parameters.AddWithValue(name, value);
         }
 
+        command.BindRunClock();
         await command.ExecuteNonQueryAsync(Token);
     }
 }

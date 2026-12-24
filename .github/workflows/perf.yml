@@ -1,0 +1,54 @@
+# Performance budgets (owner, 2026-12-24): budgets that need a quiet runner run here, not on every pull request, where
+# a shared runner made the sandbox clone miss its 2 s by a few hundred ms (2.34 s). Pull requests keep a loose sanity
+# check (5 s) in the regular test run.
+#   - Demo sandbox clone (ADR-0006): both hotels in under 2 s, median of five after a warm-up (HOS_PERF_BUDGETS=1);
+#     every timing (round trip and the server's Server-Timing) goes to the run's summary.
+name: Performance budgets
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  sandbox-clone:
+    name: Demo sandbox clone under 2 s
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET SDK (from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+
+      - name: Build
+        run: dotnet build tests/HospitalityOS.Simulation.Tests --configuration Release
+
+      # Only this test runs, so nothing else competes for the runner while it measures.
+      - name: Seed the demo templates and time five sandbox clones
+        env:
+          HOS_PERF_BUDGETS: '1'
+        run: dotnet test --project tests/HospitalityOS.Simulation.Tests --configuration Release --no-build --filter-method "*Seed_produces_the_design_brief_picture*"
+
+      - name: Sandbox clone timings
+        if: always()
+        run: |
+          report=tests/HospitalityOS.Simulation.Tests/bin/Release/net10.0/sandbox-clone-timings.md
+          if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; cat "$report"; else echo "No timings were written." >> "$GITHUB_STEP_SUMMARY"; fi

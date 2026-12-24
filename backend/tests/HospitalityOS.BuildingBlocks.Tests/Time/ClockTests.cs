@@ -27,7 +27,7 @@ public sealed class ClockTests
     }
 
     /// <summary>
-    /// The "Backend on awkward dates" workflow moves the machine's date (libfaketime) and names it in
+    /// The "Backend on awkward dates" workflow moves the runner's clock (date -s) and names the date in
     /// <c>HOS_EXPECT_SYSTEM_DATE</c>: proves the fake reaches .NET, so a green run there means something. Elsewhere a no-op.
     /// </summary>
     [Fact]

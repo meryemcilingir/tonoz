@@ -54,10 +54,12 @@ host's final clock, so a test's own `FakeClock` (started at `TestClock.Now`) sti
 use a `Stopwatch`; the demo seed's "real time" is the run's clock. `TestClockGuardTests` fails on any read of the
 machine's clock in `backend/tests` (and on `new Date()` in the E2E projects, which take today from the API's business
 date). Frontend unit tests only use offsets from `Date.now()` (expiry in 15 minutes) and assert no calendar day.
-`.github/workflows/backend-dates.yml` (nightly, by hand, and on pull requests touching tests or time code) runs the
-whole backend suite three times with the test process's system date moved by libfaketime and the run's clock started on
-the same instant: a month end (28 Feb 2027, already 1 March in Istanbul), a year end (31 Dec 2027, 1 January in
-Istanbul) and the EU daylight-saving change (28 Mar 2027, London springs forward during the run).
+`.github/workflows/backend-dates.yml` (nightly, by hand, and on pull requests touching tests or time code)
+runs the whole backend suite three times with the runner's system clock moved (`date -s`, NTP off — the test process,
+Docker and PostgreSQL alike) and the run's clock started on the same instant: the coming month end (22:30 UTC, already
+the 1st in Istanbul), 31 December (21:30 UTC, already 1 January in Istanbul) and the next EU daylight-saving change
+(00:30 UTC, London changes during the run). Builds and image pulls happen on the real date; the clock goes back after
+the tests. (libfaketime was tried first: the .NET host build hangs under it.)
 
 ## 4. CI (GitHub Actions)
 

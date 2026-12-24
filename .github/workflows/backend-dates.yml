@@ -1,12 +1,14 @@
 # Backend tests on awkward dates (owner, 2026-12-24, after the second date-dependent failure).
 # Every backend test runs on the run's TestClock (a fixed start, at real speed) and never reads the machine's date
-# (TestClockGuardTests). This workflow proves both halves: the machine's date of the test process is moved with
-# libfaketime (HOS_EXPECT_SYSTEM_DATE checks that .NET sees it), and the run's clock starts on the same awkward instant
-# (HOS_TEST_NOW), so the business logic is exercised on that day too:
-#   - month end: 28 Feb 2027 22:30 UTC — still February in UTC and London, already 1 March in Istanbul;
-#   - year end: 31 Dec 2027 21:30 UTC — 1 January 2028 in Istanbul, the last day of the year in UTC;
-#   - DST change: 28 Mar 2027 00:30 UTC — London (Harbor) springs forward at 01:00 UTC, during the run.
-# PostgreSQL runs in its own container on the real date; the application never reads the database's clock.
+# (TestClockGuardTests). This workflow proves both halves: the runner's system clock is moved (`date -s`, NTP off) to an
+# awkward instant — the test process, Docker and PostgreSQL all see it; HOS_EXPECT_SYSTEM_DATE checks that .NET does —
+# and the run's clock starts on the same instant (HOS_TEST_NOW), so the business logic is exercised on that day too.
+# The instants are the coming ones, computed from the run's day:
+#   - month end: the last day of this month, 22:30 UTC — already the 1st in Istanbul;
+#   - year end: 31 December, 21:30 UTC — already 1 January in Istanbul;
+#   - DST change: the next EU change (last Sunday of March or October), 00:30 UTC — London changes during the run.
+# Restore, build and image pulls happen on the real date (TLS certificates, package feeds); the clock goes back when the
+# tests end. libfaketime was tried first: the .NET host build hangs under it.
 name: Backend on awkward dates
 
 on:
@@ -43,17 +45,11 @@ jobs:
       matrix:
         include:
           - label: month end
-            instant: '2027-02-28 22:30:00'
-            iso: '2027-02-28T22:30:00Z'
-            date: '2027-02-28'
+            kind: month-end
           - label: year end
-            instant: '2027-12-31 21:30:00'
-            iso: '2027-12-31T21:30:00Z'
-            date: '2027-12-31'
+            kind: year-end
           - label: DST change day
-            instant: '2027-03-28 00:30:00'
-            iso: '2027-03-28T00:30:00Z'
-            date: '2027-03-28'
+            kind: dst
     defaults:
       run:
         working-directory: backend
@@ -73,52 +69,60 @@ jobs:
           restore-keys: |
             nuget-${{ runner.os }}-
 
-      # Restore, build and image pulls on the real date (TLS certificates, package feeds); only the tests are moved.
       - name: Restore and build
         run: |
           dotnet restore
           dotnet build --configuration Release --no-restore
 
-      - name: Install libfaketime and pull the test images
+      # Testcontainers would otherwise pull on the moved date (TLS certificates are checked against the clock).
+      - name: Pull the test images
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq libfaketime
-          library=$(dpkg -L libfaketime | grep '/libfaketime.so.1$' | head -n 1)
-          echo "FAKETIME_LIBRARY=$library" >> "$GITHUB_ENV"
           grep -rhoE 'postgres:[0-9][0-9.a-z-]*' tests/HospitalityOS.IntegrationTests.Shared/PostgresFixture.cs | sort -u | xargs -r -n 1 docker pull
-          docker pull testcontainers/ryuk:0.11.0 || true
+          ryuk=$(grep -rhoE 'testcontainers/ryuk:[0-9.]+' ~/.nuget/packages/testcontainers/*/lib/*/Testcontainers.dll 2>/dev/null | sort -u | tail -n 1)
+          docker pull "${ryuk:-testcontainers/ryuk:0.14.0}"
 
-      # Not `dotnet test`: MSBuild itself hangs under libfaketime. Each test project is its own executable
-      # (Microsoft.Testing.Platform), run directly with the preload; the small unit-test assembly goes first and proves
-      # that .NET sees the moved date (ClockTests, HOS_EXPECT_SYSTEM_DATE) before the long integration suites start.
-      - name: Test with the system date on ${{ matrix.label }} (${{ matrix.iso }})
-        env:
-          TZ: UTC
-          FAKETIME: '@${{ matrix.instant }}'
-          FAKETIME_DONT_FAKE_MONOTONIC: '1'
-          FAKETIME_FORCE_MONOTONIC_FIX: '1'
-          FAKETIME_DONT_RESET: '1'
-          HOS_TEST_NOW: ${{ matrix.iso }}
-          HOS_EXPECT_SYSTEM_DATE: ${{ matrix.date }}
+      - name: Pick the ${{ matrix.label }} instant
+        id: instant
         run: |
-          LD_PRELOAD="$FAKETIME_LIBRARY" date -u
-          mapfile -t suites < <(find tests -path '*/bin/Release/net10.0/*' -type f -name 'HospitalityOS.*Tests' -perm -u+x | sort)
-          echo "Test executables:"; for suite in "${suites[@]}"; do echo "  $suite"; done
-          first=""
-          for suite in "${suites[@]}"; do case "$suite" in */HospitalityOS.BuildingBlocks.Tests) first="$suite" ;; esac; done
-          (cd "$(dirname "$first")" && LD_PRELOAD="$FAKETIME_LIBRARY" timeout 5m "./$(basename "$first")")
-          failed=0
-          for suite in "${suites[@]}"; do
-            [ "$suite" = "$first" ] && continue
-            echo "::group::$(basename "$suite")"
-            if ! (cd "$(dirname "$suite")" && LD_PRELOAD="$FAKETIME_LIBRARY" timeout 15m "./$(basename "$suite")"); then
-              failed=1
-              echo "::error::$(basename "$suite") failed on ${{ matrix.label }}"
-            fi
-            echo "::endgroup::"
-          done
-          exit $failed
+          python3 - "${{ matrix.kind }}" >> "$GITHUB_OUTPUT" <<'EOF'
+          import calendar, datetime, sys
+          kind, today = sys.argv[1], datetime.datetime.now(datetime.timezone.utc).date()
+          def last_sunday(year, month):
+              day = calendar.monthrange(year, month)[1]
+              date = datetime.date(year, month, day)
+              return date - datetime.timedelta(days=(date.weekday() + 1) % 7)
+          if kind == "month-end":
+              date = today.replace(day=calendar.monthrange(today.year, today.month)[1])
+              if date <= today:
+                  nxt = (today.replace(day=1) + datetime.timedelta(days=32)).replace(day=1)
+                  date = nxt.replace(day=calendar.monthrange(nxt.year, nxt.month)[1])
+              time = "22:30:00"
+          elif kind == "year-end":
+              date = datetime.date(today.year, 12, 31)
+              if date <= today:
+                  date = datetime.date(today.year + 1, 12, 31)
+              time = "21:30:00"
+          else:
+              candidates = [last_sunday(y, m) for y in (today.year, today.year + 1) for m in (3, 10)]
+              date = min(c for c in candidates if c > today)
+              time = "00:30:00"
+          print(f"date={date.isoformat()}")
+          print(f"iso={date.isoformat()}T{time}Z")
+          EOF
+
+      - name: Test with the system date on ${{ matrix.label }} (${{ steps.instant.outputs.iso }})
+        env:
+          HOS_TEST_NOW: ${{ steps.instant.outputs.iso }}
+          HOS_EXPECT_SYSTEM_DATE: ${{ steps.instant.outputs.date }}
+        run: |
+          real=$(date -u +%s)
+          sudo timedatectl set-ntp false || true
+          restore() { sudo date -u -s "@$((real + SECONDS))" > /dev/null; sudo timedatectl set-ntp true || true; date -u; }
+          trap restore EXIT
+          sudo date -u -s "$HOS_TEST_NOW"
+          date -u
+          dotnet test --configuration Release --no-build
 
       - name: Summary
         if: always()
-        run: echo "Backend tests with the system date and the test clock on **${{ matrix.label }}** (${{ matrix.iso }}) — ${{ job.status }}." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "Backend tests with the system date and the test clock on **${{ matrix.label }}** (${{ steps.instant.outputs.iso }}) — ${{ job.status }}." >> "$GITHUB_STEP_SUMMARY"

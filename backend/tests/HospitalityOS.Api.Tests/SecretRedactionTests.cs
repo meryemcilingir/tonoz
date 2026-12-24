@@ -38,6 +38,9 @@ public sealed class SecretRedactionTests(PostgresFixture database)
             database,
             configureServices: services => services.AddSingleton<ILogEventSink>(sink),
             settings: new Dictionary<string, string> { ["Serilog:MinimumLevel:Override:Microsoft.AspNetCore"] = "Information" });
+        // Started under ApiFactory's lock: Program replaces Serilog's static bootstrap logger, so a host built while
+        // another one starts would freeze that one's logger with this test's sink (and capture its events instead).
+        await api.StartAsync();
         using var client = api.CreateHttpsClient();
 
         using var response = await client.PostAsync(new Uri(string.Format(System.Globalization.CultureInfo.InvariantCulture, pathAndQuery, secret), UriKind.Relative), null, Token);

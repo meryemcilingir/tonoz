@@ -9,6 +9,10 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+  # A change to this workflow shows its result on its own pull request.
+  pull_request:
+    paths:
+      - '.github/workflows/perf.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

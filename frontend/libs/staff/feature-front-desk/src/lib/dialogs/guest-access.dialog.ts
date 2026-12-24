@@ -10,7 +10,6 @@ import {
   MatDialogContent,
   MatDialogTitle,
 } from '@hos/shared/ui';
-import { problemCode } from '@hos/shared/util';
 import { actionErrorKey } from '../shared/action-error';
 
 export interface GuestAccessDialogData {
@@ -21,7 +20,8 @@ export interface GuestAccessDialogData {
 
 /**
  * The check-in QR (G2 path a, task 3.1): a new guest link for the stay, shown once as a QR code for the guest to scan
- * with their phone. Every opening is a new link; check-out ends them all. The link itself is not shown as text.
+ * with their phone. Opens by itself after a check-in or walk-in, and again from the stay; every opening is a new link
+ * that ends the previous one, and check-out ends them all. The link itself is not shown as text.
  */
 @Component({
   selector: 'hos-guest-access-dialog',
@@ -81,9 +81,7 @@ export class GuestAccessDialog implements OnInit {
     try {
       this.qr.set(await this.api.invoke(issueGuestAccess, { id: this.data.stayId }));
     } catch (error) {
-      this.error.set(
-        problemCode(error) === 'guest.too_many_tokens' ? 'frontDesk.guestAccess.tooMany' : actionErrorKey(error),
-      );
+      this.error.set(actionErrorKey(error));
     }
   }
 }

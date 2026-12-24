@@ -5,8 +5,8 @@ import { addDays, apiSession, idempotencyHeaders, signIn, uniqueName, users } fr
 /**
  * F-1 Booking to check-in (apps-pages-and-flows.md §4): the receptionist searches availability, books BAR for two
  * nights from today, assigns a room, checks the guest in; the folio is opened (event) and the board shows the room
- * occupied. The QR code of the flow belongs to guest access (task 3.1) and is not part of v0.1's front desk yet. The
- * guest books a room type of the test's own (ownRooms) and leaves again at the end.
+ * occupied. The check-in ends with the guest's QR code (task 3.1), which opens by itself. The guest books a room type
+ * of the test's own (ownRooms) and leaves again at the end.
  */
 test('F-1 a receptionist books, assigns a room and checks the guest in', async ({ page, baseURL, ownRooms }) => {
   const lastName = uniqueName('Flow');
@@ -50,7 +50,13 @@ test('F-1 a receptionist books, assigns a room and checks the guest in', async (
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Check in' }).click();
   await confirmOverrideIfAsked(page);
-  await expect(dialog).toBeHidden();
+
+  // The last step of the check-in: the QR for the guest's phone opens by itself, shown as an image only.
+  const qrDialog = page.getByRole('dialog', { name: 'Guest app QR code' });
+  await expect(qrDialog.getByTestId('guest-qr')).toHaveAttribute('src', /^data:image\/svg\+xml/);
+  await expect(qrDialog).not.toContainText('#t=');
+  await qrDialog.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByTestId('reservation-status')).toHaveText('In house');
 
   // The stay has a folio (opened by Billing from the check-in event) and the board shows the room occupied.
@@ -61,7 +67,7 @@ test('F-1 a receptionist books, assigns a room and checks the guest in', async (
     timeout: 10_000,
   });
 
-  // Task 3.1: the check-in QR for the guest's phone — a new link each time, shown as an image only.
+  // The stay shows the QR again on request (a new link, which ends the one shown at check-in).
   await page.getByRole('button', { name: 'Guest QR' }).click();
   const qr = page.getByRole('dialog').getByTestId('guest-qr');
   await expect(qr).toBeVisible();
@@ -80,14 +86,17 @@ test('F-1 a receptionist books, assigns a room and checks the guest in', async (
   await api.dispose();
 });
 
-/** The suggested room may still be waiting for housekeeping: then the dialog asks for a reason (audited override). */
+/**
+ * The suggested room may still be waiting for housekeeping: then the dialog asks for a reason (audited override).
+ * Otherwise the check-in is done and the guest QR dialog follows.
+ */
 async function confirmOverrideIfAsked(page: Page): Promise<void> {
   const reason = page.getByRole('dialog').getByLabel('Reason');
   const outcome = await Promise.race([
     reason.waitFor({ state: 'visible' }).then(() => 'override' as const),
     page
-      .getByRole('dialog')
-      .waitFor({ state: 'hidden' })
+      .getByTestId('guest-qr')
+      .waitFor({ state: 'visible' })
       .then(() => 'done' as const),
   ]);
   if (outcome === 'override') {

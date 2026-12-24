@@ -26,6 +26,12 @@ import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { actionErrorKey } from '../shared/action-error';
 import { FrontDeskFormat } from '../shared/front-desk-format';
 
+/** A finished walk-in: the new stay and the guest's name for the QR dialog that follows. */
+export interface WalkInResult {
+  readonly stay: StayResponse;
+  readonly guest: string;
+}
+
 /**
  * Walk-in (F3): a guest without a reservation takes a ready room now. The room's type decides the offers (availability
  * search for tonight until the departure); the reservation and the stay are created together (ADR-0016).
@@ -131,7 +137,7 @@ import { FrontDeskFormat } from '../shared/front-desk-format';
   `,
 })
 export class WalkInDialog {
-  private readonly ref = inject<MatDialogRef<WalkInDialog, StayResponse>>(MatDialogRef);
+  private readonly ref = inject<MatDialogRef<WalkInDialog, WalkInResult>>(MatDialogRef);
   private readonly api = inject(Api);
   protected readonly frontDesk = inject(FrontDeskStore);
   private readonly businessDay = inject(BusinessDayStore);
@@ -222,7 +228,7 @@ export class WalkInDialog {
         },
         idempotent(this.key),
       );
-      this.ref.close(stay);
+      this.ref.close({ stay, guest: `${value.firstName.trim()} ${value.lastName.trim()}` });
     } catch (error) {
       this.error.set(actionErrorKey(error));
     } finally {

@@ -18,7 +18,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Reservation search/list** and **reservation detail** (lines, assignments) [v0.1]; change history [later, needs a history read model]
 - **New reservation** wizard: dates → room type & rate → guest → confirm [v0.1]
 - **Room assignment** (suggestions ranked by what the guest can enter now) [v0.1]; drag reservation to room [later]
-- **Check-in** dialog (verify guest, room readiness warning) [v0.1]; issue QR with guest access [v0.2, task 3.1: **Guest QR** and **End guest access** on the stay page]
+- **Check-in** dialog (verify guest, room readiness warning) [v0.1]; issue QR with guest access [v0.2, task 3.1: **Guest QR** and **End guest access** on the stay page; the QR dialog opens by itself after a successful check-in or walk-in, and showing it again ends the previous code]
 - **Check-out** dialog (folio review, record payment, close) [v0.1]
 - **Walk-in**, **extend stay**, **room move** dialogs [v0.1]
 - **Stay detail** with folio (charges, payments, reversals) [v0.1]

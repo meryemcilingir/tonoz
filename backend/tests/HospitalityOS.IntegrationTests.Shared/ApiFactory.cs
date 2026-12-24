@@ -16,7 +16,7 @@ namespace HospitalityOS.IntegrationTests;
 /// The real API in process (environment <c>Testing</c>), connected as <c>hos_app</c>, with real JWT bearer
 /// authentication: a random signing key per instance; tests get tokens through the Identity endpoints or
 /// <see cref="TestTokens"/>, which signs with the same key. Its clock is the run's <see cref="TestClock"/> unless a test
-/// replaces <see cref="IClock"/>; token lifetimes are validated against that clock too.
+/// replaces <see cref="IClock"/>; token lifetimes are validated against the run's clock.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
@@ -107,20 +107,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>
-    /// <see cref="TestClock.Shared"/> as the API's clock, and both JWT schemes validating lifetimes against the host's
-    /// final <see cref="IClock"/> (JWT bearer would use the machine's clock, which is not the run's day).
+    /// <see cref="TestClock.Shared"/> as the API's clock, and both JWT schemes validating lifetimes against the run's
+    /// clock — where JWT bearer would use the machine's. A host with a fake clock of its own (which jumps to other months
+    /// or advances by hours) still accepts tokens issued on the run's clock, as it accepted real-time tokens before.
     /// </summary>
     private static void UseRunClock(IServiceCollection services)
     {
         services.Replace(ServiceDescriptor.Singleton<IClock>(TestClock.Shared));
         foreach (var scheme in new[] { JwtBearerDefaults.AuthenticationScheme, GuestAuthentication.Scheme })
         {
-            services.AddOptions<JwtBearerOptions>(scheme).PostConfigure<IClock>((bearer, clock) =>
+            services.PostConfigure<JwtBearerOptions>(scheme, bearer =>
             {
                 var skew = bearer.TokenValidationParameters.ClockSkew;
                 bearer.TokenValidationParameters.LifetimeValidator = (notBefore, expires, _, _) =>
                 {
-                    var now = clock.UtcNow.UtcDateTime;
+                    var now = TestClock.Now.UtcDateTime;
                     return (notBefore is null || notBefore.Value <= now + skew) && expires is { } until && until >= now - skew;
                 };
             });

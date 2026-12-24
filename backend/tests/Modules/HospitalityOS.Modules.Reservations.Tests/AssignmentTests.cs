@@ -84,6 +84,7 @@ public sealed class AssignmentTests(PostgresFixture database)
         insert.Parameters.AddWithValue("type", booking.Type("DBL"));
         insert.Parameters.AddWithValue("from", arrival.AddDays(1));
         insert.Parameters.AddWithValue("to", arrival.AddDays(2));
+        insert.BindRunClock();
         var exception = await Assert.ThrowsAsync<PostgresException>(() => insert.ExecuteNonQueryAsync(Token));
 
         Assert.Equal(PostgresErrorCodes.ExclusionViolation, exception.SqlState); // 23P01

@@ -23,4 +23,14 @@ public static class RunClockSql
 
         return command;
     }
+
+    /// <summary>
+    /// A repository SQL script that reads the database's clock (the dev seed: "today" in the hotel's time zone), run on
+    /// the run's day instead: every <c>now()</c> becomes <c>@now</c>; bind it with <see cref="BindRunClock"/>.
+    /// </summary>
+    public static string OnRunClock(string sql)
+    {
+        ArgumentNullException.ThrowIfNull(sql);
+        return sql.Replace("now()", "@" + NowParameter, StringComparison.Ordinal);
+    }
 }

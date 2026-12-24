@@ -3,7 +3,7 @@ using System.Security.Claims;
 using HospitalityOS.BuildingBlocks.Infrastructure.Security;
 using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
 using HospitalityOS.BuildingBlocks.Tenancy;
-using HospitalityOS.BuildingBlocks.Time;
+using HospitalityOS.Testing.Time;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -24,7 +24,7 @@ public static class TestTokens
     /// <summary>HTTPS base address: the refresh cookie is <c>Secure</c> and a cookie container only returns it over HTTPS.</summary>
     public static readonly Uri BaseAddress = new("https://localhost");
 
-    /// <summary>A token for <paramref name="claims"/> plus a random <c>sub</c> unless one is given, issued at the API's now.</summary>
+    /// <summary>A token for <paramref name="claims"/> plus a random <c>sub</c> unless one is given, issued at the run's now.</summary>
     public static string Issue(ApiFactory api, params (string Type, string Value)[] claims) => IssueAt(api, NowOf(api), claims);
 
     /// <summary>Like <see cref="Issue"/>, issued at <paramref name="issuedAt"/> (for an API on a virtual clock).</summary>
@@ -111,10 +111,10 @@ public static class TestTokens
         return client;
     }
 
-    /// <summary>The API host's own clock (the run's <c>TestClock</c>, or the test's fake clock): its tokens validate there.</summary>
+    /// <summary>The run's clock (<c>TestClock</c>), which the API validates token lifetimes against.</summary>
     private static DateTimeOffset NowOf(ApiFactory api)
     {
         ArgumentNullException.ThrowIfNull(api);
-        return api.Services.GetRequiredService<IClock>().UtcNow;
+        return TestClock.Now;
     }
 }

@@ -66,6 +66,9 @@ internal sealed record GuestSessionResponse(string AccessToken, DateTimeOffset A
 /// <summary>What a scanned static room QR leads to: <c>verify</c> (ask for the last name) or <c>no-stay</c> (contact reception).</summary>
 internal sealed record GuestRoomEntryResponse(string Status);
 
+/// <summary>The guest's hotel, as the guest app shows it (task 3.2): name, check-in/out times, time zone, accent colours.</summary>
+internal sealed record GuestHotelResponse(string Name, TimeOnly CheckInTime, TimeOnly CheckOutTime, string TimeZoneId, string? AccentLight, string? AccentDark);
+
 /// <summary>The guest's own stay, as the guest app shows it.</summary>
 internal sealed record GuestStayResponse(string? RoomNumber, DateOnly Arrival, DateOnly ExpectedDeparture);
 
@@ -324,6 +327,27 @@ internal sealed class GetGuestStayHandler(FrontDeskDbContext db, ICurrentGuest g
     }
 }
 
+// ---------- GetGuestHotel (guest) ----------
+
+/// <summary>The hotel of the guest's stay (guest.stay.view, task 3.2): the property of the guest JWT, never a request value.</summary>
+internal sealed record GetGuestHotel : IQuery<Result<GuestHotelResponse>>;
+
+internal sealed class GetGuestHotelHandler(ITenantContext tenant, IPropertySetupApi setup, HospitalityOS.Modules.Platform.Contracts.IPropertyRegistry registry)
+    : IQueryHandler<GetGuestHotel, Result<GuestHotelResponse>>
+{
+    public async Task<Result<GuestHotelResponse>> HandleAsync(GetGuestHotel request, CancellationToken cancellationToken)
+    {
+        if (tenant.PropertyId is not { } propertyId
+            || await registry.GetProfileAsync(propertyId, cancellationToken) is not { } profile
+            || await setup.GetSettingsAsync(propertyId, cancellationToken) is not { } settings)
+        {
+            return GuestAccessErrors.AccessInvalid;
+        }
+
+        return new GuestHotelResponse(profile.Name, settings.CheckInTime, settings.CheckOutTime, settings.TimeZoneId, profile.AccentLight, profile.AccentDark);
+    }
+}
+
 // ---------- IsGuestAccessActive (per guest request) ----------
 
 /// <summary>Is the guest access token behind a guest JWT still active: not revoked or expired, its stay in house (G1)?</summary>
@@ -407,7 +431,7 @@ internal static class GuestAccessEndpoints
 
     /// <summary>
     /// Guests, under <c>/api/guest</c>: <c>POST sessions</c>, <c>POST room-entry</c>, <c>POST room-entry/verifications</c>
-    /// (anonymous, rate-limited per IP, secrets only in the body) and <c>GET stay</c> (guest.stay.view). Every answer is
+    /// (anonymous, rate-limited per IP, secrets only in the body) and <c>GET stay</c> and <c>GET hotel</c> (guest.stay.view). Every answer is
     /// <c>no-store</c>.
     /// </summary>
     public static void MapGuest(IEndpointRouteBuilder guest)
@@ -492,6 +516,17 @@ internal static class GuestAccessEndpoints
                     return (await dispatcher.QueryAsync(new GetGuestStay(), cancellationToken)).ToHttpResult();
                 })
             .WithName("GetGuestStay")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .RequireGuestCapability(GuestCapabilities.StayView);
+
+        guest.MapGet(
+                "/hotel",
+                async (IDispatcher dispatcher, HttpContext http, CancellationToken cancellationToken) =>
+                {
+                    NoStore(http);
+                    return (await dispatcher.QueryAsync(new GetGuestHotel(), cancellationToken)).ToHttpResult();
+                })
+            .WithName("GetGuestHotel")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .RequireGuestCapability(GuestCapabilities.StayView);
     }

@@ -50,6 +50,8 @@ services:
   staff:
     ports:
       - "127.0.0.1:${STAFF_HOST_PORT:-4200}:8080"
+      # Guest app (task 3.2) on its own origin; guest QR codes link here (GuestApp__BaseUrl, default http://localhost:4300).
+      - "127.0.0.1:${GUEST_HOST_PORT:-4300}:8081"
 
   aspire-dashboard:
     ports:

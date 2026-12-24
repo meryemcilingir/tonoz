@@ -14,4 +14,20 @@ internal sealed class PropertyRegistry(PlatformDbContext db) : IPropertyRegistry
 {
     public Task<bool> IsActivePropertyAsync(PropertyId propertyId, CancellationToken cancellationToken) =>
         db.Properties.AnyAsync(property => property.Id == propertyId && property.Status == PropertyStatus.Active, cancellationToken);
+
+    public async Task<PropertyProfile?> GetProfileAsync(PropertyId propertyId, CancellationToken cancellationToken)
+    {
+        // The accent colours are columns of platform.tenants outside the EF model (task 2.9); RLS limits both tables to the
+        // tenant. Column names are snake_case: EF maps the row type with the module's naming convention.
+        var row = await db.Database
+            .SqlQuery<ProfileRow>($"""
+                SELECT p.name AS name, t.accent_light AS accent_light, t.accent_dark AS accent_dark
+                FROM platform.properties p JOIN platform.tenants t ON t.id = p.tenant_id
+                WHERE p.id = {propertyId.Value} AND p.status = 'Active'
+                """)
+            .SingleOrDefaultAsync(cancellationToken);
+        return row is null ? null : new PropertyProfile(propertyId, row.Name, row.AccentLight, row.AccentDark);
+    }
+
+    private sealed record ProfileRow(string Name, string? AccentLight, string? AccentDark);
 }

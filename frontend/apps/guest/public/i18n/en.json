@@ -1,0 +1,54 @@
+{
+  "common": {
+    "loading": "Loading",
+    "retry": "Try again"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "offline": "You are offline. Your stay details will update when you are back online.",
+  "welcome": {
+    "title": "Welcome",
+    "body": "Scan the QR code in your room, or ask reception for your personal code."
+  },
+  "ended": {
+    "title": "Your guest access has ended",
+    "body": "Thank you for staying with us. If you are still our guest, please contact reception for a new code."
+  },
+  "enter": {
+    "opening": "Opening your guest app…",
+    "failedTitle": "Something went wrong",
+    "failed": "We could not open your guest app. Please check your connection and scan the code again."
+  },
+  "room": {
+    "title": "Welcome to your room",
+    "intro": "To protect your privacy, please enter the last name the room was booked under.",
+    "lastName": "Last name",
+    "submit": "Continue",
+    "required": "Please enter the last name.",
+    "mismatch": "This name does not match the guest of this room. Please check the spelling or contact reception.",
+    "throttled": "Too many attempts for this room. Please wait {{ minutes }} minutes or contact reception.",
+    "error": "We could not check the name right now. Please try again.",
+    "noStayTitle": "Please contact reception",
+    "noStay": "There is no guest checked in to this room at the moment. Reception will be happy to help.",
+    "unknownTitle": "Code not recognised",
+    "unknown": "This room code is not recognised. Please scan the code in your room again or contact reception."
+  },
+  "home": {
+    "greeting": "Welcome to {{ hotel }}",
+    "stay": "Your stay",
+    "room": "Room {{ number }}",
+    "arrival": "Arrival",
+    "departure": "Departure",
+    "checkOut": "Check-out is until {{ time }} on your day of departure.",
+    "hotelInfo": "Hotel information",
+    "loadFailed": "We could not load your stay. Please try again."
+  },
+  "hotel": {
+    "title": "Hotel information",
+    "back": "Home",
+    "checkIn": "Check-in from",
+    "checkOut": "Check-out until",
+    "localTime": "Local time at the hotel"
+  }
+}

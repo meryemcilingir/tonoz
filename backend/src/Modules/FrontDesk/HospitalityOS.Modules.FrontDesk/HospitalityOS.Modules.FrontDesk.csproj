@@ -13,6 +13,8 @@
     <!-- Sync dependencies FrontDesk → Reservations, PropertySetup (modules.md §3); writes only in ADR-0016 operations. -->
     <ProjectReference Include="..\..\Reservations\HospitalityOS.Modules.Reservations.Contracts\HospitalityOS.Modules.Reservations.Contracts.csproj" />
     <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
+    <!-- Guest app hotel info (task 3.2): the property's name and accent colours. -->
+    <ProjectReference Include="..\..\Platform\HospitalityOS.Modules.Platform.Contracts\HospitalityOS.Modules.Platform.Contracts.csproj" />
     <!-- FrontDesk → Billing: only the check-out (ADR-0016). -->
     <ProjectReference Include="..\..\Billing\HospitalityOS.Modules.Billing.Contracts\HospitalityOS.Modules.Billing.Contracts.csproj" />
     <!-- FrontDesk → Housekeeping: room readiness query (F1, task 2.1). -->

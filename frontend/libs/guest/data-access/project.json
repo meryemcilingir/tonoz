@@ -1,0 +1,19 @@
+{
+  "name": "guest-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/guest/data-access/src",
+  "prefix": "hos",
+  "projectType": "library",
+  "tags": ["scope:guest", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "guest:build:development",
+        "tsConfig": "libs/guest/data-access/tsconfig.spec.json",
+        "runner": "vitest",
+        "watch": false
+      }
+    }
+  }
+}

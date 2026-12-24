@@ -123,6 +123,8 @@ export type { VerifyRoomGuest$Params as VerifyRoomGuest$Params } from './fn/gues
 export { verifyRoomGuest as verifyRoomGuest } from './fn/guest/verify-room-guest';
 export type { GetGuestStay$Params as GetGuestStay$Params } from './fn/guest/get-guest-stay';
 export { getGuestStay as getGuestStay } from './fn/guest/get-guest-stay';
+export type { GetGuestHotel$Params as GetGuestHotel$Params } from './fn/guest/get-guest-hotel';
+export { getGuestHotel as getGuestHotel } from './fn/guest/get-guest-hotel';
 export type { StartNightAudit$Params as StartNightAudit$Params } from './fn/night-audit/start-night-audit';
 export { startNightAudit as startNightAudit } from './fn/night-audit/start-night-audit';
 export type { ResumeNightAudit$Params as ResumeNightAudit$Params } from './fn/night-audit/resume-night-audit';

@@ -1,0 +1,5 @@
+{
+  "name": "@hos/guest/data-access",
+  "private": true,
+  "sideEffects": false
+}

@@ -3576,6 +3576,36 @@
         }
       }
     },
+    "/api/guest/hotel": {
+      "get": {
+        "tags": [
+          "Guest"
+        ],
+        "operationId": "GetGuestHotel",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestHotelResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/night-audits": {
       "post": {
         "tags": [
@@ -6594,6 +6624,45 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "GuestHotelResponse": {
+        "required": [
+          "name",
+          "checkInTime",
+          "checkOutTime",
+          "timeZoneId",
+          "accentLight",
+          "accentDark"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "checkInTime": {
+            "type": "string",
+            "format": "time"
+          },
+          "checkOutTime": {
+            "type": "string",
+            "format": "time"
+          },
+          "timeZoneId": {
+            "type": "string"
+          },
+          "accentLight": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accentDark": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

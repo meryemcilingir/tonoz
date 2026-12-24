@@ -40,6 +40,7 @@ export type { FolioEntryResponse } from './models/folio-entry-response';
 export type { FolioResponse } from './models/folio-response';
 export type { FolioStatus } from './models/folio-status';
 export type { GuestAccessQrResponse } from './models/guest-access-qr-response';
+export type { GuestHotelResponse } from './models/guest-hotel-response';
 export type { GuestRoomEntryBody } from './models/guest-room-entry-body';
 export type { GuestRoomEntryResponse } from './models/guest-room-entry-response';
 export type { GuestRoomVerificationBody } from './models/guest-room-verification-body';

@@ -1,0 +1,9 @@
+import { Route } from '@angular/router';
+import { HomePage } from './home.page';
+import { HotelPage } from './hotel.page';
+
+/** The stay's pages (lazy, behind the session guard of the guest shell). */
+export const guestHomeRoutes: Route[] = [
+  { path: '', pathMatch: 'full', component: HomePage },
+  { path: 'hotel', component: HotelPage },
+];

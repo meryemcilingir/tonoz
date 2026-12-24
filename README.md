@@ -130,6 +130,7 @@ http://localhost:4200/login.
 | Service | URL |
 |---|---|
 | Staff app and landing page | http://localhost:4200 |
+| Guest app (open it from a guest QR: Guest QR on an in-house stay) | http://localhost:4300 |
 | API | http://localhost:8080 (`/health/ready`; OpenAPI at `/openapi/v1.json` in Development) |
 | Aspire Dashboard | http://localhost:18888 (token: `DASHBOARD_BROWSER_TOKEN` in `.env`) |
 

@@ -64,6 +64,25 @@ public sealed class GuestAccessTests(PostgresFixture database)
         Assert.Equal(HttpStatusCode.NotFound, unknown.Status);
     }
 
+    [Fact]
+    public async Task Guest_hotel_shows_the_name_times_and_time_zone_of_the_guests_property_only()
+    {
+        // Task 3.2: the guest app's hotel information comes from the JWT's property, never from the request.
+        var (hotel, stay, _) = await InHouseAsync();
+        var jwt = Jwt(await ExchangeAsync(hotel.Api, TokenOf(await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/guest-access", new { }, Token))));
+
+        var info = await GuestGetAsync(hotel.Api, jwt, "/api/guest/hotel");
+        var settings = (await hotel.Manager.GetJsonAsync("/api/property-settings", Token)).Body;
+        var staffCall = await hotel.Manager.GetJsonAsync("/api/guest/hotel", Token);
+
+        Assert.Equal(HttpStatusCode.OK, info.Status);
+        Assert.Equal("no-store", info.Headers.CacheControl?.ToString());
+        Assert.False(string.IsNullOrWhiteSpace(info.Body.GetProperty("name").GetString()));
+        Assert.Equal(settings.GetProperty("timeZoneId").GetString(), info.Body.GetProperty("timeZoneId").GetString());
+        Assert.Equal(settings.GetProperty("checkOutTime").GetString(), info.Body.GetProperty("checkOutTime").GetString());
+        Assert.Equal(HttpStatusCode.Unauthorized, staffCall.Status); // a staff token is not a guest
+    }
+
     // ---------- G1: check-out revokes, at once ----------
 
     [Fact]

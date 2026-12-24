@@ -31,7 +31,7 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
         Assert.NotEmpty(capabilities);
         Assert.All(capabilities, endpoint => Assert.Contains(endpoint, guestSurface));
         Assert.All(guestSurface, endpoint => Assert.Null(endpoint.Metadata.GetMetadata<PermissionMetadata>()));
-        Assert.Equal(["GET /api/guest/stay"], capabilities.Select(Describe).Order(StringComparer.Ordinal));
+        Assert.Equal(["GET /api/guest/hotel", "GET /api/guest/stay"], capabilities.Select(Describe).Order(StringComparer.Ordinal));
     }
 
     [Fact]

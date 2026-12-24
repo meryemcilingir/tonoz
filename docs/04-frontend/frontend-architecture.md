@@ -49,6 +49,15 @@ the initial bundle. **Initial bundle budget (error at 500 kB, CI):** the SignalR
 tests run Angular's `@angular/build:unit-test` builder with the staff app's build options
 (`buildTarget: staff:build:development`) and the lib's own `tsconfig.spec.json`, so only the lib's specs run.
 
+**Guest app (task 3.2):** `guest/data-access` (`GuestSession`: device token in `localStorage`, guest JWT in memory,
+exchange on start and after a 401, "ended" when the exchange is refused; `guestAuthInterceptor`; `GuestStayStore`: stay
+and hotel, the hotel's accent colour through `ThemeService`), `guest/shell` (routes, layout with the language switch and
+offline notice, entry pages) and `guest/feature-home` (home, hotel information, lazy behind the session guard). No
+Angular Material, no `@angular/forms` and **no component styles** in the guest app: the CSP allows stylesheets from
+`'self'` only (critical-CSS inlining is off). Initial JS about 80 kB gzip (budget: under 200 kB, measured in E2E on the
+real nginx). Served by the web image's second nginx server on port 8081 (`deploy/nginx/guest.conf`), which proxies only
+`/api/guest` and `/hubs/guest`.
+
 **API client (Q5):** the backend serves its OpenAPI document (`Microsoft.AspNetCore.OpenApi`); the backend test
 `ApiContractTests` compares it with the committed `libs/shared/api-client/openapi.json`, and `npm run api:generate`
 turns that file into one function per operation (`src/lib/generated`, committed, CI fails on a stale copy). Code calls
@@ -139,6 +148,7 @@ Nx module boundary rules (`@nx/enforce-module-boundaries` with tags): `scope:gue
 > **Translation quality (owner, 2026-12-24, Q22):** the guest app's **German, Russian and Arabic texts were drafted by an AI assistant and have not been reviewed by native speakers.** English is the source; Turkish is reviewed by the owner.
 
 - Staff: EN (default), TR. Guest: EN, TR, DE, RU, AR (RTL).
+- **Guest app (task 3.2):** translations in `apps/guest/public/i18n/<lang>.json` (a unit test keeps the five files complete and parameter-equal); `<html lang dir>` follows the language; layout uses logical properties so RTL needs no second stylesheet; **IBM Plex Sans Arabic** (Q19) is a separate stylesheet (`/fonts/arabic.css`, woff2 copied from `@fontsource/ibm-plex-sans-arabic`) added on the first switch to Arabic — no other language downloads it (E2E). Cyrillic subsets of Plex Sans and Cormorant are included for Russian (unicode-range: fetched only when used).
 - Runtime language switch (Transloco — Q6); lazy-loaded translation files per feature.
 - Dates/times always shown in **property timezone**, money in property currency, formatted with the user's locale.
 - Content from the tenant (menu items, FAQ) is stored multilingual (`i18n` jsonb) with fallback to the default language.
@@ -146,6 +156,7 @@ Nx module boundary rules (`@nx/enforce-module-boundaries` with tags): `scope:gue
 ## 8. PWA and offline
 
 - v0.x: installable PWAs, cached shell/assets, clear offline banner; commands disabled offline.
+- **Guest app (task 3.2, ADR-0023):** `@angular/service-worker` with asset groups only (`apps/guest/ngsw-config.json`; no `dataGroups`, `/api` and `/hubs` excluded from navigation), web manifest with 192/512 px and maskable icons (`tools/guest/make-guest-icons.mjs`), registered when stable; an offline notice under the header. E2E checks the generated `ngsw.json`.
 - v1.0: offline queue for housekeeping/maintenance status updates (idempotency keys make replay safe).
 
 ## 9. Quality

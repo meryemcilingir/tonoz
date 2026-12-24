@@ -72,10 +72,13 @@ services:
 
   web:
     image: ghcr.io/meryemcilingir/hos-web:${HOS_IMAGE_TAG:?Set HOS_IMAGE_TAG in .env (a released version, e.g. 0.1.0)}
-    # nginx serves the staff app and proxies /api and /hubs to the API on the same origin (nginx/staff.conf).
+    # nginx serves the staff app and proxies /api and /hubs to the API on the same origin (nginx/staff.conf), and the
+    # guest app on 8081 with only the guest API proxied (nginx/guest.conf).
     # HTTP only: TLS terminates in front of this port (reverse proxy or load balancer on the server).
     ports:
       - "${WEB_PORT:-8080}:8080"
+      # The guest app on its own origin (task 3.2); HOS_GUEST_APP_URL is its public URL in front of this port.
+      - "${GUEST_WEB_PORT:-8081}:8081"
     depends_on:
       api:
         condition: service_healthy

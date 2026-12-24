@@ -7,6 +7,7 @@
   <ItemGroup Label="Platform abstractions">
     <!-- Same patch as EF Core (10.0.16): with transitive pinning a lower pin would downgrade EF Core's dependencies (NU1109).
          The host's shared framework supplies the runtime version. -->
+    <PackageVersion Include="MailKit" Version="5.2.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
   </ItemGroup>

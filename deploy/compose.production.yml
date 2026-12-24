@@ -61,6 +61,15 @@ services:
       Auth__Jwt__SigningKey: ${HOS_JWT_SIGNING_KEY:?Set HOS_JWT_SIGNING_KEY in .env}
       # Public base URL of the guest app, printed into guest QR codes (ADR-0022), e.g. https://guest.example.com.
       GuestApp__BaseUrl: ${HOS_GUEST_APP_URL:?Set HOS_GUEST_APP_URL in .env (public URL of the guest app)}
+      # Public base URL of the staff app; invitation and password reset links open it (task 3.8).
+      StaffApp__BaseUrl: ${HOS_STAFF_APP_URL:?Set HOS_STAFF_APP_URL in .env (public URL of the staff app)}
+      # SMTP (Q11, ADR-0024): the API refuses to start in Production without a host.
+      Email__Host: ${HOS_SMTP_HOST:?Set HOS_SMTP_HOST in .env (SMTP server for invitations and password resets)}
+      Email__Port: ${HOS_SMTP_PORT:-587}
+      Email__Security: ${HOS_SMTP_SECURITY:-StartTls}
+      Email__UserName: ${HOS_SMTP_USER:-}
+      Email__Password: ${HOS_SMTP_PASSWORD:-}
+      Email__FromAddress: ${HOS_SMTP_FROM:?Set HOS_SMTP_FROM in .env (sender address)}
       # The client address is taken from X-Forwarded-For only when the request comes from the web container's network.
       ForwardedHeaders__KnownNetworks__0: ${HOS_NETWORK_SUBNET:-172.28.0.0/24}
     depends_on:

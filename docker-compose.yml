@@ -46,6 +46,12 @@ services:
       Auth__Jwt__SigningKey: ${HOS_JWT_SIGNING_KEY:?Set HOS_JWT_SIGNING_KEY in .env}
       # Base URL of the guest app, printed into guest QR codes (ADR-0022).
       GuestApp__BaseUrl: ${HOS_GUEST_APP_URL:-http://localhost:4300}
+      # Invitation and password reset links (task 3.8, ADR-0024) open the staff app here.
+      StaffApp__BaseUrl: ${HOS_STAFF_APP_URL:-http://localhost:4200}
+      # E-mail (Q11): Mailpit catches every message locally and in E2E; nothing leaves the machine (UI on :8025).
+      Email__Host: mailpit
+      Email__Port: "1025"
+      Email__FromAddress: no-reply@hotel.local
       OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
       OTEL_EXPORTER_OTLP_HEADERS: x-otlp-api-key=${OTLP_API_KEY:?Set OTLP_API_KEY in .env}
@@ -54,6 +60,13 @@ services:
         condition: service_healthy
       aspire-dashboard:
         condition: service_started
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  # Development and E2E only (Q11): an SMTP sink with a web UI and an API (the E2E tests read invitation links from it).
+  mailpit:
+    image: axllent/mailpit:${MAILPIT_TAG:-v1.35.1}
     restart: unless-stopped
 
   aspire-dashboard:

@@ -26,4 +26,9 @@ public static class SecurityEventKinds
     public const string DemoSandboxCreated = "demo.sandbox_created";
     public const string DemoSandboxDeleted = "demo.sandbox_deleted";
     public const string DemoRoleSwitched = "demo.role_switched";
+    public const string InvitationCreated = "invitation.created";
+    public const string InvitationAccepted = "invitation.accepted";
+    public const string InvitationRefused = "invitation.refused";
+    public const string PasswordResetRequested = "password_reset.requested";
+    public const string PasswordResetCompleted = "password_reset.completed";
 }

@@ -92,6 +92,13 @@ internal sealed class User
         }
     }
 
+    /// <summary>A new password was set (reset link): earlier failures and a running lockout no longer count.</summary>
+    public void ClearLockout()
+    {
+        FailedLoginCount = 0;
+        LockoutEndsAt = null;
+    }
+
     public void RecordSuccessfulLogin(DateTimeOffset now)
     {
         FailedLoginCount = 0;

@@ -17,6 +17,9 @@ internal static class TenantlessRequestRules
         "HospitalityOS.Modules.Identity.Features.Logout.Logout",
         "HospitalityOS.Modules.Identity.Features.SelectProperty.SelectProperty",
         "HospitalityOS.Modules.Identity.Features.SwitchDemoRole.SwitchDemoRole",
+        // Task 3.8 (ADR-0024): forgot password works on the global user before any sign-in.
+        "HospitalityOS.Modules.Identity.Features.PasswordReset.RequestPasswordReset",
+        "HospitalityOS.Modules.Identity.Features.PasswordReset.ResetPassword",
     };
 
     /// <summary>Concrete types in <paramref name="assemblies"/> that implement the marker.</summary>

@@ -29,6 +29,7 @@ An ADR records one significant decision: context, decision, consequences, altern
 | [0021](0021-guarded-room-deactivation.md) | Guarded room deactivation, orchestrated by FrontDesk (amends 0016) | Accepted |
 | [0022](0022-guest-access.md) | Guest access: stay-bound secrets in FrontDesk, tenant lookup through the platform role, short guest JWTs | Accepted |
 | [0023](0023-guest-pwa-caches-the-shell-only.md) | The guest app is a PWA that caches its app shell only | Accepted |
+| [0024](0024-invitations-and-password-reset.md) | Invitations and password reset: hashed links, a bounded mail queue, one password surface | Accepted |
 
 ## Template
 

@@ -13,7 +13,8 @@
       "generic": "Sign-in failed. Please try again."
     },
     "demoPrompt": "Just looking around?",
-    "demoLink": "Open the live demo"
+    "demoLink": "Open the live demo",
+    "forgotPassword": "Forgot password?"
   },
   "selectProperty": {
     "title": "Choose a property",
@@ -63,7 +64,8 @@
       "operations": "Operations",
       "frontDesk": "Front desk",
       "housekeeping": "Housekeeping",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "team": "Team"
     },
     "commandCenter": "Command Center",
     "roomBoard": "Room Board",
@@ -75,7 +77,8 @@
     "myTasks": "My tasks",
     "housekeepingTasks": "Tasks & inspection",
     "workOrders": "Work orders",
-    "roomBlocks": "Out of order & service"
+    "roomBlocks": "Out of order & service",
+    "staff": "Staff"
   },
   "common": {
     "retry": "Try again",
@@ -975,6 +978,100 @@
         "text": "The isolation suite calls every endpoint as one hotel with the other hotel's ids: {{checks}} checks across {{endpoints}} endpoints, {{leaks}} leaks.",
         "link": "See the CI runs"
       }
+    }
+  },
+  "account": {
+    "backToLogin": "Back to sign in",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the password",
+    "passwordHint": "At least {{ min }} characters",
+    "passwordsDiffer": "The two passwords are not the same.",
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "tooMany": "Too many attempts. Please wait a minute and try again."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "Enter the e-mail address you sign in with. We will send you a link to choose a new password.",
+      "submit": "Send link",
+      "sent": "If {{ email }} belongs to an account, a link to choose a new password is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "After the change you are signed out everywhere and sign in with the new password.",
+      "submit": "Save password",
+      "done": "Your password has been changed. Sign in with the new password.",
+      "invalid": "This link is not valid any more. Links work once and for one hour.",
+      "requestNew": "Ask for a new link"
+    },
+    "invitation": {
+      "title": "Join your team",
+      "summary": "{{ hotel }} invited you as {{ role }}.",
+      "invalid": "This invitation is not valid any more. Ask the hotel to send you a new one.",
+      "otherAccount": "This invitation is for another account. Sign in with the e-mail address it was sent to.",
+      "switchAccount": "Sign in with another account",
+      "continue": "Continue with this account",
+      "existingAccount": "{{ email }} already has an account. Sign in to accept the invitation.",
+      "signInToAccept": "Sign in to accept",
+      "name": "Your name",
+      "accept": "Accept and sign in"
+    }
+  },
+  "roles": {
+    "PA": "Platform admin",
+    "OW": "Owner",
+    "GM": "General manager",
+    "FDM": "Front office manager",
+    "REC": "Receptionist",
+    "HKS": "Housekeeping supervisor",
+    "HK": "Housekeeper",
+    "MTS": "Maintenance supervisor",
+    "TEC": "Technician",
+    "FBM": "F&B manager",
+    "KIT": "Kitchen staff",
+    "SRV": "Service / runner"
+  },
+  "staff": {
+    "title": "Staff",
+    "subtitle": "Invite colleagues and follow their invitations.",
+    "invite": {
+      "title": "Invite a colleague",
+      "noRoles": "Your role cannot invite anyone at this hotel.",
+      "role": "Role",
+      "language": "E-mail language",
+      "submit": "Send invitation",
+      "scope": "Where the role applies",
+      "thisHotel": "This hotel",
+      "organization": "Whole organisation"
+    },
+    "list": {
+      "title": "Invitations",
+      "empty": "No invitations yet.",
+      "status": "Status",
+      "expires": "Valid until",
+      "actions": "Actions",
+      "loadFailed": "The invitations could not be loaded."
+    },
+    "status": {
+      "Pending": "Waiting",
+      "Accepted": "Accepted",
+      "Revoked": "Withdrawn",
+      "Expired": "Expired",
+      "Replaced": "Replaced"
+    },
+    "emailFailed": "E-mail could not be sent — resend",
+    "resend": "Resend",
+    "withdraw": "Withdraw",
+    "invited": "Invitation sent to {{ email }}.",
+    "resent": "A new invitation was sent to {{ email }}.",
+    "withdrawn": "Invitation for {{ email }} withdrawn.",
+    "errors": {
+      "identity.role_not_grantable": "You cannot give this role: it is above your own or outside your department.",
+      "identity.invite_other_property": "You can only invite staff to the hotel you are working in.",
+      "identity.already_member": "This person already works in your organisation.",
+      "identity.invitation_closed": "This invitation has already been accepted or withdrawn.",
+      "identity.property_required": "Choose a hotel first, then invite staff to it.",
+      "request.validation_failed": "Check the e-mail address and the role."
     }
   }
 }

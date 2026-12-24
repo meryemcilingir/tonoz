@@ -17,7 +17,8 @@ Tenant 1—N Property.
 - RoleAssignment (UserId, TenantId, RoleCode, ScopeType: Organization/Property, ScopeId)
 - **UserSession** (Id = `sid`, UserId, SelectedTenantId?, SelectedPropertyId?, CreatedAt, RevokedAt?, RevocationReason?) — global, ADR-0013
 - RefreshToken (SessionId, TokenHash, CreatedAt, ExpiresAt, UsedAt?) — global, single use
-- **Invitation** (Email, RoleId, ScopeType, ScopeId, TokenHash, ExpiresAt, Status)
+- **Invitation** (TenantId, PropertyId, Email, RoleCode, ScopeType, ScopeId, Language, TokenHash, InvitedBy, CreatedAt, ExpiresAt, Status: Pending/Accepted/Revoked/Replaced, AcceptedBy?, EmailStatus: Queued/Sent/Failed) — tenant, RLS, task 3.8 (ADR-0024)
+- PasswordResetToken (UserId, TokenHash, CreatedAt, ExpiresAt, UsedAt?, InvalidatedAt?) — global, single use, task 3.8
 - **GuestAccessToken** (Id, StayId, TokenHash, Channel: CheckInQr/RoomQrVerified, IssuedAt, ExpiresAt, IssuedBy, RevokedAt, RevocationReason) — owned by FrontDesk since task 3.1 (ADR-0022); listed here with Identity's entities for history
 
 User N—N Tenant (Membership); User 1—N RoleAssignment; Stay 1—N GuestAccessToken (one per guest device).

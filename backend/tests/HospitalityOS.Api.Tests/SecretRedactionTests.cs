@@ -12,6 +12,7 @@ namespace HospitalityOS.Api.Tests;
 /// browsers cannot set headers on a WebSocket upgrade. The token must never be recorded: not in a log event (ASP.NET Core's
 /// hosting log writes the full query string at Information) and not in a trace (the request span's <c>url.query</c>).
 /// </summary>
+[Collection(SerialHosts.Name)]
 public sealed class SecretRedactionTests(PostgresFixture database)
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -70,4 +71,15 @@ public sealed class SecretRedactionTests(PostgresFixture database)
 
         public void Emit(LogEvent logEvent) => Events.Enqueue(logEvent);
     }
+}
+
+/// <summary>
+/// Tests that read the logging pipeline of their own host: they run alone, after the parallel ones, because Program
+/// replaces Serilog's static bootstrap logger and a host starting at the same time (some tests start theirs without
+/// ApiFactory's lock) would freeze another host's logger.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class SerialHosts
+{
+    public const string Name = "Serial hosts";
 }

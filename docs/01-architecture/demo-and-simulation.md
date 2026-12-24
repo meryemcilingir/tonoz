@@ -5,7 +5,7 @@ The demo is a product feature, not an afterthought: it is what a reviewer sees f
 ## 1. Visitor journey (target: populated demo in ≤ 2 clicks, ≤ 5 s)
 
 1. Landing page → **"Open live demo"**.
-2. Backend creates a sandbox tenant cloned from the template hotel (< 2 s) and returns a demo session.
+2. Backend creates a sandbox tenant cloned from the template hotel (< 2 s, checked nightly by the Performance budgets workflow) and returns a demo session.
 3. Demo shell opens with the **role switcher** and the **multi-panel view** preset "Check-out → housekeeping" (front desk + housekeeper phone + live room board side by side). From v0.2 the default preset becomes "Guest orders room service" (guest phone + kitchen display + front desk).
 4. A guided tour (5–7 steps, skippable) suggests actions: check out a room and watch housekeeping react, mark a room out of order and see the conflict at the front desk, switch roles to see permissions change (v0.2+: place an order as guest, accept it in the kitchen, see the folio update).
 5. Banner shows sandbox expiry ("This hotel resets in 2 h 51 min") and a "Reset now" button.

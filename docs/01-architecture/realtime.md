@@ -9,7 +9,7 @@ A SignalR message tells a client *that* something changed and carries enough dat
 | Hub | Clients | Auth |
 |---|---|---|
 | `OperationsHub` (`/hubs/ops`) | Staff app | Staff JWT (via `access_token` query string for WebSockets) |
-| `GuestHub` (`/hubs/guest`) | Guest PWA | Guest access token |
+| `GuestHub` (`/hubs/guest`) | Guest PWA | Guest JWT (exchanged for the guest access token, ADR-0022; `access_token` query string for WebSockets) |
 
 Hubs are **server → client only** for business data. Clients never send business commands over SignalR; they use REST (validation, idempotency, permissions in one place).
 
@@ -107,7 +107,9 @@ The Ops Timeline (task 2.6) sends `insights.timeline-entry-added` to the propert
 
 Client method: `message`, payload `RealtimeEnvelope` (`type`, `sequence`, `occurredAt`, `correlationId`, `data`).
 Authentication: the staff JWT in the `Authorization` header, or as `access_token` query parameter for WebSockets —
-accepted only on `/hubs/*`. The hub endpoints declare `RequireTenantWithoutPermission` (pinned exemption).
+accepted only on `/hubs/*`. The hub endpoints declare `RequireTenantWithoutPermission` (pinned exemption). The query
+parameter's value is redacted from request logs (Serilog enricher, also for ASP.NET Core's hosting log) and from the
+request span's `url.query` (task 3.1, `SecretRedactionTests`); `/hubs/guest` accepts only guest JWTs (ADR-0022).
 
 ## 8. Testing
 - Integration test with two `HubConnection`s from different tenants: tenant B never receives tenant A messages.

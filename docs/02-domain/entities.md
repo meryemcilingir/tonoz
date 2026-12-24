@@ -18,7 +18,7 @@ Tenant 1—N Property.
 - **UserSession** (Id = `sid`, UserId, SelectedTenantId?, SelectedPropertyId?, CreatedAt, RevokedAt?, RevocationReason?) — global, ADR-0013
 - RefreshToken (SessionId, TokenHash, CreatedAt, ExpiresAt, UsedAt?) — global, single use
 - **Invitation** (Email, RoleId, ScopeType, ScopeId, TokenHash, ExpiresAt, Status)
-- **GuestAccessToken** (Id, StayId, TokenHash, Channel: CheckInQr/RoomQrVerified, IssuedAt, ExpiresAt, RevokedAt)
+- **GuestAccessToken** (Id, StayId, TokenHash, Channel: CheckInQr/RoomQrVerified, IssuedAt, ExpiresAt, IssuedBy, RevokedAt, RevocationReason) — owned by FrontDesk since task 3.1 (ADR-0022); listed here with Identity's entities for history
 
 User N—N Tenant (Membership); User 1—N RoleAssignment; Stay 1—N GuestAccessToken (one per guest device).
 
@@ -26,7 +26,7 @@ User N—N Tenant (Membership); User 1—N RoleAssignment; Stay 1—N GuestAcces
 - **PropertySettings** (PropertyId, TimeZoneId, Currency, CheckInTime, CheckOutTime, DefaultLanguage, Languages[], InspectionRequired, RoomChargeAllowed, ReversalLimit)
 - Floor (Number, Name)
 - **RoomType** (Code, Name, BaseOccupancy, MaxOccupancy, Description, Amenities[])
-- **Room** (Number, FloorId, RoomTypeId, Features[], StaticQrCode, IsActive)
+- **Room** (Number, FloorId, RoomTypeId, Features[], StaticQrCodeHash, IsActive) — the static code itself is never stored (ADR-0022)
 - Department (Code: FrontOffice/Housekeeping/Maintenance/FoodAndBeverage/Management)
 - **Outlet** (Name, Type: Restaurant/Bar/RoomService, OpeningHours)
 

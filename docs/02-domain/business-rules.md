@@ -12,10 +12,10 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **T7** Only the sign-in flow (login, refresh, logout, property selection, and the demo role switch — task 2.10, demo mode only) runs without a tenant context; it reads nothing but tenant-less identity tables and, after verifying the user, that user's own memberships and role assignments — read-only (ADR-0013).
 
 ## G — Guest access
-- **G1** A guest access token is bound to one Stay and is valid only while the stay is `InHouse`; check-out revokes all its tokens.
-- **G2** Entry paths: (a) QR shown/printed at check-in → token directly; (b) static in-room QR → current stay of that room → verification with last name → token. No in-house stay → "contact reception" page.
+- **G1** A guest access token is bound to one Stay and is valid only while the stay is `InHouse`; check-out revokes all its tokens **in the check-out transaction** (ADR-0022); reception can revoke them at any time.
+- **G2** Entry paths: (a) QR shown/printed at check-in → token directly; (b) static in-room QR → current stay of that room → verification with the booker's last name → a token for that device. No in-house stay → "contact reception" page. A static room code is 128 random bits, never derived from the room or property, stored only as a hash; rotating it invalidates the old card.
 - **G3** Room move keeps the stay and its tokens; static-QR path resolves the new room's stay.
-- **G4** Guest tokens are rate-limited and hashed at rest; failed verifications are throttled per room and IP.
+- **G4** Guest tokens are rate-limited and hashed at rest (SHA-256 of 256 random bits); failed verifications are throttled per room (5 within 15 minutes lock the room's verification for the rest of the window, whatever the IP) and per IP (fixed window on the guest entry endpoints).
 
 ## R — Inventory and reservations
 - **R1** For each (RoomType, Date): `Sold + Blocked ≤ PhysicalCount − OutOfOrder + OverbookingLimit`. Enforced in the reservation transaction with optimistic concurrency; conflicts retried up to 3 times, then `NoAvailability`.
@@ -40,7 +40,7 @@ Single source of truth for behaviour. Other docs and test names reference these 
 
 ## F — Stays and front desk
 - **F1** Check-in requires: reservation `Confirmed`, arrival = current business date (earlier arrival dates allowed only as "late arrival" before night audit of that date), an active assignment to a room not OOO/OOS. A room not `Clean`/`Inspected` produces a warning; overriding is audited.
-- **F2** Check-in atomically creates the Stay, sets occupancy and reservation status `InHouse`; folio opening and guest token issuing follow via events, idempotently.
+- **F2** Check-in atomically creates the Stay, sets occupancy and reservation status `InHouse`; folio opening follows via events, idempotently. Guest access tokens are minted on demand at the desk (shown once as a QR, ADR-0022), not by an event consumer: a hashed token could not be shown afterwards.
 - **F3** Walk-in = create reservation + assign + check in, in one command, obeying R1, R6, M4.
 - **F4** Extension consumes inventory for added nights (R1) and extends the assignment (R6); if the current room is not available, the response proposes a room move instead of failing silently.
 - **F5** Room move ends the current assignment segment and starts a new one from the move date; old room → Dirty; occupancy of both rooms updated. Transactional exception (ADR-0004).

@@ -5,7 +5,7 @@
 | Principal | Mechanism | Lifetime |
 |---|---|---|
 | Staff | ASP.NET Core Identity (password hashing, lockout) → JWT access token + rotating refresh token (stored hashed, httpOnly cookie for refresh) | Access 15 min, refresh 7 days, rotation with reuse detection |
-| Guest | Guest access token behind the QR code (random 256-bit, stored hashed), bound to one Stay; static in-room QR requires last-name verification (rules G1–G4) | Issued at check-in, revoked at check-out (room move keeps the stay and its tokens) |
+| Guest | Guest access token behind the QR code (random 256-bit, stored hashed), bound to one Stay; static in-room QR requires last-name verification (rules G1–G4). Exchanged for a 15-minute guest JWT with its own audience (ADR-0022) | Minted at the desk on demand or by a verified room QR, revoked in the check-out transaction or by reception (room move keeps the stay and its tokens) |
 | Demo visitor | Real staff JWTs for seeded demo users of the visitor's sandbox tenant (ADR-0007) | Until sandbox expiry |
 | Platform admin | Staff auth + `platform` claim; MFA required (v1.0) | As staff |
 
@@ -143,13 +143,22 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 
 Guests are not RBAC users. Keeping the guest surface separate from the staff model means a bug in role configuration can never give a guest staff powers.
 
+**Current state (task 3.1, ADR-0022):** capabilities are constants in `BuildingBlocks.Authorization.GuestCapabilities`;
+guest endpoints live under `/api/guest` and declare one with `RequireGuestCapability(…)` (the startup check refuses a
+staff permission on the guest surface and a capability outside it). Authentication follows the path: `/api/guest/**`
+and `/hubs/guest` accept only the guest JWT scheme (audience `<Audience>-guest`, claims `typ=guest`, `gat`, `stay`,
+`tid`, `pid`, no `sub`), every other path only the staff scheme. Each guest request checks in FrontDesk that the token
+is active and the stay in house (else 401 `guest.access_ended`). Anonymous guest entry: `POST /api/guest/sessions`
+(token → JWT), `POST /api/guest/room-entry` (room code → `verify` / `no-stay`), `POST /api/guest/room-entry/verifications`
+(room code + last name → device token + JWT); secrets only in bodies and URL fragments, answers `no-store`.
+
 ## 6. Security controls
 
 | Control | Implementation |
 |---|---|
 | Input validation | FluentValidation validator per command (Q7); reject unknown fields |
 | Output | DTOs only; never serialise entities |
-| Rate limiting | ASP.NET Core rate limiter: per user, per guest token, per IP (anonymous/demo). **Current state (task 2.9):** fixed windows per client IP for login (10/min), refresh (30/min) and new demo sandboxes (3/h), 429 `rate_limit.exceeded` + `Retry-After`; the client IP comes from `X-Forwarded-For` only from the proxies/networks in `ForwardedHeaders:KnownProxies`/`KnownNetworks` (the compose stack trusts the private ranges in Development and raises the limits for E2E runs) |
+| Rate limiting | ASP.NET Core rate limiter: per user, per guest token, per IP (anonymous/demo). **Current state (task 2.9, 3.1):** fixed windows per client IP for login (10/min), refresh (30/min), new demo sandboxes (3/h), guest token exchange (30/min) and room QR entry/verification (10/min; plus the per-room lock of G4), 429 `rate_limit.exceeded` + `Retry-After`; the client IP comes from `X-Forwarded-For` only from the proxies/networks in `ForwardedHeaders:KnownProxies`/`KnownNetworks` (the compose stack trusts the private ranges in Development and raises the limits for E2E runs) |
 | CORS | Explicit origins per environment |
 | Headers | HSTS, CSP for Angular apps, `X-Content-Type-Options`, `Referrer-Policy` |
 | Secrets | Environment variables / user-secrets in dev; never committed; `.env.example` only. Docker Compose fails to start when a required secret is missing (`${VAR:?}`) |
@@ -160,7 +169,7 @@ Guests are not RBAC users. Keeping the guest surface separate from the staff mod
 | Audit | Privileged changes (roles, folio reversals, overbooking, OOO, impersonation, data erasure, automation changes) |
 | PII | Encrypted columns for ID documents; masked in logs; redacted before AI calls |
 | Dependencies | Dependabot/Renovate + `dotnet list package --vulnerable` in CI |
-| QR tokens | Unguessable, hashed at rest, revoked on check-out/room move, rate-limited |
+| QR tokens | Unguessable (tokens 256 bits, room codes 128 bits, never derived), SHA-256 at rest, revoked in the check-out transaction (not on a room move, G3), rate-limited; secrets travel in URL fragments and bodies, and `access_token` query values are redacted from logs and traces (ADR-0022) |
 | Demo | Demo endpoints only for `IsDemo` tenants; sandbox creation rate-limited per IP; global sandbox cap |
 
 ## 7. Audit log

@@ -339,13 +339,27 @@ internal sealed class StartCleaningTaskHandler(
             return HousekeepingErrors.InvalidTaskTransition;
         }
 
-        if (!await cleaning.CanSetAsync(task.RoomId, RoomCleanlinessState.Cleaning, cancellationToken))
+        if (task.IsDelivery)
         {
-            return HousekeepingErrors.InvalidCleanlinessTransition;
+            // Bringing towels or amenities is not cleaning: the room's cleanliness stays as it is (H2 note).
+            task.Start(clock.UtcNow);
         }
+        else
+        {
+            // A cleaning request in a room that is already clean makes it dirty first (H2: any state → Dirty).
+            if (!await cleaning.CanSetAsync(task.RoomId, RoomCleanlinessState.Cleaning, cancellationToken))
+            {
+                if (task.Type != CleaningTaskType.Request)
+                {
+                    return HousekeepingErrors.InvalidCleanlinessTransition;
+                }
 
-        task.Start(clock.UtcNow);
-        await cleaning.SetAsync(task.PropertyId, task.RoomId, RoomCleanlinessState.Cleaning, user.UserId, cancellationToken);
+                await cleaning.SetAsync(task.PropertyId, task.RoomId, RoomCleanlinessState.Dirty, user.UserId, cancellationToken);
+            }
+
+            task.Start(clock.UtcNow);
+            await cleaning.SetAsync(task.PropertyId, task.RoomId, RoomCleanlinessState.Cleaning, user.UserId, cancellationToken);
+        }
         var saved = await TaskViews.SaveAsync(db, HousekeepingErrors.ConcurrentChange, cancellationToken);
         if (saved.IsFailure)
         {
@@ -391,13 +405,16 @@ internal sealed class CompleteCleaningTaskHandler(
             return HousekeepingErrors.InvalidTaskTransition;
         }
 
-        if (!await cleaning.CanSetAsync(task.RoomId, RoomCleanlinessState.Clean, cancellationToken))
+        if (!task.IsDelivery && !await cleaning.CanSetAsync(task.RoomId, RoomCleanlinessState.Clean, cancellationToken))
         {
             return HousekeepingErrors.InvalidCleanlinessTransition;
         }
 
         var minutes = task.Complete(clock.UtcNow);
-        await cleaning.SetAsync(task.PropertyId, task.RoomId, RoomCleanlinessState.Clean, user.UserId, cancellationToken);
+        if (!task.IsDelivery)
+        {
+            await cleaning.SetAsync(task.PropertyId, task.RoomId, RoomCleanlinessState.Clean, user.UserId, cancellationToken);
+        }
         var saved = await TaskViews.SaveAsync(db, HousekeepingErrors.ConcurrentChange, cancellationToken);
         if (saved.IsFailure)
         {
@@ -458,7 +475,11 @@ internal sealed class LeaveCleaningTaskForLaterHandler(
 
         task.LeaveForLater();
         db.TaskDeferrals.Add(TaskDeferral.Record(tenant.RequireTenantId(), task.PropertyId, task.Id, task.RoomId, CleaningTaskDeferred.DoNotDisturb, user.UserId, clock.UtcNow));
-        await cleaning.SetAsync(task.PropertyId, task.RoomId, RoomCleanlinessState.Dirty, user.UserId, cancellationToken);
+        if (!task.IsDelivery)
+        {
+            await cleaning.SetAsync(task.PropertyId, task.RoomId, RoomCleanlinessState.Dirty, user.UserId, cancellationToken);
+        }
+
         var saved = await TaskViews.SaveAsync(db, HousekeepingErrors.ConcurrentChange, cancellationToken);
         if (saved.IsFailure)
         {

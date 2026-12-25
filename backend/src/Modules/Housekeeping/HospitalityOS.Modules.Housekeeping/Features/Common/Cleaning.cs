@@ -87,12 +87,13 @@ internal sealed class Cleaning(
         string? notes,
         CancellationToken cancellationToken,
         Guid? sourceRequestId = null,
+        bool isDelivery = false,
         DateTimeOffset? dueBy = null)
     {
         var settings = await setup.GetSettingsAsync(propertyId, cancellationToken);
         var task = CleaningTask.Create(
             tenant.RequireTenantId(), propertyId, roomId, type, Priority.Of(type, vip), stayId, businessDate,
-            dueBy ?? (settings is null ? null : DueBy(settings, businessDate)), notes, clock.UtcNow, sourceRequestId);
+            dueBy ?? (settings is null ? null : DueBy(settings, businessDate)), notes, clock.UtcNow, sourceRequestId, isDelivery);
         db.Tasks.Add(task);
         await publisher.PublishAsync(new CleaningTaskCreated(task.Id, roomId.Value, type.ToString(), task.PriorityScore, task.SourceRequestId), cancellationToken);
         await notifier.NotifyDepartmentAsync(Department.Housekeeping, new RealtimeMessage(HousekeepingMessageTypes.TasksChanged, new { taskId = task.Id, roomId = roomId.Value }), cancellationToken);

@@ -32,11 +32,11 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Room board** (cleanliness focus) [v0.1]
 - **Supervisor: assign tasks** (drag tasks to housekeepers, workload view) [v0.1]
 - **Supervisor: inspections** [v0.1]
-- **Report issue** (create work order with photo) [v0.1 without photo, v0.2 photo]
+- **Report issue** (create work order with photo) [v0.1 without photo, v0.2 photo] — photo done in 3.10 (camera on phones; uploaded after the work order is created)
 
 ### Maintenance shell (mobile-first)
 - **My work orders** [v0.1] · **All work orders** (supervisor) [v0.1]
-- **Work order detail** (status, notes, photos [v0.2])
+- **Work order detail** (status, notes, photos [v0.2]) — photos done in 3.10 (signed URLs, "Add photo")
 - **Room out-of-order management** (set OOO/OOS with period, see conflicts) [v0.1]
 
 ### Kitchen (KDS) shell

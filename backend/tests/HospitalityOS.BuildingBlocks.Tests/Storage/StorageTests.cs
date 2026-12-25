@@ -51,6 +51,16 @@ public sealed class StorageTests
     }
 
     [Fact]
+    public void Q13_an_image_with_more_pixels_than_allowed_is_refused_before_it_is_decoded()
+    {
+        using var provider = Provider(new FakeClock(TestClock.Now), new() { ["Storage:MaxSourcePixels"] = "1000" });
+        using var bitmap = new SKBitmap(50, 50);
+        using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+
+        Assert.Equal(StorageErrors.ImageTooLarge, provider.GetRequiredService<IImageSanitizer>().Sanitize(png.ToArray()).Error);
+    }
+
+    [Fact]
     public void T5_a_signed_url_verifies_until_it_expires_and_not_for_any_other_key_expiry_or_signature()
     {
         var clock = new FakeClock(TestClock.Now);
@@ -70,11 +80,10 @@ public sealed class StorageTests
         Assert.Null(signer.Verify(k, exp, sig));
     }
 
-    private static ServiceProvider Provider(IClock clock)
+    private static ServiceProvider Provider(IClock clock, Dictionary<string, string?>? settings = null)
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Auth:Jwt:SigningKey"] = Convert.ToBase64String(new byte[32]) })
-            .Build();
+        var values = new Dictionary<string, string?>(settings ?? []) { ["Auth:Jwt:SigningKey"] = Convert.ToBase64String(new byte[32]) };
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         var services = new ServiceCollection();
         services.AddSingleton(clock);
         services.AddSingleton<ITenantContext>(new TenantContext());

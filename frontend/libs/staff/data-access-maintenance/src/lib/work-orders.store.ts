@@ -1,6 +1,9 @@
 import { computed, effect, inject, untracked } from '@angular/core';
 import {
   Api,
+  addWorkOrderPhoto$Jpeg,
+  addWorkOrderPhoto$Png,
+  addWorkOrderPhoto$Webp,
   assignWorkOrder,
   completeWorkOrder,
   CreateWorkOrder,
@@ -10,6 +13,7 @@ import {
   listWorkOrders,
   startWorkOrder,
   WorkOrderAssigneeResponse,
+  WorkOrderPhotoResponse,
   WorkOrderResponse,
 } from '@hos/shared/api-client';
 import { AuthStore, idempotent } from '@hos/shared/auth';
@@ -82,6 +86,10 @@ export const WorkOrdersStore = signalStore(
         await load();
         return created;
       },
+      /** Adds a photo (task 3.10); the server checks and re-encodes it, the type only picks the request's media type. */
+      addPhoto(id: string, photo: Blob): Promise<WorkOrderPhotoResponse> {
+        return uploadPhoto(api, id, photo);
+      },
       reset(): void {
         generation++;
         patchState(store, initialState);
@@ -114,3 +122,19 @@ export const WorkOrdersStore = signalStore(
     };
   }),
 );
+
+/**
+ * Uploads a work order photo as the raw request body (task 3.10, ADR-0029). The server trusts neither the name nor the
+ * type — it reads the bytes — but it accepts only these three media types, so anything else is sent as JPEG and refused
+ * there with its own message if it is not one.
+ */
+export function uploadPhoto(api: Api, id: string, photo: Blob): Promise<WorkOrderPhotoResponse> {
+  switch (photo.type) {
+    case 'image/png':
+      return api.invoke(addWorkOrderPhoto$Png, { id, body: photo });
+    case 'image/webp':
+      return api.invoke(addWorkOrderPhoto$Webp, { id, body: photo });
+    default:
+      return api.invoke(addWorkOrderPhoto$Jpeg, { id, body: photo });
+  }
+}

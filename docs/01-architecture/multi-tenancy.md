@@ -68,7 +68,7 @@ the handler calls `DbSession.ActAsUserAsync(userId)`, which sets the transaction
 | Realtime | Group names built server-side from claims: `t:{tid}:p:{pid}:d:{dept}`, `t:{tid}:p:{pid}:stay:{id}` | T3 |
 | Background jobs | Every job/message carries tenant; a missing tenant on a tenant-scoped job fails | T4 |
 | Cache | Key prefix `t:{tid}:` mandatory via a cache wrapper; raw `IMemoryCache` not injected into modules | T5 |
-| Files | Paths `tenants/{tid}/properties/{pid}/…` via `IFileStorage`; downloads through short-lived signed URLs | T5 |
+| Files | Paths `tenants/{tid}/properties/{pid}/…` via `IFileStorage` (task 3.10: `FileKey` is built from typed ids only and refuses `..`; writes need the key's tenant to be the current one); downloads only through signed URLs (`GET /api/files`, HMAC over key + expiry, 10 minutes, ADR-0029) | T5 |
 | Exports/reports | Generated inside a tenant context; files stored under the tenant prefix | T5 |
 | Logs/traces | `TenantId`, `PropertyId` on every log scope and span | — |
 | Demo endpoints | Only on `IsDemo` tenants; absent from production configuration | T6 |

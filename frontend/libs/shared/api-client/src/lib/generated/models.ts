@@ -182,6 +182,7 @@ export type { WalkInBooker } from './models/walk-in-booker';
 export type { WalkInGuest } from './models/walk-in-guest';
 export type { WorkOrderAssigneeResponse } from './models/work-order-assignee-response';
 export type { WorkOrderCategory } from './models/work-order-category';
+export type { WorkOrderPhotoResponse } from './models/work-order-photo-response';
 export type { WorkOrderPriority } from './models/work-order-priority';
 export type { WorkOrderResponse } from './models/work-order-response';
 export type { WorkOrderStatus } from './models/work-order-status';

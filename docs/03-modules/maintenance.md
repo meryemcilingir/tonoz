@@ -1,6 +1,6 @@
 # Maintenance Module
 
-Status: In progress (tasks 2.3, 2.4 done) · Schema: `maintenance` · Owner docs: `modules.md` row #9 · First release: v0.1 (basic)
+Status: In progress (tasks 2.3, 2.4, 3.10 done) · Schema: `maintenance` · Owner docs: `modules.md` row #9 · First release: v0.1 (basic)
 
 ## 1. Purpose
 Source of truth for work orders and the **operational dimension** of every room (ADR-0005): out-of-order (OOO) and
@@ -11,6 +11,7 @@ out-of-service (OOS) periods with reason and dates. It does not own inventory nu
 | Entity | Invariants |
 |---|---|
 | **WorkOrder** | Room or free-text location; category `Hvac/Plumbing/Electrical/Furniture/Other`, priority `Low/Normal/High/Urgent`; `Open → Assigned` (supervisor, `workorders.assign`) `→ InProgress → Completed` by the assignee — or a supervisor acting for them (matrix: TEC ◐ own, MTS ●), else 403 `maintenance.not_your_work_order`. `OnHold`/`Cancelled` and photos come later (v0.2). **M7** (ADR-0021, owner 2026-12-23): deactivating the room does not cancel its work orders — the repair may still be needed; responses carry `roomInactive` (from `IPropertySetupApi.GetRoomsAsync`), shown as a "Room inactive" marker (icon + words) on the card and the detail. **Completing a work order never returns the room to service** (owner, 2026-12-13): that is the explicit M5 step; the reminder to MTS is task 2.7. |
+| **WorkOrderPhoto** (task 3.10, ADR-0029) | Re-encoded JPEG under `tenants/{tid}/properties/{pid}/maintenance/work-orders/{id}/{photoId}.jpg` (T5); at most six per work order (counted under the work order's row lock, 422 `maintenance.too_many_photos`); insert-only (evidence). |
 | **OperationalPeriod** | State `OutOfOrder`/`OutOfService` for the nights `[from, to)`. **OOO needs `to`** (≤ 730 nights; it reduces inventory); **OOS may be open-ended** (owner, 2026-12-13). Starts on or after the business date (422 `maintenance.period_in_past`). Periods of a room never overlap: checked in the handler (409 `maintenance.period_overlaps`) and guarded by `EXCLUDE USING gist (tenant_id =, room_id =, daterange(from_date, to_date, '[)') &&)` — an open end is an unbounded range. Optional link to a work order. **M5**: return to service on the business date ends the period there (a period that had not started ends at its start); once. |
 | **MaintenanceBusinessDate** | Local copy of FrontDesk's business date (from `business-date-advanced`), else the property's local date. |
 
@@ -27,6 +28,8 @@ out-of-service (OOS) periods with reason and dates. It does not own inventory nu
 | ReturnRoomToService | Command | `POST /api/maintenance/periods/{id}/return-to-service` | `rooms.set-ooo` | M5 | v0.1 | ☑ |
 | GetWorkOrder | Query | `GET /api/work-orders/{id}` (the technician's mobile detail; the assignee or a supervisor, else 403 `not_your_work_order`) | `workorders.execute` | — | v0.1 | ☑ |
 | ListWorkOrderAssignees | Query | `GET /api/work-orders/assignees` → `[{id, displayName}]` (Identity: holders of `workorders.execute`) | `workorders.assign` | — | v0.1 | ☑ |
+| AddWorkOrderPhoto | Command | `POST /api/work-orders/{id}/photos` (body: the image, `image/jpeg|png|webp`) → 201 `{id, url, width, height, uploadedAt}` | `workorders.create` + reporter, assignee or supervisor (else 403 `not_your_work_order`) | Q13, T5 | v0.2 | ☑ (3.10) |
+| ListWorkOrderPhotos | Query | `GET /api/work-orders/{id}/photos` → signed URLs (10 minutes) | `workorders.create` + the same check | T5 | v0.2 | ☑ (3.10) |
 
 **Assignee check (owner, 2026-12-15):** `AssignWorkOrder` asks Identity whether the assignee holds `workorders.execute` in
 this tenant and property; otherwise 422 `maintenance.assignee_not_eligible`, nothing written, no event. A successful
@@ -59,6 +62,7 @@ Sync dependencies: `PropertySetup.Contracts` (rooms, settings). Consumes FrontDe
 `maintenance.work_orders`, `operational_periods` (checks: state, range, OOO end; `EXCLUDE` constraint, `btree_gist` in schema `maintenance`), `business_dates`, outbox, inbox; RLS forced on all.
 
 ## 8. Tests
+- Task 3.10 (`PhotoTests`, Testcontainers; `StorageTests` in BuildingBlocks without a database): the stored file (read from the volume) is a JPEG of 1600 px under the tenant prefix with **no EXIF GPS and no APP1 segment**, the signed URL serves exactly those bytes; **T5** another tenant gets 404 for the photo list and the upload, a URL with another tenant's key, a later expiry, another signature or none is 403 (also when signed in), a URL expires after 10 minutes (fake clock); **not images**: text as JPEG, PNG magic with garbage, SVG with a script, above 10 MB, SVG declared as PNG → 422 and nothing stored; declared as SVG, HTML or octet-stream → 415; more pixels than allowed → refused before decoding (unit test); reporter, supervisor and the six-photo limit, a housekeeper who did not report it is refused. Isolation suite: B's work order in the photo routes.
 `HospitalityOS.Modules.Maintenance.Tests` (HTTP, Testcontainers):
 - **M1/M5**: OOO for 3 nights → `out_of_order` 0,1,1,1,0; after night audit an early return gives back the 2 remaining nights, the past one stays; events `OutOfOrder`, `InService`.
 - **M1/M2**: OOO over sold-out nights with an assigned reservation → one conflict `RoomOutOfOrder` with the room, the reservation and both nights; the segment shows `blockedBy: OutOfOrder` and stays on the room; after reassignment the flag is gone.

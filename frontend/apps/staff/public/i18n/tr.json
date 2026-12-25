@@ -874,7 +874,8 @@
       "assign": "İş emri atandı.",
       "report": "Arıza bildirildi.",
       "block": "Oda kapatıldı.",
-      "return": "Oda {{ room }} yeniden hizmette."
+      "return": "Oda {{ room }} yeniden hizmette.",
+      "reportWithPhoto": "Arıza fotoğrafıyla birlikte bildirildi."
     },
     "errors": {
       "general": "Olmadı. Sayfayı yenileyip tekrar deneyin.",
@@ -887,9 +888,23 @@
       "maintenance.already_returned": "Oda zaten hizmete döndü.",
       "maintenance.room_not_found": "Bu oda bu otelde yok.",
       "maintenance.concurrent_change": "İş emri aynı anda değişti. Tekrar deneyin.",
-      "request.validation_failed": "Bazı bilgiler eksik ya da geçersiz."
+      "request.validation_failed": "Bazı bilgiler eksik ya da geçersiz.",
+      "maintenance.too_many_photos": "Bu iş emrinde zaten altı fotoğraf var.",
+      "storage.not_an_image": "Bu dosya kullanabileceğimiz bir fotoğraf değil. Lütfen JPEG, PNG ya da WebP bir resim seçin.",
+      "storage.image_too_large": "Bu fotoğraf çok büyük. Lütfen 10 MB’tan küçük bir fotoğraf seçin."
     },
-    "roomInactive": "Oda kullanım dışı"
+    "roomInactive": "Oda kullanım dışı",
+    "photos": {
+      "title": "Fotoğraflar",
+      "none": "Henüz fotoğraf yok.",
+      "add": "Fotoğraf ekle (isteğe bağlı)",
+      "addMore": "Fotoğraf ekle",
+      "hint": "JPEG, PNG ya da WebP, en fazla 10 MB. Konum bilgisi silinir.",
+      "tooLarge": "Bu fotoğraf 10 MB’tan büyük.",
+      "alt": "Arızanın fotoğrafı, sıra: {{ number }}",
+      "added": "Fotoğraf eklendi.",
+      "uploading": "Fotoğraf yükleniyor…"
+    }
   },
   "notifications": {
     "title": "Bildirimler",

@@ -874,7 +874,8 @@
       "assign": "Work order assigned.",
       "report": "Problem reported.",
       "block": "Room blocked.",
-      "return": "Room {{ room }} is back in service."
+      "return": "Room {{ room }} is back in service.",
+      "reportWithPhoto": "Problem reported with its photo."
     },
     "errors": {
       "general": "That did not work. Reload and try again.",
@@ -887,9 +888,23 @@
       "maintenance.already_returned": "The room is already back in service.",
       "maintenance.room_not_found": "This room does not exist in this hotel.",
       "maintenance.concurrent_change": "The work order changed at the same moment. Try again.",
-      "request.validation_failed": "Some details are missing or not valid."
+      "request.validation_failed": "Some details are missing or not valid.",
+      "maintenance.too_many_photos": "This work order already has six photos.",
+      "storage.not_an_image": "That file is not a photo we can use. Please choose a JPEG, PNG or WebP picture.",
+      "storage.image_too_large": "This photo is too large. Please choose one under 10 MB."
     },
-    "roomInactive": "Room inactive"
+    "roomInactive": "Room inactive",
+    "photos": {
+      "title": "Photos",
+      "none": "No photos yet.",
+      "add": "Add a photo (optional)",
+      "addMore": "Add photo",
+      "hint": "JPEG, PNG or WebP, up to 10 MB. Location data is removed.",
+      "tooLarge": "This photo is larger than 10 MB.",
+      "alt": "Photo {{ number }} of the problem",
+      "added": "Photo added.",
+      "uploading": "Uploading photo…"
+    }
   },
   "notifications": {
     "title": "Notifications",

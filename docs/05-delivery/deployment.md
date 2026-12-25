@@ -129,6 +129,7 @@ origins. A path other than `/` and the site's files answers GitHub's 404 page.
 
 ## 6. Notes
 
+- **Photo files (task 3.10, ADR-0029):** the API writes work order photos to the named volume `files` (`/var/lib/hos/files`, `Storage__Root`). Back it up together with the database — a photo row without its file shows as missing, a file without a row is never served. The image creates the directory owned by the app user, so a new volume inherits it; readiness (`/health/ready`, check `file-storage`) fails when the volume is not writable or the image library has no native assets for the platform. nginx allows request bodies up to 11 MB only on `/api/work-orders/{id}/photos`.
 - Migrations take EF Core's migration lock, so two migrator runs at the same time do not apply anything twice.
 - The migrator needs only `ConnectionStrings__Migrations`; the API's connection strings and signing key are not in its environment.
 - Observability: the production compose file exports no telemetry yet (`OTEL_EXPORTER_OTLP_ENDPOINT` unset); logs go to the container output (`docker compose $C logs api`).

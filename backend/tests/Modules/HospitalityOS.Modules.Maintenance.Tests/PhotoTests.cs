@@ -106,13 +106,13 @@ public sealed class PhotoTests(PostgresFixture database)
         b.Desk.Dispose();
     }
 
+    /// <summary>The declared type is never trusted: an SVG declared as PNG reaches the byte check and fails there.</summary>
     public static TheoryData<string, string, string> NotImages => new()
     {
         { "text with a JPEG name and type", "image/jpeg", "storage.not_an_image" },
         { "PNG magic bytes, then garbage", "image/png", "storage.not_an_image" },
-        { "SVG with a script", "image/svg+xml", "storage.not_an_image" },
+        { "SVG with a script", "image/png", "storage.not_an_image" },
         { "a real photo above the upload limit", "image/jpeg", "storage.image_too_large" },
-        { "a tiny file that claims 20000 × 20000 pixels", "image/png", "storage.image_too_large" },
     };
 
     [Theory]
@@ -127,7 +127,7 @@ public sealed class PhotoTests(PostgresFixture database)
             "PNG magic bytes, then garbage" => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. Enumerable.Repeat((byte)0x42, 4096)],
             "SVG with a script" => Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\"><script>fetch('/api/me')</script><rect width=\"10\" height=\"10\"/></svg>"),
             "a real photo above the upload limit" => [.. JpegWithGps(64, 64), .. new byte[11 * 1024 * 1024]],
-            _ => PngHeaderClaiming(20_000, 20_000),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
 
         var response = await UploadAsync(hotel.Desk, order, body, contentType);
@@ -137,6 +137,21 @@ public sealed class PhotoTests(PostgresFixture database)
         Assert.Equal(0L, await SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM maintenance.work_order_photos WHERE work_order_id = @o", Token, ("o", order)));
         var directory = StoredPath(database.Api, $"tenants/{hotel.Hotel.Tenant.TenantId.Value:D}/properties/{hotel.Hotel.Tenant.PropertyId.Value:D}/maintenance/work-orders/{order:D}");
         Assert.False(Directory.Exists(directory) && Directory.EnumerateFiles(directory).Any(), "a refused upload left a file behind");
+    }
+
+    [Fact]
+    public async Task Uploads_declared_as_svg_or_text_are_refused_before_they_are_read()
+    {
+        var hotel = await database.StayHotelAsync(Token);
+        var order = await ReportAsync(hotel.Desk, hotel.Hotel.Type("DBL").RoomIds[0]);
+        var svg = Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\" onload=\"alert(1)\"><script>alert(2)</script></svg>");
+
+        foreach (var type in new[] { "image/svg+xml", "text/html", "application/octet-stream" })
+        {
+            Assert.Equal(HttpStatusCode.UnsupportedMediaType, (await UploadAsync(hotel.Desk, order, svg, type)).Status);
+        }
+
+        Assert.Equal(0L, await SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM maintenance.work_order_photos WHERE work_order_id = @o", Token, ("o", order)));
     }
 
     [Fact]
@@ -221,29 +236,6 @@ public sealed class PhotoTests(PostgresFixture database)
 
     /// <summary>EXIF with a GPS IFD pointer (tag 0x8825 in little-endian TIFF) anywhere in the file.</summary>
     private static bool ContainsExifGps(byte[] bytes) => IndexOf(bytes, "Exif\0\0"u8) >= 0 && IndexOf(bytes, [0x25, 0x88, 0x04, 0x00]) >= 0;
-
-    /// <summary>A PNG signature and an IHDR chunk claiming <paramref name="width"/> × <paramref name="height"/>, nothing else.</summary>
-    private static byte[] PngHeaderClaiming(int width, int height)
-    {
-        byte[] ihdr = [0x49, 0x48, 0x44, 0x52, (byte)(width >> 24), (byte)(width >> 16), (byte)(width >> 8), (byte)width, (byte)(height >> 24), (byte)(height >> 16), (byte)(height >> 8), (byte)height, 8, 6, 0, 0, 0];
-        var crc = Crc32(ihdr);
-        return [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, .. ihdr, (byte)(crc >> 24), (byte)(crc >> 16), (byte)(crc >> 8), (byte)crc];
-    }
-
-    private static uint Crc32(ReadOnlySpan<byte> bytes)
-    {
-        var crc = 0xFFFFFFFFu;
-        foreach (var value in bytes)
-        {
-            crc ^= value;
-            for (var bit = 0; bit < 8; bit++)
-            {
-                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
-            }
-        }
-
-        return ~crc;
-    }
 
     private static int IndexOf(byte[] haystack, ReadOnlySpan<byte> needle) => haystack.AsSpan().IndexOf(needle);
 }

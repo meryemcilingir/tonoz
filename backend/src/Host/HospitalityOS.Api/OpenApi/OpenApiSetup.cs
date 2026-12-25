@@ -79,6 +79,21 @@ internal static class OpenApiSetup
                 return Task.CompletedTask;
             });
 
+            // Uploads (task 3.10): an image request body is the raw file, not a base64 string — `format: binary`, so the
+            // generated client takes a Blob.
+            options.AddOperationTransformer((operation, _, _) =>
+            {
+                foreach (var (mediaType, content) in operation.RequestBody?.Content ?? new Dictionary<string, OpenApiMediaType>())
+                {
+                    if (mediaType.StartsWith("image/", StringComparison.Ordinal))
+                    {
+                        content.Schema = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" };
+                    }
+                }
+
+                return Task.CompletedTask;
+            });
+
             options.AddDocumentTransformer((document, _, _) =>
             {
                 document.Info = new OpenApiInfo

@@ -78,7 +78,7 @@ internal static class TextRules
 /// <summary>The property's active outlets and their menus in the guest's language, and the guest's allergens to warn about.</summary>
 internal sealed record GetMyMenu(string? Language) : IQuery<Result<GuestMenuResponse>>;
 
-internal sealed class GetMyMenuHandler(DiningDbContext db, ITenantContext tenant, ICurrentGuest guest, IGuestsApi guests)
+internal sealed class GetMyMenuHandler(DiningDbContext db, ITenantContext tenant, ICurrentGuest guest, IGuestsApi guests, FrontDesk.Contracts.IFrontDeskApi frontDesk)
     : IQueryHandler<GetMyMenu, Result<GuestMenuResponse>>
 {
     public async Task<Result<GuestMenuResponse>> HandleAsync(GetMyMenu request, CancellationToken cancellationToken)
@@ -111,7 +111,9 @@ internal sealed class GetMyMenuHandler(DiningDbContext db, ITenantContext tenant
                     item.IsAvailable && !(item.StockItemId is { } stock && soldOut.Contains(stock))))]))]))
             .ToList();
 
-        var needs = await guests.GetFoodNeedsAsync(stayId, cancellationToken);
+        var needs = await frontDesk.GetInHouseStayAsync(stayId, cancellationToken) is { } stay
+            ? await guests.GetFoodNeedsAsync(stay.ReservationId, cancellationToken)
+            : FoodNeeds.None;
         var mine = needs.Allergies
             .Select(allergy => EuAllergens.IsCode(allergy.Allergen) ? new GuestAllergenResponse(allergy.Allergen!, false) : allergy.HintCode is { } hint ? new GuestAllergenResponse(hint, true) : null)
             .OfType<GuestAllergenResponse>()

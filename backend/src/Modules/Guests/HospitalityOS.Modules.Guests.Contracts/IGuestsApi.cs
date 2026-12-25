@@ -28,11 +28,12 @@ public interface IGuestsApi
     Task<bool> AllowsAiProcessingAsync(Guid stayId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// The food-tagged allergies and dietary needs of the guest of <paramref name="stayId"/> (task 3.4: snapshotted onto a
+    /// The food-tagged allergies and dietary needs of the booker of <paramref name="reservationId"/> — the guest of the stay
+    /// (task 3.4: snapshotted onto a
     /// room-service order for the kitchen ticket, matched against menu allergens for the guest's warning). An unknown or erased
     /// guest has none. Modules.md §3: Dining → Guests.
     /// </summary>
-    Task<FoodNeeds> GetFoodNeedsAsync(Guid stayId, CancellationToken cancellationToken);
+    Task<FoodNeeds> GetFoodNeedsAsync(Guid reservationId, CancellationToken cancellationToken);
 }
 
 /// <summary>

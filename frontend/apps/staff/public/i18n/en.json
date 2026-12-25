@@ -65,7 +65,8 @@
       "frontDesk": "Front desk",
       "housekeeping": "Housekeeping",
       "maintenance": "Maintenance",
-      "team": "Team"
+      "team": "Team",
+      "dining": "Room service"
     },
     "commandCenter": "Command Center",
     "roomBoard": "Room Board",
@@ -80,7 +81,9 @@
     "roomBlocks": "Out of order & service",
     "staff": "Staff",
     "guests": "Guests",
-    "guestRequests": "Guest requests"
+    "guestRequests": "Guest requests",
+    "kitchen": "Kitchen display",
+    "runner": "Runner"
   },
   "common": {
     "retry": "Try again",
@@ -874,7 +877,9 @@
       "return-to-service": "Work on room {{ room }} is done — return it to service?",
       "oos-prolonged": "Room {{ room }} has been out of service for {{ days }} days",
       "request-escalated": "Guest request in room {{ room }} is overdue (level {{ level }})",
-      "welfare-check": "Room {{ room }} has been on do not disturb for two days — please check on the guest"
+      "welfare-check": "Room {{ room }} has been on do not disturb for two days — please check on the guest",
+      "stock-low": "{{ item }} is running low ({{ count }} left)",
+      "dining-loss": "Room {{ room }}: an order prepared for a departed guest was not billed ({{ amount }} {{ currency }})"
     }
   },
   "demo": {
@@ -1146,7 +1151,8 @@
       "Cancelled": "Cancelled",
       "CheckedIn": "Checked in",
       "CheckedOut": "Checked out"
-    }
+    },
+    "allergen": "EU allergen"
   },
   "guestRequests": {
     "title": "Guest requests",
@@ -1213,6 +1219,86 @@
       "guest-services.request_changed": "Someone else changed this request just now. The list has been refreshed.",
       "guest-services.request_not_found": "This request no longer exists.",
       "request.validation_failed": "Please complete the request (a description is needed for repairs and other requests)."
+    }
+  },
+  "dining": {
+    "loadFailed": "The orders could not be loaded. Check the connection and try again.",
+    "allergies": {
+      "title": "Allergies",
+      "dietary": "Dietary: {{ needs }}"
+    },
+    "allergen": {
+      "Gluten": "Gluten",
+      "Crustaceans": "Crustaceans",
+      "Eggs": "Eggs",
+      "Fish": "Fish",
+      "Peanuts": "Peanuts",
+      "Soybeans": "Soy",
+      "Milk": "Milk",
+      "Nuts": "Nuts",
+      "Celery": "Celery",
+      "Mustard": "Mustard",
+      "Sesame": "Sesame",
+      "Sulphites": "Sulphites",
+      "Lupin": "Lupin",
+      "Molluscs": "Molluscs",
+      "Other": "Other"
+    },
+    "station": {
+      "All": "All stations",
+      "Kitchen": "Kitchen",
+      "Bar": "Bar"
+    },
+    "kitchen": {
+      "title": "Kitchen display",
+      "subtitle": "Room-service tickets, oldest first. Accept new orders before the time runs out.",
+      "station": "Station",
+      "soundOn": "Sound on",
+      "soundOff": "Sound off",
+      "columns": {
+        "new": "New",
+        "preparing": "Preparing",
+        "ready": "Ready"
+      },
+      "empty": {
+        "new": "No new tickets.",
+        "preparing": "Nothing in preparation.",
+        "ready": "Nothing waiting for a runner."
+      },
+      "ticketLabel": "Room {{ room }}",
+      "age": "{{ minutes }} min",
+      "acceptWithin": "Accept within {{ minutes }} min",
+      "waitingRunner": "Waiting for a runner",
+      "none": "No room-service orders right now"
+    },
+    "runner": {
+      "title": "Runner",
+      "subtitle": "Ready orders to take to the rooms. Delivery charges the room.",
+      "ready": "Ready to pick up",
+      "onTheWay": "On the way",
+      "noneReady": "Nothing ready right now.",
+      "noneOnTheWay": "Nothing on the way.",
+      "readySince": "ready {{ minutes }} min",
+      "pickUpRoom": "Pick up the order for room {{ room }}",
+      "deliveredRoom": "Order for room {{ room }} delivered",
+      "none": "No orders to deliver right now"
+    },
+    "actions": {
+      "accept": "Accept",
+      "reject": "Reject",
+      "start": "Start",
+      "ready": "Ready",
+      "cancel": "Cancel",
+      "pickUp": "Picked up",
+      "deliver": "Delivered"
+    },
+    "errors": {
+      "dining.invalid_order_transition": "This order has moved on meanwhile. The list is up to date again.",
+      "dining.order_changed": "Someone else changed this order. The list is up to date again.",
+      "general": "That did not work. Please try again."
+    },
+    "checkOut": {
+      "openOrders": "This room has {{ count }} open room-service order(s). Ask the guest to wait for it, or check out: orders not yet prepared are cancelled, food already prepared is recorded as a loss."
     }
   }
 }

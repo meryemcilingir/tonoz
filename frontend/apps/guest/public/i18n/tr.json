@@ -45,7 +45,9 @@
     "loadFailed": "Konaklama bilgilerinizi yükleyemedik. Lütfen tekrar deneyin.",
     "privacy": "Gizlilik",
     "requests": "Talepler",
-    "openRequests": "Açık talepler: {{ count }}"
+    "openRequests": "Açık talepler: {{ count }}",
+    "roomService": "Oda servisi",
+    "openOrders": "Yolda olan sipariş: {{ count }}"
   },
   "hotel": {
     "title": "Otel bilgileri",
@@ -121,5 +123,68 @@
     },
     "sentAt": "Gönderilme saati: {{ time }}",
     "loadFailed": "Taleplerinizi yükleyemedik. Lütfen tekrar deneyin."
+  },
+  "roomService": {
+    "title": "Oda servisi",
+    "allergyNotice": "Alerjiniz veya intoleransınız mı var? Lütfen sipariş vermeden önce personelimize söyleyin.",
+    "myAllergens": "Kayıtlı alerjilerinizi içeren yemekler işaretlidir: {{ allergens }}. İşaretsiz yemeklerin bunları içermediği garanti edilmez.",
+    "none": "Oda servisi şu anda kullanılamıyor. Lütfen resepsiyonla iletişime geçin.",
+    "contains": "İçerir: {{ allergens }}",
+    "yourAllergy": "Alerjiniz olduğunu belirttiğiniz bir madde içerir: {{ allergens }}",
+    "inCart": "Siparişinizde: {{ count }}",
+    "add": "Ekle",
+    "addNamed": "Ekle: {{ name }}",
+    "unavailable": "Şu anda mevcut değil",
+    "cart": "Siparişiniz",
+    "less": "Bir azalt: {{ name }}",
+    "more": "Bir artır: {{ name }}",
+    "total": "Toplam",
+    "chargedToRoom": "Teslim edildiğinde odanıza yansıtılır.",
+    "notes": "Mutfağın bilmesi gereken bir şey var mı?",
+    "confirmAllergy": "Alerjiniz olan bir madde içeren ürünler: {{ items }}. Yine de sipariş vermek istiyor musunuz?",
+    "orderAnyway": "Yine de sipariş ver",
+    "changeOrder": "Siparişi değiştir",
+    "order": "Sipariş ver",
+    "placed": "Teşekkürler. Siparişiniz mutfağa iletildi.",
+    "nowUnavailable": "Üzgünüz, artık mevcut değil: {{ items }}. Siparişinizden çıkardık.",
+    "failed": "Siparişiniz gönderilemedi. Lütfen tekrar deneyin veya resepsiyonu arayın.",
+    "loadFailed": "Menü yüklenemedi.",
+    "mine": "Siparişleriniz",
+    "orderedAt": "Sipariş saati: {{ time }}",
+    "cancel": "Siparişi iptal et",
+    "status": {
+      "Placed": "Mutfağa iletildi",
+      "Accepted": "Kabul edildi",
+      "Preparing": "Hazırlanıyor",
+      "Ready": "Hazır",
+      "PickedUp": "Yolda",
+      "Delivered": "Teslim edildi",
+      "Rejected": "Kabul edilmedi",
+      "Cancelled": "İptal edildi"
+    },
+    "ended": {
+      "Kitchen": "Mutfak bu siparişi alamadı. Ücret alınmadı.",
+      "NotAccepted": "Mutfak bu siparişi zamanında onaylayamadı. Ücret alınmadı; lütfen yeniden sipariş verin veya resepsiyonu arayın.",
+      "Guest": "Bu siparişi iptal ettiniz.",
+      "Staff": "Ekibimiz bu siparişi iptal etti. Ücret alınmadı.",
+      "GuestDeparted": "Çıkışta iptal edildi. Ücret alınmadı."
+    }
+  },
+  "allergens": {
+    "Gluten": "glüten",
+    "Crustaceans": "kabuklu deniz ürünleri",
+    "Eggs": "yumurta",
+    "Fish": "balık",
+    "Peanuts": "yer fıstığı",
+    "Soybeans": "soya",
+    "Milk": "süt",
+    "Nuts": "sert kabuklu yemişler",
+    "Celery": "kereviz",
+    "Mustard": "hardal",
+    "Sesame": "susam",
+    "Sulphites": "sülfitler",
+    "Lupin": "acı bakla",
+    "Molluscs": "yumuşakçalar",
+    "Other": "diğer alerjen"
   }
 }

@@ -115,15 +115,11 @@ internal static class DiningTestKit
         return response.Body.GetProperty("id").GetGuid();
     }
 
-    /// <summary>Records a food allergy (front office) and waits until Guests knows the guest's stay (its history, from check-in).</summary>
+    /// <summary>Records a food allergy of the guest (front office).</summary>
     public static async Task FoodAllergyAsync(StayHotel hotel, Guid guest, string text, string? allergen)
     {
         var response = await hotel.Desk.PostJsonAsync($"/api/guests/{guest}/preferences", new { category = "Allergy", allergyTag = "Food", value = text, allergen }, Token);
         Assert.True(response.Status == HttpStatusCode.Created, response.ToString());
-        await Eventually.UntilAsync(
-            () => SqlHelpers.ScalarAsync<long>(hotel.Database.SuperuserConnectionString, "SELECT count(*) FROM guests.stay_history WHERE guest_id = @g", Token, ("g", guest)),
-            count => count > 0,
-            Token);
     }
 
     public static Guid Id(JsonElement body) => body.GetProperty("id").GetGuid();

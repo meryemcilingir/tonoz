@@ -64,9 +64,10 @@ internal sealed class GuestsApi(GuestsDbContext db, ITenantContext tenant, ICloc
         return latest is { Granted: true };
     }
 
-    public async Task<FoodNeeds> GetFoodNeedsAsync(Guid stayId, CancellationToken cancellationToken)
+    public async Task<FoodNeeds> GetFoodNeedsAsync(Guid reservationId, CancellationToken cancellationToken)
     {
-        var guestId = await db.History.AsNoTracking().Where(entry => entry.StayId == stayId).Select(entry => (Guid?)entry.GuestId).FirstOrDefaultAsync(cancellationToken);
+        // The booking links its booker in the same transaction (ADR-0025): known at once, no event to wait for.
+        var guestId = await db.Reservations.AsNoTracking().Where(link => link.ReservationId == reservationId).Select(link => (Guid?)link.GuestId).FirstOrDefaultAsync(cancellationToken);
         if (guestId is null || await db.Profiles.AsNoTracking().AnyAsync(profile => profile.Id == guestId && profile.ErasedAt != null, cancellationToken))
         {
             return FoodNeeds.None;

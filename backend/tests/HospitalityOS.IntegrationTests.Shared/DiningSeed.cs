@@ -31,8 +31,8 @@ public static class DiningSeed
             INSERT INTO dining.orders (id, tenant_id, property_id, outlet_id, stay_id, room_id, room_number, reservation_id, status, channel, total_amount, total_currency,
                 business_date, language, notes, allergy_snapshot, allergy_snapshot_cleared_at, charge_to_room, source_request_id, placed_by, placed_at, accepted_at,
                 preparing_at, ready_at, picked_up_at, delivered_at, closed_at, end_reason, unbilled_loss)
-            VALUES (@order, @tenant_id, @property_id, @outlet, @stay, @room, '101', NULL, 'Placed', 'GuestApp', 12, 'EUR', CURRENT_DATE, 'en', NULL,
-                '{"allergies": [{"allergen": "Milk", "text": "Seeded allergy of tenant B"}], "dietary": []}', NULL, true, NULL, NULL, now(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, false);
+            VALUES (@order, @tenant_id, @property_id, @outlet, @stay, @room, '101', NULL, 'Placed', 'GuestApp', 12, 'EUR', (@now)::date, 'en', NULL,
+                '{"allergies": [{"allergen": "Milk", "text": "Seeded allergy of tenant B"}], "dietary": []}', NULL, true, NULL, NULL, @now, NULL, NULL, NULL, NULL, NULL, NULL, NULL, false);
             INSERT INTO dining.order_lines (id, tenant_id, order_id, line_number, menu_item_id, name, unit_price_amount, unit_price_currency, quantity, notes, station, allergens, stock_item_id)
             VALUES (gen_random_uuid(), @tenant_id, @order, 1, @item, 'Seeded dish of tenant B', 12, 'EUR', 1, NULL, 'Kitchen', '{Milk}', @stock);
             INSERT INTO dining.kitchen_tickets (id, tenant_id, property_id, order_id, station, status, started_at, ready_at)

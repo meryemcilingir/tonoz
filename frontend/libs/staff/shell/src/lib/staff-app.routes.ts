@@ -65,6 +65,17 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('requests.manage')],
             loadComponent: () => import('./guest-requests/guest-requests.page').then((m) => m.GuestRequestsPage),
           },
+          // Dining (task 3.4): the kitchen display and the runner list, live.
+          {
+            path: 'kitchen',
+            canActivate: [permissionGuard('orders.prepare')],
+            loadComponent: () => import('./dining/kitchen.page').then((m) => m.KitchenPage),
+          },
+          {
+            path: 'runner',
+            canActivate: [permissionGuard('orders.deliver')],
+            loadComponent: () => import('./dining/runner.page').then((m) => m.RunnerPage),
+          },
           // Guests (task 3.7): what a page shows follows the caller's department (matrix note 7), decided by the server.
           {
             path: 'guests',

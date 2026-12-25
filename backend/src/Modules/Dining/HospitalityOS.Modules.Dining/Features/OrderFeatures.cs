@@ -193,7 +193,7 @@ internal sealed class PlaceMyOrderHandler(
         var now = clock.UtcNow;
         var order = Order.Place(
             tenant.RequireTenantId(), propertyId, outlet.Id, stayId, stay.RoomId, room, stay.ReservationId, OrderChannel.GuestApp, total,
-            await dates.TodayAsync(propertyId, cancellationToken), language, request.Notes, AllergySnapshots.From(await guests.GetFoodNeedsAsync(stayId, cancellationToken)),
+            await dates.TodayAsync(propertyId, cancellationToken), language, request.Notes, AllergySnapshots.From(await guests.GetFoodNeedsAsync(stay.ReservationId, cancellationToken)),
             null, now);
         db.Orders.Add(order);
         var number = 0;

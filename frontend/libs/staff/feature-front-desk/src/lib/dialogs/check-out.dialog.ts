@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Api, checkOutGuest, findFolioByStay, PaymentMethod, recordPayment } from '@hos/shared/api-client';
+import {
+  Api,
+  checkOutGuest,
+  findFolioByStay,
+  listDiningOrders,
+  PaymentMethod,
+  recordPayment,
+} from '@hos/shared/api-client';
 import { idempotent } from '@hos/shared/auth';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import {
@@ -60,6 +67,17 @@ export const PAYMENT_METHODS: readonly PaymentMethod[] = ['Card', 'Cash', 'BankT
             · {{ 'frontDesk.roomNumber' | transloco: { number: data.roomNumber } }}</span
           >
         </p>
+        @if (openOrders() > 0) {
+          <p
+            class="status-inline m-0 rounded-hos-md bg-hos-warning-bg p-3 text-hos-sm text-hos-warning"
+            role="alert"
+            data-testid="check-out-open-orders"
+          >
+            <hos-icon name="room_service" size="sm" variant="status" />{{
+              'dining.checkOut.openOrders' | transloco: { count: openOrders() }
+            }}
+          </p>
+        }
         @if (folio.isLoading()) {
           <p class="m-0 text-hos-sm text-hos-text-muted" role="status">{{ 'frontDesk.folio.loading' | transloco }}</p>
         } @else if (summary(); as summary) {
@@ -119,6 +137,15 @@ export class CheckOutDialog {
     params: () => this.data.stayId,
     loader: ({ params }) => this.api.invoke(findFolioByStay, { stayId: params }),
   });
+  /**
+   * Open room-service orders of the stay (task 3.4, ADR-0027 §5): check-out is not blocked, but reception sees them first
+   * so they can ask the guest to wait. Without orders.view, or if Dining does not answer, nothing is shown.
+   */
+  private readonly orders = resource({
+    params: () => this.data.stayId,
+    loader: ({ params }) => this.api.invoke(listDiningOrders, { stayId: params, open: true }).catch(() => []),
+  });
+  protected readonly openOrders = computed(() => (this.orders.hasValue() ? this.orders.value().length : 0));
   protected readonly summary = computed(() => (this.folio.hasValue() ? folioSummary(this.folio.value()) : null));
   protected readonly owes = computed(() => Number(this.summary()?.balance.amount ?? '0') > 0);
 

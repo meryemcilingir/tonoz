@@ -25,6 +25,8 @@ export const NOTIFICATION_ICON: Readonly<Record<string, IconName>> = {
   'room-ready': 'verified',
   'return-to-service': 'build',
   'oos-prolonged': 'schedule',
+  'stock-low': 'kitchen',
+  'dining-loss': 'restaurant',
 };
 
 /** Colour = meaning: critical red, warning amber; information stays neutral. */

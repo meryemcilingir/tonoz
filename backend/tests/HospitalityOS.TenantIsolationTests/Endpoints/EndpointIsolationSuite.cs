@@ -93,6 +93,9 @@ internal static class EndpointIsolationSuite
 {
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
+    /// <summary>A valid 1×1 PNG for upload endpoints.</summary>
+    private static readonly byte[] _onePixelPng = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==");
+
     public static async Task<IsolationReport> RunAsync(
         ApiFactory api,
         PostgresFixture database,
@@ -150,7 +153,14 @@ internal static class EndpointIsolationSuite
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         request.Headers.Add("Cookie", $"hos_refresh={session.RefreshToken}");
         request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
-        if (body is not null)
+        var accepts = endpoint.Metadata.GetMetadata<IAcceptsMetadata>()?.ContentTypes ?? [];
+        if (accepts.FirstOrDefault(type => type.StartsWith("image/", StringComparison.Ordinal)) is { } imageType)
+        {
+            // Uploads (task 3.10) take the raw image: send a real one, so the check reaches B's resource, not the media type.
+            request.Content = new ByteArrayContent(_onePixelPng);
+            request.Content.Headers.ContentType = new MediaTypeHeaderValue(accepts.Contains("image/png") ? "image/png" : imageType);
+        }
+        else if (body is not null)
         {
             request.Content = JsonContent.Create(body, options: _json);
         }

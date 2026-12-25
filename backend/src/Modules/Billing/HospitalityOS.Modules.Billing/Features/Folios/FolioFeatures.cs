@@ -49,7 +49,8 @@ internal static class FolioViews
             folio.Id,
             folio.StayId,
             folio.Status,
-            MoneyDto.From(Money.Of(folio.Balance, folio.Currency)),
+            // B2 from the same rows as the entries below (a separate read of the cached balance could be torn by a posting).
+            MoneyDto.From(Money.Of(entries.Sum(entry => entry.SignedAmount), folio.Currency)),
             folio.OpenedAt,
             folio.ClosedAt,
             [

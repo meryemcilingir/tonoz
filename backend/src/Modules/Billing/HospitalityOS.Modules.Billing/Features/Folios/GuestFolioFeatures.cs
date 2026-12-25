@@ -50,7 +50,9 @@ internal sealed class GetMyFolioHandler(BillingDbContext db, ICurrentGuest guest
         var payments = -entries.Where(entry => entry.Type == EntryType.Payment || entry.ReversedType == EntryType.Payment).Sum(entry => entry.SignedAmount);
         return new GuestFolioResponse(
             folio.Status,
-            MoneyDto.From(Money.Of(folio.Balance, folio.Currency)),
+            // B2 from the same rows as the lines: the cached balance is read in another statement and could belong to a
+            // posting that committed between the two reads (a bill whose lines and balance disagree).
+            MoneyDto.From(Money.Of(entries.Sum(entry => entry.SignedAmount), folio.Currency)),
             MoneyDto.From(Money.Of(charges, folio.Currency)),
             MoneyDto.From(Money.Of(payments, folio.Currency)),
             [.. entries.Select(entry => new GuestFolioLine(entry.Id, entry.Type, entry.Category, entry.Description, entry.BusinessDate, MoneyDto.From(entry.Amount), entry.SignedAmount < 0, reversed.Contains(entry.Id)))]);

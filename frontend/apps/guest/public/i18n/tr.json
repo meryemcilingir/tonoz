@@ -47,7 +47,8 @@
     "requests": "Talepler",
     "openRequests": "Açık talepler: {{ count }}",
     "roomService": "Oda servisi",
-    "openOrders": "Yolda olan sipariş: {{ count }}"
+    "openOrders": "Yolda olan sipariş: {{ count }}",
+    "bill": "Hesabım"
   },
   "hotel": {
     "title": "Otel bilgileri",
@@ -186,5 +187,18 @@
     "Lupin": "acı bakla",
     "Molluscs": "yumuşakçalar",
     "Other": "diğer alerjen"
+  },
+  "bill": {
+    "title": "Hesabım",
+    "balance": "Güncel bakiye",
+    "settleAtCheckOut": "Hesabınızı çıkışta resepsiyonda kapatırsınız.",
+    "nothingYet": "Hesabınızda henüz bir kalem yok.",
+    "loadFailed": "Hesabınız yüklenemedi.",
+    "corrected": "düzeltildi",
+    "types": {
+      "Charge": "Harcama",
+      "Payment": "Ödeme",
+      "Reversal": "Düzeltme"
+    }
   }
 }

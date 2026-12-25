@@ -29,6 +29,7 @@ const KNOWN = new Set([
   'billing.balance_not_zero',
   'billing.reversal_above_limit',
   'billing.already_reversed',
+  'billing.late_charge_resolved',
   'auth.permission_denied',
   'request.validation_failed',
   'guest-services.reservation_not_arriving',

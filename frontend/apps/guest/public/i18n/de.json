@@ -47,7 +47,8 @@
     "requests": "Wünsche",
     "openRequests": "Offen: {{ count }}",
     "roomService": "Zimmerservice",
-    "openOrders": "Bestellungen unterwegs: {{ count }}"
+    "openOrders": "Bestellungen unterwegs: {{ count }}",
+    "bill": "Meine Rechnung"
   },
   "hotel": {
     "title": "Hotelinformationen",
@@ -186,5 +187,18 @@
     "Lupin": "Lupinen",
     "Molluscs": "Weichtiere",
     "Other": "anderes Allergen"
+  },
+  "bill": {
+    "title": "Meine Rechnung",
+    "balance": "Aktueller Saldo",
+    "settleAtCheckOut": "Ihre Rechnung begleichen Sie beim Check-out an der Rezeption.",
+    "nothingYet": "Noch nichts auf Ihrer Rechnung.",
+    "loadFailed": "Ihre Rechnung konnte nicht geladen werden.",
+    "corrected": "korrigiert",
+    "types": {
+      "Charge": "Belastung",
+      "Payment": "Zahlung",
+      "Reversal": "Korrektur"
+    }
   }
 }

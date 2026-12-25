@@ -47,7 +47,8 @@
     "requests": "الطلبات",
     "openRequests": "مفتوحة: {{ count }}",
     "roomService": "خدمة الغرف",
-    "openOrders": "طلبات في الطريق: {{ count }}"
+    "openOrders": "طلبات في الطريق: {{ count }}",
+    "bill": "فاتورتي"
   },
   "hotel": {
     "title": "معلومات الفندق",
@@ -186,5 +187,18 @@
     "Lupin": "الترمس",
     "Molluscs": "الرخويات",
     "Other": "مسبب حساسية آخر"
+  },
+  "bill": {
+    "title": "فاتورتي",
+    "balance": "الرصيد الحالي",
+    "settleAtCheckOut": "تُسدَّد الفاتورة لدى الاستقبال عند المغادرة.",
+    "nothingYet": "لا توجد بنود في فاتورتك بعد.",
+    "loadFailed": "تعذّر تحميل فاتورتك.",
+    "corrected": "مُصحَّح",
+    "types": {
+      "Charge": "رسوم",
+      "Payment": "دفعة",
+      "Reversal": "تصحيح"
+    }
   }
 }

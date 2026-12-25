@@ -17,10 +17,11 @@ using Microsoft.EntityFrameworkCore;
 namespace HospitalityOS.Modules.Billing.Features.Folios;
 
 /// <summary>
-/// One line of the guest's bill: what, when, how much — no source ids, payment references or staff. Reversed lines are
+/// One line of the guest's bill: what, when, how much (<c>LowersBalance</c>: a payment or a correction of a charge) — no
+/// source ids, payment references or staff. Reversed lines are
 /// marked, and their reversal is a line of its own (ADR-0010: nothing disappears from a bill).
 /// </summary>
-internal sealed record GuestFolioLine(Guid Id, EntryType Type, ChargeCategory? Category, string Description, DateOnly BusinessDate, MoneyDto Amount, bool IsReversed);
+internal sealed record GuestFolioLine(Guid Id, EntryType Type, ChargeCategory? Category, string Description, DateOnly BusinessDate, MoneyDto Amount, bool LowersBalance, bool IsReversed);
 
 internal sealed record GuestFolioResponse(FolioStatus Status, MoneyDto Balance, MoneyDto TotalCharges, MoneyDto TotalPayments, IReadOnlyList<GuestFolioLine> Lines);
 
@@ -52,7 +53,7 @@ internal sealed class GetMyFolioHandler(BillingDbContext db, ICurrentGuest guest
             MoneyDto.From(Money.Of(folio.Balance, folio.Currency)),
             MoneyDto.From(Money.Of(charges, folio.Currency)),
             MoneyDto.From(Money.Of(payments, folio.Currency)),
-            [.. entries.Select(entry => new GuestFolioLine(entry.Id, entry.Type, entry.Category, entry.Description, entry.BusinessDate, MoneyDto.From(entry.Amount), reversed.Contains(entry.Id)))]);
+            [.. entries.Select(entry => new GuestFolioLine(entry.Id, entry.Type, entry.Category, entry.Description, entry.BusinessDate, MoneyDto.From(entry.Amount), entry.SignedAmount < 0, reversed.Contains(entry.Id)))]);
     }
 }
 

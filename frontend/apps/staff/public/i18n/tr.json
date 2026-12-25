@@ -83,7 +83,9 @@
     "guests": "Misafirler",
     "guestRequests": "Misafir talepleri",
     "kitchen": "Mutfak ekranı",
-    "runner": "Servis"
+    "runner": "Servis",
+    "lateCharges": "Geç gelen ücretler",
+    "fbReport": "Yiyecek-içecek raporu"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -542,7 +544,8 @@
       "billing.already_reversed": "Bu kayıt zaten iptal edildi.",
       "auth.permission_denied": "Bu işlem için yetkiniz yok.",
       "request.validation_failed": "Bazı alanlar geçerli değil.",
-      "guest-services.reservation_not_arriving": "Erken giriş yalnızca misafir gelmeden önce istenebilir."
+      "guest-services.reservation_not_arriving": "Erken giriş yalnızca misafir gelmeden önce istenebilir.",
+      "billing.late_charge_resolved": "Bu ücret başkası tarafından tahsil edildi ya da silindi. Liste güncellendi."
     },
     "guestAccess": {
       "action": "Misafir QR",
@@ -559,6 +562,38 @@
       "unlockTitle": "Oda girişinin kilidi açılsın mı?",
       "unlockMessage": "{{ number }} numaralı odanın misafiri, orada çok sayıda yanlış soyadı denendiği için odanın QR koduyla giriş yapamıyorsa kullanın. Kilidi yalnızca resepsiyondaki misafir için açın.",
       "unlocked": "{{ number }} numaralı oda: odanın QR koduyla giriş yeniden çalışıyor."
+    },
+    "lateCharges": {
+      "title": "Geç gelen ücretler",
+      "subtitle": "Çıkıştan sonra bir konaklamaya gelen tutarlar. Kapanan hesap olduğu gibi kalır; her birini burada tahsil edin ya da silin.",
+      "filter": "Göster",
+      "open": "Takip edilecekler",
+      "all": "Tümü (90 gün)",
+      "loadFailed": "Geç gelen ücretler yüklenemedi.",
+      "none": "Son 90 günde geç gelen ücret yok.",
+      "noneOpen": "Takip edilecek bir şey yok.",
+      "room": "Oda {{ room }}",
+      "kinds": {
+        "Charge": "Misafirin borcu",
+        "Credit": "Misafire iade"
+      },
+      "statuses": {
+        "Open": "Açık",
+        "Settled": "Tahsil edildi",
+        "WrittenOff": "Silindi",
+        "Cancelled": "Siparişle iptal edildi"
+      },
+      "openStay": "Konaklamayı aç",
+      "settle": "Tahsil et",
+      "refund": "İade et",
+      "writeOff": "Sil",
+      "settleTitle": "Geç gelen ücreti tahsil et",
+      "refundTitle": "Misafire iade et",
+      "writeOffTitle": "Geç gelen ücreti sil",
+      "settleConfirm": "Kaydet",
+      "writeOffConfirm": "Sil",
+      "settled": "Kaydedildi.",
+      "writtenOff": "Silindi."
     }
   },
   "availability": {
@@ -879,7 +914,8 @@
       "request-escalated": "Oda {{ room }} için misafir talebi gecikti (seviye {{ level }})",
       "welfare-check": "Oda {{ room }} iki gündür rahatsız etmeyin modunda — lütfen misafiri kontrol edin",
       "stock-low": "{{ item }} azalıyor (kalan: {{ count }})",
-      "dining-loss": "Oda {{ room }}: ayrılan misafir için hazırlanan sipariş faturalanmadı ({{ amount }} {{ currency }})"
+      "dining-loss": "Oda {{ room }}: ayrılan misafir için hazırlanan sipariş faturalanmadı ({{ amount }} {{ currency }})",
+      "late-charge": "Oda {{ room }}: çıkıştan sonra hesaba bir tutar geldi ({{ amount }} {{ currency }}). Geç gelen ücretlere bakın."
     }
   },
   "demo": {
@@ -1299,6 +1335,27 @@
     },
     "checkOut": {
       "openOrders": "Bu odanın açık oda servisi siparişi var: {{ count }}. Misafirden beklemesini isteyin ya da çıkış yapın: henüz hazırlanmamış siparişler iptal edilir, hazırlanmış yemek kayıp olarak kaydedilir."
+    },
+    "report": {
+      "title": "Yiyecek-içecek raporu",
+      "subtitle": "Gelire dönüşmeyen oda servisi ve çıkıştan sonra konaklamaya gelen ücretler.",
+      "lateCharges": "Geç gelen oda servisi ücretleri",
+      "lateChargesHint": "Misafir çıkış yaparken teslim edildi. Ön büro tahsil eder ya da siler.",
+      "noLateCharges": "Son 90 günde geç gelen oda servisi ücreti yok.",
+      "losses": "Faturalanmayan yiyecek",
+      "noLosses": "Faturalanmayan yiyecek yok.",
+      "reasons": {
+        "GuestDeparted": "Misafir ayrılmıştı",
+        "AfterDelivery": "Teslimattan sonra iptal"
+      },
+      "delivered": "Son teslimatlar",
+      "noDelivered": "Son saatlerde teslimat yok.",
+      "cancel": "İptal et ve iade et",
+      "cancelTitle": "Teslim edilen siparişi iptal et, oda {{ room }}",
+      "cancelHint": "Ücret misafirin hesabından düşülür. Misafir ayrıldıysa ön büro iade eder.",
+      "reason": "Neden (hesapta görünür)",
+      "cancelConfirm": "Siparişi iptal et",
+      "cancelled": "Sipariş iptal edildi. Ücret hesaptan düşülüyor."
     }
   }
 }

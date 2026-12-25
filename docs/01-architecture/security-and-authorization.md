@@ -117,6 +117,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 | orders.view | — | — | ● | ● | ● | — | — | — | — | ● | ● | ● |
 | orders.deliver (picked up, delivered) | — | — | — | — | — | — | — | — | — | ● | ● | ● |
 | orders.prepare (accept, reject, preparing, ready) | — | — | — | — | — | — | — | — | — | ● | ● | — |
+| orders.cancel-delivered (complaint after delivery; the room charge is reversed, task 3.5) | — | — | ● | — | — | — | — | — | — | ● | — | — |
 | concierge.configure / logs.view | — | ● | ● | — | — | — | — | — | — | — | — | — |
 | automations.manage / dry-run | — | ● | ● | — | — | — | — | — | — | — | — | — |
 | timeline.view | — | ● | ● | ● | ● | ● | — | ● | — | ● | — | — |

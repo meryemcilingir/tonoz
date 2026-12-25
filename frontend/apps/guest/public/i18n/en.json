@@ -47,7 +47,8 @@
     "requests": "Requests",
     "openRequests": "Open: {{ count }}",
     "roomService": "Room service",
-    "openOrders": "{{ count }} order(s) on the way"
+    "openOrders": "{{ count }} order(s) on the way",
+    "bill": "My bill"
   },
   "hotel": {
     "title": "Hotel information",
@@ -186,5 +187,18 @@
     "Lupin": "lupin",
     "Molluscs": "molluscs",
     "Other": "other allergen"
+  },
+  "bill": {
+    "title": "My bill",
+    "balance": "Current balance",
+    "settleAtCheckOut": "You settle your bill at reception when you check out.",
+    "nothingYet": "Nothing on your bill yet.",
+    "loadFailed": "Your bill could not be loaded.",
+    "corrected": "corrected",
+    "types": {
+      "Charge": "Charge",
+      "Payment": "Payment",
+      "Reversal": "Correction"
+    }
   }
 }

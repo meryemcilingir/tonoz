@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   Api,
@@ -10,6 +10,7 @@ import {
 } from '@hos/shared/api-client';
 import { AuthStore } from '@hos/shared/auth';
 import { TranslocoPipe } from '@hos/shared/i18n';
+import { RealtimeConnection } from '@hos/shared/realtime';
 import { EmptyStateComponent, IconComponent, LoadErrorComponent, MatButton } from '@hos/shared/ui';
 import { isNotFound } from '@hos/shared/util';
 import { FrontDeskStore, guestName, nightlyRate } from '@hos/staff/data-access-front-desk';
@@ -17,6 +18,9 @@ import { BusinessDayStore, folioSummary } from '@hos/staff/data-access-operation
 import { FrontDeskActions } from '../shared/front-desk-actions';
 import { FrontDeskFormat } from '../shared/front-desk-format';
 import { FrontDeskPermissions } from '../shared/permissions';
+
+/** Realtime hint of Billing to the property group (`BillingMessageTypes.FolioChanged`, task 3.5). */
+const FOLIO_CHANGED = 'billing.folio-changed';
 
 /**
  * Stay and folio (task 1.13): the guest, the room and the dates, tonight's rate, and the append-only folio — charges
@@ -262,6 +266,16 @@ export class StayPage {
     return nightlyRate(reservation, date) ?? nightlyRate(reservation, stay.arrival);
   });
   protected readonly summary = computed(() => (this.folio.hasValue() ? folioSummary(this.folio.value()) : null));
+
+  constructor() {
+    // Task 3.5: a room-service charge or its reversal posted by Billing shows on the open stay page without a reload.
+    const off = inject(RealtimeConnection).onMessage<{ stayId?: string }>(FOLIO_CHANGED, (envelope) => {
+      if (envelope.data?.stayId === this.id() && this.folio.hasValue()) {
+        this.folio.reload();
+      }
+    });
+    inject(DestroyRef).onDestroy(off);
+  }
 
   protected can(permission: string): boolean {
     return this.auth.permissionSet().has(permission);

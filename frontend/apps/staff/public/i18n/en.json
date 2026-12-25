@@ -83,7 +83,9 @@
     "guests": "Guests",
     "guestRequests": "Guest requests",
     "kitchen": "Kitchen display",
-    "runner": "Runner"
+    "runner": "Runner",
+    "lateCharges": "Late charges",
+    "fbReport": "F&B report"
   },
   "common": {
     "retry": "Try again",
@@ -542,7 +544,8 @@
       "billing.already_reversed": "This entry was already reversed.",
       "auth.permission_denied": "You do not have permission to do this.",
       "request.validation_failed": "Some fields are not valid.",
-      "guest-services.reservation_not_arriving": "An early check-in can only be requested before the guest arrives."
+      "guest-services.reservation_not_arriving": "An early check-in can only be requested before the guest arrives.",
+      "billing.late_charge_resolved": "Someone has already settled or written off this charge. The list is up to date again."
     },
     "guestAccess": {
       "action": "Guest QR",
@@ -559,6 +562,38 @@
       "unlockTitle": "Unlock room sign-in?",
       "unlockMessage": "Use this when the guest of room {{ number }} cannot sign in with the room's QR code because too many wrong names were tried there. Unlock only for the guest standing at the desk.",
       "unlocked": "Room {{ number }}: signing in with the room's QR code works again."
+    },
+    "lateCharges": {
+      "title": "Late charges",
+      "subtitle": "Amounts that reached a stay after check-out. The closed bill stays as it was; settle or write off each one here.",
+      "filter": "Show",
+      "open": "To follow up",
+      "all": "All (90 days)",
+      "loadFailed": "Late charges could not be loaded.",
+      "none": "No late charges in the last 90 days.",
+      "noneOpen": "Nothing to follow up.",
+      "room": "Room {{ room }}",
+      "kinds": {
+        "Charge": "Guest owes",
+        "Credit": "Owed to guest"
+      },
+      "statuses": {
+        "Open": "Open",
+        "Settled": "Settled",
+        "WrittenOff": "Written off",
+        "Cancelled": "Cancelled with the order"
+      },
+      "openStay": "Open stay",
+      "settle": "Settle",
+      "refund": "Refund",
+      "writeOff": "Write off",
+      "settleTitle": "Settle late charge",
+      "refundTitle": "Refund to guest",
+      "writeOffTitle": "Write off late charge",
+      "settleConfirm": "Record",
+      "writeOffConfirm": "Write off",
+      "settled": "Recorded.",
+      "writtenOff": "Written off."
     }
   },
   "availability": {
@@ -879,7 +914,8 @@
       "request-escalated": "Guest request in room {{ room }} is overdue (level {{ level }})",
       "welfare-check": "Room {{ room }} has been on do not disturb for two days — please check on the guest",
       "stock-low": "{{ item }} is running low ({{ count }} left)",
-      "dining-loss": "Room {{ room }}: an order prepared for a departed guest was not billed ({{ amount }} {{ currency }})"
+      "dining-loss": "Room {{ room }}: an order prepared for a departed guest was not billed ({{ amount }} {{ currency }})",
+      "late-charge": "Room {{ room }}: an amount reached the bill after check-out ({{ amount }} {{ currency }}). See late charges."
     }
   },
   "demo": {
@@ -1299,6 +1335,27 @@
     },
     "checkOut": {
       "openOrders": "This room has {{ count }} open room-service order(s). Ask the guest to wait for it, or check out: orders not yet prepared are cancelled, food already prepared is recorded as a loss."
+    },
+    "report": {
+      "title": "F&B report",
+      "subtitle": "Room service that did not become revenue, and charges that reached a stay after check-out.",
+      "lateCharges": "Late room-service charges",
+      "lateChargesHint": "Delivered just as the guest checked out. The front desk settles or writes them off.",
+      "noLateCharges": "No late room-service charges in the last 90 days.",
+      "losses": "Unbilled food",
+      "noLosses": "No unbilled food.",
+      "reasons": {
+        "GuestDeparted": "Guest had left",
+        "AfterDelivery": "Cancelled after delivery"
+      },
+      "delivered": "Recent deliveries",
+      "noDelivered": "No deliveries in the last hours.",
+      "cancel": "Cancel and refund",
+      "cancelTitle": "Cancel delivered order, room {{ room }}",
+      "cancelHint": "The charge comes off the guest’s bill. If the guest has already left, the front desk refunds it.",
+      "reason": "Reason (shown on the bill)",
+      "cancelConfirm": "Cancel order",
+      "cancelled": "Order cancelled. The charge is being taken off the bill."
     }
   }
 }

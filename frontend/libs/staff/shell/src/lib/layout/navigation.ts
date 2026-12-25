@@ -90,6 +90,13 @@ export const NAVIGATION: readonly NavSection[] = [
         permission: 'night-audit.run',
         requiresProperty: true,
       },
+      {
+        path: '/late-charges',
+        label: 'nav.lateCharges',
+        icon: 'receipt_long',
+        permission: 'payments.record',
+        requiresProperty: true,
+      },
     ],
   },
   {
@@ -101,6 +108,13 @@ export const NAVIGATION: readonly NavSection[] = [
         label: 'nav.runner',
         icon: 'restaurant',
         permission: 'orders.deliver',
+        requiresProperty: true,
+      },
+      {
+        path: '/dining/report',
+        label: 'nav.fbReport',
+        icon: 'monitoring',
+        permission: 'menu.manage',
         requiresProperty: true,
       },
     ],

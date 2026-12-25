@@ -106,7 +106,7 @@ public sealed class BillingIntegrationTests(PostgresFixture database)
         // For every stay: the runner taps "Delivered" while reception confirms the check-out, at the same moment.
         var results = await Task.WhenAll(stays.Select(async pair =>
         {
-            var attempts = await Task.WhenAll(StepAsync(kitchen, pair.Order, "delivery"), CheckOutAsync(hotel, pair.Stay));
+            var attempts = await Task.WhenAll(StepAsync(kitchen, pair.Order, "delivery"), CheckOutRetryingAsync(hotel, pair.Stay));
             return (pair.Stay, pair.Order, Delivery: attempts[0], CheckOut: attempts[1]);
         }));
         await AllProcessedAsync(hotel);
@@ -209,7 +209,7 @@ public sealed class BillingIntegrationTests(PostgresFixture database)
         await RequeueAsync(hotel, cancelled, "dining.order-cancelled", $$"""{"orderId":"{{late}}"}""");
         await RequeueAsync(hotel, cancelled, "dining.order-cancelled", $$"""{"orderId":"{{late}}"}""");
         await AllProcessedAsync(hotel);
-        var all = (await hotel.Desk.GetJsonAsync($"/api/late-charges?stayId={stay}", Token)).Body.EnumerateArray().ToList();
+        var all = (await hotel.Desk.GetJsonAsync($"/api/late-charges?stayId={stay}&open=false", Token)).Body.EnumerateArray().ToList();
         Assert.Equal(2, all.Count);
         Assert.Single(all, item => item.GetProperty("kind").GetString() == "Charge" && item.GetProperty("status").GetString() == "Cancelled");
         Assert.Equal(0L, await CountAsync("SELECT count(*) FROM billing.folio_entries WHERE tenant_id = @t AND type = 'Reversal'", hotel)); // the closed folio stays as it was
@@ -239,6 +239,19 @@ public sealed class BillingIntegrationTests(PostgresFixture database)
         staff.PostJsonAsync($"/api/dining/orders/{order}/delivered-cancellation", new { reason }, Token, Key());
 
     private static Task<ApiResponse> CheckOutAsync(StayHotel hotel, Guid stay) => hotel.Desk.PostJsonAsync($"/api/stays/{stay}/check-out", new { }, Token, Key());
+
+    /// <summary>Six check-outs at once share the hotel's inventory rows: a busy answer is retried, as the front desk would.</summary>
+    private static async Task<ApiResponse> CheckOutRetryingAsync(StayHotel hotel, Guid stay)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            var response = await hotel.Desk.PostJsonAsync($"/api/stays/{stay}/check-out", new { }, Token, Key());
+            if (response.Code != "reservations.inventory_busy" || attempt == 10)
+            {
+                return response;
+            }
+        }
+    }
 
     private static async Task<Guid> DeliveredAsync(HttpClient guest, HttpClient kitchen, TestMenu menu, int sandwiches)
     {

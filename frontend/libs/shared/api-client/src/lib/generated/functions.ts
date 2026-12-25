@@ -147,6 +147,8 @@ export type { GetGuestStay$Params as GetGuestStay$Params } from './fn/guest/get-
 export { getGuestStay as getGuestStay } from './fn/guest/get-guest-stay';
 export type { GetGuestHotel$Params as GetGuestHotel$Params } from './fn/guest/get-guest-hotel';
 export { getGuestHotel as getGuestHotel } from './fn/guest/get-guest-hotel';
+export type { GetMyFolio$Params as GetMyFolio$Params } from './fn/guest/get-my-folio';
+export { getMyFolio as getMyFolio } from './fn/guest/get-my-folio';
 export type { GetMyConsents$Params as GetMyConsents$Params } from './fn/guest/get-my-consents';
 export { getMyConsents as getMyConsents } from './fn/guest/get-my-consents';
 export type { SetMyConsent$Params as SetMyConsent$Params } from './fn/guest/set-my-consent';
@@ -183,6 +185,12 @@ export type { RecordPayment$Params as RecordPayment$Params } from './fn/folios/r
 export { recordPayment as recordPayment } from './fn/folios/record-payment';
 export type { ReverseEntry$Params as ReverseEntry$Params } from './fn/folios/reverse-entry';
 export { reverseEntry as reverseEntry } from './fn/folios/reverse-entry';
+export type { ListLateCharges$Params as ListLateCharges$Params } from './fn/late-charges/list-late-charges';
+export { listLateCharges as listLateCharges } from './fn/late-charges/list-late-charges';
+export type { SettleLateCharge$Params as SettleLateCharge$Params } from './fn/late-charges/settle-late-charge';
+export { settleLateCharge as settleLateCharge } from './fn/late-charges/settle-late-charge';
+export type { WriteOffLateCharge$Params as WriteOffLateCharge$Params } from './fn/late-charges/write-off-late-charge';
+export { writeOffLateCharge as writeOffLateCharge } from './fn/late-charges/write-off-late-charge';
 export type { ListRoomCleanliness$Params as ListRoomCleanliness$Params } from './fn/housekeeping/list-room-cleanliness';
 export { listRoomCleanliness as listRoomCleanliness } from './fn/housekeeping/list-room-cleanliness';
 export type { ListCleaningTasks$Params as ListCleaningTasks$Params } from './fn/housekeeping/list-cleaning-tasks';
@@ -297,6 +305,8 @@ export type { PickUpDiningOrder$Params as PickUpDiningOrder$Params } from './fn/
 export { pickUpDiningOrder as pickUpDiningOrder } from './fn/dining/pick-up-dining-order';
 export type { DeliverDiningOrder$Params as DeliverDiningOrder$Params } from './fn/dining/deliver-dining-order';
 export { deliverDiningOrder as deliverDiningOrder } from './fn/dining/deliver-dining-order';
+export type { CancelDeliveredDiningOrder$Params as CancelDeliveredDiningOrder$Params } from './fn/dining/cancel-delivered-dining-order';
+export { cancelDeliveredDiningOrder as cancelDeliveredDiningOrder } from './fn/dining/cancel-delivered-dining-order';
 export type { StartKitchenTicket$Params as StartKitchenTicket$Params } from './fn/dining/start-kitchen-ticket';
 export { startKitchenTicket as startKitchenTicket } from './fn/dining/start-kitchen-ticket';
 export type { CompleteKitchenTicket$Params as CompleteKitchenTicket$Params } from './fn/dining/complete-kitchen-ticket';

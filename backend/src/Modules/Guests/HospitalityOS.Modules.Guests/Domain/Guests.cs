@@ -1,7 +1,6 @@
+using HospitalityOS.BuildingBlocks.Food;
 using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
-
-using HospitalityOS.BuildingBlocks.Food;
 
 namespace HospitalityOS.Modules.Guests.Domain;
 

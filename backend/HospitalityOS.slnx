@@ -78,6 +78,7 @@
     <Project Path="tests/Modules/HospitalityOS.Modules.Identity.Tests/HospitalityOS.Modules.Identity.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Insights.Tests/HospitalityOS.Modules.Insights.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Guests.Tests/HospitalityOS.Modules.Guests.Tests.csproj" />
+    <Project Path="tests/Modules/HospitalityOS.Modules.Dining.Tests/HospitalityOS.Modules.Dining.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.GuestServices.Tests/HospitalityOS.Modules.GuestServices.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Notifications.Tests/HospitalityOS.Modules.Notifications.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Maintenance.Tests/HospitalityOS.Modules.Maintenance.Tests.csproj" />

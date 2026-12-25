@@ -149,6 +149,11 @@ Nx module boundary rules (`@nx/enforce-module-boundaries` with tags): `scope:gue
 
 - Staff: EN (default), TR. Guest: EN, TR, DE, RU, AR (RTL).
 - **Guest app (task 3.2):** translations in `apps/guest/public/i18n/<lang>.json` (a unit test keeps the five files complete and parameter-equal); `<html lang dir>` follows the language; layout uses logical properties so RTL needs no second stylesheet; **IBM Plex Sans Arabic** (Q19) is a separate stylesheet (`/fonts/arabic.css`, woff2 copied from `@fontsource/ibm-plex-sans-arabic`) added on the first switch to Arabic — no other language downloads it (E2E). Cyrillic subsets of Plex Sans and Cormorant are included for Russian (unicode-range: fetched only when used).
+- **Turkish suffixes never attach to an interpolated value (owner, 2026-12-25).** Vowel harmony and consonant
+  assimilation depend on the value (`Aurora'ya` but `Harbor'a`, `10:00'da` but `11:30'da`), so a TR string never writes
+  `{{ hotel }}'e` or `{{ time }}'da`. Rephrase so the value stands alone, usually after a colon or a separator:
+  `Son çıkış saati: {{ time }}`, `Hoş geldiniz · {{ hotel }}`. Numbers followed by a noun (`{{ minutes }} dakika`) are
+  fine. The rule holds for every app and every future TR string; reviewers reject a suffix glued to `}}`.
 - Runtime language switch (Transloco — Q6); lazy-loaded translation files per feature.
 - Dates/times always shown in **property timezone**, money in property currency, formatted with the user's locale.
 - Content from the tenant (menu items, FAQ) is stored multilingual (`i18n` jsonb) with fallback to the default language.

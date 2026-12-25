@@ -1,19 +1,19 @@
 {
   "common": {
-    "loading": "Yükleniyor",
+    "loading": "Yükleniyor…",
     "retry": "Tekrar dene"
   },
   "language": {
     "label": "Dil"
   },
-  "offline": "Çevrimdışısınız. Bağlantı geri geldiğinde konaklama bilgileriniz güncellenir.",
+  "offline": "Çevrimdışısınız. Bağlantı geri geldiğinde konaklama bilgileriniz güncellenecek.",
   "welcome": {
     "title": "Hoş geldiniz",
-    "body": "Odanızdaki QR kodu okutun veya kişisel kodunuzu resepsiyondan isteyin."
+    "body": "Odanızdaki QR kodu okutun ya da resepsiyondan size özel bir kod isteyin."
   },
   "ended": {
     "title": "Misafir erişiminiz sona erdi",
-    "body": "Bizi tercih ettiğiniz için teşekkür ederiz. Hâlâ misafirimizseniz yeni bir kod için lütfen resepsiyona başvurun."
+    "body": "Bizi tercih ettiğiniz için teşekkür ederiz. Hâlâ otelimizde konaklıyorsanız yeni bir kod için lütfen resepsiyona başvurun."
   },
   "enter": {
     "opening": "Misafir uygulamanız açılıyor…",
@@ -22,17 +22,17 @@
   },
   "room": {
     "title": "Odanıza hoş geldiniz",
-    "intro": "Gizliliğinizi korumak için lütfen odanın rezerve edildiği soyadını girin.",
+    "intro": "Gizliliğinizi korumak için lütfen rezervasyonun yapıldığı soyadını girin.",
     "lastName": "Soyadı",
     "submit": "Devam",
-    "required": "Lütfen soyadını girin.",
-    "mismatch": "Bu ad, bu odanın misafiriyle eşleşmiyor. Lütfen yazımı kontrol edin veya resepsiyona başvurun.",
-    "throttled": "Bu oda için çok fazla deneme yapıldı. Lütfen {{ minutes }} dakika bekleyin veya resepsiyona başvurun.",
-    "error": "Adı şu anda kontrol edemedik. Lütfen tekrar deneyin.",
+    "required": "Lütfen soyadınızı girin.",
+    "mismatch": "Bu soyadı, odada konaklayan misafirle eşleşmiyor. Lütfen yazımı kontrol edin ya da resepsiyona başvurun.",
+    "throttled": "Bu oda için çok fazla deneme yapıldı. Lütfen {{ minutes }} dakika sonra tekrar deneyin ya da resepsiyona başvurun.",
+    "error": "Soyadınızı şu anda doğrulayamadık. Lütfen tekrar deneyin.",
     "noStayTitle": "Lütfen resepsiyona başvurun",
-    "noStay": "Şu anda bu odada konaklayan bir misafir yok. Resepsiyon size memnuniyetle yardımcı olur.",
+    "noStay": "Şu anda bu odada konaklayan bir misafir görünmüyor. Resepsiyon ekibimiz size yardımcı olacaktır.",
     "unknownTitle": "Kod tanınmadı",
-    "unknown": "Bu oda kodu tanınmadı. Lütfen odanızdaki kodu yeniden okutun veya resepsiyona başvurun."
+    "unknown": "Bu oda kodu tanınmadı. Lütfen odanızdaki kodu yeniden okutun ya da resepsiyona başvurun."
   },
   "home": {
     "greeting": "Hoş geldiniz · {{ hotel }}",
@@ -40,7 +40,7 @@
     "room": "Oda {{ number }}",
     "arrival": "Giriş",
     "departure": "Çıkış",
-    "checkOut": "Ayrılış gününüzde çıkış en geç {{ time }}.",
+    "checkOut": "Ayrılış gününüzde son çıkış saati: {{ time }}",
     "hotelInfo": "Otel bilgileri",
     "loadFailed": "Konaklama bilgilerinizi yükleyemedik. Lütfen tekrar deneyin.",
     "privacy": "Gizlilik"

@@ -174,6 +174,27 @@ public sealed class InvitationTests(PostgresFixture database)
     }
 
     [Fact]
+    public async Task Owner_grants_sensitive_permissions_they_do_not_hold_and_each_such_invite_is_a_security_event()
+    {
+        var tenant = await database.CreateTenantAsync(Token);
+        using var owner = await database.SignInAsync(tenant, "OW", Token, propertyScoped: false);
+        using var manager = await database.SignInAsync(tenant, "GM", Token);
+
+        // OW lacks guests.view-sensitive, REC carries it: allowed (OW is the accountable top) and logged.
+        Assert.Equal(HttpStatusCode.Created, (await InviteRawAsync(owner, tenant.PropertyId.Value, "REC")).Status);
+        // Nothing sensitive in HK; GM holds every sensitive permission of REC: no such event for either.
+        Assert.Equal(HttpStatusCode.Created, (await InviteRawAsync(owner, tenant.PropertyId.Value, "HK")).Status);
+        Assert.Equal(HttpStatusCode.Created, (await InviteRawAsync(manager, tenant.PropertyId.Value, "REC")).Status);
+
+        var events = await SqlHelpers.ScalarAsync<string>(
+            database.SuperuserConnectionString,
+            "SELECT string_agg(outcome, ',') FROM audit.security_events WHERE tenant_id = @t AND kind = 'invitation.sensitive_permission_granted_via_owner_invite'",
+            Token,
+            ("t", tenant.TenantId.Value));
+        Assert.Equal("REC", events);
+    }
+
+    [Fact]
     public async Task Break_invitations_of_another_tenant_cannot_be_listed_resent_or_revoked()
     {
         var tenantA = await database.CreateTenantAsync(Token);

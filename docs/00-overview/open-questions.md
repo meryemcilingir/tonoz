@@ -7,6 +7,7 @@ Decisions not yet taken. Each has a recommendation; nothing here is approved unt
 | # | Question | Needed by | Options | Recommendation |
 |---|---|---|---|---|
 | Q10 | Public hosting of the demo | when server capacity is available | Free tiers (volatile) · small paid VPS · local-only + video | Do not depend on free tiers. Plan: Docker Compose on any small VM; if no budget, publish video + GIFs and run the live demo on request. **Owner, 2026-12-24:** not part of v0.2; the landing page goes to GitHub Pages at release, the live demo follows when server capacity is available. |
+| Q23 | Invitations for an account without any active membership (found in task 3.8) | when staff management (deactivate/reactivate) is built | Let such an account sign in to a membership-less state only to accept an invitation · reactivate through staff management first · accept with the password on the invitation page (rejected: a second password surface) | Follow-up, not fixed now (owner, 2026-12-25). Today the sign-in answers 403, so a former colleague cannot accept a new invitation; recommended: a narrow sign-in outcome that only allows accepting a pending invitation for the same e-mail, behind the normal login rate limit. |
 | Q12 | Real AI provider for non-demo use | v0.3 | Gemini paid tier · other providers | Keep abstraction; decide on paid provider only when a real customer exists. Public demo uses `SimulatedAiProvider` by default. **v0.2 part decided (Q21).** |
 
 ## Resolved

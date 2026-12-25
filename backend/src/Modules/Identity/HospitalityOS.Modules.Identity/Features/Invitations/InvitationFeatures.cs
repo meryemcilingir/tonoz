@@ -67,11 +67,14 @@ internal static class InvitationErrors
 /// <summary>
 /// Who may invite whom (matrix note 1, owner 2026-12-24): OW every role but PA; GM every role but PA and OW (own
 /// property); department supervisors only their department's staff role. On top of that an inviter never grants an
-/// <b>administrative</b> permission (<see cref="PermissionClassification"/>) they do not hold themselves, and never
-/// for another property; organisation scope only by an organisation-level owner. Operational
-/// permissions (check-in, task execution, order status, guest data at the desk) are not compared: the templates are not
-/// nested (OW cannot check in, GM does not execute housekeeping tasks), and the owner chose this reading (2026-12-24).
-/// There is no night auditor role in the templates; FDM would get it once one exists.
+/// <b>administrative</b> or <b>sensitive</b> permission (<see cref="PermissionClassification"/>) they do not hold
+/// themselves, and never for another property; organisation scope only by an organisation-level owner. One exception
+/// (owner, 2026-12-25): the owner (OW), the accountable top of the organisation, may grant sensitive permissions they do
+/// not hold (e.g. <c>guests.view-sensitive</c> with GM, FDM, REC); every such invitation writes the security event
+/// <see cref="SecurityEventKinds.InvitationSensitiveGrantedByOwner"/>. Operational permissions (check-in, task
+/// execution, order status) are not compared: the templates are not nested (OW cannot check in, GM does not execute
+/// housekeeping tasks), and the owner chose this reading (2026-12-24). There is no night auditor role in the
+/// templates; FDM would get it once one exists.
 /// </summary>
 internal static class InvitationRules
 {
@@ -87,18 +90,63 @@ internal static class InvitationRules
     };
 
     /// <summary>The roles <paramref name="assignments"/> (the inviter's, covering the property) may grant at property scope.</summary>
-    public static IReadOnlyList<string> GrantableRoles(IReadOnlyCollection<RoleAssignment> assignments)
+    public static IReadOnlyList<string> GrantableRoles(IReadOnlyCollection<RoleAssignment> assignments) =>
+        GrantableRoles([.. assignments.Select(assignment => assignment.RoleCode)], SystemRoleTemplates.Find);
+
+    /// <summary>
+    /// The rule itself, over the inviter's role codes and a template lookup (tests pass templates that do not exist in
+    /// the product, e.g. a GM without a sensitive permission).
+    /// </summary>
+    internal static IReadOnlyList<string> GrantableRoles(IReadOnlyCollection<string> inviterRoles, Func<string, RoleTemplate?> find)
     {
-        var held = assignments.SelectMany(assignment => SystemRoleTemplates.Find(assignment.RoleCode)?.Permissions ?? []).ToHashSet(StringComparer.Ordinal);
-        return [.. assignments
-            .SelectMany(assignment => _grantable.TryGetValue(assignment.RoleCode, out var roles) ? roles : (IEnumerable<string>)[])
+        var held = Held(inviterRoles, find);
+        var owner = inviterRoles.Contains(SystemRoleTemplates.Owner, StringComparer.Ordinal);
+        return [.. inviterRoles
+            .SelectMany(code => _grantable.TryGetValue(code, out var roles) ? roles : (IEnumerable<string>)[])
             .Distinct(StringComparer.Ordinal)
-            .Where(code => SystemRoleTemplates.Find(code) is { } template && template.Permissions.Where(permission => PermissionClassification.Of(permission) == PermissionClass.Administrative).All(held.Contains))
+            .Where(code => find(code) is { } template && template.Permissions.All(permission => held.Contains(permission) || !MustHold(permission, owner)))
+            .Order(StringComparer.Ordinal)];
+    }
+
+    /// <summary>The sensitive permissions of <paramref name="roleCode"/> the inviter does not hold (only an owner gets this far with any).</summary>
+    public static IReadOnlyList<string> SensitiveBeyondInviter(IReadOnlyCollection<RoleAssignment> assignments, string roleCode)
+    {
+        var held = Held([.. assignments.Select(assignment => assignment.RoleCode)], SystemRoleTemplates.Find);
+        return [.. (SystemRoleTemplates.Find(roleCode)?.Permissions ?? [])
+            .Where(permission => PermissionClassification.Of(permission) == PermissionClass.Sensitive && !held.Contains(permission))
             .Order(StringComparer.Ordinal)];
     }
 
     public static bool MayGrantOrganization(IReadOnlyCollection<RoleAssignment> assignments) =>
         assignments.Any(assignment => assignment is { RoleCode: SystemRoleTemplates.Owner, ScopeType: RoleScopeType.Organization });
+
+    private static HashSet<string> Held(IReadOnlyCollection<string> inviterRoles, Func<string, RoleTemplate?> find) =>
+        inviterRoles.SelectMany(code => find(code)?.Permissions ?? []).ToHashSet(StringComparer.Ordinal);
+
+    private static bool MustHold(string permission, bool owner) => PermissionClassification.Of(permission) switch
+    {
+        PermissionClass.Administrative => true,
+        PermissionClass.Sensitive => !owner,
+        _ => false,
+    };
+}
+
+internal static class InvitationAudit
+{
+    /// <summary>Writes one security event when the invitation grants sensitive permissions the inviter (an owner) does not hold.</summary>
+    public static async Task RecordSensitiveGrantAsync(
+        ISecurityEventLog securityEvents,
+        IReadOnlyCollection<RoleAssignment> assignments,
+        string roleCode,
+        Guid inviter,
+        Guid tenantId,
+        CancellationToken cancellationToken)
+    {
+        if (InvitationRules.SensitiveBeyondInviter(assignments, roleCode).Count > 0)
+        {
+            await securityEvents.RecordAsync(new SecurityEvent(SecurityEventKinds.InvitationSensitiveGrantedByOwner, inviter, tenantId, roleCode), cancellationToken);
+        }
+    }
 }
 
 /// <summary>An invitation as the inviter sees it (no secret).</summary>
@@ -251,6 +299,7 @@ internal sealed class InviteStaffHandler(
         db.Invitations.Add(issued);
         await db.SaveChangesAsync(cancellationToken);
         await securityEvents.RecordAsync(new SecurityEvent(SecurityEventKinds.InvitationCreated, inviter.Value, tenantId.Value, request.RoleCode), cancellationToken);
+        await InvitationAudit.RecordSensitiveGrantAsync(securityEvents, assignments, request.RoleCode, inviter.Value, tenantId.Value, cancellationToken);
         return new IssuedInvitation(InvitationResponse.From(issued, now), await InvitationSteps.EmailAsync(issued, secret, properties, links, email.Value, cancellationToken));
     }
 }
@@ -267,6 +316,7 @@ internal sealed class ResendInvitationHandler(
     IPropertyRegistry properties,
     StaffLinks links,
     Microsoft.Extensions.Options.IOptions<EmailOptions> email,
+    ISecurityEventLog securityEvents,
     IClock clock)
     : ICommandHandler<ResendInvitation, Result<IssuedInvitation>>
 {
@@ -311,6 +361,7 @@ internal sealed class ResendInvitationHandler(
             now);
         db.Invitations.Add(issued);
         await db.SaveChangesAsync(cancellationToken);
+        await InvitationAudit.RecordSensitiveGrantAsync(securityEvents, assignments, issued.RoleCode, inviter.Value, issued.TenantId.Value, cancellationToken);
         return new IssuedInvitation(InvitationResponse.From(issued, now), await InvitationSteps.EmailAsync(issued, secret, properties, links, email.Value, cancellationToken));
     }
 }

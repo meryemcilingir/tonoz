@@ -36,10 +36,13 @@ accepts, the lifetimes and limits, and who may invite whom (matrix note 1).
    fourth gets the same 202 and no e-mail). A successful reset ends every session and clears the lockout.
 6. **Who may invite whom.** OW every role but PA (also organisation-wide); GM every role but PA and OW at their own
    property; FDM → REC, HKS → HK, MTS → TEC, FBM → KIT and SRV (a night auditor role would go to FDM; none exists).
-   Never for another property. On top of the mapping, an inviter never grants an **administrative** permission they do
-   not hold. `PermissionClassification` classifies every permission once as administrative, sensitive or operational
-   (a test fails for an unclassified one). Sensitive and operational permissions come with the role mapping: the
-   templates are not nested (OW does not hold `guests.view-sensitive`, GM does not execute housekeeping tasks).
+   Never for another property. On top of the mapping, an inviter never grants an **administrative or sensitive**
+   permission they do not hold. `PermissionClassification` classifies every permission once as administrative,
+   sensitive or operational (a test fails for an unclassified one). One exception (owner, 2026-12-25): the owner (OW),
+   the accountable top of the organisation, may invite roles with sensitive permissions OW does not hold (GM, FDM, REC
+   carry `guests.view-sensitive`); every such invitation writes the security event
+   `invitation.sensitive_permission_granted_via_owner_invite` (outcome: the role code). Operational permissions come
+   with the role mapping: the templates are not nested (GM does not execute housekeeping tasks).
 
 ## Consequences
 - + No usable link is ever stored; a database backup cannot accept an invitation or reset a password.

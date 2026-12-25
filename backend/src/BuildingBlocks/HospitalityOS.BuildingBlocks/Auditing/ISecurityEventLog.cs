@@ -29,6 +29,9 @@ public static class SecurityEventKinds
     public const string InvitationCreated = "invitation.created";
     public const string InvitationAccepted = "invitation.accepted";
     public const string InvitationRefused = "invitation.refused";
+
+    /// <summary>An owner's invitation grants a sensitive permission the owner does not hold (matrix note 1); the outcome is the role code.</summary>
+    public const string InvitationSensitiveGrantedByOwner = "invitation.sensitive_permission_granted_via_owner_invite";
     public const string PasswordResetRequested = "password_reset.requested";
     public const string PasswordResetCompleted = "password_reset.completed";
 }

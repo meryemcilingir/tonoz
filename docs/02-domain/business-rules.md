@@ -19,7 +19,7 @@ Single source of truth for behaviour. Other docs and test names reference these 
 
 ## I — Invitations and password reset (task 3.8, ADR-0024)
 - **I1** Invitation and reset links are 256-bit secrets in the URL fragment, stored only as SHA-256, single use; invitations last 7 days, reset links 1 hour. A new reset link invalidates earlier unused ones; a new invitation (or resend) for the same e-mail replaces the pending one.
-- **I2** An inviter grants only roles of their mapping (OW: all but PA; GM: all but PA and OW; FDM → REC; HKS → HK; MTS → TEC; FBM → KIT, SRV), never for another property, never an administrative permission they do not hold (`PermissionClassification`); organisation scope only by an organisation-level owner. Checked in the handler.
+- **I2** An inviter grants only roles of their mapping (OW: all but PA; GM: all but PA and OW; FDM → REC; HKS → HK; MTS → TEC; FBM → KIT, SRV), never for another property, never an administrative or sensitive permission they do not hold (`PermissionClassification`) — except that the owner may grant sensitive permissions, each such invitation a security event; organisation scope only by an organisation-level owner. Checked in the handler.
 - **I3** An e-mail that already has an account accepts only after signing in with it; the signed-in e-mail must be the invitation's.
 - **I4** The reset request answers the same (202, no body) for known, unknown, disabled and limited e-mails; at most 3 links per account and hour, 5 requests per IP and minute. A reset ends every session and clears the lockout.
 - **I5** Links never reach the database, a log or an exception text; the delivery status (Queued/Sent/Failed) is kept per hash.

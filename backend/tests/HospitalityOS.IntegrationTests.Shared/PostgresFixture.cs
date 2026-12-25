@@ -54,6 +54,9 @@ public class PostgresFixture : IAsyncLifetime
             .WithEnvironment("HOS_APP_PASSWORD", _appPassword)
             .WithEnvironment("HOS_PLATFORM_PASSWORD", _platformPassword)
             .WithResourceMapping(FilePath.Of(script), DirectoryPath.Of("/docker-entrypoint-initdb.d/"))
+            // One container serves every host of a test assembly (shared API, per-test hosts, the background services of
+            // each); the default 100 slots ran out on a slow runner (53300 "remaining connection slots are reserved").
+            .WithCommand("-c", "max_connections=300")
             .Build();
     }
 

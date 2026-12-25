@@ -102,10 +102,10 @@ internal static class SystemRoleTemplates
             [
                 .. _everyPropertyStaff,
                 P.Staff.Invite, P.Staff.Manage, P.Folio.View, P.Folio.PostCharge, P.Guests.View, P.Requests.Manage, P.Sla.View,
-                P.Menu.Manage, P.Stock.Manage, P.Orders.View, P.Orders.UpdateStatus, P.Timeline.View, P.Reports.Operational,
+                P.Menu.Manage, P.Stock.Manage, P.Orders.View, P.Orders.Deliver, P.Orders.Prepare, P.Timeline.View, P.Reports.Operational,
             ]),
-        Template(KitchenStaff, "Kitchen Staff", [.. _everyPropertyStaff, P.Orders.View, P.Orders.UpdateStatus]),
-        Template(Runner, "Service / Runner", [.. _everyPropertyStaff, P.Guests.View, P.Orders.View, P.Orders.UpdateStatus]),
+        Template(KitchenStaff, "Kitchen Staff", [.. _everyPropertyStaff, P.Orders.View, P.Orders.Deliver, P.Orders.Prepare]),
+        Template(Runner, "Service / Runner", [.. _everyPropertyStaff, P.Guests.View, P.Orders.View, P.Orders.Deliver]),
     }.ToFrozenDictionary(template => template.Code, StringComparer.Ordinal);
 
     public static IReadOnlyCollection<RoleTemplate> All => _templates.Values;

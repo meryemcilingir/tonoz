@@ -57,6 +57,7 @@ internal sealed class GuestPreferenceConfiguration : IEntityTypeConfiguration<Gu
         builder.Property(preference => preference.Id).ValueGeneratedNever();
         builder.Property(preference => preference.Category).HasConversion<string>().HasMaxLength(32);
         builder.Property(preference => preference.AllergyTag).HasConversion<string>().HasMaxLength(16);
+        builder.Property(preference => preference.Allergen).HasMaxLength(16);
         builder.Property(preference => preference.Department).HasConversion<string>().HasMaxLength(32);
         builder.Property(preference => preference.Source).HasConversion<string>().HasMaxLength(16);
         builder.Property(preference => preference.Value).HasMaxLength(GuestPreference.ValueMaxLength);

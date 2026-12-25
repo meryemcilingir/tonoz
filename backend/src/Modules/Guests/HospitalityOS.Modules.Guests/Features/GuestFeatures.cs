@@ -1,6 +1,7 @@
 using FluentValidation;
 using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Dispatching;
+using HospitalityOS.BuildingBlocks.Food;
 using HospitalityOS.BuildingBlocks.Infrastructure.Authorization;
 using HospitalityOS.BuildingBlocks.Infrastructure.Http;
 using HospitalityOS.BuildingBlocks.Messaging;
@@ -33,7 +34,7 @@ internal static class GuestErrors
 
 internal sealed record GuestSummary(Guid Id, string FirstName, string LastName, string Language, int VipLevel, bool PossibleDuplicate);
 
-internal sealed record PreferenceView(Guid Id, string Category, string? AllergyTag, string? Department, string Value, string Source, DateTimeOffset RecordedAt);
+internal sealed record PreferenceView(Guid Id, string Category, string? AllergyTag, string? Department, string Value, string Source, DateTimeOffset RecordedAt, string? Allergen);
 
 /// <summary>The latest decision per consent type; never decided = not given (opt-in), with no source.</summary>
 internal sealed record ConsentView(string Type, bool Granted, string? Source, Guid? RecordedBy, DateTimeOffset? RecordedAt);
@@ -77,7 +78,7 @@ internal sealed class GuestReader(GuestsDbContext db, IIdentityApi identity, ICu
         var full = GuestDataAudience.SeesFullProfile(departments);
         var preferences = (await db.Preferences.AsNoTracking().Where(preference => preference.GuestId == guestId).OrderBy(preference => preference.RecordedAt).ToListAsync(cancellationToken))
             .Where(preference => GuestDataAudience.MaySee(departments, preference))
-            .Select(preference => new PreferenceView(preference.Id, preference.Category.ToString(), preference.AllergyTag?.ToString(), preference.Department?.ToString(), preference.Value, preference.Source.ToString(), preference.RecordedAt))
+            .Select(preference => new PreferenceView(preference.Id, preference.Category.ToString(), preference.AllergyTag?.ToString(), preference.Department?.ToString(), preference.Value, preference.Source.ToString(), preference.RecordedAt, preference.Allergen))
             .ToList();
 
         IReadOnlyList<ConsentView>? consents = null;
@@ -169,7 +170,7 @@ internal sealed class GetReservationGuestHandler(GuestsDbContext db, GuestReader
 
 // ---------- Preferences (front office) ----------
 
-internal sealed record AddPreference(Guid GuestId, string Category, string? AllergyTag, string? Department, string Value) : ICommand<Result<PreferenceView>>;
+internal sealed record AddPreference(Guid GuestId, string Category, string? AllergyTag, string? Department, string Value, string? Allergen = null) : ICommand<Result<PreferenceView>>;
 
 /// <summary>
 /// The body is checked in the handler, after the guest was found: another tenant's guest id answers 404 whatever the body
@@ -185,6 +186,8 @@ internal static class GuestInput
             null => "Unknown category.",
             _ when string.IsNullOrWhiteSpace(request.Value) || request.Value.Length > GuestPreference.ValueMaxLength => $"A value of 1 to {GuestPreference.ValueMaxLength} characters is required.",
             PreferenceCategory.Allergy when !Enum.TryParse<AllergyTag>(request.AllergyTag, out _) => "An allergy is tagged Food or Room.",
+            PreferenceCategory.Allergy when request.Allergen is not null && (request.AllergyTag != nameof(AllergyTag.Food) || !EuAllergens.IsCodeOrOther(request.Allergen)) =>
+                "A food allergy's allergen is one of the 14 EU allergens or Other.",
             PreferenceCategory.Note when !Enum.TryParse<GuestDepartment>(request.Department, out _) => "A note is for FrontOffice, Housekeeping or FoodAndBeverage.",
             _ => null,
         };
@@ -225,10 +228,11 @@ internal sealed class AddPreferenceHandler(GuestsDbContext db, ITenantContext te
             request.Value,
             DataSource.Staff,
             user.UserId,
-            clock.UtcNow);
+            clock.UtcNow,
+            request.Allergen);
         db.Preferences.Add(preference);
         await db.SaveChangesAsync(cancellationToken);
-        return new PreferenceView(preference.Id, preference.Category.ToString(), preference.AllergyTag?.ToString(), preference.Department?.ToString(), preference.Value, preference.Source.ToString(), preference.RecordedAt);
+        return new PreferenceView(preference.Id, preference.Category.ToString(), preference.AllergyTag?.ToString(), preference.Department?.ToString(), preference.Value, preference.Source.ToString(), preference.RecordedAt, preference.Allergen);
     }
 }
 
@@ -361,7 +365,7 @@ internal sealed class EraseGuestHandler(GuestsDbContext db, IIntegrationEventPub
 
 // ---------- Endpoints ----------
 
-internal sealed record PreferenceBody(string Category, string? AllergyTag, string? Department, string Value);
+internal sealed record PreferenceBody(string Category, string? AllergyTag, string? Department, string Value, string? Allergen);
 
 internal sealed record ConsentBody(string Type, bool Granted);
 
@@ -410,7 +414,7 @@ internal static class GuestEndpoints
                 "/{id:guid}/preferences",
                 async Task<Results<Created<PreferenceView>, ProblemHttpResult>> (Guid id, PreferenceBody body, IDispatcher dispatcher, CancellationToken cancellationToken) =>
                 {
-                    var result = await dispatcher.SendAsync(new AddPreference(id, body.Category, body.AllergyTag, body.Department, body.Value), cancellationToken);
+                    var result = await dispatcher.SendAsync(new AddPreference(id, body.Category, body.AllergyTag, body.Department, body.Value, body.Allergen), cancellationToken);
                     return result.IsFailure ? result.Error.ToProblem() : TypedResults.Created($"/api/guests/{id}", result.Value);
                 })
             .WithName("AddGuestPreference")

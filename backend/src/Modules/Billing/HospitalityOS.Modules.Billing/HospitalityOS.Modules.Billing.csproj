@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
     <!-- Integration events consumed from FrontDesk (contracts only; no synchronous call). -->
     <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
+    <ProjectReference Include="..\..\Dining\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

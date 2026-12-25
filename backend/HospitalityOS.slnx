@@ -17,6 +17,10 @@
     <Project Path="src/Modules/FrontDesk/HospitalityOS.Modules.FrontDesk.Contracts/HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
     <Project Path="src/Modules/FrontDesk/HospitalityOS.Modules.FrontDesk/HospitalityOS.Modules.FrontDesk.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Dining/">
+    <Project Path="src/Modules/Dining/HospitalityOS.Modules.Dining.Contracts/HospitalityOS.Modules.Dining.Contracts.csproj" />
+    <Project Path="src/Modules/Dining/HospitalityOS.Modules.Dining/HospitalityOS.Modules.Dining.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Guests/">
     <Project Path="src/Modules/Guests/HospitalityOS.Modules.Guests.Contracts/HospitalityOS.Modules.Guests.Contracts.csproj" />
     <Project Path="src/Modules/Guests/HospitalityOS.Modules.Guests/HospitalityOS.Modules.Guests.csproj" />

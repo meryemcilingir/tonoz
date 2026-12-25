@@ -20,6 +20,7 @@ using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.Billing;
 using HospitalityOS.Modules.FrontDesk;
 using HospitalityOS.Modules.Guests;
+using HospitalityOS.Modules.Dining;
 using HospitalityOS.Modules.GuestServices;
 using HospitalityOS.Modules.Housekeeping;
 using HospitalityOS.Modules.Identity;
@@ -89,7 +90,8 @@ try
         .AddInsightsModule()
         .AddNotificationsModule()
         .AddGuestsModule()
-        .AddGuestServicesModule();
+        .AddGuestServicesModule()
+        .AddDiningModule();
 
     // After the modules: replaces the clock. Throws outside Development, so a production process never runs on virtual time.
     var seedDemo = SeedDemoMode.Configure(builder);
@@ -141,6 +143,7 @@ try
     app.MapNotificationsEndpoints();
     app.MapGuestsEndpoints();
     app.MapGuestServicesEndpoints();
+    app.MapDiningEndpoints();
     app.MapRealtimeHubs();
     app.MapApiContract(app.Configuration);
     app.MapDeploymentEndpoints();

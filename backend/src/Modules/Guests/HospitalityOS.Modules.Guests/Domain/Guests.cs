@@ -1,6 +1,8 @@
 using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
 
+using HospitalityOS.BuildingBlocks.Food;
+
 namespace HospitalityOS.Modules.Guests.Domain;
 
 /// <summary>
@@ -249,6 +251,12 @@ internal sealed class GuestPreference
 
     public AllergyTag? AllergyTag { get; private set; }
 
+    /// <summary>
+    /// A food allergy's allergen (task 3.4, ADR-0027): one of the 14 EU codes or <c>Other</c> (kiwi), always with its text in
+    /// <see cref="Value"/>. Null for room allergies and for food allergies recorded before 3.4.
+    /// </summary>
+    public string? Allergen { get; private set; }
+
     /// <summary>Only for <see cref="PreferenceCategory.Note"/>: the department the note is for.</summary>
     public GuestDepartment? Department { get; private set; }
 
@@ -260,13 +268,14 @@ internal sealed class GuestPreference
 
     public DateTimeOffset RecordedAt { get; private set; }
 
-    public static GuestPreference Record(TenantId tenantId, Guid guestId, PreferenceCategory category, AllergyTag? allergyTag, GuestDepartment? department, string value, DataSource source, UserId? by, DateTimeOffset now) => new()
+    public static GuestPreference Record(TenantId tenantId, Guid guestId, PreferenceCategory category, AllergyTag? allergyTag, GuestDepartment? department, string value, DataSource source, UserId? by, DateTimeOffset now, string? allergen = null) => new()
     {
         Id = Guid.CreateVersion7(now),
         TenantId = tenantId,
         GuestId = guestId,
         Category = category,
         AllergyTag = category == PreferenceCategory.Allergy ? allergyTag : null,
+        Allergen = category == PreferenceCategory.Allergy && allergyTag == Domain.AllergyTag.Food ? allergen ?? EuAllergens.Other : null,
         Department = category == PreferenceCategory.Note ? department : null,
         Value = value.Trim(),
         Source = source,

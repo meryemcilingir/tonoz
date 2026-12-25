@@ -1,3 +1,4 @@
+using HospitalityOS.BuildingBlocks.Food;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.Guests.Contracts;
@@ -61,5 +62,25 @@ internal sealed class GuestsApi(GuestsDbContext db, ITenantContext tenant, ICloc
             .ThenByDescending(consent => consent.Id)
             .FirstOrDefaultAsync(cancellationToken);
         return latest is { Granted: true };
+    }
+
+    public async Task<FoodNeeds> GetFoodNeedsAsync(Guid stayId, CancellationToken cancellationToken)
+    {
+        var guestId = await db.History.AsNoTracking().Where(entry => entry.StayId == stayId).Select(entry => (Guid?)entry.GuestId).FirstOrDefaultAsync(cancellationToken);
+        if (guestId is null || await db.Profiles.AsNoTracking().AnyAsync(profile => profile.Id == guestId && profile.ErasedAt != null, cancellationToken))
+        {
+            return FoodNeeds.None;
+        }
+
+        var rows = await db.Preferences.AsNoTracking()
+            .Where(preference => preference.GuestId == guestId
+                && ((preference.Category == PreferenceCategory.Allergy && preference.AllergyTag == AllergyTag.Food) || preference.Category == PreferenceCategory.Dietary))
+            .OrderBy(preference => preference.RecordedAt)
+            .ToListAsync(cancellationToken);
+        var allergies = rows.Where(row => row.Category == PreferenceCategory.Allergy)
+            .Select(row => new FoodAllergy(row.Allergen, row.Value, row.Allergen is null ? EuAllergens.FromName(row.Value) : null))
+            .ToList();
+        var dietary = rows.Where(row => row.Category == PreferenceCategory.Dietary).Select(row => row.Value).ToList();
+        return new FoodNeeds(allergies, dietary);
     }
 }

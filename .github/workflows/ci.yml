@@ -58,8 +58,35 @@ jobs:
       - name: Build (warnings as errors)
         run: dotnet build --configuration Release --no-restore
 
+      # The output is kept for the test-count badge (the "Test run summary" lines of Microsoft.Testing.Platform).
       - name: Test
-        run: dotnet test --configuration Release --no-build
+        shell: bash
+        run: dotnet test --configuration Release --no-build 2>&1 | tee "$RUNNER_TEMP/backend-test-output.log"
+
+      # The README's test-count badge: a shields.io endpoint file written from this run's own summary, never by hand.
+      # A push to main publishes it on the `badges` branch (job `badges` below).
+      - name: Test count badge
+        if: always()
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/backend-test-output.log"
+          [ -f "$log" ] || exit 0
+          count() { sed 's/\x1b\[[0-9;]*m//g' "$log" | grep -E "^\s*$1: [0-9]+" | tail -1 | grep -oE '[0-9]+' || echo 0; }
+          total=$(count total); passed=$(count succeeded); failed=$(count failed); skipped=$(count skipped)
+          if [ "$total" -eq 0 ]; then echo "No test summary found."; exit 0; fi
+          if [ "$failed" -eq 0 ]; then message="$passed passing"; color=2ea44f; else message="$failed of $total failing"; color=d73a49; fi
+          mkdir -p "$RUNNER_TEMP/badges"
+          printf '{"schemaVersion":1,"label":"backend tests","message":"%s","color":"%s"}\n' "$message" "$color" > "$RUNNER_TEMP/badges/backend-tests.json"
+          cat "$RUNNER_TEMP/badges/backend-tests.json"
+          echo "Backend tests: total $total, passed $passed, failed $failed, skipped $skipped" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the test count badge
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: badges
+          path: ${{ runner.temp }}/badges/backend-tests.json
+          if-no-files-found: ignore
 
       # Task 0.10: the endpoint isolation suite writes how many endpoints it checked; show it on the run's summary page.
       - name: Tenant isolation report
@@ -129,3 +156,35 @@ jobs:
 
       - name: Lint, test and build all projects
         run: npx nx run-many -t lint test build --output-style=static
+
+  # Publishes the badge files of a push to main on the orphan branch `badges`; the README reads them through shields.io.
+  # Only this job may write, and only that branch; pull requests never publish.
+  badges:
+    name: Publish badges
+    needs: backend
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.backend.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Download the badge files
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: badges
+          path: badges
+
+      - name: Push to the badges branch
+        if: steps.download.outcome == 'success'
+        working-directory: badges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "chore: badges for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges

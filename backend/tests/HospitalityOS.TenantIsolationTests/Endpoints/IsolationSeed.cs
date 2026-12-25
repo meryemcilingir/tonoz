@@ -20,6 +20,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
             RatesB.PolicyId.ToString(), RatesB.BasePlanId.ToString(), RatesB.DerivedPlanId.ToString(), ReservationB.Id.ToString(), ReservationB.LineId.ToString(), StayB.ToString(), FolioB.FolioId.ToString(), FolioB.EntryId.ToString(),
             NightAuditB.ToString(), CleaningTaskB.ToString(), MaintenanceB.WorkOrderId.ToString(), MaintenanceB.PeriodId.ToString(), NotificationB.ToString(),
             "seeded.guest@example.test",
+            ServiceRequestB.ToString(), "Seeded request of tenant B",
         ];
 
     public static async Task<IsolationSeed> CreateAsync(PostgresFixture database, CancellationToken cancellationToken)
@@ -56,11 +57,13 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         var notificationB = await database.SeedNotificationAsync(hotelB, userB.UserId, cancellationToken);
         var invitationB = await database.SeedInvitationAsync(hotelB, userB.UserId, cancellationToken);
         var guestB = await database.SeedGuestAsync(hotelB, cancellationToken);
+        var serviceRequestB = await database.SeedServiceRequestAsync(hotelB, hotelB.RoomTypes[0].RoomIds[0], stayB, cancellationToken);
         return new IsolationSeed(a, userA, b, userB, hotelB, ratesB, reservationB, stayB, folioB, nightAuditB, cleaningTaskB, maintenanceB, notificationB)
         {
             GuestSecretA = guestSecretA,
             InvitationB = invitationB,
             GuestB = guestB,
+            ServiceRequestB = serviceRequestB,
         };
     }
 
@@ -69,6 +72,9 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
 
     /// <summary>B's guest profile and one of its preferences (task 3.7).</summary>
     public (Guid GuestId, Guid PreferenceId) GuestB { get; init; }
+
+    /// <summary>B's guest request (task 3.3): the queue actions with its id must find nothing for A.</summary>
+    public Guid ServiceRequestB { get; init; }
 
     /// <summary>A's guest's access token (ADR-0022): guest-capability endpoints are called with the guest JWT exchanged for it.</summary>
     public string GuestSecretA { get; init; } = string.Empty;
@@ -107,6 +113,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         ("ID", "INVITATIONS") => InvitationB.ToString(),
         ("ID", "GUESTS") => GuestB.GuestId.ToString(),
         ("PREFERENCEID", _) => GuestB.PreferenceId.ToString(),
+        ("ID", "REQUESTS") => ServiceRequestB.ToString(),
 
         // Platform resource across tenants: A has no platform permission, so any id must be refused with 403.
         ("ID", "OUTBOX-MESSAGES") => B.TenantId.ToString(),

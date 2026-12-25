@@ -18,6 +18,8 @@
     <ProjectReference Include="..\..\Reservations\HospitalityOS.Modules.Reservations.Contracts\HospitalityOS.Modules.Reservations.Contracts.csproj" />
     <!-- Sync dependency Housekeeping → Identity (modules.md §3): is the assignee allowed to clean here, who can be assigned. -->
     <ProjectReference Include="..\..\Identity\HospitalityOS.Modules.Identity.Contracts\HospitalityOS.Modules.Identity.Contracts.csproj" />
+    <!-- Task 3.3: GuestServices events only (request tasks, early check-in, DND/MUR); no sync dependency. -->
+    <ProjectReference Include="..\..\GuestServices\HospitalityOS.Modules.GuestServices.Contracts\HospitalityOS.Modules.GuestServices.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

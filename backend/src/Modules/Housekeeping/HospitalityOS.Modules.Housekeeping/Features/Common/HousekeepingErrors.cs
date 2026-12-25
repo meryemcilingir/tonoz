@@ -37,6 +37,10 @@ internal static class HousekeepingErrors
         "housekeeping.assignee_not_eligible",
         "This person cannot be assigned cleaning tasks in this hotel.");
 
+    public static readonly Error RoomNotDoNotDisturb = Error.BusinessRule(
+        "housekeeping.room_not_dnd",
+        "Only a task in a room on Do Not Disturb can be left for later; complete it instead.");
+
     public static readonly Error ConcurrentChange = Error.Conflict(
         "housekeeping.concurrent_change",
         "The room or task changed at the same time; reload and try again.");

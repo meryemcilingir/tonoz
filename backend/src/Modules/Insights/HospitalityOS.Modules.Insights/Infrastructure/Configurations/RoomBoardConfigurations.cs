@@ -13,6 +13,7 @@ internal sealed class BoardRoomConfiguration : IEntityTypeConfiguration<BoardRoo
         builder.Property(row => row.Number).HasMaxLength(16);
         builder.Property(row => row.Occupancy).HasMaxLength(32);
         builder.Property(row => row.Cleanliness).HasMaxLength(32);
+        builder.Property(row => row.Privacy).HasMaxLength(16).HasDefaultValue("None");
         builder.HasIndex(row => new { row.TenantId, row.PropertyId });
     }
 }

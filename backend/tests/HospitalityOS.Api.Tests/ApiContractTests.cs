@@ -22,6 +22,9 @@ public sealed class ApiContractTests(PostgresFixture database)
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
+    /// <summary>Written next to the test assembly when the committed document is stale.</summary>
+    public const string ServedDocumentFileName = "openapi.served.json";
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -41,6 +44,12 @@ public sealed class ApiContractTests(PostgresFixture database)
 
         Assert.True(File.Exists(path), $"Missing {path}. Run the backend tests with {UpdateVariable}=1 to create it.");
         var committed = (await File.ReadAllTextAsync(path, Token)).ReplaceLineEndings("\n");
+        if (committed != actual)
+        {
+            // CI uploads it as the artifact "openapi-served", so a machine without Docker can still update the contract.
+            await File.WriteAllTextAsync(Path.Combine(AppContext.BaseDirectory, ServedDocumentFileName), actual, Token);
+        }
+
         Assert.True(
             committed == actual,
             $"{path} is out of date. Run the backend tests with {UpdateVariable}=1, then `npm run api:generate` in frontend/, and commit both. "

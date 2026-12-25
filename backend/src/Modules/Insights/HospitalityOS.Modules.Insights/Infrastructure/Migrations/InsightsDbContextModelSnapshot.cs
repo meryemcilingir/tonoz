@@ -141,6 +141,14 @@ namespace HospitalityOS.Modules.Insights.Infrastructure.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("occupancy");
 
+                    b.Property<string>("Privacy")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("None")
+                        .HasColumnName("privacy");
+
                     b.Property<Guid>("PropertyId")
                         .HasColumnType("uuid")
                         .HasColumnName("property_id");

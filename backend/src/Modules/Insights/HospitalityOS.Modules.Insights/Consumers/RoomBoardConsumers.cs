@@ -1,5 +1,6 @@
 using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
+using HospitalityOS.Modules.GuestServices.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Housekeeping.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Insights.Domain;
 using HospitalityOS.Modules.Insights.Features.RoomBoard;
@@ -232,6 +233,27 @@ internal sealed class BoardCleanlinessConsumer(Board board) : IIntegrationEventH
 
         var room = await board.RoomAsync(propertyId, integrationEvent.RoomId, cancellationToken);
         room.Cleanliness = integrationEvent.State;
+        await board.PublishAsync(propertyId, [integrationEvent.RoomId], cancellationToken);
+    }
+}
+
+/// <summary>Dimension 4, privacy (GuestServices, task 3.3): Do Not Disturb / Make Up Room.</summary>
+internal sealed class BoardPrivacyConsumer(Board board) : IIntegrationEventHandler<RoomPrivacyChanged>
+{
+    public async Task HandleAsync(RoomPrivacyChanged integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        if (context.PropertyId is not { } propertyId)
+        {
+            return;
+        }
+
+        // Lock ordering: the property board lock is the first database operation of every board consumer.
+        await board.LockAsync(propertyId, cancellationToken);
+
+        var room = await board.RoomAsync(propertyId, integrationEvent.RoomId, cancellationToken);
+        room.Privacy = integrationEvent.State;
         await board.PublishAsync(propertyId, [integrationEvent.RoomId], cancellationToken);
     }
 }

@@ -5,7 +5,7 @@ namespace HospitalityOS.Modules.Insights.Domain;
 // Read models of the Live Room Board (entities.md: RoomBoardEntry), fed only by integration events (ADR-0005: four
 // dimensions, each owned elsewhere). They hold plain ids — Insights uses no other module's types (no sync dependency).
 
-/// <summary>One room on the board: structure (PropertySetup), occupancy (FrontDesk), cleanliness (Housekeeping).</summary>
+/// <summary>One room on the board: structure (PropertySetup), occupancy (FrontDesk), cleanliness (Housekeeping), privacy (GuestServices).</summary>
 internal sealed class BoardRoom
 {
     public TenantId TenantId { get; set; }
@@ -29,6 +29,9 @@ internal sealed class BoardRoom
 
     /// <summary>Null while Housekeeping published nothing for the room.</summary>
     public string? Cleanliness { get; set; }
+
+    /// <summary>Dimension 4, privacy (GuestServices, task 3.3): <c>None</c>, <c>DoNotDisturb</c>, <c>MakeUpRoom</c>.</summary>
+    public string Privacy { get; set; } = "None";
 
     /// <summary>The board sequence of the room's last change (realtime.md §4).</summary>
     public long Sequence { get; set; }

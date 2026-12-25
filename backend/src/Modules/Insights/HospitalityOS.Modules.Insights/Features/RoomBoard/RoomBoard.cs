@@ -10,8 +10,7 @@ namespace HospitalityOS.Modules.Insights.Features.RoomBoard;
 
 /// <summary>
 /// One room of the Live Room Board: the four dimensions (ADR-0005) and the flags derived for the business date.
-/// <c>Operational</c>: the Maintenance period covering the date, else <c>InService</c>. <c>Privacy</c> is <c>None</c> until
-/// GuestServices (v0.2). <c>Cleanliness</c> null = Housekeeping has not reported the room. No guest names (events carry none).
+/// <c>Operational</c>: the Maintenance period covering the date, else <c>InService</c>. <c>Privacy</c>: GuestServices' DND/MUR (task 3.3). <c>Cleanliness</c> null = Housekeeping has not reported the room. No guest names (events carry none).
 /// <c>ExpectedArrivalTime</c> (additive): the ETA of today's arrival in the property's local time, null without one.
 /// </summary>
 internal sealed record RoomBoardEntry(
@@ -172,7 +171,7 @@ internal sealed class Board(InsightsDbContext db, ITenantContext tenant, IRealti
                         room.Occupancy,
                         room.Cleanliness,
                         roomPeriods.FirstOrDefault(period => period.Covers(date))?.State ?? "InService",
-                        "None",
+                        room.Privacy,
                         room.StayId,
                         arrivalToday.Count > 0,
                         room.Occupancy == "Occupied" && stay?.ExpectedDeparture == date,

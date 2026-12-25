@@ -26,4 +26,7 @@ public interface IRealtimeNotifier
 
     /// <summary>All connections of one user in the current property.</summary>
     Task NotifyUserAsync(UserId userId, RealtimeMessage message, CancellationToken cancellationToken);
+
+    /// <summary>The guest app connections of one stay of the current property (guest hub, task 3.3).</summary>
+    Task NotifyStayAsync(Guid stayId, RealtimeMessage message, CancellationToken cancellationToken);
 }

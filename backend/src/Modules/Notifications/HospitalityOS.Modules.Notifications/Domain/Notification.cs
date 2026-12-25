@@ -23,6 +23,12 @@ internal static class NotificationKinds
 
     /// <summary>A room has been out of service, without an end, for the property's threshold or longer — supervisors.</summary>
     public const string OutOfServiceProlonged = "oos-prolonged";
+
+    /// <summary>A guest request passed its SLA (task 3.3): level 1 to the department's supervisors, level 2 to front office management.</summary>
+    public const string RequestEscalated = "request-escalated";
+
+    /// <summary>H4: a room has been on Do Not Disturb for two days — check on the guest (task 3.3).</summary>
+    public const string WelfareCheck = "welfare-check";
 }
 
 /// <summary>

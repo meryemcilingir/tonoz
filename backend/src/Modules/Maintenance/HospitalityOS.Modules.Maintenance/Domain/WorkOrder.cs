@@ -87,8 +87,10 @@ internal sealed class WorkOrder
         WorkOrderPriority priority,
         string description,
         UserId? reportedBy,
-        DateTimeOffset now) => new()
+        DateTimeOffset now,
+        Guid? sourceRequestId = null) => new()
         {
+            SourceRequestId = sourceRequestId,
             Id = Guid.CreateVersion7(now),
             TenantId = tenantId,
             PropertyId = propertyId,

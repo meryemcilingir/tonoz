@@ -33,6 +33,29 @@ internal sealed class ReservationsApi(
     LineCheckOut lineCheckOut,
     IClock clock) : IReservationsApi
 {
+    public async Task<ArrivalInfo?> GetArrivalAsync(ReservationId reservationId, CancellationToken cancellationToken)
+    {
+        if (tenant.PropertyId is not { } propertyId)
+        {
+            return null;
+        }
+
+        var reservation = await db.Reservations.AsNoTracking().Include(candidate => candidate.Lines)
+            .SingleOrDefaultAsync(candidate => candidate.Id == reservationId && candidate.PropertyId == propertyId, cancellationToken);
+        if (reservation is null)
+        {
+            return null;
+        }
+
+        var lines = new List<ArrivalLineInfo>();
+        foreach (var line in reservation.Lines.OrderBy(line => line.Id))
+        {
+            lines.Add(new ArrivalLineInfo(line.Id, (await ActiveSegmentOnAsync(line.Id, reservation.Arrival, cancellationToken))?.RoomId));
+        }
+
+        return new ArrivalInfo(reservation.Id, reservation.Status.ToString(), reservation.Arrival, lines);
+    }
+
     public async Task<ReservationLineInfo?> GetLineAsync(ReservationId reservationId, Guid lineId, CancellationToken cancellationToken)
     {
         if (tenant.PropertyId is not { } propertyId)

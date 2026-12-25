@@ -59,6 +59,12 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('staff.invite')],
             loadComponent: () => import('./staff/staff.page').then((m) => m.StaffPage),
           },
+          // Guest requests (task 3.3): the queue of all departments with SLA countdowns, live.
+          {
+            path: 'guest-requests',
+            canActivate: [permissionGuard('requests.manage')],
+            loadComponent: () => import('./guest-requests/guest-requests.page').then((m) => m.GuestRequestsPage),
+          },
           // Guests (task 3.7): what a page shows follows the caller's department (matrix note 7), decided by the server.
           {
             path: 'guests',

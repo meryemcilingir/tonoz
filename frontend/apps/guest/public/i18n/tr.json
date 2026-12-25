@@ -43,7 +43,9 @@
     "checkOut": "Ayrılış gününüzde son çıkış saati: {{ time }}",
     "hotelInfo": "Otel bilgileri",
     "loadFailed": "Konaklama bilgilerinizi yükleyemedik. Lütfen tekrar deneyin.",
-    "privacy": "Gizlilik"
+    "privacy": "Gizlilik",
+    "requests": "Talepler",
+    "openRequests": "Açık talepler: {{ count }}"
   },
   "hotel": {
     "title": "Otel bilgileri",
@@ -71,5 +73,53 @@
         "text": "Mesajlarınız otomatik çevrilebilir ve bir yapay zekâ hizmetinin yardımıyla yanıtlanabilir."
       }
     }
+  },
+  "roomPrivacy": {
+    "title": "Odanız",
+    "failed": "Bu ayarı kaydedemedik. Lütfen tekrar deneyin.",
+    "states": {
+      "None": {
+        "title": "Tercih yok",
+        "text": "Odanız her zamanki gibi temizlenir."
+      },
+      "DoNotDisturb": {
+        "title": "Rahatsız etmeyin",
+        "text": "Odanıza kimse girmez. Günlük temizlik, bu ayarı kapatana kadar bekler."
+      },
+      "MakeUpRoom": {
+        "title": "Lütfen odamı temizleyin",
+        "text": "Kat hizmetleri en kısa sürede gelecek."
+      }
+    }
+  },
+  "requests": {
+    "title": "Talepler",
+    "intro": "İhtiyacınız olan her şeyi isteyebilirsiniz. Her talebinizi buradan takip edebilirsiniz.",
+    "what": "Neye ihtiyacınız var?",
+    "categories": {
+      "Towels": "Havlu",
+      "Amenities": "Yastık, banyo malzemesi ve diğer eşyalar",
+      "Cleaning": "Temizlik",
+      "MaintenanceIssue": "Bir şey arızalı",
+      "Other": "Başka bir konu",
+      "EarlyCheckIn": "Erken giriş"
+    },
+    "describe": "Lütfen açıklayın",
+    "details": "Ayrıntılar (isteğe bağlı)",
+    "languageHint": "Kendi dilinizde yazabilirsiniz.",
+    "send": "Talebi gönder",
+    "sent": "Teşekkür ederiz. Talebiniz gönderildi.",
+    "limited": "Kısa sürede birkaç talep gönderdiniz. Lütfen {{ minutes }} dakika sonra tekrar deneyin ya da resepsiyonu arayın.",
+    "failed": "Talebiniz gönderilemedi. Lütfen tekrar deneyin.",
+    "mine": "Talepleriniz",
+    "none": "Henüz bir talep göndermediniz.",
+    "status": {
+      "Received": "Alındı",
+      "InProgress": "İlgileniliyor",
+      "Completed": "Tamamlandı",
+      "Cancelled": "İptal edildi"
+    },
+    "sentAt": "Gönderilme saati: {{ time }}",
+    "loadFailed": "Taleplerinizi yükleyemedik. Lütfen tekrar deneyin."
   }
 }

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CleaningTaskResponse } from '@hos/shared/api-client';
+import { I18N_OPTIONS } from '@hos/shared/i18n';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TaskCardComponent } from './task-card.component';
 
@@ -33,10 +34,15 @@ describe('TaskCardComponent', () => {
             en: {
               'housekeeping.task.arrivalAt': 'Arrival {{ eta }}',
               'housekeeping.task.arrivalToday': 'Arrival today',
+              'housekeeping.task.doNotDisturb': 'Do not disturb',
+              'housekeeping.task.earlyCheckIn': 'Early check-in {{ time }}',
             },
           },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
+      ],
+      providers: [
+        { provide: I18N_OPTIONS, useValue: { availableLanguages: ['en'], defaultLanguage: 'en', storageKey: 't' } },
       ],
     });
     const fixture = TestBed.createComponent(TaskCardComponent);
@@ -57,5 +63,19 @@ describe('TaskCardComponent', () => {
 
     expect(card.querySelector('[data-testid="task-arrival"]')).toBeNull();
     expect(card.querySelector('article')?.className).not.toContain('border-s-hos-warning');
+  });
+
+  it('do_not_disturb_and_an_early_check_in_show_on_the_card_with_words_not_only_colour', () => {
+    const card = render({ ...base, privacy: 'DoNotDisturb', earlyCheckInAt: '2026-12-12T07:30:00Z' });
+
+    expect(card.querySelector('[data-testid="task-dnd"]')?.textContent).toContain('Do not disturb');
+    expect(card.querySelector('[data-testid="task-early-check-in"]')?.textContent).toContain('Early check-in');
+  });
+
+  it('no_privacy_state_no_badge', () => {
+    const card = render({ ...base, privacy: 'None' });
+
+    expect(card.querySelector('[data-testid="task-dnd"]')).toBeNull();
+    expect(card.querySelector('[data-testid="task-mur"]')).toBeNull();
   });
 });

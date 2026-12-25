@@ -11,6 +11,7 @@ const KNOWN = new Set([
   'housekeeping.already_inspected',
   'housekeeping.assignee_not_eligible',
   'housekeeping.concurrent_change',
+  'housekeeping.room_not_dnd',
 ]);
 
 export function housekeepingErrorKey(error: unknown): string {

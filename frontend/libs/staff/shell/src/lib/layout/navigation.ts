@@ -37,6 +37,13 @@ export const NAVIGATION: readonly NavSection[] = [
         requiresProperty: true,
       },
       {
+        path: '/guest-requests',
+        label: 'nav.guestRequests',
+        icon: 'room_service',
+        permission: 'requests.manage',
+        requiresProperty: true,
+      },
+      {
         path: '/guests',
         label: 'nav.guests',
         icon: 'badge',

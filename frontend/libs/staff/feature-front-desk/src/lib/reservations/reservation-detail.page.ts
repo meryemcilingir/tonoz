@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
   Api,
   assignRoom,
   cancelReservation,
+  createServiceRequest,
   getReservation,
   ReservationLineResponse,
   RoomSuggestion,
   suggestRooms,
   unassignRoom,
 } from '@hos/shared/api-client';
-import { AuthStore } from '@hos/shared/auth';
+import { AuthStore, idempotent } from '@hos/shared/auth';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import { EmptyStateComponent, IconComponent, LoadErrorComponent, MatButton } from '@hos/shared/ui';
 import { isNotFound } from '@hos/shared/util';
@@ -28,7 +30,7 @@ import { FrontDeskPermissions } from '../shared/permissions';
  */
 @Component({
   selector: 'hos-reservation-detail-page',
-  imports: [RouterLink, TranslocoPipe, IconComponent, MatButton, EmptyStateComponent, LoadErrorComponent],
+  imports: [FormsModule, RouterLink, TranslocoPipe, IconComponent, MatButton, EmptyStateComponent, LoadErrorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [FrontDeskActions],
   host: { class: 'flex flex-col gap-4' },
@@ -65,10 +67,45 @@ import { FrontDeskPermissions } from '../shared/permissions';
             ><hos-icon matButtonIcon name="badge" size="sm" />{{ 'reservation.guestProfile' | transloco }}</a
           >
         }
+        @if (canRequestEarlyCheckIn()) {
+          <button
+            mat-stroked-button
+            type="button"
+            data-testid="early-check-in"
+            (click)="earlyCheckInOpen.set(!earlyCheckInOpen())"
+          >
+            <hos-icon matButtonIcon name="schedule" size="sm" />{{ 'reservation.earlyCheckIn.action' | transloco }}
+          </button>
+        }
         @if (canCancel()) {
           <button mat-stroked-button type="button" (click)="cancel()">{{ 'reservation.cancel' | transloco }}</button>
         }
       </div>
+
+      @if (earlyCheckInOpen()) {
+        <!-- Task 3.3: housekeeping cleans the room this reservation holds first, now or once a room is assigned. -->
+        <form
+          class="flex flex-wrap items-end gap-3 rounded-hos-md border border-hos-border bg-hos-surface p-3"
+          (ngSubmit)="requestEarlyCheckIn()"
+        >
+          <label class="flex flex-col gap-1 text-hos-sm">
+            {{ 'reservation.earlyCheckIn.time' | transloco }}
+            <input
+              type="time"
+              name="earlyCheckInTime"
+              required
+              class="min-h-(--touch-target-min) rounded-hos-sm border border-hos-border-control bg-hos-bg px-2"
+              [(ngModel)]="earlyCheckInTime"
+            />
+          </label>
+          <p class="m-0 flex-1 text-hos-xs text-hos-text-secondary">
+            {{ 'reservation.earlyCheckIn.hint' | transloco }}
+          </p>
+          <button mat-flat-button type="submit" [disabled]="!earlyCheckInTime() || earlyCheckInBusy()">
+            {{ 'reservation.earlyCheckIn.submit' | transloco }}
+          </button>
+        </form>
+      }
 
       @if (error()) {
         <p class="critical-status m-0 flex items-start gap-2 px-3 py-2 text-hos-sm" role="alert">
@@ -259,6 +296,17 @@ export class ReservationDetailPage {
   );
   protected readonly canAssign = computed(() => this.confirmed() && this.can(FrontDeskPermissions.assignRoom));
   protected readonly canCancel = computed(() => this.confirmed() && this.can(FrontDeskPermissions.cancel));
+  /** Task 3.3: an early check-in request for a confirmed reservation that has not arrived yet. */
+  protected readonly canRequestEarlyCheckIn = computed(() => {
+    const date = this.businessDay.date();
+    return (
+      this.confirmed() && this.can('requests.create') && !!date && (this.reservation.value()?.arrival ?? '') >= date
+    );
+  });
+  protected readonly earlyCheckInOpen = signal(false);
+  protected readonly earlyCheckInTime = signal('');
+  protected readonly earlyCheckInBusy = signal(false);
+  private earlyCheckInKey: string | null = null;
   /** Task 3.7: the booker's guest profile (linked at booking). */
   protected readonly canSeeGuest = computed(() => this.can('guests.view'));
   protected readonly canCheckIn = computed(
@@ -334,6 +382,41 @@ export class ReservationDetailPage {
         this.reservation.set(await this.api.invoke(cancelReservation, { id: this.id() }));
         this.actions.done('reservation.cancelled');
       });
+    }
+  }
+
+  protected async requestEarlyCheckIn(): Promise<void> {
+    const time = this.earlyCheckInTime();
+    if (!time || this.earlyCheckInBusy()) {
+      return;
+    }
+
+    this.earlyCheckInBusy.set(true);
+    this.earlyCheckInKey ??= crypto.randomUUID();
+    this.error.set(null);
+    try {
+      await this.api.invoke(
+        createServiceRequest,
+        {
+          body: {
+            category: 'EarlyCheckIn',
+            reservationId: this.id(),
+            requestedTime: time.length === 5 ? `${time}:00` : time,
+            roomId: null,
+            description: null,
+            priority: null,
+          },
+        },
+        idempotent(this.earlyCheckInKey),
+      );
+      this.earlyCheckInKey = null;
+      this.earlyCheckInOpen.set(false);
+      this.actions.done('reservation.earlyCheckIn.requested', { time });
+    } catch (error) {
+      this.earlyCheckInKey = null;
+      this.error.set(actionErrorKey(error));
+    } finally {
+      this.earlyCheckInBusy.set(false);
     }
   }
 

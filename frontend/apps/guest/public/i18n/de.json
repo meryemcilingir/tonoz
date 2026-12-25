@@ -43,7 +43,9 @@
     "checkOut": "Check-out am Abreisetag bis {{ time }}.",
     "hotelInfo": "Hotelinformationen",
     "loadFailed": "Wir konnten Ihren Aufenthalt nicht laden. Bitte versuchen Sie es erneut.",
-    "privacy": "Datenschutz"
+    "privacy": "Datenschutz",
+    "requests": "Wünsche",
+    "openRequests": "Offen: {{ count }}"
   },
   "hotel": {
     "title": "Hotelinformationen",
@@ -71,5 +73,53 @@
         "text": "Ihre Nachrichten dürfen automatisch übersetzt und mit Hilfe eines KI-Dienstes beantwortet werden."
       }
     }
+  },
+  "roomPrivacy": {
+    "title": "Ihr Zimmer",
+    "failed": "Das konnten wir nicht speichern. Bitte versuchen Sie es erneut.",
+    "states": {
+      "None": {
+        "title": "Keine Angabe",
+        "text": "Das Zimmer wird wie gewohnt gereinigt."
+      },
+      "DoNotDisturb": {
+        "title": "Bitte nicht stören",
+        "text": "Niemand betritt Ihr Zimmer. Die tägliche Reinigung wartet, bis Sie dies ausschalten."
+      },
+      "MakeUpRoom": {
+        "title": "Bitte Zimmer aufräumen",
+        "text": "Das Housekeeping kommt so bald wie möglich."
+      }
+    }
+  },
+  "requests": {
+    "title": "Wünsche",
+    "intro": "Fragen Sie nach allem, was Sie brauchen. Hier sehen Sie, wie es um jeden Wunsch steht.",
+    "what": "Was benötigen Sie?",
+    "categories": {
+      "Towels": "Handtücher",
+      "Amenities": "Kissen, Pflegeartikel und anderes",
+      "Cleaning": "Reinigung",
+      "MaintenanceIssue": "Etwas ist defekt",
+      "Other": "Etwas anderes",
+      "EarlyCheckIn": "Früher Check-in"
+    },
+    "describe": "Bitte beschreiben Sie es",
+    "details": "Einzelheiten (optional)",
+    "languageHint": "Schreiben Sie in Ihrer eigenen Sprache.",
+    "send": "Wunsch senden",
+    "sent": "Vielen Dank. Ihr Wunsch wurde gesendet.",
+    "limited": "Sie haben in kurzer Zeit mehrere Wünsche gesendet. Bitte warten Sie {{ minutes }} Minuten oder rufen Sie die Rezeption an.",
+    "failed": "Ihr Wunsch konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "mine": "Ihre Wünsche",
+    "none": "Sie haben noch keine Wünsche gesendet.",
+    "status": {
+      "Received": "Eingegangen",
+      "InProgress": "In Bearbeitung",
+      "Completed": "Erledigt",
+      "Cancelled": "Storniert"
+    },
+    "sentAt": "Gesendet um {{ time }}",
+    "loadFailed": "Ihre Wünsche konnten nicht geladen werden. Bitte versuchen Sie es erneut."
   }
 }

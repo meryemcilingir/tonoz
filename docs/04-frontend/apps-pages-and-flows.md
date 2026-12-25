@@ -23,7 +23,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Walk-in**, **extend stay**, **room move** dialogs [v0.1]
 - **Stay detail** with folio (charges, payments, reversals) [v0.1]
 - **Night audit** wizard with step progress and resume [v0.1]
-- **Guest requests** queue (all departments, SLA countdowns) [v0.2]
+- **Guest requests** queue (all departments, SLA countdowns) [v0.2] — task 3.3: `/guest-requests` (`requests.manage`), live through the guest services group; new requests for in-house rooms; escalation badge; early check-in from the reservation page
 - **Guest profile** (preferences, history) [v0.1 basic, v0.2 full]
 
 ### Housekeeping shell (mobile-first)
@@ -75,8 +75,8 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Entry**: QR token → home; static room QR → last-name verification → home; no stay → "please contact reception" [v0.2] — **done (task 3.2):** `/enter#t=…`, `/room#c=…` (the secret is read from the fragment and removed from the address bar), `/welcome` (no access on this device), `/ended` (after check-out or revocation)
 - **Home**: welcome, room, stay dates, quick actions, language switch [v0.2] — **done (task 3.2):** greeting with the hotel's name, room, arrival and departure, check-out time; language switch in the header (EN, TR, DE, RU, AR in their own names; Arabic right to left); quick actions come with the features they open
 - **Room service**: menu (allergens, availability), cart, order, live order tracking [v0.2]
-- **Requests**: quick requests (towels, pillows, cleaning, maintenance issue) + free text in own language, live status [v0.2]
-- **Privacy**: DND / Make up room toggle [v0.2]
+- **Requests**: quick requests (towels, pillows, cleaning, maintenance issue) + free text in own language, live status [v0.2] — task 3.3: `/requests`, live through `/hubs/guest`; the per-stay limit shows a friendly message in the guest's language
+- **Privacy**: DND / Make up room toggle [v0.2] — task 3.3: the "Your room" card on the home page (the consents page of 3.7 is `/privacy`)
 - **My bill**: folio summary [v0.2]
 - **Concierge chat** with confirmation cards [v0.3]
 - **Preferences & consents** [v0.2]

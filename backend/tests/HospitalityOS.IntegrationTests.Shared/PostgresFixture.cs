@@ -46,8 +46,10 @@ public class PostgresFixture : IAsyncLifetime
     /// <summary>Peak and after-run connection counts of the run's container (written next to the test assembly).</summary>
     public const string ConnectionReportFileName = "connection-report.md";
 
-    // After the last host is disposed and every pool cleared, the server must be back at the baseline within this time.
-    private static readonly TimeSpan _drainTimeout = TimeSpan.FromSeconds(15);
+    // After the last host is disposed and every pool cleared, the server must be back at the baseline within this time:
+    // a disposed pool closes its connections at once, the server only needs a moment to end the backends. Shorter than
+    // the idle lifetime above, so an undisposed pool cannot hide by pruning itself before the check.
+    private static readonly TimeSpan _drainTimeout = TimeSpan.FromSeconds(3);
 
     // Fresh per run; the container is private to the run and removed afterwards.
     private readonly string _migratorPassword = Guid.NewGuid().ToString("N");
@@ -150,9 +152,9 @@ public class PostgresFixture : IAsyncLifetime
     private async Task CheckConnectionsReturnedAsync(ConnectionSampler sampler)
     {
         NpgsqlConnection.ClearAllPools();
-        var deadline = DateTime.UtcNow + _drainTimeout;
+        var waited = System.Diagnostics.Stopwatch.StartNew();
         var remaining = await sampler.CountAsync(CancellationToken.None);
-        while (remaining > _baseline && DateTime.UtcNow < deadline)
+        while (remaining > _baseline && waited.Elapsed < _drainTimeout)
         {
             await Task.Delay(TimeSpan.FromMilliseconds(250));
             NpgsqlConnection.ClearAllPools();

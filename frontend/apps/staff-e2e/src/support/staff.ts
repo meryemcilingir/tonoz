@@ -294,3 +294,32 @@ async function checkOutSettled(api: APIRequestContext, stayId: string): Promise<
   const checkedOut = await api.post(`/api/stays/${stayId}/check-out`, { headers: idempotencyHeaders() });
   expect(checkedOut.ok(), await checkedOut.text()).toBeTruthy();
 }
+
+/** A walk-in guest checked in to the room until tomorrow (BAR, 1 adult); returns the stay. */
+export async function walkIn(api: APIRequestContext, roomId: string, lastName: string): Promise<string> {
+  const today = await businessDate(api);
+  const response = await api.post('/api/stays/walk-in', {
+    headers: idempotencyHeaders(),
+    data: {
+      roomId,
+      departure: addDays(today, 1),
+      ratePlanId: BAR_RATE_PLAN,
+      adults: 1,
+      children: 0,
+      booker: { firstName: 'E2E', lastName, language: 'en', email: null, phone: null, vipLevel: 0 },
+      overrideReason: null,
+    },
+  });
+  expect(response.status(), await response.text()).toBe(201);
+  return ((await response.json()) as { id: string }).id;
+}
+
+/**
+ * The guest's check-in QR link for the stay (reception mints it, rule F2), on the guest app's own origin
+ * (http://localhost:4300 on the compose stack; the API prints its configured guest app URL).
+ */
+export async function guestLink(api: APIRequestContext, stayId: string): Promise<string> {
+  const response = await api.post(`/api/stays/${stayId}/guest-access`);
+  expect(response.ok(), await response.text()).toBeTruthy();
+  return ((await response.json()) as { url: string }).url;
+}

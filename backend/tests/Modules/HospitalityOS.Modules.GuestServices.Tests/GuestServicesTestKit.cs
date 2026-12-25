@@ -57,10 +57,17 @@ internal static class GuestServicesTestKit
 
     public static Guid Id(JsonElement body) => body.GetProperty("id").GetGuid();
 
-    /// <summary>A host on its own clock (SLA tests): the sweep and every timestamp follow <paramref name="clock"/>.</summary>
+    /// <summary>
+    /// A host on its own clock (SLA tests): the sweep and every timestamp of its commands follow <paramref name="clock"/>.
+    /// It does not process the outbox: its clock may run days ahead, and the processor handles every tenant's events —
+    /// another test's task completion would then be stamped days late. The shared host (the run's clock) consumes them.
+    /// </summary>
     public static async Task<ApiFactory> ClockedApiAsync(PostgresFixture database, FakeClock clock)
     {
-        var api = new ApiFactory(database, configureServices: services => services.Replace(ServiceDescriptor.Singleton<IClock>(clock)));
+        var api = new ApiFactory(
+            database,
+            configureServices: services => services.Replace(ServiceDescriptor.Singleton<IClock>(clock)),
+            settings: new Dictionary<string, string> { ["Messaging:Outbox:Enabled"] = "false" });
         await api.StartAsync();
         return api;
     }

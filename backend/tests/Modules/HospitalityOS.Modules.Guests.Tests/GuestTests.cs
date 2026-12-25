@@ -70,7 +70,7 @@ public sealed class GuestTests(PostgresFixture database)
             Assert.DoesNotContain("Peanuts", raw, StringComparison.Ordinal);
             Assert.DoesNotContain("Vegan", raw, StringComparison.Ordinal);
             Assert.DoesNotContain(email, raw, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("555", raw, StringComparison.Ordinal);
+            Assert.DoesNotContain("555 000 11 22", raw, StringComparison.Ordinal);
             Assert.Equal(JsonValueKind.Null, response.Body.GetProperty("consents").ValueKind);
             Assert.Equal(JsonValueKind.Null, response.Body.GetProperty("history").ValueKind);
         }

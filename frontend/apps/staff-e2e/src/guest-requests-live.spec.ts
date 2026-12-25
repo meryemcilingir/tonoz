@@ -88,10 +88,14 @@ test('Do Not Disturb: the housekeeper working in the room sees the badge on thei
 
   const card = housekeeper.locator(`[data-task-room="${room.number}"]`);
   await expect(card).toBeVisible({ timeout: 15_000 });
-  await housekeeper.getByRole('button', { name: `Take room ${room.number}` }).tap();
-  await housekeeper.getByRole('button', { name: `Start room ${room.number}` }).tap();
+  await tap(housekeeper, `Take room ${room.number}`);
+  // The list reloads after each step: the next button belongs to the card in its new section.
+  await expect(
+    housekeeper.getByRole('region', { name: /Assigned to me/ }).locator(`[data-task-room="${room.number}"]`),
+  ).toBeVisible({ timeout: 10_000 });
+  await tap(housekeeper, `Start room ${room.number}`);
   const working = housekeeper.getByRole('region', { name: /In progress/ }).locator(`[data-task-room="${room.number}"]`);
-  await expect(working).toBeVisible();
+  await expect(working).toBeVisible({ timeout: 10_000 });
   await expect(working.getByTestId('task-dnd')).toHaveCount(0);
 
   // The guest switches on Do Not Disturb; the started task is not interrupted, the phone shows DND without a reload.
@@ -110,6 +114,13 @@ test('Do Not Disturb: the housekeeper working in the room sees the badge on thei
   await phone.close();
   await desk.dispose();
 });
+
+/** Taps a step button once it is enabled (the phone disables the buttons while a step is saved). */
+async function tap(phone: Page, name: string): Promise<void> {
+  const button = phone.getByRole('button', { name });
+  await expect(button).toBeEnabled();
+  await button.tap();
+}
 
 /** The guest's own phone, signed in through the check-in QR link, on the guest home. */
 async function guestPhone(browser: Browser, link: string): Promise<Page> {

@@ -93,6 +93,19 @@ export const NAVIGATION: readonly NavSection[] = [
     ],
   },
   {
+    label: 'nav.sections.dining',
+    items: [
+      { path: '/kitchen', label: 'nav.kitchen', icon: 'skillet', permission: 'orders.prepare', requiresProperty: true },
+      {
+        path: '/runner',
+        label: 'nav.runner',
+        icon: 'restaurant',
+        permission: 'orders.deliver',
+        requiresProperty: true,
+      },
+    ],
+  },
+  {
     label: 'nav.sections.housekeeping',
     items: [
       {

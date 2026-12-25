@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatHotelTime, formatStayDate, GuestRequestsStore, GuestStayStore } from '@hos/guest/data-access';
+import {
+  formatHotelTime,
+  formatStayDate,
+  GuestDiningStore,
+  GuestRequestsStore,
+  GuestStayStore,
+} from '@hos/guest/data-access';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { RoomPrivacyCard } from './room-privacy-card';
 
@@ -52,6 +58,21 @@ import { RoomPrivacyCard } from './room-privacy-card';
           </span>
           <span aria-hidden="true" class="rtl:rotate-180">›</span>
         </a>
+        <a
+          routerLink="/room-service"
+          class="flex min-h-hos-touch items-center justify-between rounded-hos-lg border border-hos-border bg-hos-surface px-5 py-3 text-hos-base font-semibold text-hos-text-primary no-underline hover:bg-hos-surface-hover"
+          data-testid="guest-room-service-link"
+        >
+          <span class="flex flex-col">
+            {{ 'home.roomService' | transloco }}
+            @if (dining.openOrders().length > 0) {
+              <span class="text-hos-sm font-normal text-hos-text-secondary">
+                {{ 'home.openOrders' | transloco: { count: dining.openOrders().length } }}
+              </span>
+            }
+          </span>
+          <span aria-hidden="true" class="rtl:rotate-180">›</span>
+        </a>
         <hos-guest-room-privacy />
         <a
           routerLink="/hotel"
@@ -93,6 +114,7 @@ import { RoomPrivacyCard } from './room-privacy-card';
 export class HomePage implements OnInit {
   protected readonly store = inject(GuestStayStore);
   protected readonly requests = inject(GuestRequestsStore);
+  protected readonly dining = inject(GuestDiningStore);
   private readonly language = inject(LanguageService);
 
   protected readonly arrival = computed(() => this.date(this.store.stay()?.arrival));
@@ -102,6 +124,7 @@ export class HomePage implements OnInit {
   ngOnInit(): void {
     void this.store.ensureLoaded();
     void this.requests.start();
+    void this.dining.start(this.language.current());
   }
 
   private date(value: string | undefined): string {

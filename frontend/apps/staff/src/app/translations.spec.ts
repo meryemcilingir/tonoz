@@ -24,6 +24,7 @@ const SAME_IN_BOTH = new Set([
   'board.privacy.short.DoNotDisturb',
   'board.privacy.short.MakeUpRoom',
   'board.flags.vip',
+  'dining.station.Bar',
   'opsTimeline.values.priority.Normal',
   'maintenance.priority.Normal',
   'guestRequests.priority.Normal',

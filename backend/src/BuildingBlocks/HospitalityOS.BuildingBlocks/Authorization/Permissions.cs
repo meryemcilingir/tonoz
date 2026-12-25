@@ -161,7 +161,11 @@ public static class Permissions
     public static class Orders
     {
         public const string View = "orders.view";
-        public const string UpdateStatus = "orders.update-status";
+        /// <summary>The delivery steps: picked up, delivered (task 3.4; owner, 2026-12-25).</summary>
+        public const string Deliver = "orders.deliver";
+
+        /// <summary>The kitchen's steps: accept, reject, start preparing, ready (task 3.4; owner, 2026-12-25).</summary>
+        public const string Prepare = "orders.prepare";
     }
 
     public static class Concierge

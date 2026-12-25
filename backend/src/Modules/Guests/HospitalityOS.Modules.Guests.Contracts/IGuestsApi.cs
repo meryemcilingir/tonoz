@@ -26,4 +26,27 @@ public interface IGuestsApi
     /// (3.6) and the concierge must not send the guest's texts to an AI provider without it (owner, 2026-12-24).
     /// </summary>
     Task<bool> AllowsAiProcessingAsync(Guid stayId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The food-tagged allergies and dietary needs of the booker of <paramref name="reservationId"/> — the guest of the stay
+    /// (task 3.4: snapshotted onto a
+    /// room-service order for the kitchen ticket, matched against menu allergens for the guest's warning). An unknown or erased
+    /// guest has none. Modules.md §3: Dining → Guests.
+    /// </summary>
+    Task<FoodNeeds> GetFoodNeedsAsync(Guid reservationId, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// A food allergy as the kitchen must see it (task 3.4, ADR-0027): the allergen code (one of the 14 EU codes or
+/// <c>Other</c>; <see langword="null"/> for a record made before 3.4) and always the full text. <paramref name="HintCode"/>
+/// is a code recognised from the text of an uncoded record — a hint, never a statement that anything is safe.
+/// </summary>
+public sealed record FoodAllergy(string? Allergen, string Text, string? HintCode);
+
+/// <summary>The food-related needs of a stay's guest: food-tagged allergies and dietary needs. Health data: never logged.</summary>
+public sealed record FoodNeeds(IReadOnlyList<FoodAllergy> Allergies, IReadOnlyList<string> Dietary)
+{
+    public static readonly FoodNeeds None = new([], []);
+
+    public override string ToString() => $"FoodNeeds {{ Allergies = {Allergies.Count}, Dietary = {Dietary.Count} }}";
 }

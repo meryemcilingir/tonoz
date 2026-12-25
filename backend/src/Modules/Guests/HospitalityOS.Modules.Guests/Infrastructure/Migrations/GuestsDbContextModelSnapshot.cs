@@ -79,6 +79,11 @@ namespace HospitalityOS.Modules.Guests.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Allergen")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("allergen");
+
                     b.Property<string>("AllergyTag")
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")

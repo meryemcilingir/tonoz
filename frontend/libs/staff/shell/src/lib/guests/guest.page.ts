@@ -27,6 +27,24 @@ import {
   MatSnackBar,
 } from '@hos/shared/ui';
 
+/** The 14 EU allergens (Regulation (EU) No 1169/2011) as the server codes them (ADR-0027 §3). */
+const EU_ALLERGEN_CODES = [
+  'Gluten',
+  'Crustaceans',
+  'Eggs',
+  'Fish',
+  'Peanuts',
+  'Soybeans',
+  'Milk',
+  'Nuts',
+  'Celery',
+  'Mustard',
+  'Sesame',
+  'Sulphites',
+  'Lupin',
+  'Molluscs',
+] as const;
+
 /** Category and tag as one choice in the form; allergies are always tagged Food or Room (owner, 2026-12-24). */
 const KINDS = [
   { key: 'Pillow', category: 'Pillow' },
@@ -111,6 +129,11 @@ const KINDS = [
                       'guests.kinds.' + kindOf(preference) | transloco
                     }}</span>
                     <span class="block">{{ preference.value }}</span>
+                    @if (preference.allergen && preference.allergen !== 'Other') {
+                      <span class="block text-hos-xs text-hos-text-secondary" data-testid="preference-allergen">{{
+                        'dining.allergen.' + preference.allergen | transloco
+                      }}</span>
+                    }
                   </span>
                   @if (canEdit() && !view.erased) {
                     <button mat-button type="button" (click)="remove(preference)" [disabled]="busy()">
@@ -123,7 +146,7 @@ const KINDS = [
           }
           @if (canEdit() && !view.erased) {
             <form
-              class="mt-3 grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-start"
+              class="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_2fr_auto] md:items-start"
               [formGroup]="form"
               (ngSubmit)="add()"
               novalidate
@@ -136,6 +159,19 @@ const KINDS = [
                   }
                 </mat-select>
               </mat-form-field>
+              @if (form.controls.kind.value === 'FoodAllergy') {
+                <!-- Task 3.4 (ADR-0027 §3): the EU allergen lets the menu warn the guest; anything else is Other + its text. -->
+                <mat-form-field>
+                  <mat-label>{{ 'guests.allergen' | transloco }}</mat-label>
+                  <mat-select formControlName="allergen" data-testid="preference-allergen-select">
+                    @for (code of allergens; track code) {
+                      <mat-option [value]="code">{{ 'dining.allergen.' + code | transloco }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              } @else {
+                <span class="hidden md:block"></span>
+              }
               <mat-form-field>
                 <mat-label>{{ 'guests.value' | transloco }}</mat-label>
                 <input matInput formControlName="value" maxlength="200" required />
@@ -238,6 +274,7 @@ export class GuestPage {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly kinds = KINDS;
+  protected readonly allergens = [...EU_ALLERGEN_CODES, 'Other'] as const;
   protected readonly busy = signal(false);
   protected readonly confirmingErase = signal(false);
   protected readonly language = computed(() => this.transloco.getActiveLang());
@@ -253,6 +290,7 @@ export class GuestPage {
   protected readonly form = inject(NonNullableFormBuilder).group({
     kind: ['', Validators.required],
     value: ['', [Validators.required, Validators.maxLength(200)]],
+    allergen: ['Other'],
   });
 
   protected kindOf(preference: PreferenceView): string {
@@ -293,9 +331,10 @@ export class GuestPage {
           allergyTag: 'allergyTag' in kind ? kind.allergyTag : null,
           department: 'department' in kind ? kind.department : null,
           value: this.form.controls.value.value,
+          allergen: kind.key === 'FoodAllergy' ? this.form.controls.allergen.value : null,
         },
       });
-      this.form.reset();
+      this.form.reset({ kind: '', value: '', allergen: 'Other' });
     });
   }
 

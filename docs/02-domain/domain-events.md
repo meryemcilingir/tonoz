@@ -124,11 +124,11 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 ### Dining
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|
-| `dining.order-placed` | orderId, stayId?, roomId?, total, channel | Insights, OperationsHub (KDS) | v0.2 | ● | ● |
-| `dining.order-status-changed` | orderId, status | GuestHub, Insights | v0.2 | — | ● |
-| `dining.order-delivered` | orderId, stayId, total, chargeToRoom, sourceRequestId? | Billing (post charge), GuestServices, Insights | v0.2 | ● | ● |
-| `dining.order-cancelled` | orderId, afterCharge | Billing (reversal if charged), Insights | v0.2 | ● | ● |
-| `dining.stock-low` | stockItemId, quantity | Notifications (FBM) | v0.2 | ● | ● |
+| `dining.order-placed` | orderId, stayId?, roomId?, total, currency, channel, businessDate (task 3.4) | Insights | v0.2 | ● | ● |
+| `dining.order-status-changed` | orderId, stayId?, status, reason? (`Kitchen`/`NotAccepted`) | Insights | v0.2 | — | ● |
+| `dining.order-delivered` | orderId, stayId, total, currency, chargeToRoom, businessDate (of placement), roomNumber?, sourceRequestId? | Billing (post charge, task 3.4), GuestServices, Insights | v0.2 | ● | ● |
+| `dining.order-cancelled` | orderId, stayId?, reason (`Guest`/`Staff`/`GuestDeparted`), unbilledLoss, lossAmount, currency, roomNumber?, afterCharge (always false in v0.2) | Notifications (unbilled loss → `menu.manage`), Insights | v0.2 | ● | ● |
+| `dining.stock-low` | stockItemId, name, quantity, threshold (once per crossing) | Notifications (`stock.manage`) | v0.2 | ● | ● |
 
 ### Concierge
 | Event | Key data | Consumers | Rel | Auto | TL |

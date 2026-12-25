@@ -45,7 +45,9 @@
     "loadFailed": "We could not load your stay. Please try again.",
     "privacy": "Privacy",
     "requests": "Requests",
-    "openRequests": "Open: {{ count }}"
+    "openRequests": "Open: {{ count }}",
+    "roomService": "Room service",
+    "openOrders": "{{ count }} order(s) on the way"
   },
   "hotel": {
     "title": "Hotel information",
@@ -121,5 +123,68 @@
     },
     "sentAt": "Sent at {{ time }}",
     "loadFailed": "We could not load your requests. Please try again."
+  },
+  "roomService": {
+    "title": "Room service",
+    "allergyNotice": "Allergies or intolerances? Please tell our staff before ordering.",
+    "myAllergens": "Dishes with your recorded allergies are marked: {{ allergens }}. Unmarked dishes are not guaranteed to be free of them.",
+    "none": "Room service is not available right now. Please contact reception.",
+    "contains": "Contains: {{ allergens }}",
+    "yourAllergy": "Contains {{ allergens }}, which you told us you are allergic to.",
+    "inCart": "{{ count }} in your order",
+    "add": "Add",
+    "addNamed": "Add {{ name }}",
+    "unavailable": "Not available right now",
+    "cart": "Your order",
+    "less": "One less {{ name }}",
+    "more": "One more {{ name }}",
+    "total": "Total",
+    "chargedToRoom": "Charged to your room when it is delivered.",
+    "notes": "Anything the kitchen should know?",
+    "confirmAllergy": "{{ items }} contain(s) something you are allergic to. Do you still want to order?",
+    "orderAnyway": "Order anyway",
+    "changeOrder": "Change my order",
+    "order": "Order",
+    "placed": "Thank you. The kitchen has your order.",
+    "nowUnavailable": "Sorry, no longer available: {{ items }}. We removed it from your order.",
+    "failed": "Your order could not be sent. Please try again or call reception.",
+    "loadFailed": "The menu could not be loaded.",
+    "mine": "Your orders",
+    "orderedAt": "Ordered at {{ time }}",
+    "cancel": "Cancel order",
+    "status": {
+      "Placed": "Sent to the kitchen",
+      "Accepted": "Accepted",
+      "Preparing": "Being prepared",
+      "Ready": "Ready",
+      "PickedUp": "On its way",
+      "Delivered": "Delivered",
+      "Rejected": "Not accepted",
+      "Cancelled": "Cancelled"
+    },
+    "ended": {
+      "Kitchen": "The kitchen could not take this order. Nothing was charged.",
+      "NotAccepted": "The kitchen could not confirm this order in time. Nothing was charged — please order again or call reception.",
+      "Guest": "You cancelled this order.",
+      "Staff": "Our team cancelled this order. Nothing was charged.",
+      "GuestDeparted": "Cancelled at check-out. Nothing was charged."
+    }
+  },
+  "allergens": {
+    "Gluten": "gluten",
+    "Crustaceans": "crustaceans",
+    "Eggs": "eggs",
+    "Fish": "fish",
+    "Peanuts": "peanuts",
+    "Soybeans": "soy",
+    "Milk": "milk",
+    "Nuts": "nuts",
+    "Celery": "celery",
+    "Mustard": "mustard",
+    "Sesame": "sesame",
+    "Sulphites": "sulphites",
+    "Lupin": "lupin",
+    "Molluscs": "molluscs",
+    "Other": "other allergen"
   }
 }

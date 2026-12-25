@@ -17,11 +17,13 @@
 --                          FDM, HKS, HK, MTS at Aurora Boutique Hotel: the staff the demo seed acts as (task 2.9 ahead)
 --   technician@aurora.test, manager@aurora.test
 --                          TEC, GM at Aurora Boutique Hotel: with REC and HK the roles of the demo role switch (task 2.9)
+--   kitchen@aurora.test, runner@aurora.test, fb.manager@aurora.test
+--                          KIT, SRV, FBM at Aurora Boutique Hotel: the kitchen display, the runner list, room service (task 3.4)
 --
 -- Tenant "Harbor City Hotel" (accent harbour blue, task 2.9): the second demo hotel, sibling of every demo sandbox for
 -- the Tenant Isolation Playground — one property, Europe/London, GBP, 3 floors × 8 rooms, room types CLS ×14, HBV ×8,
 -- LFT ×2, BAR prices, inventory; staff reception@, frontoffice@, hk.supervisor@, housekeeper@, maintenance@,
--- technician@, manager@harbor.test (same password).
+-- technician@, manager@, kitchen@, runner@, fb.manager@harbor.test (same password); a room-service menu (GBP) of its own.
 --
 -- Operational data (bookings, stays, folios, housekeeping, maintenance, night audits) is NOT written here: the API's
 -- seed-demo mode creates it through the real endpoints (scripts/seed-dev.sh, the compose service "seed").
@@ -61,6 +63,18 @@ VALUES
   ('0193c000-0000-7000-8002-000000000106', 'technician@harbor.test', 'TECHNICIAN@HARBOR.TEST', 'Dev Technician', 'en',
    'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL),
   ('0193c000-0000-7000-8002-000000000107', 'manager@harbor.test', 'MANAGER@HARBOR.TEST', 'Alice Manager', 'en',
+   'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL),
+  ('0193c000-0000-7000-8000-000000000109', 'kitchen@aurora.test', 'KITCHEN@AURORA.TEST', 'Hakan Kitchen', 'en',
+   'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL),
+  ('0193c000-0000-7000-8000-000000000110', 'runner@aurora.test', 'RUNNER@AURORA.TEST', 'Deniz Runner', 'en',
+   'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL),
+  ('0193c000-0000-7000-8000-000000000111', 'fb.manager@aurora.test', 'FB.MANAGER@AURORA.TEST', 'Ece Food and Beverage', 'en',
+   'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL),
+  ('0193c000-0000-7000-8002-000000000108', 'kitchen@harbor.test', 'KITCHEN@HARBOR.TEST', 'Tom Kitchen', 'en',
+   'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL),
+  ('0193c000-0000-7000-8002-000000000109', 'runner@harbor.test', 'RUNNER@HARBOR.TEST', 'Priya Runner', 'en',
+   'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL),
+  ('0193c000-0000-7000-8002-000000000110', 'fb.manager@harbor.test', 'FB.MANAGER@HARBOR.TEST', 'Oscar Food and Beverage', 'en',
    'Active', 'AQAAAAIAAYagAAAAEF7tCis8TV5vcIGSo7TF1udoQYxh7ArA+JgwH9tJLuLVVLBzJ2fMx8yGyH44eObsUA==', 0, NULL, false, now(), NULL)
 ON CONFLICT (id) DO UPDATE
   SET password_hash = EXCLUDED.password_hash, status = 'Active', failed_login_count = 0, lockout_ends_at = NULL;
@@ -86,7 +100,10 @@ VALUES
   ('0193c000-0000-7000-8000-000000000205', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000105', 'Active', now()),
   ('0193c000-0000-7000-8000-000000000206', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000106', 'Active', now()),
   ('0193c000-0000-7000-8000-000000000207', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000107', 'Active', now()),
-  ('0193c000-0000-7000-8000-000000000208', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000108', 'Active', now())
+  ('0193c000-0000-7000-8000-000000000208', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000108', 'Active', now()),
+  ('0193c000-0000-7000-8000-000000000209', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000109', 'Active', now()),
+  ('0193c000-0000-7000-8000-000000000210', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000110', 'Active', now()),
+  ('0193c000-0000-7000-8000-000000000211', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000111', 'Active', now())
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO identity.role_assignments (id, tenant_id, user_id, role_code, scope_type, scope_id, created_at)
@@ -106,7 +123,13 @@ VALUES
   ('0193c000-0000-7000-8000-000000000308', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000107',
    'TEC', 'Property', '0193c000-0000-7000-8000-000000000011', now()),
   ('0193c000-0000-7000-8000-000000000309', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000108',
-   'GM', 'Property', '0193c000-0000-7000-8000-000000000011', now())
+   'GM', 'Property', '0193c000-0000-7000-8000-000000000011', now()),
+  ('0193c000-0000-7000-8000-000000000312', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000109',
+   'KIT', 'Property', '0193c000-0000-7000-8000-000000000011', now()),
+  ('0193c000-0000-7000-8000-000000000310', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000110',
+   'SRV', 'Property', '0193c000-0000-7000-8000-000000000011', now()),
+  ('0193c000-0000-7000-8000-000000000311', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000111',
+   'FBM', 'Property', '0193c000-0000-7000-8000-000000000011', now())
 ON CONFLICT (id) DO NOTHING;
 
 -- Until 2026-12-14 the receptionist also worked at Aurora Bodrum; removed so the default hotel is the template hotel.
@@ -267,6 +290,51 @@ WHERE r.property_id = '0193c000-0000-7000-8000-000000000011'
 ON CONFLICT (tenant_id, room_id) DO UPDATE SET number = EXCLUDED.number, floor = EXCLUDED.floor,
     room_type_id = EXCLUDED.room_type_id, is_active = EXCLUDED.is_active;
 
+-- Dining (task 3.4): the room-service outlet, its menu with EU allergen codes (ADR-0027) and simple stock.
+INSERT INTO dining.outlets (id, tenant_id, property_id, code, name, accept_timeout_minutes, is_active)
+VALUES ('0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'ROOM-SERVICE', '{"en":"Room service","tr":"Oda servisi","de":"Zimmerservice","ru":"Обслуживание в номерах","ar":"خدمة الغرف"}', 15, true)
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
+
+INSERT INTO dining.menu_sections (id, tenant_id, outlet_id, name, sort_order)
+VALUES
+  ('0193c000-0000-7000-8000-00000000d101', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '{"en":"Starters and salads","tr":"Başlangıçlar ve salatalar","de":"Vorspeisen und Salate","ru":"Закуски и салаты","ar":"المقبلات والسلطات"}', 1),
+  ('0193c000-0000-7000-8000-00000000d102', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '{"en":"Mains","tr":"Ana yemekler","de":"Hauptgerichte","ru":"Основные блюда","ar":"الأطباق الرئيسية"}', 2),
+  ('0193c000-0000-7000-8000-00000000d103', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '{"en":"Desserts","tr":"Tatlılar","de":"Desserts","ru":"Десерты","ar":"الحلويات"}', 3),
+  ('0193c000-0000-7000-8000-00000000d104', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '{"en":"Drinks","tr":"İçecekler","de":"Getränke","ru":"Напитки","ar":"المشروبات"}', 4)
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, sort_order = EXCLUDED.sort_order;
+
+INSERT INTO dining.stock_items (id, tenant_id, property_id, name, unit, quantity_on_hand, low_threshold, low_signalled)
+VALUES
+  ('0193c000-0000-7000-8000-00000000d201', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'Club sandwich', 'portion', 20, 4, false),
+  ('0193c000-0000-7000-8000-00000000d202', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'Sea bass', 'portion', 8, 2, false),
+  ('0193c000-0000-7000-8000-00000000d203', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'Baklava', 'portion', 12, 3, false),
+  ('0193c000-0000-7000-8000-00000000d204', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'Red wine', 'glass', 30, 6, false)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO dining.menu_items (id, tenant_id, outlet_id, section_id, name, description, price_amount, price_currency, allergens, is_available,
+                               stock_item_id, station, sort_order)
+VALUES
+  ('0193c000-0000-7000-8000-00000000d301', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d101', '{"en":"Red lentil soup","tr":"Kırmızı mercimek çorbası","de":"Rote Linsensuppe","ru":"Суп из красной чечевицы","ar":"شوربة العدس الأحمر"}', '{"en":"With lemon and toasted bread","tr":"Limon ve kızarmış ekmekle","de":"Mit Zitrone und geröstetem Brot","ru":"С лимоном и гренками","ar":"مع الليمون والخبز المحمص"}', 8, 'EUR', '{Celery,Gluten}', true,
+   NULL, 'Kitchen', 1),
+  ('0193c000-0000-7000-8000-00000000d302', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d101', '{"en":"Mezze plate","tr":"Meze tabağı","de":"Mezze-Teller","ru":"Ассорти мезе","ar":"طبق المازة"}', '{"en":"Hummus, ezme, haydari, warm pita","tr":"Humus, ezme, haydari, sıcak pide","de":"Hummus, Ezme, Haydari, warmes Fladenbrot","ru":"Хумус, эзме, хайдари, тёплая пита","ar":"حمص، إزمة، حيدري، خبز بيتا دافئ"}', 12, 'EUR', '{Gluten,Milk,Sesame}', true,
+   NULL, 'Kitchen', 2),
+  ('0193c000-0000-7000-8000-00000000d303', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d102', '{"en":"Club sandwich","tr":"Club sandviç","de":"Club-Sandwich","ru":"Клаб-сэндвич","ar":"كلوب ساندويتش"}', '{"en":"Chicken, turkey bacon, egg, fries","tr":"Tavuk, hindi füme, yumurta, patates","de":"Hähnchen, Putenbacon, Ei, Pommes","ru":"Курица, бекон из индейки, яйцо, картофель фри","ar":"دجاج، لحم ديك رومي مقدد، بيض، بطاطس"}', 14.5, 'EUR', '{Eggs,Gluten,Milk,Mustard}', true,
+   '0193c000-0000-7000-8000-00000000d201', 'Kitchen', 3),
+  ('0193c000-0000-7000-8000-00000000d304', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d102', '{"en":"Grilled sea bass","tr":"Izgara levrek","de":"Gegrillter Wolfsbarsch","ru":"Сибас на гриле","ar":"قاروص مشوي"}', '{"en":"With seasonal greens","tr":"Mevsim yeşillikleriyle","de":"Mit saisonalem Gemüse","ru":"С сезонной зеленью","ar":"مع خضار الموسم"}', 24, 'EUR', '{Fish}', true,
+   '0193c000-0000-7000-8000-00000000d202', 'Kitchen', 4),
+  ('0193c000-0000-7000-8000-00000000d305', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d102', '{"en":"Chicken shish with bulgur","tr":"Bulgur pilavlı tavuk şiş","de":"Hähnchenspieß mit Bulgur","ru":"Шашлык из курицы с булгуром","ar":"شيش دجاج مع البرغل"}', '{"en":"Yoghurt and grilled pepper","tr":"Yoğurt ve közlenmiş biber","de":"Joghurt und gegrillte Paprika","ru":"Йогурт и печёный перец","ar":"لبن وفلفل مشوي"}', 18, 'EUR', '{Gluten,Milk}', true,
+   NULL, 'Kitchen', 5),
+  ('0193c000-0000-7000-8000-00000000d306', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d103', '{"en":"Pistachio baklava","tr":"Fıstıklı baklava","de":"Pistazien-Baklava","ru":"Пахлава с фисташками","ar":"بقلاوة بالفستق"}', '{}', 7.5, 'EUR', '{Gluten,Milk,Nuts}', true,
+   '0193c000-0000-7000-8000-00000000d203', 'Kitchen', 6),
+  ('0193c000-0000-7000-8000-00000000d307', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d104', '{"en":"Fresh orange juice","tr":"Taze portakal suyu","de":"Frisch gepresster Orangensaft","ru":"Свежевыжатый апельсиновый сок","ar":"عصير برتقال طازج"}', '{}', 5, 'EUR', '{}', true,
+   NULL, 'Bar', 7),
+  ('0193c000-0000-7000-8000-00000000d308', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d104', '{"en":"Turkish tea","tr":"Çay","de":"Türkischer Tee","ru":"Турецкий чай","ar":"شاي تركي"}', '{}', 3, 'EUR', '{}', true,
+   NULL, 'Bar', 8),
+  ('0193c000-0000-7000-8000-00000000d309', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d104', '{"en":"Glass of red wine","tr":"Kadeh kırmızı şarap","de":"Glas Rotwein","ru":"Бокал красного вина","ar":"كأس نبيذ أحمر"}', '{}', 9, 'EUR', '{Sulphites}', true,
+   '0193c000-0000-7000-8000-00000000d204', 'Bar', 9)
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, price_amount = EXCLUDED.price_amount,
+  allergens = EXCLUDED.allergens, stock_item_id = EXCLUDED.stock_item_id, station = EXCLUDED.station, sort_order = EXCLUDED.sort_order;
+
 -- =====================================================================================================================
 -- Harbor City Hotel (task 2.9): the second demo hotel, its own tenant. Same structure as above, smaller; the demo seed
 -- plays a week of history for it through the API.
@@ -289,7 +357,10 @@ VALUES
   ('0193c000-0000-7000-8002-000000000204', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000104', 'Active', now()),
   ('0193c000-0000-7000-8002-000000000205', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000105', 'Active', now()),
   ('0193c000-0000-7000-8002-000000000206', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000106', 'Active', now()),
-  ('0193c000-0000-7000-8002-000000000207', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000107', 'Active', now())
+  ('0193c000-0000-7000-8002-000000000207', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000107', 'Active', now()),
+  ('0193c000-0000-7000-8002-000000000208', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000108', 'Active', now()),
+  ('0193c000-0000-7000-8002-000000000209', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000109', 'Active', now()),
+  ('0193c000-0000-7000-8002-000000000210', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000110', 'Active', now())
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO identity.role_assignments (id, tenant_id, user_id, role_code, scope_type, scope_id, created_at)
@@ -307,7 +378,13 @@ VALUES
   ('0193c000-0000-7000-8002-000000000306', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000106',
    'TEC', 'Property', '0193c000-0000-7000-8002-000000000011', now()),
   ('0193c000-0000-7000-8002-000000000307', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000107',
-   'GM', 'Property', '0193c000-0000-7000-8002-000000000011', now())
+   'GM', 'Property', '0193c000-0000-7000-8002-000000000011', now()),
+  ('0193c000-0000-7000-8002-000000000308', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000108',
+   'KIT', 'Property', '0193c000-0000-7000-8002-000000000011', now()),
+  ('0193c000-0000-7000-8002-000000000309', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000109',
+   'SRV', 'Property', '0193c000-0000-7000-8002-000000000011', now()),
+  ('0193c000-0000-7000-8002-000000000310', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000110',
+   'FBM', 'Property', '0193c000-0000-7000-8002-000000000011', now())
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO property.property_settings (property_id, tenant_id, time_zone_id, currency, check_in_time, check_out_time,
@@ -395,4 +472,47 @@ FROM property.rooms r JOIN property.floors f ON f.id = r.floor_id
 WHERE r.property_id = '0193c000-0000-7000-8002-000000000011'
 ON CONFLICT (tenant_id, room_id) DO NOTHING;
 
+
+-- Dining (task 3.4): the room-service outlet, its menu with EU allergen codes (ADR-0027) and simple stock.
+INSERT INTO dining.outlets (id, tenant_id, property_id, code, name, accept_timeout_minutes, is_active)
+VALUES ('0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'ROOM-SERVICE', '{"en":"In-room dining","de":"Zimmerservice"}', 15, true)
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
+
+INSERT INTO dining.menu_sections (id, tenant_id, outlet_id, name, sort_order)
+VALUES
+  ('0193c000-0000-7000-8002-00000000d101', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '{"en":"Small plates","de":"Kleine Gerichte"}', 1),
+  ('0193c000-0000-7000-8002-00000000d102', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '{"en":"Mains","de":"Hauptgerichte"}', 2),
+  ('0193c000-0000-7000-8002-00000000d103', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '{"en":"Puddings","de":"Desserts"}', 3),
+  ('0193c000-0000-7000-8002-00000000d104', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '{"en":"Drinks","de":"Getränke"}', 4)
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, sort_order = EXCLUDED.sort_order;
+
+INSERT INTO dining.stock_items (id, tenant_id, property_id, name, unit, quantity_on_hand, low_threshold, low_signalled)
+VALUES
+  ('0193c000-0000-7000-8002-00000000d201', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'Haddock', 'portion', 10, 2, false),
+  ('0193c000-0000-7000-8002-00000000d202', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'Burger patty', 'portion', 15, 3, false),
+  ('0193c000-0000-7000-8002-00000000d203', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'Toffee pudding', 'portion', 8, 2, false),
+  ('0193c000-0000-7000-8002-00000000d204', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'Craft lager', 'bottle', 40, 8, false)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO dining.menu_items (id, tenant_id, outlet_id, section_id, name, description, price_amount, price_currency, allergens, is_available,
+                               stock_item_id, station, sort_order)
+VALUES
+  ('0193c000-0000-7000-8002-00000000d301', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d101', '{"en":"Smoked salmon on rye","de":"Räucherlachs auf Roggenbrot"}', '{"en":"Crème fraîche, capers","de":"Crème fraîche, Kapern"}', 11, 'GBP', '{Fish,Gluten,Milk}', true,
+   NULL, 'Kitchen', 1),
+  ('0193c000-0000-7000-8002-00000000d302', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d101', '{"en":"Prawn cocktail","de":"Krabbencocktail"}', '{"en":"Marie Rose sauce, gem lettuce","de":"Marie-Rose-Sauce, Römersalat"}', 10.5, 'GBP', '{Crustaceans,Eggs,Mustard}', true,
+   NULL, 'Kitchen', 2),
+  ('0193c000-0000-7000-8002-00000000d303', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d102', '{"en":"Fish and chips","de":"Fish and Chips"}', '{"en":"Beer-battered haddock, mushy peas","de":"Schellfisch im Bierteig, Erbsenpüree"}', 19.5, 'GBP', '{Eggs,Fish,Gluten}', true,
+   '0193c000-0000-7000-8002-00000000d201', 'Kitchen', 3),
+  ('0193c000-0000-7000-8002-00000000d304', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d102', '{"en":"Harbour steak burger","de":"Harbour Steakburger"}', '{"en":"Cheddar, pickles, brioche bun","de":"Cheddar, Gurken, Brioche-Brötchen"}', 17, 'GBP', '{Eggs,Gluten,Milk,Mustard,Sesame}', true,
+   '0193c000-0000-7000-8002-00000000d202', 'Kitchen', 4),
+  ('0193c000-0000-7000-8002-00000000d305', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d102', '{"en":"Wild mushroom risotto","de":"Waldpilzrisotto"}', '{}', 15, 'GBP', '{Celery,Milk}', true,
+   NULL, 'Kitchen', 5),
+  ('0193c000-0000-7000-8002-00000000d306', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d103', '{"en":"Sticky toffee pudding","de":"Sticky Toffee Pudding"}', '{"en":"Vanilla custard","de":"Vanillesauce"}', 7, 'GBP', '{Eggs,Gluten,Milk}', true,
+   '0193c000-0000-7000-8002-00000000d203', 'Kitchen', 6),
+  ('0193c000-0000-7000-8002-00000000d307', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d104', '{"en":"English breakfast tea","de":"English Breakfast Tee"}', '{}', 3.5, 'GBP', '{Milk}', true,
+   NULL, 'Bar', 7),
+  ('0193c000-0000-7000-8002-00000000d308', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d104', '{"en":"Craft lager","de":"Craft-Lagerbier"}', '{}', 6, 'GBP', '{Gluten}', true,
+   '0193c000-0000-7000-8002-00000000d204', 'Bar', 8)
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, price_amount = EXCLUDED.price_amount,
+  allergens = EXCLUDED.allergens, stock_item_id = EXCLUDED.stock_item_id, station = EXCLUDED.station, sort_order = EXCLUDED.sort_order;
 COMMIT;

@@ -29,6 +29,12 @@ internal static class NotificationKinds
 
     /// <summary>H4: a room has been on Do Not Disturb for two days — check on the guest (task 3.3).</summary>
     public const string WelfareCheck = "welfare-check";
+
+    /// <summary>A stock item reached its low threshold (task 3.4) — holders of <c>stock.manage</c>.</summary>
+    public const string StockLow = "stock-low";
+
+    /// <summary>An order was cancelled after preparation started because the guest checked out: an unbilled loss (task 3.4) — <c>menu.manage</c>.</summary>
+    public const string DiningLoss = "dining-loss";
 }
 
 /// <summary>

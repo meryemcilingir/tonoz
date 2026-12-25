@@ -315,6 +315,15 @@ internal static class EndpointIsolationSuite
             return (Enum.GetNames(type).LastOrDefault(), false);
         }
 
+        // Texts per language (task 3.4: menus, outlets): one English entry.
+        if (type.IsGenericType && type.GetGenericTypeDefinition() is var definition
+            && (definition == typeof(Dictionary<,>) || definition == typeof(IReadOnlyDictionary<,>) || definition == typeof(IDictionary<,>))
+            && type.GetGenericArguments()[0] == typeof(string))
+        {
+            var (text, isForeign) = BuildValue(type.GetGenericArguments()[1], name, seed, depth);
+            return (new JsonObject { ["en"] = text }, isForeign);
+        }
+
         // Lists: one element; "RoomTypeIds" references what "RoomTypeId" would.
         var element = type.IsArray ? type.GetElementType()
             : type.IsGenericType && typeof(System.Collections.IEnumerable).IsAssignableFrom(type) ? type.GetGenericArguments()[0]

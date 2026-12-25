@@ -115,7 +115,8 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 | recovery.cases.manage | — | — | ● | ● | — | — | — | — | — | — | — | — |
 | menu.manage / stock.manage | — | — | ● | — | — | — | — | — | — | ● | — | — |
 | orders.view | — | — | ● | ● | ● | — | — | — | — | ● | ● | ● |
-| orders.update-status | — | — | — | — | — | — | — | — | — | ● | ● | ◐⁸ |
+| orders.deliver (picked up, delivered) | — | — | — | — | — | — | — | — | — | ● | ● | ● |
+| orders.prepare (accept, reject, preparing, ready) | — | — | — | — | — | — | — | — | — | ● | ● | — |
 | concierge.configure / logs.view | — | ● | ● | — | — | — | — | — | — | — | — | — |
 | automations.manage / dry-run | — | ● | ● | — | — | — | — | — | — | — | — | — |
 | timeline.view | — | ● | ● | ● | ● | ● | — | ● | — | ● | — | — |
@@ -133,7 +134,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 5. F&B charges only.
 6. Up to a property-defined amount (`ReversalLimit`); above it the permission `folio.reverse-above-limit` (FDM, GM; owner decision 2026-12-13 — v0.1 answers 403 `billing.reversal_above_limit`, the approval flow is planned for v1.0, roadmap 6.2).
 7. Operational view only: name, room, language, department-relevant preferences (allergies for F&B, pillow type for HK). No contact or ID data. Task 3.7 (ADR-0025, rule GU2): HKS/HK see pillow, room location, **room-tagged** allergies and housekeeping notes; FBM/SRV see **food-tagged** allergies, dietary needs and F&B notes; contact data, consents and history are front office only. The mapping lives in `GuestDataAudience`.
-8. Only `Ready → PickedUp → Delivered`.
+8. Task 3.4 (owner, 2026-12-25): the runner's limit (only `Ready → PickedUp → Delivered`) became permissions of their own, each saying what it allows: `orders.prepare` (accept, reject, preparing, ready: FBM, KIT) and `orders.deliver` (picked up, delivered: FBM, KIT, SRV) replace `orders.update-status`. Like `hk.tasks.execute` and `workorders.execute`, both are execution permissions the GM does not hold.
 9. Revenue reports, not owner-level reports.
 10. Only during an active, reason-logged impersonation session.
 

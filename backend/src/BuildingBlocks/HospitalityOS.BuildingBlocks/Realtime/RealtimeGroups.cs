@@ -34,4 +34,7 @@ public enum Department
 
     /// <summary>Holders of <c>requests.manage</c>: the guest requests queue (task 3.3).</summary>
     GuestServices,
+
+    /// <summary>Holders of <c>orders.view</c>: the kitchen display, the runner list and the F&amp;B manager (task 3.4).</summary>
+    Dining,
 }

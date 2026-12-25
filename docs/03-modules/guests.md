@@ -13,7 +13,7 @@ data (GDPR). Not: the booker snapshot of a reservation (Reservations keeps it, a
 | `GuestProfile` | Names, e-mail, phone, language, VIP level; normalised e-mail and last name for matching; `PossibleDuplicateOf` when another profile has the same e-mail but another last name; `ErasedAt`. |
 | `GuestReservation` | Which reservation belongs to which guest (written in the booking transaction, ADR-0025). |
 | `StayHistoryEntry` | Booked, Cancelled, CheckedIn, CheckedOut per reservation/stay (from events). |
-| `GuestPreference` | Category Pillow, RoomLocation, Allergy (tagged **Food** or **Room**, check constraint), Dietary, Note (with a department); source Staff/Guest, who, when. |
+| `GuestPreference` | Category Pillow, RoomLocation, Allergy (tagged **Food** or **Room**, check constraint), Dietary, Note (with a department); source Staff/Guest, who, when. A food allergy carries an **allergen** (task 3.4, ADR-0027): one of the 14 EU codes or `Other` (default) — always with its text. |
 | `GuestConsent` | Marketing, ProfileStorage, AiProcessing; append-only; the latest wins; none = not given (opt-in). |
 
 Rules GU1–GU5 (business-rules.md); department views: `GuestDataAudience` (one place).
@@ -32,6 +32,7 @@ Rules GU1–GU5 (business-rules.md); department views: `GuestDataAudience` (one 
 A body is checked after the guest was found (another tenant's id answers 404 whatever the body).
 
 ## 4. Contracts exposed (`Guests.Contracts`)
+- `IGuestsApi.GetFoodNeedsAsync(reservationId)` (task 3.4): food-tagged allergies (allergen code or `Other`, full text, a hint code recognised from the text of an uncoded record) and dietary needs of the reservation's guest, for Dining's order snapshot and the guest menu's warning. Health data: never logged.
 - `IGuestsApi.LinkBookerAsync(BookerDetails)` — writes in the caller's transaction (ADR-0025, Reservations only).
 - `IGuestsApi.AllowsAiProcessingAsync(stayId)` — the stay's guest gave AiProcessing (latest decision); translation
   (3.6) and the concierge must check it before sending a guest's text to an AI provider.

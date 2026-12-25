@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Dining module internals (task 3.4, ADR-0027): outlets and multilingual menus, room-service orders (D1-D5), kitchen
+       tickets, the runner flow, simple stock with an atomic decrement. Everything is internal except DiningModule. Sync
+       dependencies (modules.md §3): FrontDesk (in-house stay, business date), PropertySetup (currency, time zone),
+       Guests (query: food allergies of a stay, owner 2026-12-25). Guests' Contracts are also referenced for its erasure
+       event. -->
+
+  <ItemGroup>
+    <!-- Design-time only (`dotnet ef migrations add`); not shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\HospitalityOS.BuildingBlocks.Infrastructure\HospitalityOS.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
+    <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
+    <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
+    <ProjectReference Include="..\..\Guests\HospitalityOS.Modules.Guests.Contracts\HospitalityOS.Modules.Guests.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HospitalityOS.Modules.Dining.Tests" />
+  </ItemGroup>
+
+</Project>

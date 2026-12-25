@@ -45,7 +45,9 @@
     "loadFailed": "Wir konnten Ihren Aufenthalt nicht laden. Bitte versuchen Sie es erneut.",
     "privacy": "Datenschutz",
     "requests": "Wünsche",
-    "openRequests": "Offen: {{ count }}"
+    "openRequests": "Offen: {{ count }}",
+    "roomService": "Zimmerservice",
+    "openOrders": "Bestellungen unterwegs: {{ count }}"
   },
   "hotel": {
     "title": "Hotelinformationen",
@@ -121,5 +123,68 @@
     },
     "sentAt": "Gesendet um {{ time }}",
     "loadFailed": "Ihre Wünsche konnten nicht geladen werden. Bitte versuchen Sie es erneut."
+  },
+  "roomService": {
+    "title": "Zimmerservice",
+    "allergyNotice": "Allergien oder Unverträglichkeiten? Bitte sagen Sie es unserem Team vor der Bestellung.",
+    "myAllergens": "Gerichte mit Ihren hinterlegten Allergenen sind markiert: {{ allergens }}. Unmarkierte Gerichte sind nicht garantiert frei davon.",
+    "none": "Der Zimmerservice ist gerade nicht verfügbar. Bitte wenden Sie sich an die Rezeption.",
+    "contains": "Enthält: {{ allergens }}",
+    "yourAllergy": "Enthält {{ allergens }} – dagegen sind Sie laut Ihren Angaben allergisch.",
+    "inCart": "In Ihrer Bestellung: {{ count }}",
+    "add": "Hinzufügen",
+    "addNamed": "{{ name }} hinzufügen",
+    "unavailable": "Gerade nicht verfügbar",
+    "cart": "Ihre Bestellung",
+    "less": "{{ name }}: eins weniger",
+    "more": "{{ name }}: eins mehr",
+    "total": "Gesamt",
+    "chargedToRoom": "Wird bei Lieferung auf Ihr Zimmer gebucht.",
+    "notes": "Sollte die Küche etwas wissen?",
+    "confirmAllergy": "Enthält etwas, gegen das Sie allergisch sind: {{ items }}. Trotzdem bestellen?",
+    "orderAnyway": "Trotzdem bestellen",
+    "changeOrder": "Bestellung ändern",
+    "order": "Bestellen",
+    "placed": "Danke. Die Küche hat Ihre Bestellung.",
+    "nowUnavailable": "Leider nicht mehr verfügbar: {{ items }}. Wir haben es aus Ihrer Bestellung entfernt.",
+    "failed": "Ihre Bestellung konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder rufen Sie die Rezeption an.",
+    "loadFailed": "Die Speisekarte konnte nicht geladen werden.",
+    "mine": "Ihre Bestellungen",
+    "orderedAt": "Bestellt um {{ time }}",
+    "cancel": "Bestellung stornieren",
+    "status": {
+      "Placed": "An die Küche gesendet",
+      "Accepted": "Angenommen",
+      "Preparing": "In Zubereitung",
+      "Ready": "Fertig",
+      "PickedUp": "Unterwegs",
+      "Delivered": "Geliefert",
+      "Rejected": "Nicht angenommen",
+      "Cancelled": "Storniert"
+    },
+    "ended": {
+      "Kitchen": "Die Küche konnte diese Bestellung nicht annehmen. Es wurde nichts berechnet.",
+      "NotAccepted": "Die Küche konnte diese Bestellung nicht rechtzeitig bestätigen. Es wurde nichts berechnet – bitte bestellen Sie erneut oder rufen Sie die Rezeption an.",
+      "Guest": "Sie haben diese Bestellung storniert.",
+      "Staff": "Unser Team hat diese Bestellung storniert. Es wurde nichts berechnet.",
+      "GuestDeparted": "Beim Check-out storniert. Es wurde nichts berechnet."
+    }
+  },
+  "allergens": {
+    "Gluten": "Gluten",
+    "Crustaceans": "Krebstiere",
+    "Eggs": "Eier",
+    "Fish": "Fisch",
+    "Peanuts": "Erdnüsse",
+    "Soybeans": "Soja",
+    "Milk": "Milch",
+    "Nuts": "Schalenfrüchte",
+    "Celery": "Sellerie",
+    "Mustard": "Senf",
+    "Sesame": "Sesam",
+    "Sulphites": "Sulfite",
+    "Lupin": "Lupinen",
+    "Molluscs": "Weichtiere",
+    "Other": "anderes Allergen"
   }
 }

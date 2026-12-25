@@ -65,7 +65,8 @@
       "frontDesk": "Ön büro",
       "housekeeping": "Kat hizmetleri",
       "maintenance": "Teknik servis",
-      "team": "Ekip"
+      "team": "Ekip",
+      "dining": "Oda servisi"
     },
     "commandCenter": "Komuta Merkezi",
     "roomBoard": "Oda Panosu",
@@ -80,7 +81,9 @@
     "roomBlocks": "Arızalı ve kapalı odalar",
     "staff": "Personel",
     "guests": "Misafirler",
-    "guestRequests": "Misafir talepleri"
+    "guestRequests": "Misafir talepleri",
+    "kitchen": "Mutfak ekranı",
+    "runner": "Servis"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -874,7 +877,9 @@
       "return-to-service": "Oda {{ room }} için iş bitti — hizmete dönsün mü?",
       "oos-prolonged": "Oda {{ room }} {{ days }} gündür hizmet dışı",
       "request-escalated": "Oda {{ room }} için misafir talebi gecikti (seviye {{ level }})",
-      "welfare-check": "Oda {{ room }} iki gündür rahatsız etmeyin modunda — lütfen misafiri kontrol edin"
+      "welfare-check": "Oda {{ room }} iki gündür rahatsız etmeyin modunda — lütfen misafiri kontrol edin",
+      "stock-low": "{{ item }} azalıyor (kalan: {{ count }})",
+      "dining-loss": "Oda {{ room }}: ayrılan misafir için hazırlanan sipariş faturalanmadı ({{ amount }} {{ currency }})"
     }
   },
   "demo": {
@@ -1146,7 +1151,8 @@
       "Cancelled": "İptal",
       "CheckedIn": "Giriş",
       "CheckedOut": "Çıkış"
-    }
+    },
+    "allergen": "AB alerjeni"
   },
   "guestRequests": {
     "title": "Misafir talepleri",
@@ -1213,6 +1219,86 @@
       "guest-services.request_changed": "Bu talep az önce başka biri tarafından değiştirildi. Liste yenilendi.",
       "guest-services.request_not_found": "Bu talep artık mevcut değil.",
       "request.validation_failed": "Lütfen talebi tamamlayın (arıza ve diğer talepler için açıklama gerekir)."
+    }
+  },
+  "dining": {
+    "loadFailed": "Siparişler yüklenemedi. Bağlantıyı kontrol edip tekrar deneyin.",
+    "allergies": {
+      "title": "Alerjiler",
+      "dietary": "Beslenme: {{ needs }}"
+    },
+    "allergen": {
+      "Gluten": "Glüten",
+      "Crustaceans": "Kabuklu deniz ürünleri",
+      "Eggs": "Yumurta",
+      "Fish": "Balık",
+      "Peanuts": "Yer fıstığı",
+      "Soybeans": "Soya",
+      "Milk": "Süt",
+      "Nuts": "Sert kabuklu yemişler",
+      "Celery": "Kereviz",
+      "Mustard": "Hardal",
+      "Sesame": "Susam",
+      "Sulphites": "Sülfitler",
+      "Lupin": "Acı bakla",
+      "Molluscs": "Yumuşakçalar",
+      "Other": "Diğer"
+    },
+    "station": {
+      "All": "Tüm istasyonlar",
+      "Kitchen": "Mutfak",
+      "Bar": "Bar"
+    },
+    "kitchen": {
+      "title": "Mutfak ekranı",
+      "subtitle": "Oda servisi fişleri, en eskisi önce. Yeni siparişleri süre dolmadan kabul edin.",
+      "station": "İstasyon",
+      "soundOn": "Ses açık",
+      "soundOff": "Ses kapalı",
+      "columns": {
+        "new": "Yeni",
+        "preparing": "Hazırlanıyor",
+        "ready": "Hazır"
+      },
+      "empty": {
+        "new": "Yeni fiş yok.",
+        "preparing": "Hazırlanan bir şey yok.",
+        "ready": "Servisi bekleyen bir şey yok."
+      },
+      "ticketLabel": "Oda {{ room }}",
+      "age": "{{ minutes }} dk",
+      "acceptWithin": "Kabul için kalan: {{ minutes }} dk",
+      "waitingRunner": "Servisi bekliyor",
+      "none": "Şu anda oda servisi siparişi yok"
+    },
+    "runner": {
+      "title": "Servis",
+      "subtitle": "Odalara götürülecek hazır siparişler. Teslim, ücreti odaya yansıtır.",
+      "ready": "Alınmaya hazır",
+      "onTheWay": "Yolda",
+      "noneReady": "Şu anda hazır bir şey yok.",
+      "noneOnTheWay": "Yolda bir şey yok.",
+      "readySince": "{{ minutes }} dk önce hazır",
+      "pickUpRoom": "Oda {{ room }} siparişini al",
+      "deliveredRoom": "Oda {{ room }} siparişi teslim edildi",
+      "none": "Şu anda teslim edilecek sipariş yok"
+    },
+    "actions": {
+      "accept": "Kabul et",
+      "reject": "Reddet",
+      "start": "Başla",
+      "ready": "Hazır",
+      "cancel": "İptal",
+      "pickUp": "Alındı",
+      "deliver": "Teslim edildi"
+    },
+    "errors": {
+      "dining.invalid_order_transition": "Bu sipariş bu arada ilerledi. Liste yeniden güncel.",
+      "dining.order_changed": "Bu siparişi başka biri değiştirdi. Liste yeniden güncel.",
+      "general": "Olmadı. Lütfen tekrar deneyin."
+    },
+    "checkOut": {
+      "openOrders": "Bu odanın açık oda servisi siparişi var: {{ count }}. Misafirden beklemesini isteyin ya da çıkış yapın: henüz hazırlanmamış siparişler iptal edilir, hazırlanmış yemek kayıp olarak kaydedilir."
     }
   }
 }

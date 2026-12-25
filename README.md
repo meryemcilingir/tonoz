@@ -12,13 +12,13 @@ never show one hotel group's data to another — are enforced by the database an
 
 [![CI](https://github.com/meryemcilingir/tonoz/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/meryemcilingir/tonoz/actions/workflows/ci.yml)
 [![E2E](https://github.com/meryemcilingir/tonoz/actions/workflows/e2e.yml/badge.svg?branch=main)](https://github.com/meryemcilingir/tonoz/actions/workflows/e2e.yml)
-![Backend tests](https://img.shields.io/badge/backend%20tests-744%20passing-2ea44f)
+[![Backend tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmeryemcilingir%2Ftonoz%2Fbadges%2Fbackend-tests.json)](https://github.com/meryemcilingir/tonoz/actions/workflows/ci.yml?query=branch%3Amain)
 [![Tenant isolation](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmeryemcilingir%2Ftonoz%2Fmain%2Ffrontend%2Fapps%2Fstaff%2Fpublic%2Ftenant-isolation.json&query=%24.badge&label=tenant%20isolation&color=2ea44f)](frontend/apps/staff/public/tenant-isolation.json)
 [![Licence: FSL-1.1-ALv2](https://img.shields.io/badge/licence-FSL--1.1--ALv2%20(source--available)-blue)](LICENSE.md)
 
 <!-- The isolation badge reads frontend/apps/staff/public/tenant-isolation.json, written by the isolation suite and checked
-     by CI on every push (task 2.11): it cannot show other numbers than the ones CI verified. The test count is taken from
-     the CI run summary by hand. -->
+     by CI on every push (task 2.11): it cannot show other numbers than the ones CI verified. The test count badge reads
+     backend-tests.json on the `badges` branch, written by CI from the test run summary of every push to main. -->
 
 | Live sync | Check-in | Night audit |
 |---|---|---|

@@ -59,6 +59,12 @@ internal sealed class CleaningTask
 
     public Guid? SourceRequestId { get; private set; }
 
+    /// <summary>
+    /// A request task that only brings something (towels, amenities; owner, 2026-12-25): it never changes the room's
+    /// cleanliness (H2 note), so an Inspected room stays Inspected.
+    /// </summary>
+    public bool IsDelivery { get; private set; }
+
     public string? Notes { get; private set; }
 
     /// <summary>The stay whose departure or stayover this cleans, when there is one.</summary>
@@ -89,9 +95,11 @@ internal sealed class CleaningTask
         DateTimeOffset? dueBy,
         string? notes,
         DateTimeOffset now,
-        Guid? sourceRequestId = null) => new()
+        Guid? sourceRequestId = null,
+        bool isDelivery = false) => new()
         {
             SourceRequestId = sourceRequestId,
+            IsDelivery = isDelivery,
             Id = Guid.CreateVersion7(now),
             TenantId = tenantId,
             PropertyId = propertyId,

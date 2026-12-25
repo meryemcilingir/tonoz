@@ -49,6 +49,10 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("due_by");
 
+                    b.Property<bool>("IsDelivery")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_delivery");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")

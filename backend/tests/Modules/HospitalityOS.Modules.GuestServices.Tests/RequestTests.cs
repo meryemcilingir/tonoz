@@ -93,6 +93,43 @@ public sealed class RequestTests(PostgresFixture database)
     }
 
     [Fact]
+    public async Task H2_delivery_tasks_never_change_the_room_and_a_cleaning_request_cleans_a_clean_room_again()
+    {
+        var hotel = await database.StayHotelAsync(Token);
+        var room = hotel.Hotel.Type("DBL").RoomIds[0];
+        var stay = await InHouseAsync(hotel, room);
+        using var guest = await GuestAppAsync(hotel, stay);
+        using var housekeeper = await database.SignInAsync(hotel.Hotel.Tenant, "HK", Token);
+
+        async Task WorkAsync(Guid request)
+        {
+            var task = await RequestTaskAsync(database, request);
+            Assert.Equal(HttpStatusCode.OK, (await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{task}/claim", new { }, Token)).Status);
+            var started = await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{task}/start", new { }, Token);
+            Assert.True(started.Status == HttpStatusCode.OK, started.ToString());
+            Assert.Equal(HttpStatusCode.OK, (await housekeeper.PostJsonAsync($"/api/housekeeping/tasks/{task}/completion", new { }, Token)).Status);
+        }
+
+        Task<string> CleanlinessAsync() => SqlHelpers.ScalarAsync<string>(
+            database.SuperuserConnectionString, "SELECT state FROM housekeeping.room_cleanliness WHERE room_id = @room", Token, ("room", room));
+
+        // A cleaning request cleans the room: Dirty → Cleaning → Clean.
+        await WorkAsync(Id((await GuestRequestAsync(guest, "Cleaning")).Body));
+        Assert.Equal("Clean", await CleanlinessAsync());
+
+        // Asked again while the room is clean: it can be started (Clean → Dirty, allowed by H2, → Cleaning) and ends Clean.
+        await WorkAsync(Id((await GuestRequestAsync(guest, "Cleaning", "Once more, please")).Body));
+        Assert.Equal("Clean", await CleanlinessAsync());
+
+        // The supervisor has inspected the room; bringing amenities and towels leaves it Inspected (owner, 2026-12-25).
+        Assert.Equal("Inspected", await SqlHelpers.ScalarAsync<string>(
+            database.SuperuserConnectionString, "UPDATE housekeeping.room_cleanliness SET state = 'Inspected' WHERE room_id = @room RETURNING state", Token, ("room", room)));
+        await WorkAsync(Id((await GuestRequestAsync(guest, "Amenities", "A second pillow")).Body));
+        await WorkAsync(Id((await GuestRequestAsync(guest, "Towels")).Body));
+        Assert.Equal("Inspected", await CleanlinessAsync());
+    }
+
+    [Fact]
     public async Task Front_desk_requests_are_worked_in_the_queue_and_a_cancelled_task_request_drops_its_task()
     {
         var hotel = await database.StayHotelAsync(Token);

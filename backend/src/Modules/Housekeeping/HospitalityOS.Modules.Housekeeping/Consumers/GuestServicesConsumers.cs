@@ -66,7 +66,9 @@ internal sealed class ServiceRequestRoutedConsumer(HousekeepingDbContext db, Cle
             ? text[..Math.Min(text.Length, CleaningTask.NotesMaxLength)]
             : null;
         await cleaning.CreateTaskAsync(
-            propertyId, new RoomId(room), CleaningTaskType.Request, vip, integrationEvent.StayId, today, notes, cancellationToken, integrationEvent.RequestId);
+            propertyId, new RoomId(room), CleaningTaskType.Request, vip, integrationEvent.StayId, today, notes, cancellationToken, integrationEvent.RequestId,
+            // Bringing towels or amenities is not cleaning: the room's cleanliness stays (H2 note, owner 2026-12-25).
+            isDelivery: integrationEvent.Category is RequestCategoryCodes.Towels or RequestCategoryCodes.Amenities);
         await db.SaveChangesAsync(cancellationToken);
     }
 }

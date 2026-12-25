@@ -13,6 +13,10 @@ public static class RequestCategoryCodes
 {
     /// <summary>An early check-in for an arriving reservation (task 3.3): Housekeeping raises the room's priority.</summary>
     public const string EarlyCheckIn = "EarlyCheckIn";
+
+    public const string Towels = "Towels";
+
+    public const string Amenities = "Amenities";
 }
 
 /// <summary>Values of the privacy dimension (ADR-0005): <c>None</c>, <c>DoNotDisturb</c>, <c>MakeUpRoom</c>.</summary>

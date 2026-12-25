@@ -165,7 +165,8 @@ public sealed class ReservationTests(PostgresFixture database)
         var payload = Assert.Single(events);
         Assert.Equal(created.Body.GetProperty("id").GetGuid(), payload.GetProperty("reservationId").GetGuid());
         Assert.True(payload.GetProperty("vip").GetBoolean());
-        Assert.Equal(JsonValueKind.Null, payload.GetProperty("guestId").ValueKind);
+        // The booker is linked to a guest profile in the booking transaction (task 3.7, GU1): the event carries its id, never its data.
+        Assert.NotEqual(Guid.Empty, payload.GetProperty("guestId").GetGuid());
         var text = payload.GetRawText();
         Assert.DoesNotContain("Lovelace", text, StringComparison.Ordinal);
         Assert.DoesNotContain("ada@example.test", text, StringComparison.Ordinal);

@@ -17,9 +17,6 @@ public static class RequestCategoryCodes
     public const string Towels = "Towels";
 
     public const string Amenities = "Amenities";
-
-    /// <summary>Categories whose task only brings something to the room: no cleaning, the room's cleanliness stays (H2 note).</summary>
-    public static bool IsDelivery(string category) => category is Towels or Amenities;
 }
 
 /// <summary>Values of the privacy dimension (ADR-0005): <c>None</c>, <c>DoNotDisturb</c>, <c>MakeUpRoom</c>.</summary>

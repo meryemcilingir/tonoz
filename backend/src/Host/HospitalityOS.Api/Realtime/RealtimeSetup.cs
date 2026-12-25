@@ -1,4 +1,6 @@
+using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Infrastructure.Authorization;
+using HospitalityOS.BuildingBlocks.Infrastructure.Security;
 using HospitalityOS.BuildingBlocks.Realtime;
 
 namespace HospitalityOS.Api.Realtime;
@@ -21,6 +23,11 @@ internal static class RealtimeSetup
     {
         endpoints.MapHub<OperationsHub>(OperationsHub.Route)
             .RequireTenantWithoutPermission("Realtime channel: groups follow the caller's permissions per connection (realtime.md §3).");
+
+        // Task 3.3: the guest app's channel — the guest scheme only (the path decides, ADR-0022), an active guest access
+        // token checked at negotiate and connect, one group: the token's own stay.
+        endpoints.MapHub<GuestHub>(GuestAuthentication.HubPath)
+            .RequireGuestCapability(GuestCapabilities.RequestsView);
         return endpoints;
     }
 }

@@ -54,7 +54,7 @@ FrontDesk       → Reservations*, Billing*, Housekeeping, Maintenance, Guests, 
                   (Housekeeping, Maintenance: room readiness queries for F1 and M4, tasks 2.1 and 2.3)
 Housekeeping    → PropertySetup, Identity (query: may this user clean here — assignee check; who can be assigned; task 2.2)
 Maintenance     → PropertySetup, Identity (query: may this user carry out work orders here; who can be assigned; task 2.4)
-GuestServices   → FrontDesk (active stay lookup), PropertySetup
+GuestServices   → FrontDesk (active stay lookup: `IFrontDeskApi`, task 3.3), PropertySetup, Reservations (query: an arriving reservation for an early check-in, ADR-0026)
 Dining          → FrontDesk (charge-to-room eligibility), PropertySetup
 Notifications   → Identity (recipients by permission in the property, owner 2026-12-15), PropertySetup (room numbers)
 Concierge       → Dining, GuestServices, Reservations, FrontDesk, Guests

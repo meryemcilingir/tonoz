@@ -31,6 +31,7 @@ internal sealed class CleaningTaskConfiguration : IEntityTypeConfiguration<Clean
 
         builder.HasIndex(task => new { task.TenantId, task.PropertyId, task.Status });
         builder.HasIndex(task => new { task.TenantId, task.AssigneeId });
+        builder.HasIndex(task => new { task.TenantId, task.SourceRequestId });
 
         // H1: one departure task per stay (per room it leaves: a room move cleans the old room, check-out the last one).
         builder.HasIndex(task => new { task.TenantId, task.StayId, task.RoomId })
@@ -103,5 +104,38 @@ internal sealed class HousekeepingBusinessDateConfiguration : IEntityTypeConfigu
     {
         builder.ToTable("business_dates");
         builder.HasKey(date => new { date.TenantId, date.PropertyId });
+    }
+}
+
+internal sealed class RoomPrivacyCopyConfiguration : IEntityTypeConfiguration<RoomPrivacyCopy>
+{
+    public void Configure(EntityTypeBuilder<RoomPrivacyCopy> builder)
+    {
+        builder.ToTable("room_privacy");
+        builder.HasKey(privacy => new { privacy.TenantId, privacy.RoomId });
+        builder.Property(privacy => privacy.State).HasConversion<string>().HasMaxLength(16);
+    }
+}
+
+internal sealed class EarlyCheckInConfiguration : IEntityTypeConfiguration<EarlyCheckIn>
+{
+    public void Configure(EntityTypeBuilder<EarlyCheckIn> builder)
+    {
+        builder.ToTable("early_check_ins");
+        builder.HasKey(early => new { early.TenantId, early.RequestId, early.LineId });
+        builder.HasIndex(early => new { early.TenantId, early.LineId });
+    }
+}
+
+internal sealed class TaskDeferralConfiguration : IEntityTypeConfiguration<TaskDeferral>
+{
+    public void Configure(EntityTypeBuilder<TaskDeferral> builder)
+    {
+        builder.ToTable("task_deferrals");
+        builder.HasKey(deferral => deferral.Id);
+        builder.Property(deferral => deferral.Id).ValueGeneratedNever();
+        builder.Property(deferral => deferral.Reason).HasMaxLength(32);
+        builder.HasOne<CleaningTask>().WithMany().HasForeignKey(deferral => deferral.CleaningTaskId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(deferral => new { deferral.TenantId, deferral.CleaningTaskId });
     }
 }

@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { CleaningTaskResponse } from '@hos/shared/api-client';
-import { TranslocoPipe } from '@hos/shared/i18n';
+import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { IconComponent, type IconName } from '@hos/shared/ui';
+import { formatTime } from '@hos/shared/util';
 import { hhmm } from '@hos/staff/data-access-housekeeping';
+import { BusinessDayStore } from '@hos/staff/data-access-operations';
 
 const CLEANLINESS_ICON: Readonly<Record<string, IconName>> = {
   Dirty: 'cleaning_services',
@@ -66,6 +68,40 @@ const CLEANLINESS_TONE: Readonly<Record<string, string>> = {
           </span>
         }
       </div>
+      @if (t.privacy === 'DoNotDisturb' || t.privacy === 'MakeUpRoom' || earlyCheckIn()) {
+        <div class="flex flex-wrap gap-2">
+          @if (t.privacy === 'DoNotDisturb') {
+            <span
+              class="status-inline rounded-hos-sm bg-hos-privacy-dnd-bg px-2 py-1 text-hos-privacy-dnd"
+              role="status"
+              data-testid="task-dnd"
+            >
+              <hos-icon name="do_not_disturb_on" size="sm" variant="status" />{{
+                'housekeeping.task.doNotDisturb' | transloco
+              }}
+            </span>
+          } @else if (t.privacy === 'MakeUpRoom') {
+            <span
+              class="status-inline rounded-hos-sm bg-hos-privacy-mur-bg px-2 py-1 text-hos-privacy-mur"
+              data-testid="task-mur"
+            >
+              <hos-icon name="cleaning_services" size="sm" variant="status" />{{
+                'housekeeping.task.makeUpRoom' | transloco
+              }}
+            </span>
+          }
+          @if (earlyCheckIn(); as time) {
+            <span
+              class="status-inline rounded-hos-sm bg-hos-warning-bg px-2 py-1 text-hos-warning"
+              data-testid="task-early-check-in"
+            >
+              <hos-icon name="schedule" size="sm" variant="status" />{{
+                'housekeeping.task.earlyCheckIn' | transloco: { time }
+              }}
+            </span>
+          }
+        </div>
+      }
       @if (t.notes) {
         <p class="m-0 rounded-hos-sm bg-hos-surface-subtle px-3 py-2 text-hos-sm">
           <span class="font-medium">{{ 'housekeeping.task.notes' | transloco }}:</span> {{ t.notes }}
@@ -77,7 +113,14 @@ const CLEANLINESS_TONE: Readonly<Record<string, string>> = {
 })
 export class TaskCardComponent {
   readonly task = input.required<CleaningTaskResponse>();
+  private readonly businessDay = inject(BusinessDayStore, { optional: true });
+  private readonly language = inject(LanguageService);
   protected readonly eta = computed(() => hhmm(this.task().expectedArrivalTime));
+  /** The time the arriving guest wants the room (task 3.3), in the hotel's time zone. */
+  protected readonly earlyCheckIn = computed(() => {
+    const at = this.task().earlyCheckInAt;
+    return at ? formatTime(at, this.language.current(), this.businessDay?.timeZoneId() ?? null) : null;
+  });
   protected icon(state: string): IconName {
     return CLEANLINESS_ICON[state] ?? 'help';
   }

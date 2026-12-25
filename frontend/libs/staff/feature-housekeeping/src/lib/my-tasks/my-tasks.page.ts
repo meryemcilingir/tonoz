@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CleaningTaskResponse } from '@hos/shared/api-client';
 import { TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import { EmptyStateComponent, IconComponent, MatButton, MatProgressBar, MatSnackBar } from '@hos/shared/ui';
-import { MyTasksStore, TaskAction } from '@hos/staff/data-access-housekeeping';
+import { isDoNotDisturb, MyTasksStore, TaskAction } from '@hos/staff/data-access-housekeeping';
 import { housekeepingErrorKey } from '../shared/housekeeping-errors';
 import { TaskCardComponent } from '../shared/task-card.component';
 
@@ -42,15 +42,34 @@ import { TaskCardComponent } from '../shared/task-card.component';
               @for (task of tasks; track task.id) {
                 <li>
                   <hos-task-card [task]="task">
-                    <button
-                      mat-flat-button
-                      type="button"
-                      class="w-full min-h-(--touch-target-min)"
-                      [disabled]="store.busyId() === task.id"
-                      (click)="act(section.action, task)"
-                    >
-                      {{ section.button | transloco: { room: task.roomNumber } }}
-                    </button>
+                    @if (section.action; as action) {
+                      <button
+                        mat-flat-button
+                        type="button"
+                        class="w-full min-h-(--touch-target-min)"
+                        [disabled]="store.busyId() === task.id"
+                        (click)="act(action, task)"
+                      >
+                        {{ section.button | transloco: { room: task.roomNumber } }}
+                      </button>
+                    } @else {
+                      <p class="m-0 text-hos-sm text-hos-text-secondary">
+                        {{ 'housekeeping.myTasks.waitingHint' | transloco }}
+                      </p>
+                    }
+                    @if (section.key === 'current' && isDoNotDisturb(task)) {
+                      <!-- H4 (owner, 2026-12-25): the guest asked for privacy while the room is being cleaned. -->
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        class="w-full min-h-(--touch-target-min)"
+                        data-testid="leave-for-later"
+                        [disabled]="store.busyId() === task.id"
+                        (click)="act('leave', task)"
+                      >
+                        {{ 'housekeeping.actions.leave' | transloco }}
+                      </button>
+                    }
                   </hos-task-card>
                 </li>
               }
@@ -58,7 +77,7 @@ import { TaskCardComponent } from '../shared/task-card.component';
           </section>
         }
       }
-      @if (!groups.current.length && !groups.assigned.length && !groups.claimable.length) {
+      @if (!groups.current.length && !groups.assigned.length && !groups.claimable.length && !groups.waiting.length) {
         <hos-empty-state
           icon="task_alt"
           [title]="'housekeeping.myTasks.empty' | transloco"
@@ -95,7 +114,11 @@ export class MyTasksPage {
       action: 'claim',
       button: 'housekeeping.actions.claim',
     },
+    // H4: deferred because the guest asked not to be disturbed; they come back by themselves when DND ends.
+    { key: 'waiting', title: 'housekeeping.myTasks.waiting', icon: 'do_not_disturb_on', action: null, button: '' },
   ] as const;
+
+  protected readonly isDoNotDisturb = isDoNotDisturb;
 
   protected async act(action: TaskAction, task: CleaningTaskResponse): Promise<void> {
     try {

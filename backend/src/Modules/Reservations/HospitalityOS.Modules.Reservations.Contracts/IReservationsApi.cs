@@ -10,6 +10,13 @@ namespace HospitalityOS.Modules.Reservations.Contracts;
 /// </summary>
 public interface IReservationsApi
 {
+    /// <summary>
+    /// GuestServices (task 3.3, owner 2026-12-25: a query edge GuestServices → Reservations): a reservation of the current
+    /// property as an early check-in request needs it — status, arrival date and each line's room for the arrival night.
+    /// No booker data. <see langword="null"/> when the reservation is not one of the current property.
+    /// </summary>
+    Task<ArrivalInfo?> GetArrivalAsync(ReservationId reservationId, CancellationToken cancellationToken);
+
     /// <summary>A line of a reservation of the current property, or <see langword="null"/>.</summary>
     Task<ReservationLineInfo?> GetLineAsync(ReservationId reservationId, Guid lineId, CancellationToken cancellationToken);
 
@@ -96,6 +103,12 @@ public sealed record ExtensionOutcome(bool Extended, DateOnly Departure, IReadOn
 public sealed record NightCharge(decimal Amount, string Currency, string RatePlanCode);
 
 public sealed record RoomMoveInfo(RoomId FromRoomId, RoomId ToRoomId, bool IsTypeChange);
+
+/// <summary>A reservation for GuestServices (task 3.3): <c>Status</c> is Confirmed/Cancelled/NoShow/InHouse/CheckedOut.</summary>
+public sealed record ArrivalInfo(ReservationId ReservationId, string Status, DateOnly Arrival, IReadOnlyList<ArrivalLineInfo> Lines);
+
+/// <summary>A line and the room assigned for the arrival night, if any.</summary>
+public sealed record ArrivalLineInfo(Guid LineId, RoomId? RoomId);
 
 /// <summary>A reservation line as FrontDesk sees it; <c>RoomId</c> is the room assigned for the arrival night, if any.</summary>
 public sealed record ReservationLineInfo(

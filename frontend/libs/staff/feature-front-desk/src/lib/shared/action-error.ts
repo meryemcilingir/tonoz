@@ -31,6 +31,7 @@ const KNOWN = new Set([
   'billing.already_reversed',
   'auth.permission_denied',
   'request.validation_failed',
+  'guest-services.reservation_not_arriving',
 ]);
 
 /** Translation key of the message for a failed front desk action. */

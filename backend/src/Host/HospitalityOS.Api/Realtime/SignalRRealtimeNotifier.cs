@@ -17,6 +17,7 @@ internal sealed record RealtimeEnvelope(string Type, long? Sequence, DateTimeOff
 /// </summary>
 internal sealed class SignalRRealtimeNotifier(
     IHubContext<OperationsHub> hub,
+    IHubContext<GuestHub> guestHub,
     ITenantContext tenantContext,
     ICorrelationContext correlation,
     DbSession session,
@@ -45,6 +46,15 @@ internal sealed class SignalRRealtimeNotifier(
     {
         var (tenant, property) = Scope();
         return SendAsync(RealtimeGroups.User(tenant, property, userId), message, cancellationToken);
+    }
+
+    public Task NotifyStayAsync(Guid stayId, RealtimeMessage message, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        var (tenant, property) = Scope();
+        var envelope = new RealtimeEnvelope(message.Type, message.Sequence, clock.UtcNow, correlation.CorrelationId, message.Data);
+        var group = RealtimeGroups.Stay(tenant, property, stayId);
+        return session.AfterCommitAsync(() => guestHub.Clients.Group(group).SendAsync(GuestHub.MessageMethod, envelope, CancellationToken.None));
     }
 
     private (TenantId Tenant, PropertyId Property) Scope() =>

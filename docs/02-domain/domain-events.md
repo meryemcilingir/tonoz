@@ -94,7 +94,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `housekeeping.cleaning-task-created` | taskId, roomId, type, priority, sourceRequestId? | Insights, Notifications (assignee) | v0.1 | ● | ● |
 | `housekeeping.cleaning-task-assigned` | taskId, roomId, assigneeId | Notifications, Insights | v0.1 | — | ● |
 | `housekeeping.cleaning-task-completed` | taskId, roomId, durationMinutes, sourceRequestId? | GuestServices (close request), Insights | v0.1 | ● | ● |
-| `housekeeping.cleaning-task-deferred` | taskId, reason (DND) | GuestServices (welfare signal), Insights | v0.2 | ● | ● |
+| `housekeeping.cleaning-task-deferred` | taskId, roomId, reason (`DND`) — a not-started stayover deferred, or a started task left for later (task 3.3) | Insights | v0.2 | ● | ● |
 | `housekeeping.room-cleanliness-changed` | roomId, state, `readyForArrival` (additive, 2.7: just became ready and a guest is expected today) | Insights (board), Notifications (room ready), FrontDesk (UI hint) | v0.1 | ● | ● |
 
 ### Maintenance
@@ -110,12 +110,14 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|
 | `guestservices.service-request-created` | requestId, stayId, roomId, category, channel, language | Concierge (translate), Insights | v0.2 | ● | ● |
-| `guestservices.service-request-routed` | requestId, department, category, priority | Housekeeping / Maintenance / Dining | v0.2 | — | ● |
+| `guestservices.service-request-routed` | requestId, department, category, priority, roomId?, stayId?, reservationId?, reservationLineIds, requestedFor? (early check-in), description? (task 3.3) | Housekeeping (request task / early check-in bonus) / Maintenance (work order) / Dining | v0.2 | — | ● |
 | `guestservices.service-request-completed` | requestId, durationMinutes, withinSla | Insights, GuestHub | v0.2 | ● | ● |
 | `guestservices.service-request-reopened` | requestId, reopenCount | Insights | v0.2 | ● | ● |
+| `guestservices.service-request-cancelled` | requestId, department, category (task 3.3) | Housekeeping (drop a request task not started, an early check-in bonus) | v0.2 | ● | ● |
 | `guestservices.sla-breached` | requestId, category, minutesLate | Notifications, Automation, Insights | v0.2 | ● | ● |
-| `guestservices.request-escalated` | requestId, level, roles | Notifications | v0.2 | ● | ● |
-| `guestservices.room-privacy-changed` | roomId, state | Housekeeping (defer/MUR task), Insights | v0.2 | ● | ● |
+| `guestservices.request-escalated` | requestId, level, department, category, roomId?, notifyPermission (task 3.3: whom Notifications tells, instead of roles) | Notifications | v0.2 | ● | ● |
+| `guestservices.room-privacy-changed` | roomId, state (`None`/`DoNotDisturb`/`MakeUpRoom`), stayId? | Housekeeping (defer/resume, MUR priority or task), Insights (board) | v0.2 | ● | ● |
+| `guestservices.welfare-check-due` | roomId, doNotDisturbSince (H4, once per DND period, task 3.3) | Notifications (`hk.tasks.assign`) | v0.2 | ● | ● |
 | `guestservices.recovery-case-opened` | caseId, stayId, riskScore, signals | Notifications (GM/FDM), Insights | v0.3 | ● | ● |
 | `guestservices.recovery-case-resolved` | caseId, resolution | Insights | v0.3 | — | ● |
 

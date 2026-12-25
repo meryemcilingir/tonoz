@@ -76,17 +76,18 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **H1** Check-out → room `Dirty` + one Departure task per stay (idempotent).
 - **H2** Cleanliness transitions: Dirty → Cleaning → Clean → (Inspected if required). Any state → Dirty is allowed (e.g., guest re-entry, room move).
 - **H3** A housekeeper can start/complete only tasks assigned to them; supervisors can reassign. Claiming an unassigned task is atomic (first wins).
-- **H4** DND defers stayover cleaning (`Deferred`, not failed). DND for more than the property threshold (default 2 consecutive days) creates a welfare-check signal for the supervisor.
+- **H4** DND defers stayover cleaning (`Deferred`, not failed). DND for more than the property threshold (default 2 consecutive days) creates a welfare-check signal for the supervisor. **Task 3.3 (owner, 2026-12-25):** a task already in progress is not interrupted — the housekeeper sees DND live and may "leave and come back later" (audited deferral, room `Dirty`); DND ending resumes deferred tasks with the same housekeeper; a stayover still deferred when the business date ends expires (H6) and the new day's stayover of a DND room starts deferred. Make Up Room raises the room's priority (+15) or creates a request task when none is open.
 - **H5** Priority score is deterministic from inputs: arrival today with ETA, VIP level, early check-in request, room type demand, task age. Recomputed on relevant events.
 - **H6** When the business date advances, the previous days' stayover tasks that never started (`Open`/`Assigned`) are closed as `Expired` and the new day's stayover is opened. A stayover already `InProgress` is kept: its room gets no new stayover for the new date and stays `Cleaning`. Departure tasks never expire (owner, 2026-12-15).
 
 ## S — Guest services, SLA and recovery
-- **S1** Every request receives an SLA policy at creation; `DueAt` is computed in property local time.
+- **S1** Every request receives an SLA policy at creation; `DueAt` is computed in property local time. **Task 3.3 (owner, 2026-12-25):** the clock runs in real elapsed minutes — `DueAt` = creation + the policy's minutes as an instant, shown in the property's local time; the business date, time zone and daylight saving never move it (an early check-in is due at the wanted local time on the arrival date). Working hours that pause it: open-questions Q24.
 - **S2** The SLA clock stops when the executing entity completes; reopening restarts it with a new due time and increments `ReopenCount`.
-- **S3** Each escalation level fires at most once per request.
+- **S3** Each escalation level fires at most once per request. Enforced by the key (tenant, request, level) of `request_escalations`; also across reopens. Level 1 at the breach → the department's supervisors; level 2 at due + the policy's level-2 minutes → front office management.
 - **S4** Recovery signals: SLA breach; ≥ 2 requests of the same category for the same stay within 24 h; a request unresolved for more than N hours; reopen; (later) negative sentiment.
 - **S5** When a stay's risk score exceeds the property threshold, exactly one active RecoveryCase exists for that stay; new signals update its score.
 - **S6** Requests are routed by category → department mapping (property-configurable); unknown categories go to the front desk.
+- **S7** (task 3.3, owner 2026-12-25) A stay's guest app may create at most 5 requests in 15 minutes and have 10 open; counted and inserted under a lock on the stay's gate row, so concurrent requests cannot both pass. Staff requests are not limited. The guest sees a localised message (429 `guest-services.too_many_requests`, `Retry-After`).
 
 ## D — Dining
 - **D1** Order placement is idempotent by `IdempotencyKey`.

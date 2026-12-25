@@ -47,3 +47,16 @@ public sealed record RoomCleanlinessChanged(Guid RoomId, string State, bool Read
 
     public static int SchemaVersion => 1;
 }
+
+/// <summary>
+/// <c>housekeeping.cleaning-task-deferred</c> v1 (H4, task 3.3): a task was deferred — Do Not Disturb deferred a stayover
+/// that had not started, or the housekeeper left a started one (<c>Reason</c> <c>DND</c>). Consumers: Insights.
+/// </summary>
+public sealed record CleaningTaskDeferred(Guid TaskId, Guid RoomId, string Reason) : IIntegrationEvent
+{
+    public const string DoNotDisturb = "DND";
+
+    public static string EventType => "housekeeping.cleaning-task-deferred";
+
+    public static int SchemaVersion => 1;
+}

@@ -79,7 +79,8 @@
     "workOrders": "Work orders",
     "roomBlocks": "Out of order & service",
     "staff": "Staff",
-    "guests": "Guests"
+    "guests": "Guests",
+    "guestRequests": "Guest requests"
   },
   "common": {
     "retry": "Try again",
@@ -537,7 +538,8 @@
       "billing.reversal_above_limit": "This amount needs a front office manager to reverse it.",
       "billing.already_reversed": "This entry was already reversed.",
       "auth.permission_denied": "You do not have permission to do this.",
-      "request.validation_failed": "Some fields are not valid."
+      "request.validation_failed": "Some fields are not valid.",
+      "guest-services.reservation_not_arriving": "An early check-in can only be requested before the guest arrives."
     },
     "guestAccess": {
       "action": "Guest QR",
@@ -622,7 +624,14 @@
     "nightlyPrices": "Nightly prices and policy",
     "guestStillIn": "guest still in",
     "notCleanYet": "not clean yet",
-    "guestProfile": "Guest profile"
+    "guestProfile": "Guest profile",
+    "earlyCheckIn": {
+      "action": "Early check-in",
+      "time": "Wanted check-in time",
+      "hint": "Housekeeping cleans this reservation’s room first — now, or as soon as a room is assigned.",
+      "submit": "Request early check-in",
+      "requested": "Early check-in requested for {{ time }}."
+    }
   },
   "stay": {
     "title": "Stay",
@@ -679,7 +688,10 @@
       "label": "Room {{ room }}",
       "arrivalAt": "Arrival {{ eta }}",
       "arrivalToday": "Arrival today",
-      "notes": "Note"
+      "notes": "Note",
+      "doNotDisturb": "Do not disturb",
+      "makeUpRoom": "Make up room requested",
+      "earlyCheckIn": "Early check-in {{ time }}"
     },
     "myTasks": {
       "title": "My tasks",
@@ -688,7 +700,9 @@
       "claimable": "Open — take one",
       "empty": "No tasks for you right now",
       "emptyHint": "New departures appear here as soon as guests check out.",
-      "error": "Your tasks could not be loaded. Check the connection and try again."
+      "error": "Your tasks could not be loaded. Check the connection and try again.",
+      "waiting": "Waiting — do not disturb",
+      "waitingHint": "The guest asked not to be disturbed. This room comes back to your list when they switch it off."
     },
     "tasks": {
       "title": "Tasks & inspection",
@@ -705,7 +719,8 @@
     "actions": {
       "claim": "Take room {{ room }}",
       "start": "Start room {{ room }}",
-      "complete": "Room {{ room }} is clean"
+      "complete": "Room {{ room }} is clean",
+      "leave": "Leave and come back later"
     },
     "inspection": {
       "pass": "Room {{ room }} passes",
@@ -720,7 +735,8 @@
       "complete": "Room {{ room }} is clean.",
       "assign": "Room {{ room }} assigned.",
       "passed": "Room {{ room }} inspected — ready.",
-      "failed": "Room {{ room }} sent back for a touch-up."
+      "failed": "Room {{ room }} sent back for a touch-up.",
+      "leave": "Room {{ room }} left for later."
     },
     "errors": {
       "general": "That did not work. Reload and try again.",
@@ -732,7 +748,8 @@
       "housekeeping.not_inspectable": "Only a cleaned room can be inspected.",
       "housekeeping.already_inspected": "This room has already been inspected.",
       "housekeeping.assignee_not_eligible": "This person cannot be given cleaning tasks in this hotel.",
-      "housekeeping.concurrent_change": "The room changed at the same moment. Try again."
+      "housekeeping.concurrent_change": "The room changed at the same moment. Try again.",
+      "housekeeping.room_not_dnd": "The guest has not asked for privacy: finish the room instead."
     }
   },
   "maintenance": {
@@ -855,7 +872,9 @@
       },
       "room-ready": "Room {{ room }} is ready for today's arrival",
       "return-to-service": "Work on room {{ room }} is done — return it to service?",
-      "oos-prolonged": "Room {{ room }} has been out of service for {{ days }} days"
+      "oos-prolonged": "Room {{ room }} has been out of service for {{ days }} days",
+      "request-escalated": "Guest request in room {{ room }} is overdue (level {{ level }})",
+      "welfare-check": "Room {{ room }} has been on do not disturb for two days — please check on the guest"
     }
   },
   "demo": {
@@ -1127,6 +1146,73 @@
       "Cancelled": "Cancelled",
       "CheckedIn": "Checked in",
       "CheckedOut": "Checked out"
+    }
+  },
+  "guestRequests": {
+    "title": "Guest requests",
+    "subtitle": "Requests from the guest app and the desk, from every department. New and escalated requests appear here as they happen.",
+    "new": "New request",
+    "created": "Request sent to the department.",
+    "form": {
+      "room": "Room",
+      "category": "Request",
+      "priority": "Priority",
+      "description": "What does the guest need?",
+      "submit": "Send request"
+    },
+    "category": {
+      "Towels": "Towels",
+      "Amenities": "Amenities",
+      "Cleaning": "Cleaning",
+      "MaintenanceIssue": "Something broken",
+      "Other": "Other",
+      "EarlyCheckIn": "Early check-in"
+    },
+    "priority": {
+      "Normal": "Normal",
+      "High": "High",
+      "Urgent": "Urgent"
+    },
+    "department": {
+      "Housekeeping": "Housekeeping",
+      "Maintenance": "Maintenance",
+      "FrontOffice": "Front desk"
+    },
+    "channel": {
+      "GuestApp": "from the guest app",
+      "Staff": "entered by staff"
+    },
+    "status": {
+      "Open": "Waiting",
+      "Routed": "Sent to the department",
+      "InProgress": "In progress",
+      "Completed": "Done",
+      "Cancelled": "Cancelled"
+    },
+    "escalated": "Escalated · level {{ level }}",
+    "active": "Open requests",
+    "finished": "Finished in the last 24 hours",
+    "noneActive": "No open requests.",
+    "noneFinished": "Nothing finished yet.",
+    "empty": "No guest requests yet.",
+    "loadFailed": "Guest requests could not be loaded.",
+    "arrival": "Arrival",
+    "finishedAt": "at {{ time }}",
+    "dueIn": "due in {{ minutes }} min ({{ time }})",
+    "overdue": "{{ minutes }} min overdue",
+    "actions": {
+      "start": "Start",
+      "complete": "Done",
+      "cancel": "Cancel",
+      "reopen": "Reopen"
+    },
+    "errors": {
+      "general": "That did not work. Please try again.",
+      "guest-services.no_stay_in_room": "No guest is staying in this room.",
+      "guest-services.invalid_request_transition": "This request has already moved on. The list has been refreshed.",
+      "guest-services.request_changed": "Someone else changed this request just now. The list has been refreshed.",
+      "guest-services.request_not_found": "This request no longer exists.",
+      "request.validation_failed": "Please complete the request (a description is needed for repairs and other requests)."
     }
   }
 }

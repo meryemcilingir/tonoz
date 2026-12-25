@@ -23,15 +23,24 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
     [Fact]
     public void Guest_endpoints_live_under_the_guest_surface_and_declare_guest_capabilities_only()
     {
-        // ADR-0022: every endpoint on /api/guest is a guest capability or anonymous guest entry; nothing else is.
+        // ADR-0022: every endpoint on /api/guest is a guest capability or anonymous guest entry; nothing else is. The guest
+        // hub (task 3.3) is the guest surface's realtime channel.
         var endpoints = Endpoints();
-        var guestSurface = endpoints.Where(endpoint => endpoint.RoutePattern.RawText!.StartsWith("/api/guest/", StringComparison.Ordinal)).ToList();
+        var guestSurface = endpoints
+            .Where(endpoint => endpoint.RoutePattern.RawText!.StartsWith("/api/guest/", StringComparison.Ordinal)
+                || endpoint.RoutePattern.RawText!.StartsWith("/hubs/guest", StringComparison.Ordinal))
+            .ToList();
         var capabilities = endpoints.Where(endpoint => endpoint.Metadata.GetMetadata<GuestCapabilityMetadata>() is not null).ToList();
 
         Assert.NotEmpty(capabilities);
         Assert.All(capabilities, endpoint => Assert.Contains(endpoint, guestSurface));
         Assert.All(guestSurface, endpoint => Assert.Null(endpoint.Metadata.GetMetadata<PermissionMetadata>()));
-        Assert.Equal(["GET /api/guest/consents/", "GET /api/guest/hotel", "GET /api/guest/stay", "PUT /api/guest/consents/"], capabilities.Select(Describe).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            [
+                "ANY /hubs/guest", "ANY /hubs/guest/negotiate", "GET /api/guest/consents/", "GET /api/guest/hotel", "GET /api/guest/privacy", "GET /api/guest/requests",
+                "GET /api/guest/stay", "POST /api/guest/requests", "PUT /api/guest/consents/", "PUT /api/guest/privacy",
+            ],
+            capabilities.Select(Describe).Order(StringComparer.Ordinal));
     }
 
     [Fact]

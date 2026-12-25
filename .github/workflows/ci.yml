@@ -75,6 +75,15 @@ jobs:
           report=tests/HospitalityOS.Simulation.Tests/bin/Release/net10.0/sandbox-clone-timings.md
           if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; cat "$report"; fi
 
+      # A stale OpenAPI contract: the served document, to commit on a machine that cannot run the contract test.
+      - name: Upload the served OpenAPI document
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: openapi-served
+          path: backend/tests/HospitalityOS.Api.Tests/bin/Release/net10.0/openapi.served.json
+          if-no-files-found: ignore
+
       # Connection use per test container (PostgresFixture): baseline, peak and what was left after every host was
       # disposed. A leak fails the run; this table shows the headroom under max_connections.
       - name: Database connection report

@@ -43,12 +43,13 @@ public static class SchedulingServiceCollectionExtensions
     /// The module's migration must grant <c>hos_platform</c> <c>SELECT (tenant_id, property_id)</c> on that table — those
     /// two columns only.
     /// </summary>
-    public static IServiceCollection AddPropertyJob<TCommand>(this IServiceCollection services, string name, string schema, string table)
+    /// <remarks><paramref name="interval"/>: its own period instead of the shared <see cref="PropertyJobOptions.Interval"/> (task 3.3).</remarks>
+    public static IServiceCollection AddPropertyJob<TCommand>(this IServiceCollection services, string name, string schema, string table, TimeSpan? interval = null)
         where TCommand : ICommand<Result>, new()
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        services.AddSingleton(new PropertyJob(name, schema, table, (dispatcher, cancellationToken) => dispatcher.SendAsync(new TCommand(), cancellationToken)));
+        services.AddSingleton(new PropertyJob(name, schema, table, (dispatcher, cancellationToken) => dispatcher.SendAsync(new TCommand(), cancellationToken), interval));
         return services;
     }
 }

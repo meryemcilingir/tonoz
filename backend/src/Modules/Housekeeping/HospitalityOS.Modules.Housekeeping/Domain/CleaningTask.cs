@@ -88,8 +88,10 @@ internal sealed class CleaningTask
         DateOnly businessDate,
         DateTimeOffset? dueBy,
         string? notes,
-        DateTimeOffset now) => new()
+        DateTimeOffset now,
+        Guid? sourceRequestId = null) => new()
         {
+            SourceRequestId = sourceRequestId,
             Id = Guid.CreateVersion7(now),
             TenantId = tenantId,
             PropertyId = propertyId,
@@ -156,10 +158,10 @@ internal sealed class CleaningTask
         return previous;
     }
 
-    /// <summary>A task not started yet is no longer needed (stay left, superseded stayover).</summary>
+    /// <summary>A task not started yet (or deferred) is no longer needed (stay left, superseded stayover, request cancelled).</summary>
     public bool CancelIfNotStarted()
     {
-        if (Status is not (CleaningTaskStatus.Open or CleaningTaskStatus.Assigned))
+        if (Status is not (CleaningTaskStatus.Open or CleaningTaskStatus.Assigned or CleaningTaskStatus.Deferred))
         {
             return false;
         }
@@ -174,7 +176,8 @@ internal sealed class CleaningTask
     /// </summary>
     public bool ExpireIfNotStarted()
     {
-        if (Type != CleaningTaskType.Stayover || Status is not (CleaningTaskStatus.Open or CleaningTaskStatus.Assigned))
+        // A stayover deferred for DND that was never resumed follows the same rule (owner, 2026-12-25).
+        if (Type != CleaningTaskType.Stayover || Status is not (CleaningTaskStatus.Open or CleaningTaskStatus.Assigned or CleaningTaskStatus.Deferred))
         {
             return false;
         }
@@ -183,13 +186,56 @@ internal sealed class CleaningTask
         return true;
     }
 
-    /// <summary>A stay moved: its not-started stayover follows it to the new room.</summary>
+    /// <summary>A stay moved: its not-started stayover follows it to the new room (a DND deferral stays with the old room).</summary>
     public void MoveTo(RoomId roomId)
     {
-        if (Status is CleaningTaskStatus.Open or CleaningTaskStatus.Assigned)
+        if (Status is CleaningTaskStatus.Open or CleaningTaskStatus.Assigned or CleaningTaskStatus.Deferred)
         {
             RoomId = roomId;
+            Resume();
         }
+    }
+
+    /// <summary>
+    /// H4: Do Not Disturb defers a stayover that has not started (<c>Deferred</c>, not failed). A started task is not
+    /// interrupted (owner, 2026-12-25) — the housekeeper decides with <see cref="LeaveForLater"/>.
+    /// </summary>
+    public bool DeferForDoNotDisturb()
+    {
+        if (Type != CleaningTaskType.Stayover || Status is not (CleaningTaskStatus.Open or CleaningTaskStatus.Assigned))
+        {
+            return false;
+        }
+
+        Status = CleaningTaskStatus.Deferred;
+        return true;
+    }
+
+    /// <summary>
+    /// "Leave and come back later" (owner, 2026-12-25): the assignee leaves a started task because the room is on DND.
+    /// It is deferred, keeps its assignee and restarts from the beginning when it resumes.
+    /// </summary>
+    public void LeaveForLater()
+    {
+        if (Status != CleaningTaskStatus.InProgress)
+        {
+            throw new InvalidOperationException("Only a started task can be left for later.");
+        }
+
+        Status = CleaningTaskStatus.Deferred;
+        StartedAt = null;
+    }
+
+    /// <summary>DND ended: a deferred task is open again — assigned to the same housekeeper when it had one.</summary>
+    public bool Resume()
+    {
+        if (Status != CleaningTaskStatus.Deferred)
+        {
+            return false;
+        }
+
+        Status = AssigneeId is null ? CleaningTaskStatus.Open : CleaningTaskStatus.Assigned;
+        return true;
     }
 }
 
@@ -208,6 +254,16 @@ internal static class Priority
     /// the task was created; among such rooms the earliest ETA comes first.
     /// </summary>
     public const int ArrivalBonus = 30;
+
+    /// <summary>
+    /// Smarter priority (task 3.3): the room is promised to an arriving guest who asked for an early check-in. Added on
+    /// top of the arrival bonus, when the list is read, to the tasks of whatever room the reservation line holds now — so
+    /// the bonus appears once a room is assigned and moves with a reassignment. The task is due at the wanted time.
+    /// </summary>
+    public const int EarlyCheckInBonus = 40;
+
+    /// <summary>The guest asked for their room to be made up (privacy dimension Make Up Room, task 3.3).</summary>
+    public const int MakeUpRoomBonus = 15;
 
     public static int Of(CleaningTaskType type, bool vip) => type switch
     {

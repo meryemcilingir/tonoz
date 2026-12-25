@@ -1,6 +1,7 @@
 using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Housekeeping.Contracts;
+using HospitalityOS.Modules.Housekeeping.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Housekeeping.Domain;
 using HospitalityOS.Modules.Housekeeping.Features.Common;
 using HospitalityOS.Modules.Housekeeping.Infrastructure;
@@ -121,7 +122,7 @@ internal sealed class StayExtendedConsumer(HousekeepingDbContext db) : IIntegrat
 /// are closed as <c>Expired</c>; one already <c>InProgress</c> is kept, its room gets no new stayover and stays
 /// <c>Cleaning</c>. Departure tasks are not touched.
 /// </summary>
-internal sealed class BusinessDateAdvancedConsumer(HousekeepingDbContext db, Cleaning cleaning) : IIntegrationEventHandler<BusinessDateAdvanced>
+internal sealed class BusinessDateAdvancedConsumer(HousekeepingDbContext db, Cleaning cleaning, IIntegrationEventPublisher publisher) : IIntegrationEventHandler<BusinessDateAdvanced>
 {
     public async Task HandleAsync(BusinessDateAdvanced integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
     {
@@ -148,7 +149,8 @@ internal sealed class BusinessDateAdvancedConsumer(HousekeepingDbContext db, Cle
         await db.Arrivals.Where(arrival => arrival.PropertyId == propertyId && arrival.To < date).ExecuteDeleteAsync(cancellationToken);
         var earlier = await db.Tasks
             .Where(task => task.PropertyId == propertyId && task.Type == CleaningTaskType.Stayover && task.BusinessDate < date
-                && (task.Status == CleaningTaskStatus.Open || task.Status == CleaningTaskStatus.Assigned || task.Status == CleaningTaskStatus.InProgress))
+                && (task.Status == CleaningTaskStatus.Open || task.Status == CleaningTaskStatus.Assigned || task.Status == CleaningTaskStatus.InProgress
+                    || task.Status == CleaningTaskStatus.Deferred))
             .ToListAsync(cancellationToken);
         foreach (var old in earlier)
         {
@@ -163,12 +165,23 @@ internal sealed class BusinessDateAdvancedConsumer(HousekeepingDbContext db, Cle
                 .Select(task => task.StayId)
                 .ToListAsync(cancellationToken))
             .ToHashSet();
+        // H4: a room still on Do Not Disturb gets its new stayover deferred from the start (owner, 2026-12-25).
+        var doNotDisturb = (await db.Privacy.Where(row => row.PropertyId == propertyId && row.State == RoomPrivacyState.DoNotDisturb).Select(row => row.RoomId).ToListAsync(cancellationToken)).ToHashSet();
+        var deferred = new List<CleaningTask>();
         foreach (var stay in stays.Where(stay => !existing.Contains(stay.StayId) && !beingCleaned.Contains(stay.RoomId)))
         {
             await cleaning.SetAsync(propertyId, stay.RoomId, RoomCleanlinessState.Dirty, null, cancellationToken);
-            await cleaning.CreateTaskAsync(propertyId, stay.RoomId, CleaningTaskType.Stayover, stay.Vip, stay.StayId, date, null, cancellationToken);
+            var task = await cleaning.CreateTaskAsync(propertyId, stay.RoomId, CleaningTaskType.Stayover, stay.Vip, stay.StayId, date, null, cancellationToken);
+            if (doNotDisturb.Contains(stay.RoomId) && task.DeferForDoNotDisturb())
+            {
+                deferred.Add(task);
+            }
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        foreach (var task in deferred)
+        {
+            await publisher.PublishAsync(new CleaningTaskDeferred(task.Id, task.RoomId.Value, CleaningTaskDeferred.DoNotDisturb), cancellationToken);
+        }
     }
 }

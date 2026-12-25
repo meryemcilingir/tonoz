@@ -27,6 +27,12 @@ internal sealed class HousekeepingDbContext(DbContextOptions<HousekeepingDbConte
 
     public DbSet<HousekeepingBusinessDate> BusinessDates => Set<HousekeepingBusinessDate>();
 
+    public DbSet<RoomPrivacyCopy> Privacy => Set<RoomPrivacyCopy>();
+
+    public DbSet<EarlyCheckIn> EarlyCheckIns => Set<EarlyCheckIn>();
+
+    public DbSet<TaskDeferral> TaskDeferrals => Set<TaskDeferral>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -46,6 +52,9 @@ internal sealed class HousekeepingDbContext(DbContextOptions<HousekeepingDbConte
         modelBuilder.Entity<InHouseStay>().HasQueryFilter(stay => stay.TenantId == CurrentTenantId);
         modelBuilder.Entity<ExpectedArrival>().HasQueryFilter(arrival => arrival.TenantId == CurrentTenantId);
         modelBuilder.Entity<HousekeepingBusinessDate>().HasQueryFilter(date => date.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RoomPrivacyCopy>().HasQueryFilter(privacy => privacy.TenantId == CurrentTenantId);
+        modelBuilder.Entity<EarlyCheckIn>().HasQueryFilter(early => early.TenantId == CurrentTenantId);
+        modelBuilder.Entity<TaskDeferral>().HasQueryFilter(deferral => deferral.TenantId == CurrentTenantId);
     }
 
     private sealed class RoomIdConverter() : ValueConverter<RoomId, Guid>(id => id.Value, value => new RoomId(value));

@@ -16,6 +16,8 @@
     <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
     <!-- Sync dependency Maintenance → Identity (modules.md §3): is the assignee allowed to work here, who can be assigned. -->
     <ProjectReference Include="..\..\Identity\HospitalityOS.Modules.Identity.Contracts\HospitalityOS.Modules.Identity.Contracts.csproj" />
+    <!-- Task 3.3: GuestServices events only (requests routed to maintenance); no sync dependency. -->
+    <ProjectReference Include="..\..\GuestServices\HospitalityOS.Modules.GuestServices.Contracts\HospitalityOS.Modules.GuestServices.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -79,6 +79,7 @@ stops failing. Status: *open* (cause unknown or not fixed), *mitigated* (made ra
 | Test | Symptom | First seen | Status |
 |---|---|---|---|
 | `Eventually`-based waits (outbox consumers, background services, e.g. `MaintenanceTests`) | Times out at the 20 s default when the backend suite runs on a loaded machine (frontend build or Playwright at the same time, memory pressure); passes alone | 2026-12-14 | mitigated — run the backend suite alone locally, heavy suites in CI |
+| `RequestTests.S2_completing_the_task_completes_the_request…` (GuestServices) | `withinSla` false on some runs: a test host on a clock days ahead processed other tests' outbox events and stamped the completion late | 2026-12-25 | fixed — hosts on their own clock run with `Messaging:Outbox:Enabled=false`; the run-clock host consumes |
 | Integration tests across assemblies (500 responses) | `53300 remaining connection slots are reserved` on a slow runner during the year-end date run | 2026-12-24 | fixed — `PlatformDataSource` leak (above), bounded pools, leak check after every run |
 
 ## 4. CI (GitHub Actions)

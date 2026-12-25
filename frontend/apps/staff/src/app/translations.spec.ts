@@ -26,6 +26,7 @@ const SAME_IN_BOTH = new Set([
   'board.flags.vip',
   'opsTimeline.values.priority.Normal',
   'maintenance.priority.Normal',
+  'guestRequests.priority.Normal',
   'frontDesk.folio.charge',
   'demoNotice.label',
 ]);

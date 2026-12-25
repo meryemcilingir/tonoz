@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatHotelTime, formatStayDate, GuestStayStore } from '@hos/guest/data-access';
+import { formatHotelTime, formatStayDate, GuestRequestsStore, GuestStayStore } from '@hos/guest/data-access';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
+import { RoomPrivacyCard } from './room-privacy-card';
 
 /** The guest's home: welcome, room, stay dates and the check-out time, with the way to the hotel information. */
 @Component({
   selector: 'hos-guest-home',
-  imports: [TranslocoPipe, RouterLink],
+  imports: [TranslocoPipe, RouterLink, RoomPrivacyCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (store.status()) {
@@ -36,6 +37,22 @@ import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
             {{ 'home.checkOut' | transloco: { time: checkOutTime() } }}
           </p>
         </section>
+        <a
+          routerLink="/requests"
+          class="flex min-h-hos-touch items-center justify-between rounded-hos-lg border border-hos-tenant-accent bg-hos-surface px-5 py-3 text-hos-base font-semibold text-hos-text-primary no-underline hover:bg-hos-surface-hover"
+          data-testid="guest-requests-link"
+        >
+          <span class="flex flex-col">
+            {{ 'home.requests' | transloco }}
+            @if (requests.open().length > 0) {
+              <span class="text-hos-sm font-normal text-hos-text-secondary">
+                {{ 'home.openRequests' | transloco: { count: requests.open().length } }}
+              </span>
+            }
+          </span>
+          <span aria-hidden="true" class="rtl:rotate-180">›</span>
+        </a>
+        <hos-guest-room-privacy />
         <a
           routerLink="/hotel"
           class="flex min-h-hos-touch items-center justify-between rounded-hos-lg border border-hos-border bg-hos-surface px-5 py-3 text-hos-base font-medium text-hos-text-primary no-underline hover:bg-hos-surface-hover"
@@ -75,6 +92,7 @@ import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 })
 export class HomePage implements OnInit {
   protected readonly store = inject(GuestStayStore);
+  protected readonly requests = inject(GuestRequestsStore);
   private readonly language = inject(LanguageService);
 
   protected readonly arrival = computed(() => this.date(this.store.stay()?.arrival));
@@ -83,6 +101,7 @@ export class HomePage implements OnInit {
 
   ngOnInit(): void {
     void this.store.ensureLoaded();
+    void this.requests.start();
   }
 
   private date(value: string | undefined): string {

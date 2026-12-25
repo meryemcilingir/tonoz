@@ -4,6 +4,7 @@ import {
   CleaningTaskResponse,
   claimCleaningTask,
   completeCleaningTask,
+  leaveCleaningTaskForLater,
   listMyCleaningTasks,
   startCleaningTask,
 } from '@hos/shared/api-client';
@@ -12,7 +13,8 @@ import { RealtimeConnection } from '@hos/shared/realtime';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import { HK_EXECUTE, LoadStatus, myTaskGroups, RELOAD_DEBOUNCE_MS, TASKS_CHANGED } from './housekeeping-model';
 
-export type TaskAction = 'claim' | 'start' | 'complete';
+/** `leave`: "Leave and come back later" — only for a started task in a room on Do Not Disturb (task 3.3). */
+export type TaskAction = 'claim' | 'start' | 'complete' | 'leave';
 
 interface MyTasksState {
   readonly status: LoadStatus;
@@ -56,7 +58,13 @@ export const MyTasksStore = signalStore(
         patchState(store, { busyId: taskId });
         try {
           const call =
-            action === 'claim' ? claimCleaningTask : action === 'start' ? startCleaningTask : completeCleaningTask;
+            action === 'claim'
+              ? claimCleaningTask
+              : action === 'start'
+                ? startCleaningTask
+                : action === 'leave'
+                  ? leaveCleaningTaskForLater
+                  : completeCleaningTask;
           await api.invoke(call, { id: taskId });
         } finally {
           patchState(store, { busyId: null });

@@ -2,6 +2,7 @@ using System.Globalization;
 using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Security;
+using HospitalityOS.Modules.GuestServices.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Housekeeping.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Maintenance.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Notifications.Domain;
@@ -135,6 +136,57 @@ internal sealed class OutOfServiceProlongedConsumer(Notifier notifier) : IIntegr
             "warning",
             new() { ["room"] = room, ["days"] = integrationEvent.Days.ToString(CultureInfo.InvariantCulture) },
             "/maintenance/rooms",
+            cancellationToken);
+    }
+}
+
+/// <summary>
+/// Task 3.3 (S3): a request escalated — level 1 to the department's supervisors, level 2 to front office management; the
+/// event names the permission. Opens the guest requests queue.
+/// </summary>
+internal sealed class RequestEscalatedConsumer(Notifier notifier) : IIntegrationEventHandler<RequestEscalated>
+{
+    public async Task HandleAsync(RequestEscalated integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        if (context.PropertyId is not { } propertyId)
+        {
+            return;
+        }
+
+        var room = integrationEvent.RoomId is { } roomId ? await notifier.RoomNumberAsync(propertyId, roomId, cancellationToken) : string.Empty;
+        var parameters = new Dictionary<string, string>
+        {
+            ["room"] = room,
+            ["category"] = integrationEvent.Category,
+            ["level"] = integrationEvent.Level.ToString(CultureInfo.InvariantCulture),
+        };
+        await notifier.ToPermissionAsync(
+            context, integrationEvent.NotifyPermission, NotificationKinds.RequestEscalated, integrationEvent.Level >= 2 ? "critical" : "warning", parameters, "/guest-requests", cancellationToken);
+    }
+}
+
+/// <summary>H4 (task 3.3): two days of Do Not Disturb → the housekeeping supervisors check on the guest.</summary>
+internal sealed class WelfareCheckDueConsumer(Notifier notifier) : IIntegrationEventHandler<WelfareCheckDue>
+{
+    public async Task HandleAsync(WelfareCheckDue integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        if (context.PropertyId is not { } propertyId)
+        {
+            return;
+        }
+
+        var room = await notifier.RoomNumberAsync(propertyId, integrationEvent.RoomId, cancellationToken);
+        await notifier.ToPermissionAsync(
+            context,
+            Permissions.Housekeeping.TasksAssign,
+            NotificationKinds.WelfareCheck,
+            "warning",
+            new() { ["room"] = room, ["since"] = integrationEvent.DoNotDisturbSince.ToString("O", CultureInfo.InvariantCulture) },
+            "/housekeeping",
             cancellationToken);
     }
 }

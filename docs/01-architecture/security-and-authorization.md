@@ -151,6 +151,9 @@ and `/hubs/guest` accept only the guest JWT scheme (audience `<Audience>-guest`,
 is active and the stay in house (else 401 `guest.access_ended`). Anonymous guest entry: `POST /api/guest/sessions`
 (token → JWT), `POST /api/guest/room-entry` (room code → `verify` / `no-stay`), `POST /api/guest/room-entry/verifications`
 (room code + last name → device token + JWT); secrets only in bodies and URL fragments, answers `no-store`.
+**Task 3.3:** `POST`/`GET /api/guest/requests` (`guest.requests.create`/`view`) and `GET`/`PUT /api/guest/privacy`
+(`guest.privacy.set`) take the stay and room from the token only; a stay may create 5 requests per 15 minutes and have 10
+open (S7). The guest hub `/hubs/guest` requires `guest.requests.view` and joins only the token's stay group.
 
 ## 6. Security controls
 

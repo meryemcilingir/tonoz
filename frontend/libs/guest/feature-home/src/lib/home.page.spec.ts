@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { I18N_OPTIONS } from '@hos/shared/i18n';
+import { HUB_CONNECTION_FACTORY, REALTIME_OPTIONS } from '@hos/shared/realtime';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HomePage } from './home.page';
 
@@ -22,6 +23,9 @@ describe('guest home', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: I18N_OPTIONS, useValue: { availableLanguages: ['en'], defaultLanguage: 'en', storageKey: 't' } },
+        // The guest hub is not part of these tests: a connection that never starts.
+        { provide: REALTIME_OPTIONS, useValue: { hubUrl: '/hubs/guest', accessTokenFactory: () => null } },
+        { provide: HUB_CONNECTION_FACTORY, useValue: () => new Promise(() => undefined) },
       ],
     });
     return { fixture: TestBed.createComponent(HomePage), http: TestBed.inject(HttpTestingController) };

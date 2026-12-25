@@ -29,11 +29,25 @@ public sealed partial class PropertyJobRunner
         _logger = logger;
     }
 
+    /// <summary>The distinct periods of the jobs with their own interval (task 3.3).</summary>
+    internal IReadOnlyList<TimeSpan> OwnIntervals => [.. _jobs.Where(job => job.Interval is not null).Select(job => job.Interval!.Value).Distinct()];
+
+    /// <summary>Runs the jobs of the shared interval (every job without its own).</summary>
     /// <returns>The number of properties each job failed for, by job name.</returns>
-    public async Task<IReadOnlyDictionary<string, int>> RunAsync(CancellationToken cancellationToken)
+    public Task<IReadOnlyDictionary<string, int>> RunAsync(CancellationToken cancellationToken) =>
+        RunAsync(job => job.Interval is null, cancellationToken);
+
+    /// <summary>Runs one job by name (tests, and the services of jobs with their own interval).</summary>
+    public Task<IReadOnlyDictionary<string, int>> RunJobAsync(string name, CancellationToken cancellationToken) =>
+        RunAsync(job => job.Name == name, cancellationToken);
+
+    internal Task<IReadOnlyDictionary<string, int>> RunIntervalAsync(TimeSpan interval, CancellationToken cancellationToken) =>
+        RunAsync(job => job.Interval == interval, cancellationToken);
+
+    private async Task<IReadOnlyDictionary<string, int>> RunAsync(Func<PropertyJob, bool> which, CancellationToken cancellationToken)
     {
         var failures = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var job in _jobs)
+        foreach (var job in _jobs.Where(which))
         {
             failures[job.Name] = 0;
             foreach (var (tenantId, propertyId) in await PropertiesAsync(job, cancellationToken).ConfigureAwait(false))

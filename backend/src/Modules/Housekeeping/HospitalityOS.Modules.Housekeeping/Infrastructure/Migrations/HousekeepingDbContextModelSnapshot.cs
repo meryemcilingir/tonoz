@@ -106,6 +106,9 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                     b.HasIndex("TenantId", "AssigneeId")
                         .HasDatabaseName("ix_cleaning_tasks_tenant_id_assignee_id");
 
+                    b.HasIndex("TenantId", "SourceRequestId")
+                        .HasDatabaseName("ix_cleaning_tasks_tenant_id_source_request_id");
+
                     b.HasIndex("TenantId", "PropertyId", "Status")
                         .HasDatabaseName("ix_cleaning_tasks_tenant_id_property_id_status");
 
@@ -120,6 +123,37 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                         .HasFilter("type = 'Departure'");
 
                     b.ToTable("cleaning_tasks", "housekeeping");
+                });
+
+            modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.EarlyCheckIn", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<Guid>("LineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_id");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<DateTimeOffset>("RequestedFor")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_for");
+
+                    b.HasKey("TenantId", "RequestId", "LineId")
+                        .HasName("pk_early_check_ins");
+
+                    b.HasIndex("TenantId", "LineId")
+                        .HasDatabaseName("ix_early_check_ins_tenant_id_line_id");
+
+                    b.ToTable("early_check_ins", "housekeeping");
                 });
 
             modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.ExpectedArrival", b =>
@@ -313,6 +347,36 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                     b.ToTable("room_cleanliness", "housekeeping");
                 });
 
+            modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.RoomPrivacyCopy", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<DateTimeOffset>("Since")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("since");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
+
+                    b.HasKey("TenantId", "RoomId")
+                        .HasName("pk_room_privacy");
+
+                    b.ToTable("room_privacy", "housekeeping");
+                });
+
             modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.TaskCancellation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -360,6 +424,54 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                     b.ToTable("task_cancellations", "housekeeping");
                 });
 
+            modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.TaskDeferral", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CleaningTaskId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cleaning_task_id");
+
+                    b.Property<DateTimeOffset>("DeferredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deferred_at");
+
+                    b.Property<Guid?>("DeferredBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deferred_by");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("room_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_task_deferrals");
+
+                    b.HasIndex("CleaningTaskId")
+                        .HasDatabaseName("ix_task_deferrals_cleaning_task_id");
+
+                    b.HasIndex("TenantId", "CleaningTaskId")
+                        .HasDatabaseName("ix_task_deferrals_tenant_id_cleaning_task_id");
+
+                    b.ToTable("task_deferrals", "housekeeping");
+                });
+
             modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.Inspection", b =>
                 {
                     b.HasOne("HospitalityOS.Modules.Housekeeping.Domain.CleaningTask", null)
@@ -368,6 +480,16 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_inspections_cleaning_tasks_cleaning_task_id");
+                });
+
+            modelBuilder.Entity("HospitalityOS.Modules.Housekeeping.Domain.TaskDeferral", b =>
+                {
+                    b.HasOne("HospitalityOS.Modules.Housekeeping.Domain.CleaningTask", null)
+                        .WithMany()
+                        .HasForeignKey("CleaningTaskId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_task_deferrals_cleaning_tasks_cleaning_task_id");
                 });
 #pragma warning restore 612, 618
         }

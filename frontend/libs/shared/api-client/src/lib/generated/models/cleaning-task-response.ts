@@ -4,6 +4,7 @@
 import { CleaningTaskStatus } from '../models/cleaning-task-status';
 import { CleaningTaskType } from '../models/cleaning-task-type';
 import { RoomCleanlinessState } from '../models/room-cleanliness-state';
+import { RoomPrivacyState } from '../models/room-privacy-state';
 export interface CleaningTaskResponse {
   arrivalToday: boolean;
   assigneeId: (string | null);
@@ -12,13 +13,16 @@ export interface CleaningTaskResponse {
   completedAt: (string | null);
   createdAt: string;
   dueBy: (string | null);
+  earlyCheckInAt?: (string | null);
   expectedArrivalTime: (string | null);
   id: string;
   notes: (string | null);
   priorityScore: number;
+  privacy?: RoomPrivacyState;
   roomCleanliness: (null | RoomCleanlinessState);
   roomId: string;
   roomNumber: (string | null);
+  sourceRequestId?: (string | null);
   startedAt: (string | null);
   status: CleaningTaskStatus;
   stayId: (string | null);

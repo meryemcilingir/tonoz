@@ -47,6 +47,8 @@ public static class FrontDeskModule
         // request asks whether its token is still active.
         services.AddTenantLocator(GuestAccessLocator.Table);
         services.AddScoped<IGuestAccessValidator, GuestAccessValidator>();
+        // Task 3.3: stay lookups for GuestServices (modules.md §3).
+        services.AddScoped<Contracts.IFrontDeskApi, Api.FrontDeskApi>();
         return services
             .AddModuleDbContext<FrontDeskDbContext>(FrontDeskDbContext.Schema)
             .AddModuleMessaging(FrontDeskDbContext.Schema, hasOutbox: true, consumerAssembly: null)

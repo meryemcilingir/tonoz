@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\Modules\Insights\HospitalityOS.Modules.Insights\HospitalityOS.Modules.Insights.csproj" />
     <ProjectReference Include="..\..\Modules\Notifications\HospitalityOS.Modules.Notifications\HospitalityOS.Modules.Notifications.csproj" />
     <ProjectReference Include="..\..\Modules\Guests\HospitalityOS.Modules.Guests\HospitalityOS.Modules.Guests.csproj" />
+    <ProjectReference Include="..\..\Modules\GuestServices\HospitalityOS.Modules.GuestServices\HospitalityOS.Modules.GuestServices.csproj" />
     <ProjectReference Include="..\HospitalityOS.Simulation\HospitalityOS.Simulation.csproj" />
   </ItemGroup>
 

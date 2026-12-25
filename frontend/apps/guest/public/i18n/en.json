@@ -43,7 +43,9 @@
     "checkOut": "Check-out is until {{ time }} on your day of departure.",
     "hotelInfo": "Hotel information",
     "loadFailed": "We could not load your stay. Please try again.",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "requests": "Requests",
+    "openRequests": "Open: {{ count }}"
   },
   "hotel": {
     "title": "Hotel information",
@@ -71,5 +73,53 @@
         "text": "Your messages may be translated automatically and answered with the help of an AI service."
       }
     }
+  },
+  "roomPrivacy": {
+    "title": "Your room",
+    "failed": "We could not save this. Please try again.",
+    "states": {
+      "None": {
+        "title": "No preference",
+        "text": "Housekeeping cleans your room as usual."
+      },
+      "DoNotDisturb": {
+        "title": "Do not disturb",
+        "text": "Nobody will come in. The day’s cleaning waits until you switch this off."
+      },
+      "MakeUpRoom": {
+        "title": "Please make up my room",
+        "text": "Housekeeping will come as soon as possible."
+      }
+    }
+  },
+  "requests": {
+    "title": "Requests",
+    "intro": "Ask for anything you need. You can follow each request here.",
+    "what": "What do you need?",
+    "categories": {
+      "Towels": "Towels",
+      "Amenities": "Pillows, toiletries and other items",
+      "Cleaning": "Cleaning",
+      "MaintenanceIssue": "Something is broken",
+      "Other": "Something else",
+      "EarlyCheckIn": "Early check-in"
+    },
+    "describe": "Please describe it",
+    "details": "Details (optional)",
+    "languageHint": "Write in your own language.",
+    "send": "Send request",
+    "sent": "Thank you. Your request has been sent.",
+    "limited": "You have sent several requests in a short time. Please wait {{ minutes }} minutes or call reception.",
+    "failed": "Your request could not be sent. Please try again.",
+    "mine": "Your requests",
+    "none": "You have not sent any requests yet.",
+    "status": {
+      "Received": "Received",
+      "InProgress": "In progress",
+      "Completed": "Done",
+      "Cancelled": "Cancelled"
+    },
+    "sentAt": "Sent at {{ time }}",
+    "loadFailed": "We could not load your requests. Please try again."
   }
 }

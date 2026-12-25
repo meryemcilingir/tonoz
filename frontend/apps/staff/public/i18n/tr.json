@@ -79,7 +79,8 @@
     "workOrders": "İş emirleri",
     "roomBlocks": "Arızalı ve kapalı odalar",
     "staff": "Personel",
-    "guests": "Misafirler"
+    "guests": "Misafirler",
+    "guestRequests": "Misafir talepleri"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -537,7 +538,8 @@
       "billing.reversal_above_limit": "Bu tutarı ön büro müdürü iptal edebilir.",
       "billing.already_reversed": "Bu kayıt zaten iptal edildi.",
       "auth.permission_denied": "Bu işlem için yetkiniz yok.",
-      "request.validation_failed": "Bazı alanlar geçerli değil."
+      "request.validation_failed": "Bazı alanlar geçerli değil.",
+      "guest-services.reservation_not_arriving": "Erken giriş yalnızca misafir gelmeden önce istenebilir."
     },
     "guestAccess": {
       "action": "Misafir QR",
@@ -622,7 +624,14 @@
     "nightlyPrices": "Gecelik fiyatlar ve koşullar",
     "guestStillIn": "misafir hâlâ odada",
     "notCleanYet": "henüz temiz değil",
-    "guestProfile": "Misafir profili"
+    "guestProfile": "Misafir profili",
+    "earlyCheckIn": {
+      "action": "Erken giriş",
+      "time": "İstenen giriş saati",
+      "hint": "Kat hizmetleri bu rezervasyonun odasını önce temizler — hemen ya da oda atanır atanmaz.",
+      "submit": "Erken giriş iste",
+      "requested": "Erken giriş istendi, saat: {{ time }}."
+    }
   },
   "stay": {
     "title": "Konaklama",
@@ -679,7 +688,10 @@
       "label": "Oda {{ room }}",
       "arrivalAt": "Varış {{ eta }}",
       "arrivalToday": "Bugün varış",
-      "notes": "Not"
+      "notes": "Not",
+      "doNotDisturb": "Rahatsız etmeyin",
+      "makeUpRoom": "Oda temizliği istendi",
+      "earlyCheckIn": "Erken giriş, saat: {{ time }}"
     },
     "myTasks": {
       "title": "Görevlerim",
@@ -688,7 +700,9 @@
       "claimable": "Açık — birini al",
       "empty": "Şu anda görevin yok",
       "emptyHint": "Misafir çıkış yapınca yeni görevler burada görünür.",
-      "error": "Görevler yüklenemedi. Bağlantıyı kontrol edip tekrar dene."
+      "error": "Görevler yüklenemedi. Bağlantıyı kontrol edip tekrar dene.",
+      "waiting": "Bekliyor — rahatsız etmeyin",
+      "waitingHint": "Misafir rahatsız edilmek istemiyor. Bu ayarı kapattığında oda listenize geri gelir."
     },
     "tasks": {
       "title": "Görevler ve kontrol",
@@ -705,7 +719,8 @@
     "actions": {
       "claim": "Oda {{ room }} benim",
       "start": "Oda {{ room }}: başla",
-      "complete": "Oda {{ room }} temiz"
+      "complete": "Oda {{ room }} temiz",
+      "leave": "Odadan çık, sonra gel"
     },
     "inspection": {
       "pass": "Oda {{ room }} uygun",
@@ -720,7 +735,8 @@
       "complete": "Oda {{ room }} temiz.",
       "assign": "Oda {{ room }} atandı.",
       "passed": "Oda {{ room }} kontrol edildi — hazır.",
-      "failed": "Oda {{ room }} rötuşa gönderildi."
+      "failed": "Oda {{ room }} rötuşa gönderildi.",
+      "leave": "Oda {{ room }} sonraya bırakıldı."
     },
     "errors": {
       "general": "Olmadı. Sayfayı yenileyip tekrar deneyin.",
@@ -732,7 +748,8 @@
       "housekeeping.not_inspectable": "Yalnızca temizlenmiş oda kontrol edilebilir.",
       "housekeeping.already_inspected": "Bu oda zaten kontrol edildi.",
       "housekeeping.assignee_not_eligible": "Bu kişiye bu otelde temizlik görevi verilemez.",
-      "housekeeping.concurrent_change": "Oda aynı anda değişti. Tekrar deneyin."
+      "housekeeping.concurrent_change": "Oda aynı anda değişti. Tekrar deneyin.",
+      "housekeeping.room_not_dnd": "Misafir rahatsız edilmemek istemedi; odayı tamamlayın."
     }
   },
   "maintenance": {
@@ -855,7 +872,9 @@
       },
       "room-ready": "Oda {{ room }} bugünkü varış için hazır",
       "return-to-service": "Oda {{ room }} için iş bitti — hizmete dönsün mü?",
-      "oos-prolonged": "Oda {{ room }} {{ days }} gündür hizmet dışı"
+      "oos-prolonged": "Oda {{ room }} {{ days }} gündür hizmet dışı",
+      "request-escalated": "Oda {{ room }} için misafir talebi gecikti (seviye {{ level }})",
+      "welfare-check": "Oda {{ room }} iki gündür rahatsız etmeyin modunda — lütfen misafiri kontrol edin"
     }
   },
   "demo": {
@@ -1127,6 +1146,73 @@
       "Cancelled": "İptal",
       "CheckedIn": "Giriş",
       "CheckedOut": "Çıkış"
+    }
+  },
+  "guestRequests": {
+    "title": "Misafir talepleri",
+    "subtitle": "Misafir uygulamasından ve resepsiyondan gelen, tüm departmanlara ait talepler. Yeni ve eskale olan talepler anında burada görünür.",
+    "new": "Yeni talep",
+    "created": "Talep ilgili departmana iletildi.",
+    "form": {
+      "room": "Oda",
+      "category": "Talep",
+      "priority": "Öncelik",
+      "description": "Misafirin neye ihtiyacı var?",
+      "submit": "Talebi gönder"
+    },
+    "category": {
+      "Towels": "Havlu",
+      "Amenities": "Oda malzemeleri",
+      "Cleaning": "Temizlik",
+      "MaintenanceIssue": "Arıza",
+      "Other": "Diğer",
+      "EarlyCheckIn": "Erken giriş"
+    },
+    "priority": {
+      "Normal": "Normal",
+      "High": "Yüksek",
+      "Urgent": "Acil"
+    },
+    "department": {
+      "Housekeeping": "Kat hizmetleri",
+      "Maintenance": "Teknik servis",
+      "FrontOffice": "Resepsiyon"
+    },
+    "channel": {
+      "GuestApp": "misafir uygulamasından",
+      "Staff": "personel tarafından girildi"
+    },
+    "status": {
+      "Open": "Bekliyor",
+      "Routed": "Departmana iletildi",
+      "InProgress": "İlgileniliyor",
+      "Completed": "Tamamlandı",
+      "Cancelled": "İptal edildi"
+    },
+    "escalated": "Eskale edildi · seviye {{ level }}",
+    "active": "Açık talepler",
+    "finished": "Son 24 saatte tamamlananlar",
+    "noneActive": "Açık talep yok.",
+    "noneFinished": "Henüz tamamlanan talep yok.",
+    "empty": "Henüz misafir talebi yok.",
+    "loadFailed": "Misafir talepleri yüklenemedi.",
+    "arrival": "Varış",
+    "finishedAt": "saat {{ time }}",
+    "dueIn": "kalan süre: {{ minutes }} dk (son saat: {{ time }})",
+    "overdue": "gecikme: {{ minutes }} dk",
+    "actions": {
+      "start": "Başla",
+      "complete": "Tamamlandı",
+      "cancel": "İptal et",
+      "reopen": "Yeniden aç"
+    },
+    "errors": {
+      "general": "İşlem gerçekleşmedi. Lütfen tekrar deneyin.",
+      "guest-services.no_stay_in_room": "Bu odada konaklayan misafir yok.",
+      "guest-services.invalid_request_transition": "Bu talep zaten ilerlemiş. Liste yenilendi.",
+      "guest-services.request_changed": "Bu talep az önce başka biri tarafından değiştirildi. Liste yenilendi.",
+      "guest-services.request_not_found": "Bu talep artık mevcut değil.",
+      "request.validation_failed": "Lütfen talebi tamamlayın (arıza ve diğer talepler için açıklama gerekir)."
     }
   }
 }

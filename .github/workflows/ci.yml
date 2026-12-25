@@ -75,6 +75,19 @@ jobs:
           report=tests/HospitalityOS.Simulation.Tests/bin/Release/net10.0/sandbox-clone-timings.md
           if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; cat "$report"; fi
 
+      # Connection use per test container (PostgresFixture): baseline, peak and what was left after every host was
+      # disposed. A leak fails the run; this table shows the headroom under max_connections.
+      - name: Database connection report
+        if: always()
+        run: |
+          {
+            echo "### Test database connections"
+            echo ""
+            echo "| Test assembly | Baseline | Peak | After run |"
+            echo "|---|---:|---:|---:|"
+            find tests -path '*/bin/Release/*' -name connection-report.md -exec cat {} \; | sort
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
   frontend:
     name: Frontend (lint + test + build)
     runs-on: ubuntu-latest

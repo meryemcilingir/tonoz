@@ -34,7 +34,8 @@ public static class MessagingServiceCollectionExtensions
         }
 
         services.AddOptions<OutboxOptions>().Bind(configuration.GetSection(OutboxOptions.SectionName)).ValidateDataAnnotations().ValidateOnStart();
-        services.TryAddSingleton(new PlatformDataSource(connectionString));
+        // A factory, not an instance: the container disposes only what it created, so the pool closes with the host.
+        services.TryAddSingleton(_ => new PlatformDataSource(connectionString));
         services.TryAddSingleton(provider => new MessagingRegistry(provider.GetServices<ModuleMessagingRegistration>()));
         services.TryAddScoped<IIntegrationEventPublisher, OutboxPublisher>();
         services.TryAddSingleton<OutboxStore>();

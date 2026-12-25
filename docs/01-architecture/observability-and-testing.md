@@ -61,6 +61,26 @@ the 1st in Istanbul), 31 December (21:30 UTC, already 1 January in Istanbul) and
 (00:30 UTC, London changes during the run). Builds and image pulls happen on the real date; the clock goes back after
 the tests. (libfaketime was tried first: the .NET host build hangs under it.)
 
+**Database connections in tests (owner, 2026-12-25).** Every test assembly has its own container, and any test class
+may start its own API host next to the shared one, so slot use is "hosts alive at once × their pools" plus the test
+code's own pools. `PostgresFixture` bounds every connection string it hands out (`hos_app` 50, `hos_platform` 20,
+`hos_migrator` 10, superuser 20; idle connections close after 10 s) and checks for leaks: after the shared host is
+disposed and every pool cleared, the server must be back at the connection count it had before the first host started,
+or the run fails and lists the connections left open. Peak and after-run counts per assembly go to the CI summary
+("Test database connections"). The check found one leak when it was introduced: `PlatformDataSource` was registered as a
+ready instance, which the DI container never disposes, so every disposed host left its `hos_platform` pool open; it is
+now registered through a factory. With the leak fixed the container keeps PostgreSQL's default `max_connections` (100).
+
+### Known flaky tests
+
+Tests that failed without a code change. An entry stays until its cause is fixed and the fix has a reason, not until it
+stops failing. Status: *open* (cause unknown or not fixed), *mitigated* (made rarer, cause understood), *fixed*.
+
+| Test | Symptom | First seen | Status |
+|---|---|---|---|
+| `Eventually`-based waits (outbox consumers, background services, e.g. `MaintenanceTests`) | Times out at the 20 s default when the backend suite runs on a loaded machine (frontend build or Playwright at the same time, memory pressure); passes alone | 2026-12-14 | mitigated — run the backend suite alone locally, heavy suites in CI |
+| Integration tests across assemblies (500 responses) | `53300 remaining connection slots are reserved` on a slow runner during the year-end date run | 2026-12-24 | fixed — `PlatformDataSource` leak (above), bounded pools, leak check after every run |
+
 ## 4. CI (GitHub Actions)
 
 ```

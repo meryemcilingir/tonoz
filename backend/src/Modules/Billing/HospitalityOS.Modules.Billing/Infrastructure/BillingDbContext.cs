@@ -17,6 +17,10 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
 
     public DbSet<BillingBusinessDate> BusinessDates => Set<BillingBusinessDate>();
 
+    public DbSet<LateCharge> LateCharges => Set<LateCharge>();
+
+    public DbSet<LateChargeResolution> LateChargeResolutions => Set<LateChargeResolution>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -26,6 +30,8 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
         modelBuilder.Entity<Folio>().HasQueryFilter(folio => folio.TenantId == CurrentTenantId);
         modelBuilder.Entity<FolioEntry>().HasQueryFilter(entry => entry.TenantId == CurrentTenantId);
         modelBuilder.Entity<BillingBusinessDate>().HasQueryFilter(copy => copy.TenantId == CurrentTenantId);
+        modelBuilder.Entity<LateCharge>().HasQueryFilter(charge => charge.TenantId == CurrentTenantId);
+        modelBuilder.Entity<LateChargeResolution>().HasQueryFilter(resolution => resolution.TenantId == CurrentTenantId);
         modelBuilder.Entity<BillingBusinessDate>(builder =>
         {
             builder.ToTable("business_dates");

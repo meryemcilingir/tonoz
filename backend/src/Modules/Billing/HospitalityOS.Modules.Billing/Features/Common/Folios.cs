@@ -1,8 +1,10 @@
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
 using HospitalityOS.BuildingBlocks.Messaging;
+using HospitalityOS.BuildingBlocks.Realtime;
 using HospitalityOS.BuildingBlocks.Results;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.BuildingBlocks.Time;
+using HospitalityOS.Modules.Billing.Contracts;
 using HospitalityOS.Modules.Billing.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Billing.Domain;
 using HospitalityOS.Modules.Billing.Infrastructure;
@@ -13,7 +15,7 @@ using Npgsql;
 namespace HospitalityOS.Modules.Billing.Features.Common;
 
 /// <summary>Folio access shared by the endpoints, consumers and the check-out contract.</summary>
-internal sealed class Folios(BillingDbContext db, ITenantContext tenant, IPropertySetupApi setup, IIntegrationEventPublisher publisher, IClock clock)
+internal sealed class Folios(BillingDbContext db, ITenantContext tenant, IPropertySetupApi setup, IIntegrationEventPublisher publisher, IRealtimeNotifier notifier, IClock clock)
 {
     /// <summary>
     /// The stay's folio, opened now if it does not exist (F2: opened from <c>stay-checked-in</c>, idempotently; a room
@@ -51,6 +53,37 @@ internal sealed class Folios(BillingDbContext db, ITenantContext tenant, IProper
 
         return folio;
     }
+
+    /// <summary>
+    /// B7: the stay's folio under its row lock (<c>FOR UPDATE</c>) until the transaction ends, reloaded after the lock. The
+    /// check-out's close and every automatic posting take it, so "post to the folio" and "close the folio" serialise: a
+    /// posting either lands before the close (and the close sees the balance) or sees the folio closed (and goes to the
+    /// late charges). Needs the caller's transaction (consumer, atomic check-out).
+    /// </summary>
+    public async Task<Folio?> LockForStayAsync(PropertyId propertyId, Guid stayId, CancellationToken cancellationToken)
+    {
+        var folio = await EnsureForStayAsync(propertyId, stayId, cancellationToken);
+        if (folio is null)
+        {
+            return null;
+        }
+
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM billing.folios WHERE id = {folio.Id} FOR UPDATE", cancellationToken);
+        await db.Entry(folio).ReloadAsync(cancellationToken);
+        return folio;
+    }
+
+    /// <summary>Realtime hint after a posting: the guest's bill (stay group) and the stay page's folio (property group).</summary>
+    public async Task ChangedAsync(Folio folio, CancellationToken cancellationToken)
+    {
+        var message = new RealtimeMessage(BillingMessageTypes.FolioChanged, new { folioId = folio.Id, stayId = folio.StayId });
+        await notifier.NotifyStayAsync(folio.StayId, message, cancellationToken);
+        await notifier.NotifyPropertyAsync(message, cancellationToken);
+    }
+
+    /// <summary>Realtime hint: the late charges list changed.</summary>
+    public Task LateChargesChangedAsync(Guid stayId, CancellationToken cancellationToken) =>
+        notifier.NotifyPropertyAsync(new RealtimeMessage(BillingMessageTypes.LateChargesChanged, new { stayId }), cancellationToken);
 
     /// <summary>The business date for manual postings: the local copy of FrontDesk's date (task 1.12), else the property's local date.</summary>
     public async Task<DateOnly> BusinessDateAsync(PropertyId propertyId, CancellationToken cancellationToken)

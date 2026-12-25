@@ -23,6 +23,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
             ServiceRequestB.ToString(), "Seeded request of tenant B",
             DiningB.OutletId.ToString(), DiningB.SectionId.ToString(), DiningB.StockItemId.ToString(), DiningB.MenuItemId.ToString(), DiningB.OrderId.ToString(), DiningB.TicketId.ToString(),
             "Seeded outlet of tenant B", "Seeded dish of tenant B", "Seeded stock of tenant B", "Seeded allergy of tenant B",
+            LateChargeB.ToString(), "Seeded late charge of tenant B",
         ];
 
     public static async Task<IsolationSeed> CreateAsync(PostgresFixture database, CancellationToken cancellationToken)
@@ -61,6 +62,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         var guestB = await database.SeedGuestAsync(hotelB, cancellationToken);
         var serviceRequestB = await database.SeedServiceRequestAsync(hotelB, hotelB.RoomTypes[0].RoomIds[0], stayB, cancellationToken);
         var diningB = await database.SeedDiningAsync(hotelB, hotelB.RoomTypes[0].RoomIds[0], stayB, cancellationToken);
+        var lateChargeB = await database.SeedLateChargeAsync(hotelB, stayB, folioB.FolioId, cancellationToken);
         return new IsolationSeed(a, userA, b, userB, hotelB, ratesB, reservationB, stayB, folioB, nightAuditB, cleaningTaskB, maintenanceB, notificationB)
         {
             GuestSecretA = guestSecretA,
@@ -68,6 +70,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
             GuestB = guestB,
             ServiceRequestB = serviceRequestB,
             DiningB = diningB,
+            LateChargeB = lateChargeB,
         };
     }
 
@@ -79,6 +82,9 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
 
     /// <summary>B's guest request (task 3.3): the queue actions with its id must find nothing for A.</summary>
     public Guid ServiceRequestB { get; init; }
+
+    /// <summary>B's late charge (task 3.5, B7): settle and write-off with its id must find nothing for A.</summary>
+    public Guid LateChargeB { get; init; }
 
     /// <summary>B's outlet, menu, stock, order and kitchen ticket (task 3.4).</summary>
     public SeededDining DiningB { get; init; } = new(Guid.Empty, Guid.Empty, Guid.Empty, Guid.Empty, Guid.Empty, Guid.Empty);
@@ -126,6 +132,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         ("ID", "STOCK-ITEMS") => DiningB.StockItemId.ToString(),
         ("ID", "ORDERS") => DiningB.OrderId.ToString(),
         ("ID", "TICKETS") => DiningB.TicketId.ToString(),
+        ("ID", "LATE-CHARGES") => LateChargeB.ToString(),
 
         // Platform resource across tenants: A has no platform permission, so any id must be refused with 403.
         ("ID", "OUTBOX-MESSAGES") => B.TenantId.ToString(),

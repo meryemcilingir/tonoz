@@ -42,6 +42,12 @@ export const frontDeskRoutes: Routes = [
     canActivate: [propertyGuard, permissionGuard(FrontDeskPermissions.view)],
     loadComponent: () => import('./stay/stay.page').then((m) => m.StayPage),
   },
+  // Late charges (task 3.5, B7): amounts that reached a stay after check-out, settled or written off here.
+  {
+    path: 'late-charges',
+    canActivate: [propertyGuard, permissionGuard(FrontDeskPermissions.folio)],
+    loadComponent: () => import('./late-charges/late-charges.page').then((m) => m.LateChargesPage),
+  },
   {
     path: 'night-audit',
     canActivate: [propertyGuard, permissionGuard(FrontDeskPermissions.nightAudit)],

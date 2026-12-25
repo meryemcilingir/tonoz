@@ -174,4 +174,35 @@ public static class ReservationSeed
         await transaction.CommitAsync(cancellationToken);
         return runId;
     }
+
+    /// <summary>A late charge on the stay's folio (task 3.5, B7; raw SQL as <c>hos_app</c>), for tests needing another tenant's.</summary>
+    public static async Task<Guid> SeedLateChargeAsync(this PostgresFixture database, SeededHotel hotel, Guid stayId, Guid folioId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(hotel);
+        var id = Guid.CreateVersion7();
+        await using var connection = new NpgsqlConnection(database.AppConnectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await HotelSeed.ExecuteAsync(connection, transaction, "SELECT set_config('app.tenant_id', @tenant_id::text, true)", cancellationToken, ("tenant_id", hotel.Tenant.TenantId.Value));
+        await HotelSeed.ExecuteAsync(
+            connection,
+            transaction,
+            """
+            INSERT INTO billing.late_charges (id, tenant_id, property_id, stay_id, folio_id, kind, amount, currency, description, category, source_type, source_id,
+                room_number, business_date, recorded_at)
+            VALUES (@id, @tenant_id, @property_id, @stay, @folio, 'Charge', 12, @currency, 'Seeded late charge of tenant B', 'FoodAndBeverage', 'DiningOrder', @id::text,
+                NULL, @today, @now);
+            """,
+            cancellationToken,
+            ("id", id),
+            ("today", RateSeed.LocalToday(hotel.TimeZoneId)),
+            ("stay", stayId),
+            ("folio", folioId),
+            ("tenant_id", hotel.Tenant.TenantId.Value),
+            ("property_id", hotel.Tenant.PropertyId.Value),
+            ("currency", hotel.Currency));
+        await transaction.CommitAsync(cancellationToken);
+        return id;
+    }
 }

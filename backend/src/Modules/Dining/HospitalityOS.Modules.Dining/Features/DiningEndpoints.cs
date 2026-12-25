@@ -110,6 +110,18 @@ internal static class DiningEndpoints
         MapStep(group, "pickup", OrderStep.PickUp, "PickUpDiningOrder");
         MapStep(group, "delivery", OrderStep.Deliver, "DeliverDiningOrder");
 
+        group.MapPost(
+                "/orders/{id:guid}/delivered-cancellation",
+                async (Guid id, CancelDeliveredOrderBody body, IDispatcher dispatcher, CancellationToken cancellationToken) =>
+                    (await dispatcher.SendAsync(new CancelDeliveredOrder(id, body.Reason), cancellationToken)).ToHttpResult())
+            .WithName("CancelDeliveredDiningOrder")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .RequirePermission(Permissions.Orders.CancelDelivered);
+
         MapTicket(group, "start", false, "StartKitchenTicket");
         MapTicket(group, "ready", true, "CompleteKitchenTicket");
 

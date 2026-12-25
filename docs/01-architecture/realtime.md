@@ -108,6 +108,7 @@ every reload goes through the API, which answers 401.
 **Dining (task 3.4, ADR-0027):** a staff connection with `orders.view` joins `…:d:dining` (kitchen display, runner list) and
 receives `dining.orders-changed` `{orderId, status}`; the order's guest receives the same hint in its stay group.
 `dining.menu-changed` goes to the property group when an item is switched off or stock changes (the guest menu reloads).
+Task 3.5 (Billing): `billing.folio-changed` `{folioId, stayId}` goes to the stay group (the guest's **My bill**) and to the property group (the open stay page reloads its folio) after every automatic posting and the check-out's close; `billing.late-charges-changed` `{stayId}` goes to the property group (late charges list, F&B report).
 
 **After the commit (task 2.5):** `SignalRRealtimeNotifier` hands every message sent inside a unit of work to
 `DbSession.AfterCommitAsync`: it leaves after the commit, never after a rollback; outside a unit of work it leaves at once.

@@ -81,6 +81,8 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `billing.payment-recorded` | folioId, stayId, entryId, amount, currency, method | Insights | v0.1 | — | ● |
 | `billing.entry-reversed` | folioId, stayId, entryId, reversalId, amount, currency, reason, aboveLimit | Insights, Notifications (if above limit) | v0.1 | ● | ● |
 | `billing.folio-closed` | folioId, stayId, totalCharges, currency | Insights | v0.1 | — | — |
+| `billing.late-charge-recorded` | lateChargeId, stayId, folioId, kind (`Charge`/`Credit`), amount, currency, category, sourceType, sourceId, roomNumber? | Notifications (reception: `payments.record`), Insights | v0.2 | ● | ● |
+| `billing.late-charge-resolved` | lateChargeId, stayId, kind, outcome (`Settled`/`WrittenOff`/`Cancelled`), amount, currency, category, aboveLimit | Insights | v0.2 | — | ● |
 
 ### Guests
 | Event | Key data | Consumers | Rel | Auto | TL |
@@ -126,8 +128,8 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 |---|---|---|---|---|---|
 | `dining.order-placed` | orderId, stayId?, roomId?, total, currency, channel, businessDate (task 3.4) | Insights | v0.2 | ● | ● |
 | `dining.order-status-changed` | orderId, stayId?, status, reason? (`Kitchen`/`NotAccepted`) | Insights | v0.2 | — | ● |
-| `dining.order-delivered` | orderId, stayId, total, currency, chargeToRoom, businessDate (of placement), roomNumber?, sourceRequestId? | Billing (post charge, task 3.4), GuestServices, Insights | v0.2 | ● | ● |
-| `dining.order-cancelled` | orderId, stayId?, reason (`Guest`/`Staff`/`GuestDeparted`), unbilledLoss, lossAmount, currency, roomNumber?, afterCharge (always false in v0.2) | Notifications (unbilled loss → `menu.manage`), Insights | v0.2 | ● | ● |
+| `dining.order-delivered` | orderId, stayId, total, currency, chargeToRoom, businessDate (of placement), roomNumber?, sourceRequestId? | Billing (post charge, task 3.4; after check-out a late charge, B7), GuestServices, Insights | v0.2 | ● | ● |
+| `dining.order-cancelled` | orderId, stayId?, reason (`Guest`/`Staff`/`GuestDeparted`/`AfterDelivery`), unbilledLoss, lossAmount, currency, roomNumber?, afterCharge, note? (additive, task 3.5: the reason of a cancellation after delivery) | Billing (`afterCharge`: reversal, late charge cancelled or late credit, D3/B7), Notifications (unbilled loss of a departed guest → `menu.manage`), Insights | v0.2 | ● | ● |
 | `dining.stock-low` | stockItemId, name, quantity, threshold (once per crossing) | Notifications (`stock.manage`) | v0.2 | ● | ● |
 
 ### Concierge

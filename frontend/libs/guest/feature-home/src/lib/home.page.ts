@@ -3,11 +3,13 @@ import { RouterLink } from '@angular/router';
 import {
   formatHotelTime,
   formatStayDate,
+  GuestBillStore,
   GuestDiningStore,
   GuestRequestsStore,
   GuestStayStore,
 } from '@hos/guest/data-access';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
+import { formatMoney } from '@hos/shared/util';
 import { RoomPrivacyCard } from './room-privacy-card';
 
 /** The guest's home: welcome, room, stay dates and the check-out time, with the way to the hotel information. */
@@ -73,6 +75,21 @@ import { RoomPrivacyCard } from './room-privacy-card';
           </span>
           <span aria-hidden="true" class="rtl:rotate-180">›</span>
         </a>
+        <a
+          routerLink="/bill"
+          class="flex min-h-hos-touch items-center justify-between rounded-hos-lg border border-hos-border bg-hos-surface px-5 py-3 text-hos-base font-semibold text-hos-text-primary no-underline hover:bg-hos-surface-hover"
+          data-testid="guest-bill-link"
+        >
+          <span class="flex flex-col">
+            {{ 'home.bill' | transloco }}
+            @if (balance(); as amount) {
+              <span class="text-hos-sm font-normal text-hos-text-secondary" data-testid="guest-home-balance">{{
+                amount
+              }}</span>
+            }
+          </span>
+          <span aria-hidden="true" class="rtl:rotate-180">›</span>
+        </a>
         <hos-guest-room-privacy />
         <a
           routerLink="/hotel"
@@ -115,16 +132,23 @@ export class HomePage implements OnInit {
   protected readonly store = inject(GuestStayStore);
   protected readonly requests = inject(GuestRequestsStore);
   protected readonly dining = inject(GuestDiningStore);
+  protected readonly bill = inject(GuestBillStore);
   private readonly language = inject(LanguageService);
 
   protected readonly arrival = computed(() => this.date(this.store.stay()?.arrival));
   protected readonly departure = computed(() => this.date(this.store.stay()?.expectedDeparture));
   protected readonly checkOutTime = computed(() => this.time(this.store.hotel()?.checkOutTime));
+  /** The live balance under "My bill" (task 3.5). */
+  protected readonly balance = computed(() => {
+    const balance = this.bill.bill()?.balance;
+    return balance ? formatMoney(balance.amount, balance.currency, this.language.current()) : null;
+  });
 
   ngOnInit(): void {
     void this.store.ensureLoaded();
     void this.requests.start();
     void this.dining.start(this.language.current());
+    void this.bill.start();
   }
 
   private date(value: string | undefined): string {

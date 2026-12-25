@@ -166,6 +166,9 @@ public static class Permissions
 
         /// <summary>The kitchen's steps: accept, reject, start preparing, ready (task 3.4; owner, 2026-12-25).</summary>
         public const string Prepare = "orders.prepare";
+
+        /// <summary>Cancels a delivered order (a complaint): Billing reverses its room charge, D3 (task 3.5; GM, FBM).</summary>
+        public const string CancelDelivered = "orders.cancel-delivered";
     }
 
     public static class Concierge

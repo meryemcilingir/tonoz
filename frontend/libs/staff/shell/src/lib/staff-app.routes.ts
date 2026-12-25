@@ -76,6 +76,12 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('orders.deliver')],
             loadComponent: () => import('./dining/runner.page').then((m) => m.RunnerPage),
           },
+          // The F&B report (task 3.5): unbilled losses, late room-service charges, cancelling a delivered order.
+          {
+            path: 'dining/report',
+            canActivate: [permissionGuard('menu.manage')],
+            loadComponent: () => import('./dining/fb-report.page').then((m) => m.FbReportPage),
+          },
           // Guests (task 3.7): what a page shows follows the caller's department (matrix note 7), decided by the server.
           {
             path: 'guests',

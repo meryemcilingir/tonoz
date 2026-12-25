@@ -27,6 +27,7 @@ export const NOTIFICATION_ICON: Readonly<Record<string, IconName>> = {
   'oos-prolonged': 'schedule',
   'stock-low': 'kitchen',
   'dining-loss': 'restaurant',
+  'late-charge': 'receipt_long',
 };
 
 /** Colour = meaning: critical red, warning amber; information stays neutral. */

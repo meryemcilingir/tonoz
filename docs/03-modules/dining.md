@@ -24,6 +24,7 @@ Placed ──accept──▶ Accepted ──ticket start──▶ Preparing ─�
   ├─guest cancel (only Placed) ──▶ Cancelled (stock back)
   └─staff cancel (Placed/Accepted) ─▶ Cancelled (stock back)
 check-out: any open state ─▶ Cancelled "GuestDeparted" (before Preparing: stock back; later: unbilled loss)
+Delivered ──cancel after delivery (orders.cancel-delivered, reason)─▶ Cancelled "AfterDelivery" (unbilled loss; Billing reverses, task 3.5)
 ```
 
 ## 3. Features (vertical slices)
@@ -37,6 +38,7 @@ check-out: any open state ─▶ Cancelled "GuestDeparted" (before Preparing: st
 | Accept / Reject / Cancel | Command | `POST /api/dining/orders/{id}/acceptance` · `rejection` · `cancellation` | `orders.prepare` | D2, D4 | v0.2 | ☑ |
 | StartTicket / TicketReady | Command | `POST /api/dining/tickets/{id}/start` · `ready` | `orders.prepare` | D4 | v0.2 | ☑ |
 | PickUp / Deliver | Command | `POST /api/dining/orders/{id}/pickup` · `delivery` | `orders.deliver` | D3, D4 | v0.2 | ☑ |
+| CancelDeliveredOrder | Command, idempotent | `POST /api/dining/orders/{id}/delivered-cancellation` `{reason}` | `orders.cancel-delivered` (GM, FBM) | D3 | v0.2 | ☑ (3.5) |
 | CreateOutlet / CreateMenuSection / CreateMenuItem / SetItemAvailability | Command | `POST /api/dining/outlets`, `POST …/outlets/{id}/sections`, `POST /api/dining/menu-items`, `PUT …/menu-items/{id}/availability` | `menu.manage` | D2 | v0.2 | ☑ (API; screens 3.12) |
 | ListStockItems / CreateStockItem / AdjustStock | Query / Command | `GET`/`POST /api/dining/stock-items`, `POST …/{id}/adjustments {delta}` | `stock.manage` | D2 | v0.2 | ☑ (API; screens 3.12) |
 | ListLosses | Query | `GET /api/dining/losses` | `menu.manage` | ADR-0027 §5 | v0.2 | ☑ (API; screen 3.12) |
@@ -56,7 +58,7 @@ Sync dependencies (modules.md §3): FrontDesk (in-house stay, business date), Pr
 ## 5. Events
 - Published (outbox `dining.outbox_messages`): `dining.order-placed`, `dining.order-status-changed`, `dining.order-delivered`, `dining.order-cancelled`, `dining.stock-low`.
 - Consumed (inbox): `frontdesk.stay-checked-out` → cancel the stay's open orders (`GuestDeparted`); `guests.guest-data-erased` → clear the allergy snapshot of the guest's reservations.
-- Billing consumes `dining.order-delivered` (charge, category `FoodAndBeverage`, source `DiningOrder`/order id, B3); Notifications `dining.stock-low` (`stock.manage`) and `dining.order-cancelled` with an unbilled loss (`menu.manage`).
+- Billing consumes `dining.order-delivered` (charge, category `FoodAndBeverage`, source `DiningOrder`/order id, B3; after check-out a late charge, B7) and `dining.order-cancelled` with `afterCharge` (reversal or late credit, D3, task 3.5); Notifications `dining.stock-low` (`stock.manage`) and `dining.order-cancelled` with an unbilled loss (`menu.manage`).
 
 ## 6. Realtime
 `dining.orders-changed` to the **dining** department group (holders of `orders.view`) and to the order's stay group (guest
@@ -84,7 +86,6 @@ all tables; `hos_platform` reads only (`tenant_id`, `property_id`) of `orders` f
 - Isolation suite: B's outlet, section, item, stock item, order and ticket in routes and bodies.
 
 ## 9. Open issues / decisions
-- A delivery whose charge reaches Billing after the folio closed (check-out in the seconds between) fails the consumer and
-  stays in the outbox's failed list for the operator; the check-out dialog shows open orders first (ADR-0027 §5).
+- ~~A delivery whose charge reaches Billing after the folio closed fails the consumer~~ — resolved in task 3.5 (B7, ADR-0028): it goes to the stay's late charges; the F&B report shows them.
 - Management screens (menu, stock, losses), demo presets and the Ops Timeline texts for orders: task 3.12.
 - Concierge orders (`IDiningApi.PlaceOrder`, channel `Concierge`): phase 4.

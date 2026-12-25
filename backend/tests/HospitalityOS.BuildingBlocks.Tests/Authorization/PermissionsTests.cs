@@ -13,8 +13,8 @@ public sealed partial class PermissionsTests
     public void Catalog_lists_every_permission_once()
     {
         // 58 permissions in the matrix of security-and-authorization.md §4 (grouped rows expanded; notifications.view since task 2.7;
-        // orders.update-status became orders.prepare + orders.deliver in task 3.4).
-        Assert.Equal(58, Permissions.All.Count);
+        // orders.update-status became orders.prepare + orders.deliver in task 3.4; orders.cancel-delivered since 3.5).
+        Assert.Equal(59, Permissions.All.Count);
     }
 
     [Theory]

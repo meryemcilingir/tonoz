@@ -111,3 +111,17 @@ internal static class PropertyTime
         return new DateTimeOffset(local, offset).ToUniversalTime();
     }
 }
+
+/// <summary>Enum values from request text: only a member's name ("Towels"), never a number ("7") that <c>Enum.TryParse</c> would accept.</summary>
+internal static class EnumText
+{
+    public static bool TryParse<TEnum>(string? value, out TEnum result)
+        where TEnum : struct, Enum
+    {
+        result = default;
+        return value is not null && Enum.GetNames<TEnum>().Contains(value, StringComparer.Ordinal) && Enum.TryParse(value, out result);
+    }
+
+    public static bool IsName<TEnum>(string? value)
+        where TEnum : struct, Enum => TryParse<TEnum>(value, out _);
+}

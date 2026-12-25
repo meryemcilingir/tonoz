@@ -75,7 +75,7 @@ internal sealed record SetMyPrivacy(string State) : ICommand<Result<RoomPrivacyR
 internal sealed class SetMyPrivacyValidator : AbstractValidator<SetMyPrivacy>
 {
     public SetMyPrivacyValidator() =>
-        RuleFor(request => request.State).Must(value => Enum.TryParse<PrivacyState>(value, out _)).WithMessage("Unknown privacy state.");
+        RuleFor(request => request.State).Must(value => EnumText.IsName<PrivacyState>(value)).WithMessage("Unknown privacy state.");
 }
 
 internal sealed class SetMyPrivacyHandler(ITenantContext tenant, ICurrentGuest guest, IFrontDeskApi frontDesk, PrivacyChanges changes) : ICommandHandler<SetMyPrivacy, Result<RoomPrivacyResponse>>
@@ -118,11 +118,8 @@ internal sealed class ListRoomPrivacyHandler(GuestServicesDbContext db, ITenantC
 /// <summary>Staff set a room's privacy for its guest (<c>requests.manage</c>, e.g. the guest phoned). Only an occupied room.</summary>
 internal sealed record SetRoomPrivacy(Guid RoomId, string State) : ICommand<Result<RoomPrivacyResponse>>;
 
-internal sealed class SetRoomPrivacyValidator : AbstractValidator<SetRoomPrivacy>
-{
-    public SetRoomPrivacyValidator() =>
-        RuleFor(request => request.State).Must(value => Enum.TryParse<PrivacyState>(value, out _)).WithMessage("Unknown privacy state.");
-}
+// No validator: the room is checked first, so another tenant's room id answers 404 whatever the body (isolation suite);
+// the state is checked in the handler.
 
 internal sealed class SetRoomPrivacyHandler(ITenantContext tenant, ICurrentUser user, IFrontDeskApi frontDesk, IPropertySetupApi setup, PrivacyChanges changes)
     : ICommandHandler<SetRoomPrivacy, Result<RoomPrivacyResponse>>
@@ -140,7 +137,11 @@ internal sealed class SetRoomPrivacyHandler(ITenantContext tenant, ICurrentUser 
             return GuestServicesErrors.RoomNotFound;
         }
 
-        var state = Enum.Parse<PrivacyState>(request.State);
+        if (!EnumText.TryParse<PrivacyState>(request.State, out var state))
+        {
+            return Error.Validation("guest-services.unknown_privacy_state", "Unknown privacy state.");
+        }
+
         var stay = await frontDesk.FindInHouseStayInRoomAsync(request.RoomId, cancellationToken);
         if (stay is null && state != PrivacyState.None)
         {

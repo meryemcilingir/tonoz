@@ -78,8 +78,8 @@ internal sealed class SetCategoryPolicyValidator : AbstractValidator<SetCategory
 {
     public SetCategoryPolicyValidator()
     {
-        RuleFor(request => request.Category).Must(value => Enum.TryParse<RequestCategory>(value, out _)).WithMessage("Unknown category.");
-        RuleFor(request => request.Department).Must(value => Enum.TryParse<RequestDepartment>(value, out _)).WithMessage("Unknown department.");
+        RuleFor(request => request.Category).Must(value => EnumText.IsName<RequestCategory>(value)).WithMessage("Unknown category.");
+        RuleFor(request => request.Department).Must(value => EnumText.IsName<RequestDepartment>(value)).WithMessage("Unknown department.");
         RuleFor(request => request.TargetMinutes).InclusiveBetween(SlaPolicy.MinMinutes, SlaPolicy.MaxMinutes);
         RuleFor(request => request.Level2AfterMinutes).InclusiveBetween(SlaPolicy.MinMinutes, SlaPolicy.MaxMinutes);
 

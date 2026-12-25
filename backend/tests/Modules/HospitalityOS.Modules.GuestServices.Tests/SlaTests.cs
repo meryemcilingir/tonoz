@@ -67,7 +67,7 @@ public sealed class SlaTests(PostgresFixture database)
         await InHouseAsync(hotel, room);
         var created = await StaffRequestAsync(hotel.Desk, new { category = "Towels", roomId = room });
         var request = Id(created.Body);
-        var due = Instant(created.Body, "dueAt");
+        var due = Instant(Find(await QueueAsync(hotel.Manager), request), "dueAt"); // as stored (PostgreSQL keeps microseconds)
 
         var audit = await hotel.Manager.PostJsonAsync("/api/night-audits", new { }, Token);
         Assert.True(audit.Status == HttpStatusCode.OK, audit.ToString());

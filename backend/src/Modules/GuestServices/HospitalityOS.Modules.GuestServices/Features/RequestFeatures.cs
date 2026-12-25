@@ -169,8 +169,8 @@ internal sealed class CreateServiceRequestValidator : AbstractValidator<CreateSe
 {
     public CreateServiceRequestValidator()
     {
-        RuleFor(request => request.Category).Must(value => Enum.TryParse<RequestCategory>(value, out _)).WithMessage("Unknown category.");
-        RuleFor(request => request.Priority).Must(value => value is null || Enum.TryParse<RequestPriority>(value, out _)).WithMessage("Unknown priority.");
+        RuleFor(request => request.Category).Must(value => EnumText.IsName<RequestCategory>(value)).WithMessage("Unknown category.");
+        RuleFor(request => request.Priority).Must(value => value is null || EnumText.IsName<RequestPriority>(value)).WithMessage("Unknown priority.");
         RuleFor(request => request.Description).MaximumLength(ServiceRequest.DescriptionMaxLength);
         RuleFor(request => request.Description)
             .NotEmpty()
@@ -276,7 +276,7 @@ internal sealed class CreateMyRequestValidator : AbstractValidator<CreateMyReque
     public CreateMyRequestValidator()
     {
         RuleFor(request => request.Category)
-            .Must(value => Enum.TryParse<RequestCategory>(value, out var category) && RequestCatalog.GuestCategories.Contains(category))
+            .Must(value => EnumText.TryParse<RequestCategory>(value, out var category) && RequestCatalog.GuestCategories.Contains(category))
             .WithMessage("Unknown category.");
         RuleFor(request => request.Description).MaximumLength(ServiceRequest.DescriptionMaxLength);
         RuleFor(request => request.Description)

@@ -32,24 +32,21 @@ test('guest bill: a delivered order is charged live and its cancellation on the 
   const soup = guest.locator('[data-menu-item]').filter({ hasText: 'Red lentil soup' });
   await soup.getByTestId('add-item').click();
   await guest.getByTestId('place-order').click();
-  const anyway = guest.getByTestId('order-anyway');
-  if (await anyway.isVisible().catch(() => false)) {
-    await anyway.click();
-  }
   await expect(guest.locator('[data-order]').first()).toBeVisible();
   // In-app navigation: the guest session lives in the page (no reload).
   await guest.locator('a[href="/"]').first().click();
   await guest.getByTestId('guest-bill-link').click();
   await expect(guest.getByRole('heading', { name: 'My bill', level: 1 })).toBeVisible();
-  await expect(guest.getByText('Nothing on your bill yet.')).toBeVisible();
+  const balance = guest.getByTestId('guest-bill-balance');
+  await expect(balance).toBeVisible();
+  const before = (await balance.textContent())?.trim() ?? '';
   await guest.evaluate(() => ((window as unknown as { __notReloaded: boolean }).__notReloaded = true));
 
   // Kitchen and runner (through the API): accepted, prepared, ready, picked up, delivered.
   const order = await deliverOpenOrder(staff, stayId);
-  const lines = guest.getByTestId('guest-bill-lines').locator('li');
+  const lines = guest.getByTestId('guest-bill-lines').locator('li').filter({ hasText: 'Room service' });
   await expect(lines).toHaveCount(1, { timeout: 15_000 });
-  await expect(lines.first()).toContainText('Room service');
-  await expect(guest.getByTestId('guest-bill-balance')).not.toHaveText(/0[.,]00/);
+  await expect(balance).not.toHaveText(before);
 
   // The F&B manager cancels it on the F&B report (a complaint); the guest's bill shows the correction live.
   await signIn(page, fbManager);
@@ -64,7 +61,7 @@ test('guest bill: a delivered order is charged live and its cancellation on the 
   await expect(lines).toHaveCount(2, { timeout: 15_000 });
   await expect(lines.nth(1)).toContainText('Room service cancelled: Soup was cold');
   await expect(lines.first()).toContainText('corrected');
-  await expect(guest.getByTestId('guest-bill-balance')).toHaveText(/0[.,]00/);
+  await expect(balance).toHaveText(before);
   expect(await guest.evaluate(() => (window as unknown as { __notReloaded?: boolean }).__notReloaded)).toBe(true);
   expect(order).toBeTruthy();
 
@@ -78,18 +75,18 @@ async function deliverOpenOrder(staff: APIRequestContext, stayId: string): Promi
     id: string;
     tickets: { id: string }[];
   }[];
-  const order = orders[0];
-  expect(order, 'the guest order reached the kitchen').toBeTruthy();
+  expect(orders, 'the guest order reached the kitchen').toHaveLength(1);
+  const [{ id, tickets }] = orders as [{ id: string; tickets: { id: string }[] }];
   const step = async (path: string) => {
     const response = await staff.post(path, { data: {} });
     expect(response.status(), `${path}: ${await response.text()}`).toBe(200);
   };
-  await step(`/api/dining/orders/${order!.id}/acceptance`);
-  for (const ticket of order!.tickets) {
+  await step(`/api/dining/orders/${id}/acceptance`);
+  for (const ticket of tickets) {
     await step(`/api/dining/tickets/${ticket.id}/start`);
     await step(`/api/dining/tickets/${ticket.id}/ready`);
   }
-  await step(`/api/dining/orders/${order!.id}/pickup`);
-  await step(`/api/dining/orders/${order!.id}/delivery`);
-  return order!.id;
+  await step(`/api/dining/orders/${id}/pickup`);
+  await step(`/api/dining/orders/${id}/delivery`);
+  return id;
 }

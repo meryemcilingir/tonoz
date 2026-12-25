@@ -23,6 +23,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Walk-in**, **extend stay**, **room move** dialogs [v0.1]
 - **Stay detail** with folio (charges, payments, reversals) [v0.1]
 - **Night audit** wizard with step progress and resume [v0.1]
+- **Late charges** [v0.2] — done in 3.5 (`/late-charges`, `folio.view`; nav for `payments.record`): amounts that reached a stay after check-out, settle (payment recorded) or write off with a reason, live (B7, ADR-0028)
 - **Guest requests** queue (all departments, SLA countdowns) [v0.2] — task 3.3: `/guest-requests` (`requests.manage`), live through the guest services group; new requests for in-house rooms; escalation badge; early check-in from the reservation page
 - **Guest profile** (preferences, history) [v0.1 basic, v0.2 full]
 
@@ -47,6 +48,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 ### F&B management
 - **Menu management** (multilingual items, availability toggle) [v0.2]
 - **Stock items** (quantities, low thresholds) [v0.2]
+- **F&B report** [v0.2] — done in 3.5 (`/dining/report`, `menu.manage`): late room-service charges (read only), unbilled food, recent deliveries with "cancel and refund" (`orders.cancel-delivered`)
 
 ### Management shell
 - **Ops Timeline** (live feed, filters by module/room/severity) [v0.1 basic, v0.4 full]
@@ -77,7 +79,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Room service**: menu (allergens, availability), cart, order, live order tracking [v0.2] — done in 3.4 (`/room-service`; the allergy notice always shown, coded allergens marked and confirmed before ordering)
 - **Requests**: quick requests (towels, pillows, cleaning, maintenance issue) + free text in own language, live status [v0.2] — task 3.3: `/requests`, live through `/hubs/guest`; the per-stay limit shows a friendly message in the guest's language
 - **Privacy**: DND / Make up room toggle [v0.2] — task 3.3: the "Your room" card on the home page (the consents page of 3.7 is `/privacy`)
-- **My bill**: folio summary [v0.2]
+- **My bill**: folio summary [v0.2] — done in 3.5 (`/bill`: charges, payments and corrections with their business date, balance; live through the guest hub)
 - **Concierge chat** with confirmation cards [v0.3]
 - **Preferences & consents** [v0.2]
 - **Hotel info** (FAQ, hours, Wi-Fi) [v0.2] — **started (task 3.2):** name, check-in and check-out times, the hotel's local time; FAQ and Wi-Fi need content the hotel enters (later)

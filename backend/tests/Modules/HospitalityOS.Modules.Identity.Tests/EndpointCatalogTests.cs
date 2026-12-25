@@ -38,7 +38,7 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
         Assert.Equal(
             [
                 "ANY /hubs/guest", "ANY /hubs/guest/negotiate", "GET /api/guest/consents/", "GET /api/guest/dining/menu", "GET /api/guest/dining/orders",
-                "GET /api/guest/hotel", "GET /api/guest/privacy", "GET /api/guest/requests", "GET /api/guest/stay", "POST /api/guest/dining/orders",
+                "GET /api/guest/folio", "GET /api/guest/hotel", "GET /api/guest/privacy", "GET /api/guest/requests", "GET /api/guest/stay", "POST /api/guest/dining/orders",
                 "POST /api/guest/dining/orders/{id:guid}/cancellation", "POST /api/guest/requests", "PUT /api/guest/consents/", "PUT /api/guest/privacy",
             ],
             capabilities.Select(Describe).Order(StringComparer.Ordinal));

@@ -105,6 +105,10 @@ one group, `t:{tid}:p:{pid}:s:{stayId}`, taken from the token's `stay` claim, an
 stay (`IRealtimeNotifier.NotifyStayAsync`). Hints only; a token revoked later keeps a connection that receives hints, but
 every reload goes through the API, which answers 401.
 
+**Dining (task 3.4, ADR-0027):** a staff connection with `orders.view` joins `…:d:dining` (kitchen display, runner list) and
+receives `dining.orders-changed` `{orderId, status}`; the order's guest receives the same hint in its stay group.
+`dining.menu-changed` goes to the property group when an item is switched off or stock changes (the guest menu reloads).
+
 **After the commit (task 2.5):** `SignalRRealtimeNotifier` hands every message sent inside a unit of work to
 `DbSession.AfterCommitAsync`: it leaves after the commit, never after a rollback; outside a unit of work it leaves at once.
 A failing send does not fail the committed work (hints are best effort). The first stream is the Live Room Board:

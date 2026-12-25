@@ -86,10 +86,12 @@ Stay 1—1 Folio (v1); Folio 1—N FolioEntry.
 - **RecoveryCase** (StayId, RiskScore, Status: Open/InProgress/Resolved/Dismissed, OwnerId?, Actions[] {Type, Note, At, By})
 
 ## Dining
-- **Menu** (OutletId, Name, Sections[]) · MenuItem (Name (i18n), Description (i18n), Price: Money, Allergens[], IsAvailable, StockItemId?, PrepStation)
+- **Outlet** (Code, Name (i18n), AcceptTimeoutMinutes, IsActive) — owned by Dining (ADR-0027)
+- **Menu** (OutletId, Name, Sections[]) · MenuItem (Name (i18n), Description (i18n), Price: Money, Allergens[] (EU codes), IsAvailable, StockItemId?, PrepStation) — task 3.4: one menu per outlet, its sections
 - **StockItem** (Name, Unit, QuantityOnHand, LowThreshold)
 - **Order** (StayId?, RoomId?, OutletId, Status: Placed/Accepted/Rejected/Preparing/Ready/PickedUp/Delivered/Cancelled, Lines[] {MenuItemId, Name, UnitPrice snapshot, Qty, Notes}, Total: Money, ChargeToRoom, Channel: GuestApp/Concierge/Staff, IdempotencyKey, SourceRequestId?)
-- KitchenTicket (OrderId, Station, Status)
+- KitchenTicket (OrderId, Station, Status: New/Preparing/Ready/Void)
+- Order additionally (task 3.4): BusinessDate, ReservationId, AllergySnapshot (food allergies + dietary, no name; retention 30 days), EndReason, UnbilledLoss
 
 ## Concierge
 - **Conversation** (StayId, Language, Provider, StartedAt)

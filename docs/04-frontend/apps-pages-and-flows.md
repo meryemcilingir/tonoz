@@ -39,10 +39,10 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Room out-of-order management** (set OOO/OOS with period, see conflicts) [v0.1]
 
 ### Kitchen (KDS) shell
-- **Kitchen display**: tickets in columns (New / Preparing / Ready), timers, allergen highlights, sound on new ticket, large-screen layout [v0.2]
+- **Kitchen display**: tickets in columns (New / Preparing / Ready), timers, allergen highlights, sound on new ticket, large-screen layout [v0.2] — done in 3.4 (`/kitchen`, `orders.prepare`; accept-by countdown, station filter, allergies always shown in full)
 
 ### Service shell
-- **Runner list**: ready orders → picked up → delivered [v0.2]
+- **Runner list**: ready orders → picked up → delivered [v0.2] — done in 3.4 (`/runner`, `orders.deliver`; phone first, allergies on every card)
 
 ### F&B management
 - **Menu management** (multilingual items, availability toggle) [v0.2]
@@ -74,7 +74,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 ## 2. Guest app (`guest`)
 - **Entry**: QR token → home; static room QR → last-name verification → home; no stay → "please contact reception" [v0.2] — **done (task 3.2):** `/enter#t=…`, `/room#c=…` (the secret is read from the fragment and removed from the address bar), `/welcome` (no access on this device), `/ended` (after check-out or revocation)
 - **Home**: welcome, room, stay dates, quick actions, language switch [v0.2] — **done (task 3.2):** greeting with the hotel's name, room, arrival and departure, check-out time; language switch in the header (EN, TR, DE, RU, AR in their own names; Arabic right to left); quick actions come with the features they open
-- **Room service**: menu (allergens, availability), cart, order, live order tracking [v0.2]
+- **Room service**: menu (allergens, availability), cart, order, live order tracking [v0.2] — done in 3.4 (`/room-service`; the allergy notice always shown, coded allergens marked and confirmed before ordering)
 - **Requests**: quick requests (towels, pillows, cleaning, maintenance issue) + free text in own language, live status [v0.2] — task 3.3: `/requests`, live through `/hubs/guest`; the per-stay limit shows a friendly message in the guest's language
 - **Privacy**: DND / Make up room toggle [v0.2] — task 3.3: the "Your room" card on the home page (the consents page of 3.7 is `/privacy`)
 - **My bill**: folio summary [v0.2]

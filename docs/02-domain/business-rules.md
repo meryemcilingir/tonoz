@@ -24,6 +24,13 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **I4** The reset request answers the same (202, no body) for known, unknown, disabled and limited e-mails; at most 3 links per account and hour, 5 requests per IP and minute. A reset ends every session and clears the lockout.
 - **I5** Links never reach the database, a log or an exception text; the delivery status (Queued/Sent/Failed) is kept per hash.
 
+## GU — Guests (task 3.7, ADR-0025)
+- **GU1** The booker of every new reservation is linked to a guest profile in the booking transaction: an existing profile only when the normalised e-mail and last name both match; otherwise a new profile, flagged as a possible duplicate when only the e-mail matches.
+- **GU2** Guest data is shown per department (matrix note 7, `GuestDataAudience`): front office everything; housekeeping only name, language, VIP and housekeeping preferences (pillow, room location, room-tagged allergies, housekeeping notes); F&B only food-tagged allergies, dietary needs and F&B notes. Contact data, consents and history: front office only. Enforced by the server.
+- **GU3** Every allergy is tagged Food or Room.
+- **GU4** Consents are opt-in and append-only: without an entry a consent is not given; the latest entry wins and keeps its source (staff or guest), who and when. Without AiProcessing a guest's texts are never sent to an AI provider.
+- **GU5** Erasure anonymises the profile, deletes preferences, consents, stay history and reservation links, and anonymises the booker snapshot of every reservation of the guest.
+
 ## R — Inventory and reservations
 - **R1** For each (RoomType, Date): `Sold + Blocked ≤ PhysicalCount − OutOfOrder + OverbookingLimit`. Enforced in the reservation transaction with optimistic concurrency; conflicts retried up to 3 times, then `NoAvailability`.
 - **R2** A reservation consumes inventory for each night in `[Arrival, Departure)`; the departure night is not consumed. `Departure > Arrival`.

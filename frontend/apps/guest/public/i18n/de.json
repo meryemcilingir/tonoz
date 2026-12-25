@@ -42,7 +42,8 @@
     "departure": "Abreise",
     "checkOut": "Check-out am Abreisetag bis {{ time }}.",
     "hotelInfo": "Hotelinformationen",
-    "loadFailed": "Wir konnten Ihren Aufenthalt nicht laden. Bitte versuchen Sie es erneut."
+    "loadFailed": "Wir konnten Ihren Aufenthalt nicht laden. Bitte versuchen Sie es erneut.",
+    "privacy": "Datenschutz"
   },
   "hotel": {
     "title": "Hotelinformationen",
@@ -50,5 +51,25 @@
     "checkIn": "Check-in ab",
     "checkOut": "Check-out bis",
     "localTime": "Ortszeit im Hotel"
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "intro": "Wählen Sie, was wir mit Ihren Daten tun dürfen. Nichts ist eingeschaltet, bevor Sie zustimmen; Sie können es jederzeit ändern.",
+    "saved": "Gespeichert.",
+    "unavailable": "Ihre Auswahl kann noch nicht angezeigt werden. Bitte versuchen Sie es gleich noch einmal oder fragen Sie an der Rezeption.",
+    "types": {
+      "Marketing": {
+        "title": "Angebote und Neuigkeiten",
+        "text": "Wir dürfen Ihnen Angebote und Neuigkeiten des Hotels senden."
+      },
+      "ProfileStorage": {
+        "title": "Mich merken",
+        "text": "Wir speichern Ihre Vorlieben für Ihren nächsten Aufenthalt."
+      },
+      "AiProcessing": {
+        "title": "Übersetzung und KI-Unterstützung",
+        "text": "Ihre Nachrichten dürfen automatisch übersetzt und mit Hilfe eines KI-Dienstes beantwortet werden."
+      }
+    }
   }
 }

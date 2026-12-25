@@ -2,6 +2,7 @@ using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Results;
 using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Time;
+using HospitalityOS.Modules.Guests.Contracts;
 using HospitalityOS.Modules.PropertySetup.Contracts;
 using HospitalityOS.Modules.Reservations.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Reservations.Domain.Rates;
@@ -22,6 +23,7 @@ internal sealed class ReservationBooking(
     IPropertySetupApi setup,
     InventoryConsumption inventory,
     IIntegrationEventPublisher publisher,
+    IGuestsApi guests,
     ICurrentUser currentUser,
     IClock clock)
 {
@@ -95,6 +97,13 @@ internal sealed class ReservationBooking(
         db.Reservations.Add(reservation);
         await db.SaveChangesAsync(cancellationToken);
 
+        // ADR-0025: the booker's guest profile is linked in this transaction, so the event already names the guest.
+        var guestId = await guests.LinkBookerAsync(
+            new BookerDetails(reservation.Id.Value, scope.PropertyId, booker.FirstName, booker.LastName, booker.Email, booker.Phone, booker.Language, booker.VipLevel),
+            cancellationToken);
+        reservation.LinkGuest(guestId);
+        await db.SaveChangesAsync(cancellationToken);
+
         await publisher.PublishAsync(
             new ReservationCreated(
                 reservation.Id.Value,
@@ -102,7 +111,7 @@ internal sealed class ReservationBooking(
                 reservation.Arrival,
                 reservation.Departure,
                 [.. reservation.Lines.Select(line => line.RoomTypeId.Value).Distinct()],
-                GuestId: null,
+                GuestId: guestId,
                 reservation.Source.ToString(),
                 reservation.Booker.VipLevel > 0),
             cancellationToken);

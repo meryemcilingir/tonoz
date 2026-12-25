@@ -42,7 +42,8 @@
     "departure": "Departure",
     "checkOut": "Check-out is until {{ time }} on your day of departure.",
     "hotelInfo": "Hotel information",
-    "loadFailed": "We could not load your stay. Please try again."
+    "loadFailed": "We could not load your stay. Please try again.",
+    "privacy": "Privacy"
   },
   "hotel": {
     "title": "Hotel information",
@@ -50,5 +51,25 @@
     "checkIn": "Check-in from",
     "checkOut": "Check-out until",
     "localTime": "Local time at the hotel"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "Choose what we may do with your data. Nothing is switched on until you say so, and you can change it at any time.",
+    "saved": "Saved.",
+    "unavailable": "Your choices cannot be shown yet. Please try again in a moment or ask reception.",
+    "types": {
+      "Marketing": {
+        "title": "Offers and news",
+        "text": "We may send you offers and news from the hotel."
+      },
+      "ProfileStorage": {
+        "title": "Remember me",
+        "text": "We keep your preferences for your next stay."
+      },
+      "AiProcessing": {
+        "title": "Translation and AI assistance",
+        "text": "Your messages may be translated automatically and answered with the help of an AI service."
+      }
+    }
   }
 }

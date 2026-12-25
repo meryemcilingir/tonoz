@@ -132,7 +132,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 4. Only if the property grants night audit to the receptionist role.
 5. F&B charges only.
 6. Up to a property-defined amount (`ReversalLimit`); above it the permission `folio.reverse-above-limit` (FDM, GM; owner decision 2026-12-13 — v0.1 answers 403 `billing.reversal_above_limit`, the approval flow is planned for v1.0, roadmap 6.2).
-7. Operational view only: name, room, language, department-relevant preferences (allergies for F&B, pillow type for HK). No contact or ID data.
+7. Operational view only: name, room, language, department-relevant preferences (allergies for F&B, pillow type for HK). No contact or ID data. Task 3.7 (ADR-0025, rule GU2): HKS/HK see pillow, room location, **room-tagged** allergies and housekeeping notes; FBM/SRV see **food-tagged** allergies, dietary needs and F&B notes; contact data, consents and history are front office only. The mapping lives in `GuestDataAudience`.
 8. Only `Ready → PickedUp → Delivered`.
 9. Revenue reports, not owner-level reports.
 10. Only during an active, reason-logged impersonation session.

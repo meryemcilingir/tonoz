@@ -30,6 +30,7 @@ An ADR records one significant decision: context, decision, consequences, altern
 | [0022](0022-guest-access.md) | Guest access: stay-bound secrets in FrontDesk, tenant lookup through the platform role, short guest JWTs | Accepted |
 | [0023](0023-guest-pwa-caches-the-shell-only.md) | The guest app is a PWA that caches its app shell only | Accepted |
 | [0024](0024-invitations-and-password-reset.md) | Invitations and password reset: hashed links, a bounded mail queue, one password surface | Accepted |
+| [0025](0025-guest-profiles-linked-at-booking.md) | Guest profiles are linked in the booking transaction; department views and opt-in consents | Accepted |
 
 ## Template
 

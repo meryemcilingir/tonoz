@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using HospitalityOS.BuildingBlocks.Infrastructure.Email;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
 using HospitalityOS.BuildingBlocks.Infrastructure.Security;
 using HospitalityOS.BuildingBlocks.Time;
@@ -89,6 +90,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // Per-IP limits would trip over the many sign-ins of a test run; the rate-limit tests turn them on.
         builder.UseSetting("RateLimiting:Enabled", "false");
 
+        // E-mail (task 3.8): a capturing sender instead of SMTP (tests read links from it); a failed send is retried once.
+        // A placeholder SMTP host, so hosts started as Production pass the start-up check (the sender never connects).
+        builder.UseSetting("Email:Host", "smtp.test.invalid");
+        builder.UseSetting("Email:Attempts", "2");
+        builder.UseSetting("Email:RetryDelay", "00:00:00.050");
+        builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton<IEmailSender, CapturingEmailSender>()));
+
         // Demo mode on, so the API contract includes the demo endpoints; the T6 tests prove they vanish when it is off.
         builder.UseSetting("Demo:Enabled", "true");
         foreach (var (key, value) in _settings ?? new Dictionary<string, string>())
@@ -127,4 +135,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             });
         }
     }
+    /// <summary>The e-mails this API "sent" (task 3.8).</summary>
+    public CapturingEmailSender Emails => (CapturingEmailSender)Services.GetRequiredService<IEmailSender>();
 }

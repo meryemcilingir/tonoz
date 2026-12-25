@@ -21,10 +21,11 @@ internal static class RlsCatalog
     /// registry — no rights at all for <c>hos_app</c>, read and written by <c>hos_platform</c>;
     /// <c>platform.tenant_clone_rows</c> is the clone's staging table, filled and emptied inside one transaction;
     /// <c>platform.demo_template_rows</c> holds the frozen templates' rows (demo data only), staged once.
+    /// Task 3.8 (ADR-0024): <c>identity.password_reset_tokens</c> belong to the global user, like refresh tokens.
     /// </remarks>
     public static readonly string[] TenantlessTables =
     [
-        "identity.refresh_tokens", "identity.sessions", "identity.users",
+        "identity.password_reset_tokens", "identity.refresh_tokens", "identity.sessions", "identity.users",
         "platform.demo_sandboxes", "platform.demo_template_rows", "platform.demo_templates", "platform.tenant_clone_rows",
     ];
 

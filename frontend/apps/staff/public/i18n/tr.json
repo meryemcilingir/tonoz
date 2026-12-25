@@ -13,7 +13,8 @@
       "generic": "Giriş yapılamadı. Lütfen tekrar deneyin."
     },
     "demoPrompt": "Sadece göz mü atıyorsunuz?",
-    "demoLink": "Canlı demoyu açın"
+    "demoLink": "Canlı demoyu açın",
+    "forgotPassword": "Şifremi unuttum"
   },
   "selectProperty": {
     "title": "Tesis seçin",
@@ -63,7 +64,8 @@
       "operations": "Operasyon",
       "frontDesk": "Ön büro",
       "housekeeping": "Kat hizmetleri",
-      "maintenance": "Teknik servis"
+      "maintenance": "Teknik servis",
+      "team": "Ekip"
     },
     "commandCenter": "Komuta Merkezi",
     "roomBoard": "Oda Panosu",
@@ -75,7 +77,8 @@
     "myTasks": "Görevlerim",
     "housekeepingTasks": "Görevler ve kontrol",
     "workOrders": "İş emirleri",
-    "roomBlocks": "Arızalı ve kapalı odalar"
+    "roomBlocks": "Arızalı ve kapalı odalar",
+    "staff": "Personel"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -975,6 +978,100 @@
         "text": "İzolasyon test takımı her uç noktayı bir otel olarak diğer otelin kimlikleriyle çağırır: {{endpoints}} uç noktada {{checks}} denetim, {{leaks}} sızıntı.",
         "link": "CI çalıştırmalarını görün"
       }
+    }
+  },
+  "account": {
+    "backToLogin": "Girişe dön",
+    "newPassword": "Yeni şifre",
+    "confirmPassword": "Şifreyi tekrarlayın",
+    "passwordHint": "En az {{ min }} karakter",
+    "passwordsDiffer": "İki şifre aynı değil.",
+    "errors": {
+      "generic": "Bir sorun oluştu. Lütfen tekrar deneyin.",
+      "tooMany": "Çok fazla deneme. Bir dakika bekleyip tekrar deneyin."
+    },
+    "forgot": {
+      "title": "Şifrenizi mi unuttunuz?",
+      "subtitle": "Giriş yaptığınız e-posta adresini yazın. Yeni şifre belirlemeniz için bir bağlantı göndereceğiz.",
+      "submit": "Bağlantı gönder",
+      "sent": "{{ email }} bir hesaba aitse yeni şifre bağlantısı yola çıktı. Bağlantı bir saat geçerlidir."
+    },
+    "reset": {
+      "title": "Yeni şifre belirleyin",
+      "subtitle": "Değişiklikten sonra tüm oturumlarınız kapanır; yeni şifreyle giriş yaparsınız.",
+      "submit": "Şifreyi kaydet",
+      "done": "Şifreniz değişti. Yeni şifrenizle giriş yapın.",
+      "invalid": "Bu bağlantı artık geçerli değil. Bağlantılar bir kez ve bir saat çalışır.",
+      "requestNew": "Yeni bağlantı iste"
+    },
+    "invitation": {
+      "title": "Ekibinize katılın",
+      "summary": "{{ hotel }} sizi {{ role }} olarak davet etti.",
+      "invalid": "Bu davet artık geçerli değil. Otelden yeni bir davet isteyin.",
+      "otherAccount": "Bu davet başka bir hesap için. Davetin gönderildiği e-posta adresiyle giriş yapın.",
+      "switchAccount": "Başka hesapla giriş yap",
+      "continue": "Bu hesapla devam et",
+      "existingAccount": "{{ email }} için zaten bir hesap var. Daveti kabul etmek için giriş yapın.",
+      "signInToAccept": "Giriş yapıp kabul et",
+      "name": "Adınız",
+      "accept": "Kabul et ve giriş yap"
+    }
+  },
+  "roles": {
+    "PA": "Platform yöneticisi",
+    "OW": "Sahip",
+    "GM": "Genel müdür",
+    "FDM": "Ön büro müdürü",
+    "REC": "Resepsiyonist",
+    "HKS": "Kat hizmetleri şefi",
+    "HK": "Kat görevlisi",
+    "MTS": "Teknik servis şefi",
+    "TEC": "Teknisyen",
+    "FBM": "Yiyecek-içecek müdürü",
+    "KIT": "Mutfak personeli",
+    "SRV": "Servis / komi"
+  },
+  "staff": {
+    "title": "Personel",
+    "subtitle": "Çalışma arkadaşlarınızı davet edin ve davetleri takip edin.",
+    "invite": {
+      "title": "Çalışma arkadaşı davet et",
+      "noRoles": "Rolünüz bu otelde kimseyi davet edemez.",
+      "role": "Rol",
+      "language": "E-posta dili",
+      "submit": "Davet gönder",
+      "scope": "Rolün geçerli olduğu yer",
+      "thisHotel": "Bu otel",
+      "organization": "Tüm organizasyon"
+    },
+    "list": {
+      "title": "Davetler",
+      "empty": "Henüz davet yok.",
+      "status": "Durum",
+      "expires": "Geçerlilik",
+      "actions": "İşlemler",
+      "loadFailed": "Davetler yüklenemedi."
+    },
+    "status": {
+      "Pending": "Bekliyor",
+      "Accepted": "Kabul edildi",
+      "Revoked": "Geri çekildi",
+      "Expired": "Süresi doldu",
+      "Replaced": "Yenilendi"
+    },
+    "emailFailed": "E-posta gönderilemedi — yeniden gönderin",
+    "resend": "Yeniden gönder",
+    "withdraw": "Geri çek",
+    "invited": "Davet {{ email }} adresine gönderildi.",
+    "resent": "{{ email }} adresine yeni davet gönderildi.",
+    "withdrawn": "{{ email }} daveti geri çekildi.",
+    "errors": {
+      "identity.role_not_grantable": "Bu rolü veremezsiniz: sizin rolünüzün üstünde ya da departmanınızın dışında.",
+      "identity.invite_other_property": "Yalnızca çalıştığınız otele personel davet edebilirsiniz.",
+      "identity.already_member": "Bu kişi zaten organizasyonunuzda çalışıyor.",
+      "identity.invitation_closed": "Bu davet zaten kabul edildi ya da geri çekildi.",
+      "identity.property_required": "Önce bir otel seçin, sonra o otele personel davet edin.",
+      "request.validation_failed": "E-posta adresini ve rolü kontrol edin."
     }
   }
 }

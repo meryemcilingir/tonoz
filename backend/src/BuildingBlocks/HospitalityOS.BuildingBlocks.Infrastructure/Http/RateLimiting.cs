@@ -28,6 +28,12 @@ public static class RateLimitPolicies
     /// <summary>Static room QR (lookup and last-name verification): per client IP, <see cref="RateLimitingOptions.GuestRoomEntriesPerMinute"/> (G4).</summary>
     public const string GuestRoomEntries = "guest-room-entries";
 
+    /// <summary>Forgot password: reset requests and confirmations (task 3.8), per client IP.</summary>
+    public const string PasswordResets = "password-resets";
+
+    /// <summary>Invitation links: preview and acceptance (task 3.8), per client IP.</summary>
+    public const string InvitationEntries = "invitation-entries";
+
     /// <summary>The code of the 429 ProblemDetails.</summary>
     public const string ExceededCode = "rate_limit.exceeded";
 }
@@ -49,6 +55,10 @@ public sealed class RateLimitingOptions
     public int GuestSessionsPerMinute { get; set; } = 30;
 
     public int GuestRoomEntriesPerMinute { get; set; } = 10;
+
+    public int PasswordResetsPerMinute { get; set; } = 5;
+
+    public int InvitationEntriesPerMinute { get; set; } = 10;
 }
 
 /// <summary>
@@ -106,6 +116,8 @@ public static class RateLimitingSetup
             limiter.AddPolicy(RateLimitPolicies.Refresh, context => PerClientIp(context, RateLimitPolicies.Refresh, options => options.RefreshPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.GuestSessions, context => PerClientIp(context, RateLimitPolicies.GuestSessions, options => options.GuestSessionsPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.GuestRoomEntries, context => PerClientIp(context, RateLimitPolicies.GuestRoomEntries, options => options.GuestRoomEntriesPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.PasswordResets, context => PerClientIp(context, RateLimitPolicies.PasswordResets, options => options.PasswordResetsPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.InvitationEntries, context => PerClientIp(context, RateLimitPolicies.InvitationEntries, options => options.InvitationEntriesPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.DemoSandboxes, context => PerClientIp(context, RateLimitPolicies.DemoSandboxes, options => options.DemoSandboxesPerHour, TimeSpan.FromHours(1)));
         });
 

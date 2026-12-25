@@ -1,6 +1,8 @@
 using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Dispatching;
+using HospitalityOS.BuildingBlocks.Infrastructure.Email;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
+using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
 using HospitalityOS.Modules.Identity.Domain.Users;
 using HospitalityOS.Modules.Identity.Features.Common;
 using HospitalityOS.Modules.Identity.Features.GetMyPermissions;
@@ -40,6 +42,11 @@ public static class IdentityModule
         services.AddScoped<IPermissionResolver, PermissionResolver>();
         services.AddScoped<Contracts.IIdentityApi, Api.IdentityApi>();
 
+        // Task 3.8 (ADR-0024): invitation links locate their tenant like guest links (ADR-0022); the mail queue reports
+        // each invitation e-mail's delivery state back to its row.
+        services.AddTenantLocator(Features.Invitations.InvitationLocator.Table);
+        services.AddSingleton<IEmailDeliveryStatusSink, InvitationEmailStatusSink>();
+
         return services
             .AddModuleDbContext<IdentityDbContext>(IdentityDbContext.Schema)
             .AddRequestHandlers(typeof(IdentityModule).Assembly);
@@ -58,6 +65,9 @@ public static class IdentityModule
         RefreshSessionEndpoint.Map(sessions);
         LogoutEndpoint.Map(sessions);
         SelectPropertyEndpoint.Map(sessions);
+
+        Features.Invitations.InvitationEndpoints.Map(endpoints);
+        Features.PasswordReset.PasswordResetEndpoints.Map(endpoints);
 
         var me = endpoints.MapGroup("/api/me").WithTags("Me");
         GetMyPermissionsEndpoint.Map(me);

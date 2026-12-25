@@ -35,7 +35,7 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
     }
 
     [Fact]
-    public void Only_infrastructure_probes_the_sign_in_flow_own_permissions_the_realtime_hub_the_public_demo_the_deployment_kind_and_guest_entry_are_exempt()
+    public void Only_infrastructure_probes_the_sign_in_flow_own_permissions_the_realtime_hub_the_public_demo_the_deployment_kind_guest_entry_invitation_links_and_forgot_password_are_exempt()
     {
         var exempt = Endpoints()
             .Where(endpoint => endpoint.Metadata.GetMetadata<PermissionExemptionMetadata>() is not null)
@@ -59,6 +59,11 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
                 "POST /api/guest/room-entry",
                 "POST /api/guest/room-entry/verifications",
                 "POST /api/guest/sessions",
+                "POST /api/invitations/acceptances",
+                "POST /api/invitations/acceptances/current-user",
+                "POST /api/invitations/lookup",
+                "POST /api/password-resets/",
+                "POST /api/password-resets/confirmations",
                 "POST /api/sessions/",
                 "POST /api/sessions/current/refresh",
                 "POST /api/sessions/current/select-property",

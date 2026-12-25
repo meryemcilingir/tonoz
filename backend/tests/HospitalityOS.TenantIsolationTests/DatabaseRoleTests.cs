@@ -194,7 +194,7 @@ public sealed class DatabaseRoleTests(PostgresFixture database)
         var locators = database.Api.Services.GetServices<HospitalityOS.BuildingBlocks.Infrastructure.Tenancy.TenantLocatorTable>()
             .OrderBy(table => table.Name, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["frontdesk.guest-access-token", "property.room-qr-code"], locators.Select(table => table.Name));
+        Assert.Equal(["frontdesk.guest-access-token", "identity.invitation", "property.room-qr-code"], locators.Select(table => table.Name));
 
         foreach (var locator in locators)
         {
@@ -230,6 +230,8 @@ public sealed class DatabaseRoleTests(PostgresFixture database)
         var refused = await Assert.ThrowsAsync<PostgresException>(() => connection.ExecuteAsync("SELECT stay_id FROM frontdesk.guest_access_tokens", null, Token));
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
         refused = await Assert.ThrowsAsync<PostgresException>(() => connection.ExecuteAsync("SELECT number FROM property.rooms", null, Token));
+        Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
+        refused = await Assert.ThrowsAsync<PostgresException>(() => connection.ExecuteAsync("SELECT email FROM identity.invitations", null, Token));
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, refused.SqlState);
     }
 }

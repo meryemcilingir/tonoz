@@ -30,6 +30,7 @@ const ports = {
   POSTGRES_HOST_PORT: '55432',
   DASHBOARD_HOST_PORT: '58888',
   OTLP_HOST_PORT: '54317',
+  MAILPIT_HOST_PORT: '58025',
 };
 const env = { ...process.env, COMPOSE_PROJECT_NAME: 'hospitality-os-e2e', ...ports };
 
@@ -57,6 +58,7 @@ if (status === 0) {
     // The stack was seeded on start; the global setup must not seed it again.
     HOS_E2E_SEED: '0',
     BASE_URL: `http://localhost:${ports.STAFF_HOST_PORT}`,
+    MAILPIT_URL: `http://localhost:${ports.MAILPIT_HOST_PORT}`,
   });
 } else {
   compose('logs', '--no-color', '--tail=80');

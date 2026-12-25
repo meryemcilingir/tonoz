@@ -126,7 +126,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 | notifications.view (own, task 2.7) | — | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 
 **Notes**
-1. Department supervisors invite/deactivate only users of their own department and assign only less-privileged roles.
+1. Department supervisors invite/deactivate only users of their own department and assign only less-privileged roles. Task 3.8 (ADR-0024, rule I2): FDM → REC, HKS → HK, MTS → TEC, FBM → KIT/SRV; GM every role but PA/OW at their property; OW every role but PA. Never another property, never an administrative or sensitive permission the inviter lacks — the owner alone may grant sensitive ones, each such invitation logged as the security event `invitation.sensitive_permission_granted_via_owner_invite` (owner, 2026-12-25) (`PermissionClassification` in BuildingBlocks classifies every permission as administrative, sensitive or operational; a test fails for an unclassified one).
 2. GM manages roles within their property, never beyond their own permissions.
 3. HKS sees arrivals/departures (name, ETA, VIP flag, room) but no rates or payments.
 4. Only if the property grants night audit to the receptionist role.

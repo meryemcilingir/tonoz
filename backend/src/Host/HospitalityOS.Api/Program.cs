@@ -7,6 +7,7 @@ using HospitalityOS.Api.OpenApi;
 using HospitalityOS.Api.Realtime;
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Infrastructure.Authorization;
+using HospitalityOS.BuildingBlocks.Infrastructure.Email;
 using HospitalityOS.BuildingBlocks.Infrastructure.Http;
 using HospitalityOS.BuildingBlocks.Infrastructure.Idempotency;
 using HospitalityOS.BuildingBlocks.Infrastructure.Maintenance;
@@ -60,6 +61,10 @@ try
     builder.Services.AddJwtAuthentication(builder.Configuration);
     // Guest links and QR codes (ADR-0022): the guest app's base URL (GuestApp:BaseUrl) and QRCoder's SVG output (Q18).
     builder.Services.AddGuestLinks(builder.Configuration);
+    // Invitations and password resets (task 3.8, Q11, ADR-0024): staff links (StaffApp:BaseUrl) and the bounded mail
+    // queue with MailKit; Production refuses to start without Email:Host.
+    builder.Services.AddStaffLinks(builder.Configuration);
+    builder.Services.AddEmail(builder.Configuration, builder.Environment);
     // Fallback policy: authenticated (else 401) with a tenant context (else 403 tenant.context_missing); endpoints
     // declare a permission (403 auth.permission_denied) or an explicit exemption.
     builder.Services.AddHospitalityAuthorization();

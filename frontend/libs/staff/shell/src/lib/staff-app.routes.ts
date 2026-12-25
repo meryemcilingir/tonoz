@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anonymousGuard, authGuard, contextSelectedGuard } from '@hos/shared/auth';
+import { anonymousGuard, authGuard, contextSelectedGuard, permissionGuard } from '@hos/shared/auth';
 import { provideUi } from '@hos/shared/ui';
 import { demoRoutes } from '@hos/staff/feature-demo';
 import { frontDeskRoutes } from '@hos/staff/feature-front-desk';
@@ -22,6 +22,20 @@ export const staffAppRoutes: Routes = [
         canActivate: [anonymousGuard],
         loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
       },
+      // Forgot password and invitations (task 3.8): links from e-mails, with or without a session.
+      {
+        path: 'forgot-password',
+        canActivate: [anonymousGuard],
+        loadComponent: () => import('./account/forgot-password.page').then((m) => m.ForgotPasswordPage),
+      },
+      {
+        path: 'reset-password',
+        loadComponent: () => import('./account/reset-password.page').then((m) => m.ResetPasswordPage),
+      },
+      {
+        path: 'accept-invitation',
+        loadComponent: () => import('./account/accept-invitation.page').then((m) => m.AcceptInvitationPage),
+      },
       // The public demo (tasks 2.10, 2.11): no staff session, its own full-screen shell.
       ...demoRoutes,
       {
@@ -40,6 +54,11 @@ export const staffAppRoutes: Routes = [
           ...frontDeskRoutes,
           ...housekeepingRoutes,
           ...maintenanceRoutes,
+          {
+            path: 'staff',
+            canActivate: [permissionGuard('staff.invite')],
+            loadComponent: () => import('./staff/staff.page').then((m) => m.StaffPage),
+          },
         ],
       },
       { path: '**', redirectTo: '' },

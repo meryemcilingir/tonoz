@@ -116,6 +116,10 @@ export const NAVIGATION: readonly NavSection[] = [
       },
     ],
   },
+  {
+    label: 'nav.sections.team',
+    items: [{ path: '/staff', label: 'nav.staff', icon: 'group', permission: 'staff.invite', requiresProperty: true }],
+  },
 ];
 
 /** The sections and items a user with `permissions` may see in the context; empty sections are dropped. */

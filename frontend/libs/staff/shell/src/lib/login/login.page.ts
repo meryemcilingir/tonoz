@@ -16,6 +16,7 @@ import {
   PublicFrameComponent,
 } from '@hos/shared/ui';
 import { problemCode } from '@hos/shared/util';
+import { pendingInvitation } from '../account/link-secret';
 
 /** Error codes of `POST /api/sessions` with their own message; anything else is a generic failure. */
 const KNOWN_ERRORS = ['auth.invalid_credentials', 'auth.no_active_membership'];
@@ -67,6 +68,9 @@ const KNOWN_ERRORS = ['auth.invalid_credentials', 'auth.no_active_membership'];
                 <input matInput type="password" formControlName="password" autocomplete="current-password" required />
                 <mat-error>{{ 'login.required' | transloco }}</mat-error>
               </mat-form-field>
+              <p class="-mt-2 mb-0 text-right text-hos-sm">
+                <a routerLink="/forgot-password">{{ 'login.forgotPassword' | transloco }}</a>
+              </p>
 
               @if (error(); as code) {
                 <p class="critical-status m-0 flex items-start gap-2 px-3 py-2 text-hos-sm" role="alert">
@@ -115,6 +119,12 @@ export class LoginPage {
     try {
       const { email, password } = this.form.getRawValue();
       await this.auth.login(email, password);
+      // An invitation for this account waits (task 3.8): accept it right after the sign-in.
+      if (pendingInvitation.get()) {
+        await this.router.navigateByUrl('/accept-invitation');
+        return;
+      }
+
       await this.router.navigateByUrl(this.auth.contextSelected() ? this.safeReturnUrl() : '/select-property');
     } catch (failure) {
       const code = problemCode(failure);

@@ -54,11 +54,16 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         var cleaningTaskB = await database.SeedCleaningTaskAsync(hotelB, hotelB.RoomTypes[0].RoomIds[0], stayB, today, cancellationToken);
         var maintenanceB = await database.SeedMaintenanceAsync(hotelB, hotelB.RoomTypes[0].RoomIds[0], today.AddDays(5), cancellationToken);
         var notificationB = await database.SeedNotificationAsync(hotelB, userB.UserId, cancellationToken);
+        var invitationB = await database.SeedInvitationAsync(hotelB, userB.UserId, cancellationToken);
         return new IsolationSeed(a, userA, b, userB, hotelB, ratesB, reservationB, stayB, folioB, nightAuditB, cleaningTaskB, maintenanceB, notificationB)
         {
             GuestSecretA = guestSecretA,
+            InvitationB = invitationB,
         };
     }
+
+    /// <summary>B's pending invitation (task 3.8): resend and withdraw with its id must find nothing for A.</summary>
+    public Guid InvitationB { get; init; }
 
     /// <summary>A's guest's access token (ADR-0022): guest-capability endpoints are called with the guest JWT exchanged for it.</summary>
     public string GuestSecretA { get; init; } = string.Empty;
@@ -94,6 +99,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         ("ID", "WORK-ORDERS") => MaintenanceB.WorkOrderId.ToString(),
         ("ID", "PERIODS") => MaintenanceB.PeriodId.ToString(),
         ("ID", "NOTIFICATIONS") => NotificationB.ToString(),
+        ("ID", "INVITATIONS") => InvitationB.ToString(),
 
         // Platform resource across tenants: A has no platform permission, so any id must be refused with 403.
         ("ID", "OUTBOX-MESSAGES") => B.TenantId.ToString(),

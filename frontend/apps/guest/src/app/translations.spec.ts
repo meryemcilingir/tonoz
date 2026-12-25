@@ -46,4 +46,11 @@ describe('guest translations', () => {
     const arabic = flatten(ar as Translations);
     expect(Object.entries(arabic).filter(([, text]) => !/[؀-ۿ]/.test(text))).toEqual([]);
   });
+
+  // frontend-architecture.md §7 (owner, 2026-12-25): vowel harmony depends on the value, so a Turkish suffix never
+  // attaches to an interpolated value ({{ hotel }}'e, {{ time }}'da); rephrase so the value stands alone.
+  it('no Turkish suffix is attached to an interpolated value', () => {
+    const glued = Object.entries(flatten(tr as Translations)).filter(([, text]) => /\}\}['’]?\p{L}/u.test(text));
+    expect(glued).toEqual([]);
+  });
 });

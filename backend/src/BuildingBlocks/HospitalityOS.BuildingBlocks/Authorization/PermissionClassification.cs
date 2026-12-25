@@ -80,6 +80,7 @@ public static class PermissionClassification
         [Permissions.Orders.View] = PermissionClass.Operational,
         [Permissions.Orders.Deliver] = PermissionClass.Operational,
         [Permissions.Orders.Prepare] = PermissionClass.Operational,
+        [Permissions.Orders.CancelDelivered] = PermissionClass.Operational,
         [Permissions.Automations.DryRun] = PermissionClass.Operational,
         [Permissions.Timeline.View] = PermissionClass.Operational,
         [Permissions.Reports.Operational] = PermissionClass.Operational,

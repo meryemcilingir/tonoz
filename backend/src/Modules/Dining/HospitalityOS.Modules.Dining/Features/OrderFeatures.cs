@@ -456,3 +456,51 @@ internal static class StepPermissions
 {
     public static string For(OrderStep step) => step is OrderStep.PickUp or OrderStep.Deliver ? Permissions.Orders.Deliver : Permissions.Orders.Prepare;
 }
+
+// ---------- CancelDeliveredOrder (task 3.5) ----------
+
+/// <summary>
+/// D3: the F&amp;B manager (or GM) cancels a delivered order with a reason — a complaint, a wrong dish. The food counts as an
+/// unbilled loss; <c>dining.order-cancelled</c> with <c>AfterCharge</c> tells Billing to reverse the room charge (or, once the
+/// guest has checked out, to record a late credit). <c>orders.cancel-delivered</c>. Idempotent (E5).
+/// </summary>
+internal sealed record CancelDeliveredOrder(Guid OrderId, string Reason) : ICommand<Result<OrderResponse>>, IIdempotentCommand;
+
+internal sealed record CancelDeliveredOrderBody(string Reason);
+
+internal sealed class CancelDeliveredOrderValidator : AbstractValidator<CancelDeliveredOrder>
+{
+    public CancelDeliveredOrderValidator() => RuleFor(request => request.Reason).NotEmpty().MaximumLength(200);
+}
+
+internal sealed class CancelDeliveredOrderHandler(DiningDbContext db, OrderEnding ending, OrderViews views, IIntegrationEventPublisher publisher, IClock clock)
+    : ICommandHandler<CancelDeliveredOrder, Result<OrderResponse>>
+{
+    public async Task<Result<OrderResponse>> HandleAsync(CancelDeliveredOrder request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var order = await db.Orders.SingleOrDefaultAsync(candidate => candidate.Id == request.OrderId, cancellationToken);
+        if (order is null)
+        {
+            return DiningErrors.OrderNotFound;
+        }
+
+        if (!order.CancelAfterDelivery(request.Reason, clock.UtcNow))
+        {
+            return DiningErrors.InvalidTransition;
+        }
+
+        await publisher.PublishAsync(
+            new OrderCancelled(
+                order.Id, order.StayId, order.EndReason!.Value.ToString(), true, order.Total.Amount, order.Total.Currency, order.RoomNumber, order.ChargeToRoom, order.EndNote),
+            cancellationToken);
+        var saved = await ChangeOrderHandler.SaveAsync(db, cancellationToken);
+        if (saved.IsFailure)
+        {
+            return saved.Error;
+        }
+
+        await ending.HintAsync(order, cancellationToken);
+        return await views.ForStaffAsync(order, cancellationToken);
+    }
+}

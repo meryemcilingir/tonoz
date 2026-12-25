@@ -31,6 +31,12 @@ internal static class BillingErrors
 
     public static readonly Error FolioChanged = Error.Conflict("billing.folio_changed", "The folio changed at the same time; reload and try again.");
 
+    public static readonly Error LateChargeNotFound = Error.NotFound("billing.late_charge_not_found", "The late charge does not exist.");
+
+    public static readonly Error LateChargeResolved = Error.Conflict("billing.late_charge_resolved", "This late charge has already been settled, written off or cancelled (B7).");
+
+    public static readonly Error StayNotInHouse = Error.NotFound("billing.stay_not_in_house", "There is no bill for this stay.");
+
     public static readonly Error BalanceNotZero = Error.BusinessRule(
         "billing.balance_not_zero",
         "The folio balance must be 0 to check out (F6); record the payment first.");

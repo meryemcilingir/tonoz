@@ -251,6 +251,11 @@ namespace HospitalityOS.Modules.Dining.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("delivered_at");
 
+                    b.Property<string>("EndNote")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("end_note");
+
                     b.Property<string>("EndReason")
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)")

@@ -86,6 +86,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(order => order.RoomNumber).HasMaxLength(16);
         builder.Property(order => order.Language).HasMaxLength(8);
         builder.Property(order => order.Notes).HasMaxLength(Order.NotesMaxLength);
+        builder.Property(order => order.EndNote).HasMaxLength(200);
         builder.Property(order => order.AllergySnapshot).HasColumnType("jsonb");
         builder.Property(order => order.RowVersion).IsRowVersion();
         builder.Ignore(order => order.IsOpen);

@@ -16,7 +16,9 @@ internal sealed class BillingApi(BillingDbContext db, Folios folios, IIntegratio
 {
     public async Task<Result<ClosedFolioInfo>> CloseFolioForCheckOutAsync(PropertyId propertyId, Guid stayId, CancellationToken cancellationToken)
     {
-        var folio = await folios.EnsureForStayAsync(propertyId, stayId, cancellationToken);
+        // B7: under the folio's row lock, so a room-service charge arriving at the same moment lands either before the close
+        // (the balance is then not 0 and the check-out is refused) or after it (as a late charge), never lost.
+        var folio = await folios.LockForStayAsync(propertyId, stayId, cancellationToken);
         if (folio is null)
         {
             return BillingErrors.PropertyNotConfigured;
@@ -33,6 +35,7 @@ internal sealed class BillingApi(BillingDbContext db, Folios folios, IIntegratio
         }
 
         folio.Close(clock.UtcNow);
+        await folios.ChangedAsync(folio, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         var charges = await db.Entries.Where(entry => entry.FolioId == folio.Id).ToListAsync(cancellationToken);
         var total = charges.Where(entry => entry.Type == EntryType.Charge || entry.ReversedType == EntryType.Charge).Sum(entry => entry.SignedAmount);

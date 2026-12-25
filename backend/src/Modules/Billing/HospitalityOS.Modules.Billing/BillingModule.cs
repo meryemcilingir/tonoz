@@ -25,6 +25,7 @@ public static class BillingModule
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<Folios>();
+        services.AddScoped<Features.LateCharges.LateChargeLedger>();
         services.AddScoped<Contracts.IBillingApi, Api.BillingApi>();
         return services
             .AddModuleDbContext<BillingDbContext>(BillingDbContext.Schema)
@@ -32,11 +33,13 @@ public static class BillingModule
             .AddRequestHandlers(typeof(BillingModule).Assembly);
     }
 
-    /// <summary>Maps the module's endpoints: <c>/api/folios</c>.</summary>
+    /// <summary>Maps the module's endpoints: <c>/api/folios</c>, <c>/api/late-charges</c> (B7) and the guest's <c>/api/guest/folio</c>.</summary>
     public static IEndpointRouteBuilder MapBillingEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         FolioEndpoints.Map(endpoints.MapGroup("/api/folios").WithTags("Folios"));
+        Features.LateCharges.LateChargeEndpoints.Map(endpoints.MapGroup("/api/late-charges").WithTags("Late charges"));
+        GuestFolioEndpoints.Map(endpoints);
         return endpoints;
     }
 }

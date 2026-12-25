@@ -41,6 +41,9 @@ internal enum OrderEndReason
 
     /// <summary>The guest checked out before it was delivered (ADR-0027 §5).</summary>
     GuestDeparted,
+
+    /// <summary>Delivered, then cancelled by the F&amp;B manager (a complaint): the room charge is reversed (D3, task 3.5).</summary>
+    AfterDelivery,
 }
 
 /// <summary>
@@ -119,6 +122,9 @@ internal sealed class Order
     /// <summary>Cancelled after preparation started: the food is lost and not billed (ADR-0027 §5).</summary>
     public bool UnbilledLoss { get; private set; }
 
+    /// <summary>Why a delivered order was cancelled (<see cref="OrderEndReason.AfterDelivery"/>), shown on the reversal.</summary>
+    public string? EndNote { get; private set; }
+
     public uint RowVersion { get; private set; }
 
     public bool IsOpen => Status is OrderStatus.Placed or OrderStatus.Accepted or OrderStatus.Preparing or OrderStatus.Ready or OrderStatus.PickedUp;
@@ -184,6 +190,25 @@ internal sealed class Order
         UnbilledLoss = !ReturnsStock;
         Status = OrderStatus.Cancelled;
         End(reason, now);
+        return true;
+    }
+
+    /// <summary>
+    /// D3 (task 3.5): a delivered order is cancelled with a reason (a complaint). The food was served, so it counts as an
+    /// unbilled loss for the F&amp;B manager; Billing reverses the room charge (or records a late credit after check-out).
+    /// </summary>
+    public bool CancelAfterDelivery(string note, DateTimeOffset now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(note);
+        if (Status != OrderStatus.Delivered)
+        {
+            return false;
+        }
+
+        Status = OrderStatus.Cancelled;
+        UnbilledLoss = true;
+        EndNote = note.Trim();
+        End(OrderEndReason.AfterDelivery, now);
         return true;
     }
 

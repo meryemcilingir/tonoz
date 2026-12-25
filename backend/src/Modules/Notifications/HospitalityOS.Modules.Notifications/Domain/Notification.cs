@@ -35,6 +35,9 @@ internal static class NotificationKinds
 
     /// <summary>An order was cancelled after preparation started because the guest checked out: an unbilled loss (task 3.4) — <c>menu.manage</c>.</summary>
     public const string DiningLoss = "dining-loss";
+
+    /// <summary>Task 3.5 (B7): an amount reached a stay after check-out — the front desk follows it up.</summary>
+    public const string LateCharge = "late-charge";
 }
 
 /// <summary>

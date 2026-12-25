@@ -35,7 +35,8 @@ internal sealed class DiningLossConsumer(Notifier notifier) : IIntegrationEventH
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         ArgumentNullException.ThrowIfNull(context);
-        if (!integrationEvent.UnbilledLoss)
+        // A delivered order cancelled by the F&amp;B manager (task 3.5) is their own decision: nobody else is told.
+        if (!integrationEvent.UnbilledLoss || integrationEvent.Reason == "AfterDelivery")
         {
             return Task.CompletedTask;
         }

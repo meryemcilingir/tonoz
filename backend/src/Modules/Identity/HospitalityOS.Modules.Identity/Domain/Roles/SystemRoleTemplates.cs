@@ -55,7 +55,7 @@ internal static class SystemRoleTemplates
                 P.NightAudit.Run, P.Folio.View, P.Folio.PostCharge, P.Folio.Reverse, P.Folio.ReverseAboveLimit, P.Payments.Record, P.Guests.View,
                 P.Guests.ViewSensitive, P.Guests.Export, P.Guests.Erase, P.Housekeeping.BoardView, P.Housekeeping.TasksAssign,
                 P.Housekeeping.TasksInspect, P.WorkOrders.Assign, P.Rooms.SetOutOfOrder, P.Requests.Manage, P.Sla.View,
-                P.Sla.PoliciesManage, P.Recovery.CasesManage, P.Menu.Manage, P.Stock.Manage, P.Orders.View,
+                P.Sla.PoliciesManage, P.Recovery.CasesManage, P.Menu.Manage, P.Stock.Manage, P.Orders.View, P.Orders.CancelDelivered,
                 P.Concierge.Configure, P.Concierge.LogsView, P.Automations.Manage, P.Automations.DryRun, P.Timeline.View,
                 P.Reports.Operational, P.Reports.Financial, P.Audit.View,
             ]),
@@ -102,7 +102,8 @@ internal static class SystemRoleTemplates
             [
                 .. _everyPropertyStaff,
                 P.Staff.Invite, P.Staff.Manage, P.Folio.View, P.Folio.PostCharge, P.Guests.View, P.Requests.Manage, P.Sla.View,
-                P.Menu.Manage, P.Stock.Manage, P.Orders.View, P.Orders.Deliver, P.Orders.Prepare, P.Timeline.View, P.Reports.Operational,
+                P.Menu.Manage, P.Stock.Manage, P.Orders.View, P.Orders.Deliver, P.Orders.Prepare, P.Orders.CancelDelivered, P.Timeline.View,
+                P.Reports.Operational,
             ]),
         Template(KitchenStaff, "Kitchen Staff", [.. _everyPropertyStaff, P.Orders.View, P.Orders.Deliver, P.Orders.Prepare]),
         Template(Runner, "Service / Runner", [.. _everyPropertyStaff, P.Guests.View, P.Orders.View, P.Orders.Deliver]),

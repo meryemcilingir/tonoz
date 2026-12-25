@@ -46,9 +46,19 @@ public sealed record OrderDelivered(
 /// <summary>
 /// <c>dining.order-cancelled</c> v1. <c>Reason</c>: <c>Guest</c>, <c>Staff</c> or <c>GuestDeparted</c> (check-out). After
 /// preparation had started the food is an <c>UnbilledLoss</c> (amount = the order's total), shown to the F&amp;B manager.
-/// <c>AfterCharge</c> is always false in v0.2 (a delivered order cannot be cancelled).
+/// <c>AfterCharge</c> (task 3.5): the order was delivered and charged to the room, and the F&amp;B manager cancelled it with
+/// <c>Note</c> (reason <c>AfterDelivery</c>) — Billing reverses the charge (D3) or, after check-out, records a late credit (B7).
 /// </summary>
-public sealed record OrderCancelled(Guid OrderId, Guid? StayId, string Reason, bool UnbilledLoss, decimal LossAmount, string Currency, string? RoomNumber, bool AfterCharge) : IIntegrationEvent
+public sealed record OrderCancelled(
+    Guid OrderId,
+    Guid? StayId,
+    string Reason,
+    bool UnbilledLoss,
+    decimal LossAmount,
+    string Currency,
+    string? RoomNumber,
+    bool AfterCharge,
+    string? Note = null) : IIntegrationEvent
 {
     public static string EventType => "dining.order-cancelled";
 

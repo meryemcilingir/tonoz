@@ -33,6 +33,9 @@ services:
       context: ./backend
       dockerfile: ../deploy/api.Dockerfile
     image: hospitality-os/api:local
+    # Work order photos (task 3.10, Q13): tenant-prefixed files, served only through signed URLs.
+    volumes:
+      - files:/var/lib/hos/files
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Application role hos_app (no superuser, no BYPASSRLS, owns nothing): RLS always applies.
@@ -96,4 +99,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  files:
   postgres-data:

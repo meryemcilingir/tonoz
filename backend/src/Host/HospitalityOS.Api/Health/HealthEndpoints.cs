@@ -1,5 +1,6 @@
 using HospitalityOS.BuildingBlocks.Infrastructure.Authorization;
 using HospitalityOS.BuildingBlocks.Infrastructure.Messaging;
+using HospitalityOS.BuildingBlocks.Infrastructure.Storage;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
@@ -20,7 +21,8 @@ internal static class HealthEndpoints
     {
         services.AddHealthChecks()
             .AddCheck<PostgresHealthCheck>("postgres", HealthStatus.Unhealthy, [ReadyTag], TimeSpan.FromSeconds(3))
-            .AddOutboxHealthCheck(ReadyTag);
+            .AddOutboxHealthCheck(ReadyTag)
+            .AddFileStorageHealthCheck(ReadyTag);
 
         return services;
     }

@@ -49,6 +49,9 @@ services:
 
   api:
     image: ghcr.io/meryemcilingir/hos-api:${HOS_IMAGE_TAG:?Set HOS_IMAGE_TAG in .env (a released version, e.g. 0.1.0)}
+    # Work order photos (task 3.10, Q13): back this volume up with the database (docs/05-delivery/deployment.md).
+    volumes:
+      - files:/var/lib/hos/files
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # hos_app: no superuser, no BYPASSRLS, owns nothing, so row-level security always applies.
@@ -100,4 +103,5 @@ networks:
         - subnet: ${HOS_NETWORK_SUBNET:-172.28.0.0/24}
 
 volumes:
+  files:
   postgres-data:

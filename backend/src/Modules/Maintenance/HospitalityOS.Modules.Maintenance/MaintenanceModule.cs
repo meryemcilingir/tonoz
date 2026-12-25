@@ -37,7 +37,9 @@ public static class MaintenanceModule
     public static IEndpointRouteBuilder MapMaintenanceEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
-        WorkOrderEndpoints.Map(endpoints.MapGroup("/api/work-orders").WithTags("Work orders"));
+        var workOrders = endpoints.MapGroup("/api/work-orders").WithTags("Work orders");
+        WorkOrderEndpoints.Map(workOrders);
+        WorkOrderPhotoEndpoints.Map(workOrders);
         OperationalPeriodEndpoints.Map(endpoints.MapGroup("/api/maintenance/periods").WithTags("Maintenance"));
         return endpoints;
     }

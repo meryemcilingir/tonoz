@@ -19,6 +19,8 @@ internal sealed class MaintenanceDbContext(DbContextOptions<MaintenanceDbContext
 
     public DbSet<MaintenanceBusinessDate> BusinessDates => Set<MaintenanceBusinessDate>();
 
+    public DbSet<WorkOrderPhoto> Photos => Set<WorkOrderPhoto>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -34,6 +36,7 @@ internal sealed class MaintenanceDbContext(DbContextOptions<MaintenanceDbContext
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(order => order.TenantId == CurrentTenantId);
         modelBuilder.Entity<OperationalPeriod>().HasQueryFilter(period => period.TenantId == CurrentTenantId);
         modelBuilder.Entity<MaintenanceBusinessDate>().HasQueryFilter(copy => copy.TenantId == CurrentTenantId);
+        modelBuilder.Entity<WorkOrderPhoto>().HasQueryFilter(photo => photo.TenantId == CurrentTenantId);
     }
 
     private sealed class RoomIdConverter() : ValueConverter<RoomId, Guid>(id => id.Value, value => new RoomId(value));

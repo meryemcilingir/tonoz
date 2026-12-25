@@ -27,6 +27,12 @@
          task 0.12a). Same patch as the shared framework. -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
   </ItemGroup>
+  <ItemGroup Label="Images">
+    <!-- Q13 (owner, 2026-12-24): re-encoding uploaded photos (EXIF stripped, resized). MIT. Not ImageSharp (Six Labors Split
+         License). The Linux native assets (glibc and musl, x64 and arm64) without system dependencies: the Alpine image. -->
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+  </ItemGroup>
   <ItemGroup Label="Guest access">
     <!-- QR codes as SVG for the check-in QR and the static room QR (Q18, MIT, no native dependencies). -->
     <PackageVersion Include="QRCoder" Version="1.10.0" />

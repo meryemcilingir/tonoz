@@ -158,7 +158,10 @@ public sealed class CheckOutTests(PostgresFixture database)
     {
         var hotel = await database.StayHotelAsync(Token);
         var booking = await hotel.ArrivalAsync(hotel.Hotel.Type("DBL").RoomIds[0], nights, cancellationToken: Token);
-        var stay = (await hotel.CheckInAsync(booking, cancellationToken: Token)).Body.GetProperty("id").GetGuid();
+        // Known flaky (observability-and-testing.md): this check-in once answered without a stay; the message names the answer.
+        var checkedIn = await hotel.CheckInAsync(booking, cancellationToken: Token);
+        Assert.True(checkedIn.Status == HttpStatusCode.Created, $"check-in in the arrange step: {checkedIn}");
+        var stay = checkedIn.Body.GetProperty("id").GetGuid();
         var folio = await Eventually.UntilAsync(() => hotel.Desk.GetJsonAsync($"/api/folios?stayId={stay}", Token), response => response.Status == HttpStatusCode.OK, Token);
         return (hotel, stay, folio.Body.GetProperty("id").GetGuid());
     }

@@ -92,6 +92,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
 
     /// <summary>A photo of B's work order (owner, 2026-12-26): deleting it with its id must find nothing for A.</summary>
     public Guid PhotoB { get; init; }
+
     /// <summary>B's shift handover (task 3.9): reading or approving it with its id must find nothing for A.</summary>
     public Guid HandoverB { get; init; }
 

@@ -54,7 +54,7 @@ internal static class SystemRoleTemplates
                 P.Staff.Invite, P.Staff.Manage, P.Roles.Manage, P.PropertySetup.Manage, P.Rates.Manage, P.Inventory.Overbook,
                 P.NightAudit.Run, P.Folio.View, P.Folio.PostCharge, P.Folio.Reverse, P.Folio.ReverseAboveLimit, P.Payments.Record, P.Guests.View,
                 P.Guests.ViewSensitive, P.Guests.Export, P.Guests.Erase, P.Housekeeping.BoardView, P.Housekeeping.TasksAssign,
-                P.Housekeeping.TasksInspect, P.WorkOrders.Assign, P.Rooms.SetOutOfOrder, P.Requests.Manage, P.Sla.View,
+                P.Housekeeping.TasksInspect, P.WorkOrders.Assign, P.WorkOrders.DeletePhotos, P.Rooms.SetOutOfOrder, P.Requests.Manage, P.Sla.View,
                 P.Sla.PoliciesManage, P.Recovery.CasesManage, P.Menu.Manage, P.Stock.Manage, P.Orders.View, P.Orders.CancelDelivered,
                 P.Concierge.Configure, P.Concierge.LogsView, P.Automations.Manage, P.Automations.DryRun, P.Timeline.View,
                 P.Reports.Operational, P.Reports.Financial, P.Audit.View,
@@ -93,7 +93,7 @@ internal static class SystemRoleTemplates
             [
                 .. _everyPropertyStaff,
                 P.Staff.Invite, P.Staff.Manage, P.Housekeeping.BoardView, P.WorkOrders.Assign, P.Rooms.SetOutOfOrder,
-                P.WorkOrders.Execute, P.Requests.Manage, P.Sla.View, P.Timeline.View, P.Reports.Operational,
+                P.WorkOrders.Execute, P.WorkOrders.DeletePhotos, P.Requests.Manage, P.Sla.View, P.Timeline.View, P.Reports.Operational,
             ]),
         Template(Technician, "Technician", [.. _everyPropertyStaff, P.Housekeeping.BoardView, P.WorkOrders.Execute]),
         Template(

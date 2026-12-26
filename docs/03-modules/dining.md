@@ -38,7 +38,7 @@ Delivered ──cancel after delivery (orders.cancel-delivered, reason)─▶ Ca
 | Accept / Reject / Cancel | Command | `POST /api/dining/orders/{id}/acceptance` · `rejection` · `cancellation` | `orders.prepare` | D2, D4 | v0.2 | ☑ |
 | StartTicket / TicketReady | Command | `POST /api/dining/tickets/{id}/start` · `ready` | `orders.prepare` | D4 | v0.2 | ☑ |
 | PickUp / Deliver | Command | `POST /api/dining/orders/{id}/pickup` · `delivery` | `orders.deliver` | D3, D4 | v0.2 | ☑ |
-| CancelDeliveredOrder | Command, idempotent | `POST /api/dining/orders/{id}/delivered-cancellation` `{reason}` | `orders.cancel-delivered` (GM, FBM) | D3 | v0.2 | ☑ (3.5) |
+| CancelDeliveredOrder | Command, idempotent | `POST /api/dining/orders/{id}/delivered-cancellation` `{reason}` | `orders.cancel-delivered` (GM, FBM; a **sensitive** permission — it creates refunds, owner 2026-12-26) | D3 | v0.2 | ☑ (3.5) |
 | CreateOutlet / CreateMenuSection / CreateMenuItem / SetItemAvailability | Command | `POST /api/dining/outlets`, `POST …/outlets/{id}/sections`, `POST /api/dining/menu-items`, `PUT …/menu-items/{id}/availability` | `menu.manage` | D2 | v0.2 | ☑ (API; screens 3.12) |
 | ListStockItems / CreateStockItem / AdjustStock | Query / Command | `GET`/`POST /api/dining/stock-items`, `POST …/{id}/adjustments {delta}` | `stock.manage` | D2 | v0.2 | ☑ (API; screens 3.12) |
 | ListLosses | Query | `GET /api/dining/losses` | `menu.manage` | ADR-0027 §5 | v0.2 | ☑ (API; screen 3.12) |

@@ -19,6 +19,8 @@ internal static class MaintenanceErrors
         "maintenance.not_your_work_order",
         "Only the technician the work order is assigned to (or a maintenance supervisor) can do this.");
 
+    public static readonly Error PhotoNotFound = Error.NotFound("maintenance.photo_not_found", "The photo was not found on this work order.");
+
     public static readonly Error TooManyPhotos = Error.BusinessRule("maintenance.too_many_photos", "This work order already has the most photos it can have.");
 
     public static readonly Error WorkOrderNotAssignable = Error.BusinessRule("maintenance.work_order_not_assignable", "Only a work order that has not started can be assigned.");

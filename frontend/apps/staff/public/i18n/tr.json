@@ -890,6 +890,7 @@
       "maintenance.concurrent_change": "İş emri aynı anda değişti. Tekrar deneyin.",
       "request.validation_failed": "Bazı bilgiler eksik ya da geçersiz.",
       "maintenance.too_many_photos": "Bu iş emrinde zaten altı fotoğraf var.",
+      "maintenance.photo_not_found": "Bu fotoğraf artık iş emrinde değil.",
       "storage.not_an_image": "Bu dosya kullanabileceğimiz bir fotoğraf değil. Lütfen JPEG, PNG ya da WebP bir resim seçin.",
       "storage.image_too_large": "Bu fotoğraf çok büyük. Lütfen 10 MB’tan küçük bir fotoğraf seçin."
     },
@@ -903,7 +904,16 @@
       "tooLarge": "Bu fotoğraf 10 MB’tan büyük.",
       "alt": "Arızanın fotoğrafı, sıra: {{ number }}",
       "added": "Fotoğraf eklendi.",
-      "uploading": "Fotoğraf yükleniyor…"
+      "uploading": "Fotoğraf yükleniyor…",
+      "delete": "Sil",
+      "deleteLabel": "{{ number }}. fotoğrafı sil",
+      "deleteTitle": "Bu fotoğraf silinsin mi?",
+      "deleteExplanation": "Fotoğraf kalıcı olarak silinir; açık tutan herkes için de kaybolur. Gerekçe denetim kaydında saklanır.",
+      "deleteReason": "Gerekçe",
+      "deleteReasonHint": "Örneğin: bir misafiri ya da eşyalarını gösteriyor.",
+      "deleteReasonRequired": "Bir gerekçe girin.",
+      "deleteConfirm": "Fotoğrafı sil",
+      "deleted": "Fotoğraf silindi."
     }
   },
   "notifications": {

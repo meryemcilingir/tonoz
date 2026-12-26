@@ -5,6 +5,8 @@ import { OperationalPeriodResponse, RoomConflictResponse, WorkOrderResponse } fr
 export const WO_CREATE = 'workorders.create';
 export const WO_EXECUTE = 'workorders.execute';
 export const WO_ASSIGN = 'workorders.assign';
+/** Owner, 2026-12-26: delete a work order photo with a reason (GM, MTS). */
+export const WO_DELETE_PHOTOS = 'workorders.photos.delete';
 export const ROOMS_SET_OOO = 'rooms.set-ooo';
 
 /** Realtime hint of the maintenance department group (`MaintenanceMessageTypes.WorkOrdersChanged`). */

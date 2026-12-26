@@ -124,6 +124,12 @@ public static class Permissions
         public const string Create = "workorders.create";
         public const string Assign = "workorders.assign";
         public const string Execute = "workorders.execute";
+
+        /// <summary>
+        /// Deletes a work order photo with a reason (owner, 2026-12-26): photos can show guests or their belongings, so a
+        /// manager must be able to erase one (GDPR). Technicians and reporters cannot. GM, MTS.
+        /// </summary>
+        public const string DeletePhotos = "workorders.photos.delete";
     }
 
     public static class Rooms

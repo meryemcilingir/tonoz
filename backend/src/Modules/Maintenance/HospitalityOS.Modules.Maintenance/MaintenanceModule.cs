@@ -1,6 +1,7 @@
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Infrastructure.Messaging;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
+using HospitalityOS.BuildingBlocks.Infrastructure.Scheduling;
 using HospitalityOS.Modules.Maintenance.Features.Common;
 using HospitalityOS.Modules.Maintenance.Features.Periods;
 using HospitalityOS.Modules.Maintenance.Features.WorkOrders;
@@ -30,7 +31,10 @@ public static class MaintenanceModule
         return services
             .AddModuleDbContext<MaintenanceDbContext>(MaintenanceDbContext.Schema)
             .AddModuleMessaging(MaintenanceDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(MaintenanceModule).Assembly)
-            .AddRequestHandlers(typeof(MaintenanceModule).Assembly);
+            .AddRequestHandlers(typeof(MaintenanceModule).Assembly)
+
+            // Owner, 2026-12-26: photos of work orders completed twelve months ago are deleted (with the daily jobs).
+            .AddPropertyJob<PurgeExpiredWorkOrderPhotos>(PurgeExpiredWorkOrderPhotos.JobName, MaintenanceDbContext.Schema, "work_order_photos");
     }
 
     /// <summary>Maps the module's endpoints: <c>/api/work-orders</c> and <c>/api/maintenance/periods</c>.</summary>

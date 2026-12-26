@@ -42,6 +42,23 @@ internal sealed class LocalFileStorage(IOptions<StorageOptions> options, ITenant
         return Task.FromResult<Stream?>(File.Exists(path) ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true) : null);
     }
 
+    public Task DeleteAsync(FileKey key, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        if (tenant.TenantId != key.TenantId)
+        {
+            throw new InvalidOperationException("A file is deleted only under the current tenant's prefix (T5).");
+        }
+
+        var path = PathOf(key);
+        if (File.Exists(path))
+        {
+            File.Delete(path); // a file already gone is no error: the delete may run again
+        }
+
+        return Task.CompletedTask;
+    }
+
     /// <summary>The file's path; for tests that read the stored bytes.</summary>
     internal string PathOf(FileKey key)
     {

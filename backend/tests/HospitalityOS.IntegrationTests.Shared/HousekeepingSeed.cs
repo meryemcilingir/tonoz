@@ -1,3 +1,4 @@
+using HospitalityOS.Testing.Time;
 using Npgsql;
 
 namespace HospitalityOS.IntegrationTests;
@@ -70,5 +71,34 @@ public static class MaintenanceSeed
             ("property_id", hotel.Tenant.PropertyId.Value));
         await transaction.CommitAsync(cancellationToken);
         return (workOrderId, periodId);
+    }
+
+    /// <summary>A photo row of a work order (no file behind it): for routes that take a photo id (owner, 2026-12-26).</summary>
+    public static async Task<Guid> SeedWorkOrderPhotoAsync(this PostgresFixture database, SeededHotel hotel, Guid workOrderId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(hotel);
+        var photoId = Guid.CreateVersion7();
+        await using var connection = new NpgsqlConnection(database.AppConnectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await HotelSeed.ExecuteAsync(connection, transaction, "SELECT set_config('app.tenant_id', @tenant_id::text, true)", cancellationToken, ("tenant_id", hotel.Tenant.TenantId.Value));
+        await HotelSeed.ExecuteAsync(
+            connection,
+            transaction,
+            """
+            INSERT INTO maintenance.work_order_photos (id, tenant_id, property_id, work_order_id, storage_key, width, height, size_bytes, uploaded_by, uploaded_at)
+            VALUES (@photo, @tenant_id, @property_id, @order,
+                    'tenants/' || @tenant_id::text || '/properties/' || @property_id::text || '/maintenance/work-orders/' || @order::text || '/' || @photo::text || '.jpg',
+                    10, 10, 100, NULL, @now);
+            """,
+            cancellationToken,
+            ("photo", photoId),
+            ("order", workOrderId),
+            ("now", TestClock.Now),
+            ("tenant_id", hotel.Tenant.TenantId.Value),
+            ("property_id", hotel.Tenant.PropertyId.Value));
+        await transaction.CommitAsync(cancellationToken);
+        return photoId;
     }
 }

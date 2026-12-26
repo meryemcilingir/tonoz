@@ -47,6 +47,12 @@ public static class PermissionClassification
         [Permissions.Reports.Financial] = PermissionClass.Sensitive,
         [Permissions.Concierge.LogsView] = PermissionClass.Sensitive,
 
+        // Owner, 2026-12-26: creates refunds (the room charge is reversed), so not an execution permission.
+        [Permissions.Orders.CancelDelivered] = PermissionClass.Sensitive,
+
+        // Owner, 2026-12-26: erases evidence that may show guests (GDPR), audited with a reason.
+        [Permissions.WorkOrders.DeletePhotos] = PermissionClass.Sensitive,
+
         [Permissions.Reservations.View] = PermissionClass.Operational,
         [Permissions.Reservations.Create] = PermissionClass.Operational,
         [Permissions.Reservations.Modify] = PermissionClass.Operational,
@@ -80,7 +86,6 @@ public static class PermissionClassification
         [Permissions.Orders.View] = PermissionClass.Operational,
         [Permissions.Orders.Deliver] = PermissionClass.Operational,
         [Permissions.Orders.Prepare] = PermissionClass.Operational,
-        [Permissions.Orders.CancelDelivered] = PermissionClass.Operational,
         [Permissions.Automations.DryRun] = PermissionClass.Operational,
         [Permissions.Timeline.View] = PermissionClass.Operational,
         [Permissions.Reports.Operational] = PermissionClass.Operational,

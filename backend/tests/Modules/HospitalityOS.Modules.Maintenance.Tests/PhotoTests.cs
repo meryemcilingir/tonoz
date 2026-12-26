@@ -174,6 +174,124 @@ public sealed class PhotoTests(PostgresFixture database)
         Assert.Equal(6, (await supervisor.GetJsonAsync($"/api/work-orders/{order}/photos", Token)).Body.GetArrayLength());
     }
 
+    [Fact]
+    public async Task Photo_deletion_technicians_and_reporters_cannot_a_manager_deletes_with_a_reason_audited_and_the_file_and_its_url_are_gone()
+    {
+        // Owner, 2026-12-26: photos can show guests or their belongings (GDPR erasure), so a manager can delete one.
+        var hotel = await database.StayHotelAsync(Token);
+        using var supervisor = await database.SignInAsync(hotel.Hotel.Tenant, "MTS", Token);
+        using var technician = await database.SignInAsync(hotel.Hotel.Tenant, "TEC", Token);
+        var order = await ReportAsync(hotel.Desk, hotel.Hotel.Type("DBL").RoomIds[0]);
+        Assert.Equal(HttpStatusCode.OK, (await supervisor.PutJsonAsync($"/api/work-orders/{order}/assignee", new { assigneeId = UserIdOf(technician) }, Token)).Status);
+        var added = await UploadAsync(technician, order, JpegWithGps(64, 64), "image/jpeg");
+        Assert.Equal(HttpStatusCode.Created, added.Status);
+        var photo = added.Body.GetProperty("id").GetGuid();
+        var url = await PhotoUrlAsync(hotel.Desk, order);
+        var key = await SqlHelpers.ScalarAsync<string>(database.SuperuserConnectionString, "SELECT storage_key FROM maintenance.work_order_photos WHERE id = @p", Token, ("p", photo));
+        var path = StoredPath(database.Api, key);
+
+        // The assignee who took it and the reception that reported the issue: refused, nothing removed.
+        Assert.Equal(HttpStatusCode.Forbidden, (await DeletePhotoAsync(technician, order, photo, "Shows a guest")).Status);
+        Assert.Equal(HttpStatusCode.Forbidden, (await DeletePhotoAsync(hotel.Desk, order, photo, "Shows a guest")).Status);
+
+        // A reason is required, and a photo of another work order is not found through this one.
+        Assert.Equal(HttpStatusCode.BadRequest, (await DeletePhotoAsync(supervisor, order, photo, " ")).Status);
+        var other = await ReportAsync(hotel.Desk, hotel.Hotel.Type("DBL").RoomIds[1]);
+        Assert.Equal("maintenance.photo_not_found", (await DeletePhotoAsync(supervisor, other, photo, "Shows a guest")).Code);
+        Assert.True(File.Exists(path));
+
+        var deleted = await DeletePhotoAsync(supervisor, order, photo, "Guest asked for erasure: their suitcase is visible");
+        Assert.Equal(HttpStatusCode.NoContent, deleted.Status);
+        Assert.False(File.Exists(path), "the stored file survived the deletion");
+        Assert.Equal(0L, await SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM maintenance.work_order_photos WHERE id = @p", Token, ("p", photo)));
+        Assert.Equal(0, (await hotel.Desk.GetJsonAsync($"/api/work-orders/{order}/photos", Token)).Body.GetArrayLength());
+        using (var anonymous = database.Api.CreateClient())
+        {
+            Assert.Equal(HttpStatusCode.Forbidden, (await anonymous.GetAsync(url, Token)).StatusCode); // the URL handed out before is dead
+        }
+
+        // Who, when and why: one audited, insert-only record — no image and no key in it.
+        var record = await SqlHelpers.ScalarAsync<string>(
+            database.SuperuserConnectionString,
+            "SELECT after::text FROM audit.audit_logs WHERE tenant_id = @t AND entity_type = 'maintenance.work_order_photo_deletions' AND action = 'Created' AND user_id = @u",
+            Token,
+            ("t", hotel.Hotel.Tenant.TenantId.Value),
+            ("u", UserIdOf(supervisor)));
+        Assert.Contains("Guest asked for erasure", record, StringComparison.Ordinal);
+        Assert.Contains("\"Manual\"", record, StringComparison.Ordinal);
+        Assert.DoesNotContain("tenants/", record, StringComparison.Ordinal);
+        Assert.False(await SqlHelpers.ScalarAsync<bool>(
+            database.SuperuserConnectionString,
+            "SELECT has_table_privilege('hos_app', 'maintenance.work_order_photo_deletions', 'UPDATE') OR has_table_privilege('hos_app', 'maintenance.work_order_photo_deletions', 'DELETE')",
+            Token));
+
+        // Deleting it again: nothing left to delete.
+        Assert.Equal("maintenance.photo_not_found", (await DeletePhotoAsync(supervisor, order, photo, "Again")).Code);
+    }
+
+    [Fact]
+    public async Task Photo_retention_photos_go_twelve_months_after_the_work_order_was_completed_photos_of_open_orders_stay()
+    {
+        var clock = new FakeClock(TestClock.Now);
+        await using var api = new ApiFactory(
+            database,
+            configureServices: services => services.Replace(ServiceDescriptor.Singleton<IClock>(clock)),
+            settings: new Dictionary<string, string> { ["Messaging:Outbox:Enabled"] = "false" });
+        await api.StartAsync();
+        var hotel = await database.StayHotelAsync(Token, api);
+        using var supervisor = await database.SignInAsync(hotel.Hotel.Tenant, "MTS", Token, api: api);
+        using var technician = await database.SignInAsync(hotel.Hotel.Tenant, "TEC", Token, api: api);
+        var completed = await ReportAsync(hotel.Desk, hotel.Hotel.Type("DBL").RoomIds[0]);
+        var open = await ReportAsync(hotel.Desk, hotel.Hotel.Type("DBL").RoomIds[1]);
+        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(hotel.Desk, completed, JpegWithGps(32, 32), "image/jpeg")).Status);
+        Assert.Equal(HttpStatusCode.Created, (await UploadAsync(hotel.Desk, open, JpegWithGps(32, 32), "image/jpeg")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await supervisor.PutJsonAsync($"/api/work-orders/{completed}/assignee", new { assigneeId = UserIdOf(technician) }, Token)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await technician.PostJsonAsync($"/api/work-orders/{completed}/completion", new { }, Token)).Status);
+        var completedPath = StoredPath(api, await KeyOfAsync(completed));
+        var openPath = StoredPath(api, await KeyOfAsync(open));
+
+        // Eleven months later: kept. (Calendar months, not days: 366 days after a day in March 2027 is exactly twelve
+        // months because of 29 February 2028 — found on the DST change day run.)
+        var completedAt = clock.UtcNow;
+        clock.Advance(completedAt.AddMonths(11) - clock.UtcNow);
+        Assert.True((await RunJobAsync(api, hotel, new HospitalityOS.Modules.Maintenance.Features.WorkOrders.PurgeExpiredWorkOrderPhotos())).IsSuccess);
+        Assert.Equal(2L, await PhotoCountAsync());
+
+        // Past twelve months: the completed work order's photo is gone (row and file), the open one's stays.
+        clock.Advance(completedAt.AddMonths(12).AddMinutes(1) - clock.UtcNow);
+        Assert.True((await RunJobAsync(api, hotel, new HospitalityOS.Modules.Maintenance.Features.WorkOrders.PurgeExpiredWorkOrderPhotos())).IsSuccess);
+        Assert.Equal(1L, await PhotoCountAsync());
+        Assert.False(File.Exists(completedPath), "the expired photo's file survived");
+        Assert.True(File.Exists(openPath));
+        Assert.Equal("Retention", await SqlHelpers.ScalarAsync<string>(database.SuperuserConnectionString, "SELECT kind FROM maintenance.work_order_photo_deletions WHERE work_order_id = @o", Token, ("o", completed)));
+
+        // A second run changes nothing (idempotent).
+        Assert.True((await RunJobAsync(api, hotel, new HospitalityOS.Modules.Maintenance.Features.WorkOrders.PurgeExpiredWorkOrderPhotos())).IsSuccess);
+        Assert.Equal(1L, await SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM maintenance.work_order_photo_deletions WHERE work_order_id IN (@a, @b)", Token, ("a", completed), ("b", open)));
+        hotel.Desk.Dispose();
+
+        Task<long> PhotoCountAsync() => SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM maintenance.work_order_photos WHERE work_order_id IN (@a, @b)", Token, ("a", completed), ("b", open));
+        Task<string> KeyOfAsync(Guid order) => SqlHelpers.ScalarAsync<string>(database.SuperuserConnectionString, "SELECT storage_key FROM maintenance.work_order_photos WHERE work_order_id = @o", Token, ("o", order));
+    }
+
+    private static async Task<HospitalityOS.BuildingBlocks.Results.Result> RunJobAsync(ApiFactory api, StayHotel hotel, HospitalityOS.BuildingBlocks.Dispatching.ICommand<HospitalityOS.BuildingBlocks.Results.Result> command)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<HospitalityOS.BuildingBlocks.Tenancy.TenantContext>().Set(hotel.Hotel.Tenant.TenantId, hotel.Hotel.Tenant.PropertyId);
+        return await scope.ServiceProvider.GetRequiredService<HospitalityOS.BuildingBlocks.Dispatching.IDispatcher>().SendAsync(command, Token);
+    }
+
+    private static Task<ApiResponse> DeletePhotoAsync(HttpClient client, Guid order, Guid photo, string reason) =>
+        client.PostJsonAsync($"/api/work-orders/{order}/photos/{photo}/deletion", new { reason }, Token);
+
+    private static Guid UserIdOf(HttpClient client)
+    {
+        var payload = client.DefaultRequestHeaders.Authorization!.Parameter!.Split('.')[1].Replace('-', '+').Replace('_', '/');
+        payload = payload.PadRight(payload.Length + ((4 - (payload.Length % 4)) % 4), '=');
+        using var json = JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(payload)));
+        return Guid.Parse(json.RootElement.GetProperty("sub").GetString()!);
+    }
+
     private static async Task<Guid> ReportAsync(HttpClient reporter, Guid room)
     {
         var reported = await reporter.PostJsonAsync("/api/work-orders", new { roomId = room, category = "Plumbing", priority = "Normal", description = "Leaking pipe" }, Token, Guid.NewGuid().ToString("N"));

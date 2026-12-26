@@ -1,11 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NotificationResponse } from '@hos/shared/api-client';
-import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
-import { IconComponent, MatMenu, MatMenuItem, MatMenuTrigger, type IconName } from '@hos/shared/ui';
-import { formatDate, formatTime } from '@hos/shared/util';
-import { NOTIFICATION_ICON, NOTIFICATION_TONE, NotificationsStore } from '@hos/staff/data-access-notifications';
+import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
+import { IconComponent, MatMenu, MatMenuItem, MatMenuTrigger } from '@hos/shared/ui';
+import { formatTime } from '@hos/shared/util';
+import { NotificationsStore } from '@hos/staff/data-access-notifications';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
+import {
+  notificationIcon,
+  notificationParams,
+  notificationTextKey,
+  notificationTone,
+} from '../notifications/notification-text';
 
 /**
  * The bell and its panel (task 2.7): unread count on the bell (the same text in its accessible name), the latest notifications
@@ -85,6 +91,11 @@ import { BusinessDayStore } from '@hos/staff/data-access-operations';
           >
         </button>
       }
+      <button mat-menu-item type="button" (click)="seeAll()" data-testid="notifications-see-all">
+        <span class="flex items-center gap-3 text-hos-sm"
+          ><hos-icon name="list" size="sm" />{{ 'notifications.seeAll' | transloco }}</span
+        >
+      </button>
       @if (store.unread()) {
         <button mat-menu-item type="button" (click)="store.markAllRead()">
           <span class="flex items-center gap-3 text-hos-sm"
@@ -107,28 +118,22 @@ export class NotificationBellComponent {
   private readonly businessDay = inject(BusinessDayStore);
   private readonly zone = computed(() => this.businessDay.timeZoneId());
 
-  protected icon(item: NotificationResponse): IconName {
-    return NOTIFICATION_ICON[item.kind] ?? 'notifications';
-  }
+  private readonly transloco = inject(TranslocoService);
 
-  protected tone(item: NotificationResponse): string {
-    return NOTIFICATION_TONE[item.severity] ?? 'text-hos-text-secondary';
-  }
-
-  /** Conflicts read differently for out of order, out of service and lost inventory. */
-  protected textKey(item: NotificationResponse): string {
-    return item.kind === 'conflict'
-      ? `notifications.kind.conflict.${item.parameters['reason'] ?? 'other'}`
-      : `notifications.kind.${item.kind}`;
-  }
+  protected icon = notificationIcon;
+  protected tone = notificationTone;
+  protected textKey = notificationTextKey;
 
   protected params(item: NotificationResponse): Record<string, string> {
-    const date = item.parameters['date'];
-    return { ...item.parameters, date: date ? formatDate(date, this.languages.current()) : '' };
+    return notificationParams(item, this.languages.current(), (key) => this.transloco.translate(key));
   }
 
   protected time(instant: string): string {
     return formatTime(instant, this.languages.current(), this.zone());
+  }
+
+  protected async seeAll(): Promise<void> {
+    await this.router.navigateByUrl('/notifications');
   }
 
   protected async open(item: NotificationResponse): Promise<void> {

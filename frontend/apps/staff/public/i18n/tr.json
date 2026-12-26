@@ -85,7 +85,9 @@
     "kitchen": "Mutfak ekranı",
     "runner": "Servis",
     "lateCharges": "Geç gelen ücretler",
-    "fbReport": "Yiyecek-içecek raporu"
+    "fbReport": "Yiyecek-içecek raporu",
+    "handovers": "Vardiya devri",
+    "notifications": "Bildirimler"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -940,7 +942,20 @@
       "welfare-check": "Oda {{ room }} iki gündür rahatsız etmeyin modunda — lütfen misafiri kontrol edin",
       "stock-low": "{{ item }} azalıyor (kalan: {{ count }})",
       "dining-loss": "Oda {{ room }}: ayrılan misafir için hazırlanan sipariş faturalanmadı ({{ amount }} {{ currency }})",
-      "late-charge": "Oda {{ room }}: çıkıştan sonra hesaba bir tutar geldi ({{ amount }} {{ currency }}). Geç gelen ücretlere bakın."
+      "late-charge": "Oda {{ room }}: çıkıştan sonra hesaba bir tutar geldi ({{ amount }} {{ currency }}). Geç gelen ücretlere bakın.",
+      "handover-posted": "Vardiya devri onay bekliyor: {{ shift }} (açık iş: {{ count }}).",
+      "handover-approved": "Devrettiğiniz vardiya onaylandı: {{ shift }}."
+    },
+    "seeAll": "Tüm bildirimleri gör",
+    "center": {
+      "title": "Bildirimler",
+      "filter": "Göster",
+      "all": "Tümü",
+      "unread": "Yalnızca okunmamış",
+      "unreadCount": "Okunmamış: {{ count }}",
+      "noUnread": "Okunmamış bildirim yok.",
+      "older": "Daha eskileri göster",
+      "loadFailed": "Bildirimler yüklenemedi."
     }
   },
   "demo": {
@@ -1390,6 +1405,48 @@
       "reason": "Neden (hesapta görünür)",
       "cancelConfirm": "Siparişi iptal et",
       "cancelled": "Sipariş iptal edildi. Ücret hesaptan düşülüyor."
+    }
+  },
+  "handovers": {
+    "title": "Vardiya devri",
+    "prepare": "Devir hazırla",
+    "prepareTitle": "Vardiyanızı devredin",
+    "shiftLabel": "Vardiya",
+    "note": "Sonraki vardiyaya not",
+    "openNow": "Şu anda açık olanlar",
+    "handOver": "Devret",
+    "recent": "Son devirler",
+    "empty": "Henüz devir yok.",
+    "loadFailed": "Devirler yüklenemedi.",
+    "notFound": "Bu devir bulunamadı.",
+    "someone": "bir çalışma arkadaşı",
+    "openCount": "Açık iş: {{ count }}",
+    "approved": "Onaylandı",
+    "awaiting": "Onay bekliyor",
+    "approve": "Devri onayla",
+    "preparedBy": "Hazırlayan: {{ name }}, saat {{ time }}",
+    "approvedBy": "Onaylayan: {{ name }}, saat {{ time }}",
+    "openAtHandover": "Devir anında açık olanlar",
+    "nothingOpen": "Açık iş yok.",
+    "noRoom": "Oda yok",
+    "since": "açılış: {{ time }}",
+    "doneSince": "tamamlandı: {{ time }}",
+    "shift": {
+      "Morning": "Sabah vardiyası",
+      "Evening": "Akşam vardiyası",
+      "Night": "Gece vardiyası"
+    },
+    "kind": {
+      "Request": "Misafir talepleri",
+      "Order": "Oda servisi siparişleri",
+      "LateCharge": "Geç gelen ücretler",
+      "WorkOrder": "İş emirleri"
+    },
+    "errors": {
+      "general": "İşlem yapılamadı. Yeniden deneyin.",
+      "openItems": "Açık işler yüklenemedi; devir yine de onları listeler.",
+      "notifications.handover_already_approved": "Bu devri başka biri zaten onayladı.",
+      "notifications.handover_own": "Bu devri siz hazırladınız; bir çalışma arkadaşınız onaylar."
     }
   }
 }

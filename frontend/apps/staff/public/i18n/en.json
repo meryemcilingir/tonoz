@@ -85,7 +85,9 @@
     "kitchen": "Kitchen display",
     "runner": "Runner",
     "lateCharges": "Late charges",
-    "fbReport": "F&B report"
+    "fbReport": "F&B report",
+    "handovers": "Shift handover",
+    "notifications": "Notifications"
   },
   "common": {
     "retry": "Try again",
@@ -940,7 +942,20 @@
       "welfare-check": "Room {{ room }} has been on do not disturb for two days — please check on the guest",
       "stock-low": "{{ item }} is running low ({{ count }} left)",
       "dining-loss": "Room {{ room }}: an order prepared for a departed guest was not billed ({{ amount }} {{ currency }})",
-      "late-charge": "Room {{ room }}: an amount reached the bill after check-out ({{ amount }} {{ currency }}). See late charges."
+      "late-charge": "Room {{ room }}: an amount reached the bill after check-out ({{ amount }} {{ currency }}). See late charges.",
+      "handover-posted": "The {{ shift }} handover is ready for approval ({{ count }} open items).",
+      "handover-approved": "Your {{ shift }} handover was approved."
+    },
+    "seeAll": "See all notifications",
+    "center": {
+      "title": "Notifications",
+      "filter": "Show",
+      "all": "All",
+      "unread": "Unread only",
+      "unreadCount": "{{ count }} unread",
+      "noUnread": "Nothing unread.",
+      "older": "Show older",
+      "loadFailed": "Notifications could not be loaded."
     }
   },
   "demo": {
@@ -1390,6 +1405,48 @@
       "reason": "Reason (shown on the bill)",
       "cancelConfirm": "Cancel order",
       "cancelled": "Order cancelled. The charge is being taken off the bill."
+    }
+  },
+  "handovers": {
+    "title": "Shift handover",
+    "prepare": "Prepare handover",
+    "prepareTitle": "Hand over your shift",
+    "shiftLabel": "Shift",
+    "note": "Note for the next shift",
+    "openNow": "Still open now",
+    "handOver": "Hand over",
+    "recent": "Recent handovers",
+    "empty": "No handovers yet.",
+    "loadFailed": "Handovers could not be loaded.",
+    "notFound": "This handover does not exist.",
+    "someone": "a colleague",
+    "openCount": "{{ count }} open items",
+    "approved": "Approved",
+    "awaiting": "Awaiting approval",
+    "approve": "Approve handover",
+    "preparedBy": "Prepared by {{ name }} at {{ time }}",
+    "approvedBy": "Approved by {{ name }} at {{ time }}",
+    "openAtHandover": "Open at handover",
+    "nothingOpen": "Nothing open.",
+    "noRoom": "No room",
+    "since": "open since {{ time }}",
+    "doneSince": "done at {{ time }}",
+    "shift": {
+      "Morning": "Morning shift",
+      "Evening": "Evening shift",
+      "Night": "Night shift"
+    },
+    "kind": {
+      "Request": "Guest requests",
+      "Order": "Room-service orders",
+      "LateCharge": "Late charges",
+      "WorkOrder": "Work orders"
+    },
+    "errors": {
+      "general": "That did not work. Try again.",
+      "openItems": "The open items could not be loaded; the handover lists them anyway.",
+      "notifications.handover_already_approved": "Someone has already approved this handover.",
+      "notifications.handover_own": "You prepared this handover — a colleague approves it."
     }
   }
 }

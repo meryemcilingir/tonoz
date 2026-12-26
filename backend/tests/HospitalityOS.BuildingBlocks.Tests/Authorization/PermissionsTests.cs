@@ -14,8 +14,9 @@ public sealed partial class PermissionsTests
     {
         // 58 permissions in the matrix of security-and-authorization.md §4 (grouped rows expanded; notifications.view since task 2.7;
         // orders.update-status became orders.prepare + orders.deliver in task 3.4; orders.cancel-delivered since 3.5;
-        // workorders.photos.delete since the 3.10 review, owner 2026-12-26).
-        Assert.Equal(60, Permissions.All.Count);
+        // workorders.photos.delete since the 3.10 review, owner 2026-12-26;
+        // handover.approve since 3.9).
+        Assert.Equal(61, Permissions.All.Count);
     }
 
     [Theory]

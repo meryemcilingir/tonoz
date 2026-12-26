@@ -159,7 +159,23 @@ export const NAVIGATION: readonly NavSection[] = [
   },
   {
     label: 'nav.sections.team',
-    items: [{ path: '/staff', label: 'nav.staff', icon: 'group', permission: 'staff.invite', requiresProperty: true }],
+    items: [
+      {
+        path: '/handovers',
+        label: 'nav.handovers',
+        icon: 'swap_horiz',
+        permission: 'handover.view',
+        requiresProperty: true,
+      },
+      {
+        path: '/notifications',
+        label: 'nav.notifications',
+        icon: 'notifications',
+        permission: 'notifications.view',
+        requiresProperty: true,
+      },
+      { path: '/staff', label: 'nav.staff', icon: 'group', permission: 'staff.invite', requiresProperty: true },
+    ],
   },
 ];
 

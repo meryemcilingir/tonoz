@@ -30,19 +30,32 @@ internal sealed class Notifier(
         await ToUsersAsync(context, [.. recipients.Select(recipient => recipient.Id)], kind, severity, parameters, link, cancellationToken);
     }
 
-    public async Task ToUsersAsync(IntegrationEventContext context, IReadOnlyCollection<UserId> recipients, string kind, string severity, Dictionary<string, string> parameters, string? link, CancellationToken cancellationToken)
+    public Task ToUsersAsync(IntegrationEventContext context, IReadOnlyCollection<UserId> recipients, string kind, string severity, Dictionary<string, string> parameters, string? link, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.PropertyId is not { } propertyId || recipients.Count == 0)
+        return context.PropertyId is { } propertyId
+            ? ToUsersAsync(context.TenantId, propertyId, context.EventId, recipients, kind, severity, parameters, link, cancellationToken)
+            : Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// For a notification this module raises itself (task 3.9: a handover to approve): <paramref name="sourceId"/> takes the
+    /// place of the event id (one notification per source and recipient).
+    /// </summary>
+    public async Task ToUsersAsync(
+        TenantId tenantId, PropertyId propertyId, Guid sourceId, IReadOnlyCollection<UserId> recipients, string kind, string severity, Dictionary<string, string> parameters, string? link, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(recipients);
+        if (recipients.Count == 0)
         {
             return;
         }
 
-        var already = (await db.Notifications.Where(row => row.SourceEventId == context.EventId).Select(row => row.RecipientId).ToListAsync(cancellationToken)).ToHashSet();
+        var already = (await db.Notifications.Where(row => row.SourceEventId == sourceId).Select(row => row.RecipientId).ToListAsync(cancellationToken)).ToHashSet();
         var created = new List<Notification>();
         foreach (var recipient in recipients.Distinct().Where(recipient => !already.Contains(recipient)))
         {
-            var notification = Notification.Create(context.TenantId, propertyId, recipient, kind, severity, new Dictionary<string, string>(parameters), link, context.EventId, clock.UtcNow);
+            var notification = Notification.Create(tenantId, propertyId, recipient, kind, severity, new Dictionary<string, string>(parameters), link, sourceId, clock.UtcNow);
             db.Notifications.Add(notification);
             created.Add(notification);
         }

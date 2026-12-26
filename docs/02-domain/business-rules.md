@@ -100,6 +100,10 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **D7** The order keeps a snapshot of the guest's food allergies (every one in full, coded or `Other`) for the kitchen ticket and the runner — never the guest's name — cleared 30 days after delivery or the order's end, and at once on the guest's erasure (owner, 2026-12-25). The guest menu always asks guests to tell staff about allergies; a dish with one of the guest's coded allergens is marked and confirmed before ordering, never blocked; no mark never means "safe". Tests: `Allergies_the_kitchen_ticket_shows_every_food_allergy_in_full_never_the_name_and_the_menu_warns_the_guest`, `Retention_the_allergy_snapshot_is_cleared_30_days_after_delivery_not_before`.
 - **D8** An order carries the business date it was placed on; the folio charge is posted on delivery (D3) on the current business date with the order's date in its description (ADR-0027 §4). Check-out does not wait for open orders: they are cancelled (`GuestDeparted`), before `Preparing` with stock returned, later as an unbilled loss for the F&B manager. Tests: `Business_date_an_order_placed_before_the_night_audit_and_delivered_after_it_keeps_its_date_and_is_charged_on_the_new_day`, `Check_out_with_open_orders_cancels_them_returns_unprepared_stock_and_records_prepared_food_as_an_unbilled_loss`.
 
+## N — Notifications and handover (task 3.9, ADR-0031)
+- **N1** A shift handover is approved once, by someone holding `handover.approve` who did not prepare it; a second approval (also at the same moment) is refused with 409, the author's with 422, anyone else's with 403.
+- **N2** A handover lists the open guest requests, room-service orders, late charges and work orders as they stood when it was prepared; the list never changes afterwards (items finished since are marked, not removed).
+
 ## A — AI concierge
 - **A1** Tenant, property, stay, room and user identifiers come from the authenticated session, never from model output.
 - **A2** Tools are a per-property allowlist; each tool maps to one public command/query and runs the same validation and authorization as the UI.

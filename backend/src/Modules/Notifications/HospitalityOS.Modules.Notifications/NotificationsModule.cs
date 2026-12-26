@@ -1,6 +1,7 @@
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Infrastructure.Messaging;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
+using HospitalityOS.BuildingBlocks.Infrastructure.Scheduling;
 using HospitalityOS.Modules.Notifications.Features;
 using HospitalityOS.Modules.Notifications.Infrastructure;
 using Microsoft.AspNetCore.Builder;
@@ -25,17 +26,22 @@ public static class NotificationsModule
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<Notifier>();
+        services.AddScoped<Consumers.OpenItems>();
         return services
             .AddModuleDbContext<NotificationsDbContext>(NotificationsDbContext.Schema)
             .AddModuleMessaging(NotificationsDbContext.Schema, hasOutbox: false, consumerAssembly: typeof(NotificationsModule).Assembly)
-            .AddRequestHandlers(typeof(NotificationsModule).Assembly);
+            .AddRequestHandlers(typeof(NotificationsModule).Assembly)
+
+            // Task 3.9: notifications (and finished open items) older than 90 days go, with the daily jobs.
+            .AddPropertyJob<PruneNotifications>(PruneNotifications.JobName, NotificationsDbContext.Schema, "notifications");
     }
 
-    /// <summary>Maps <c>/api/notifications</c>.</summary>
+    /// <summary>Maps <c>/api/notifications</c> and <c>/api/handovers</c> (task 3.9).</summary>
     public static IEndpointRouteBuilder MapNotificationsEndpoints(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         NotificationEndpoints.Map(endpoints.MapGroup("/api/notifications").WithTags("Notifications"));
+        HandoverEndpoints.Map(endpoints.MapGroup("/api/handovers").WithTags("Handovers"));
         return endpoints;
     }
 }

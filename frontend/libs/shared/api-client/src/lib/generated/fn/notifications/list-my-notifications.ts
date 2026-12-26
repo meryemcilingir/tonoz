@@ -10,11 +10,15 @@ import { RequestBuilder } from '../../request-builder';
 import { NotificationsResponse } from '../../models/notifications-response';
 
 export interface ListMyNotifications$Params {
+  before?: string;
+  unreadOnly?: boolean;
 }
 
 export function listMyNotifications(http: HttpClient, rootUrl: string, params?: ListMyNotifications$Params, context?: HttpContext): Observable<StrictHttpResponse<NotificationsResponse>> {
   const rb = new RequestBuilder(rootUrl, listMyNotifications.PATH, 'get');
   if (params) {
+    rb.query('before', params.before, {});
+    rb.query('unreadOnly', params.unreadOnly, {});
   }
 
   return http.request(

@@ -108,7 +108,8 @@ Stay 1—1 Folio (v1); Folio 1—N FolioEntry.
 
 ## Notifications
 - Notification (RecipientUserId, Type, Title, Body, Link, Payload, CreatedAt, ReadAt?)
-- **HandoverNote** (Department, ShiftDate, ShiftName, AuthorId, Body, Mentions[], OpenItems[] {Text, Done}, AcknowledgedBy[])
+- **Handover** (task 3.9, ADR-0031: Shift, Note, PreparedBy/At, ApprovedBy/At — approved once, never by its author; HandoverItems = snapshot of the open items) — replaces the planned HandoverNote; per property, no mentions yet
+- **OpenItem** (read model from events: Kind Request/Order/LateCharge/WorkOrder, SourceId, RoomNumber, Detail, Amount, OpenedAt, ClosedAt)
 
 ## Insights (read models)
 - RoomBoardEntry (RoomId, RoomNumber, Floor, RoomTypeCode, Occupancy, Cleanliness, Operational, Privacy, CurrentGuestName?, ArrivalToday, ExpectedArrivalTime?, DepartureToday, Flags[], LastSequence)

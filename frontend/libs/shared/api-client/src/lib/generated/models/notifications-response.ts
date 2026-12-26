@@ -3,6 +3,7 @@
 
 import { NotificationResponse } from '../models/notification-response';
 export interface NotificationsResponse {
+  hasMore?: boolean;
   items: Array<NotificationResponse>;
   unread: number;
 }

@@ -253,6 +253,16 @@ export type { MarkNotificationRead$Params as MarkNotificationRead$Params } from 
 export { markNotificationRead as markNotificationRead } from './fn/notifications/mark-notification-read';
 export type { MarkAllNotificationsRead$Params as MarkAllNotificationsRead$Params } from './fn/notifications/mark-all-notifications-read';
 export { markAllNotificationsRead as markAllNotificationsRead } from './fn/notifications/mark-all-notifications-read';
+export type { ListHandovers$Params as ListHandovers$Params } from './fn/handovers/list-handovers';
+export { listHandovers as listHandovers } from './fn/handovers/list-handovers';
+export type { PrepareHandover$Params as PrepareHandover$Params } from './fn/handovers/prepare-handover';
+export { prepareHandover as prepareHandover } from './fn/handovers/prepare-handover';
+export type { ListHandoverOpenItems$Params as ListHandoverOpenItems$Params } from './fn/handovers/list-handover-open-items';
+export { listHandoverOpenItems as listHandoverOpenItems } from './fn/handovers/list-handover-open-items';
+export type { GetHandover$Params as GetHandover$Params } from './fn/handovers/get-handover';
+export { getHandover as getHandover } from './fn/handovers/get-handover';
+export type { ApproveHandover$Params as ApproveHandover$Params } from './fn/handovers/approve-handover';
+export { approveHandover as approveHandover } from './fn/handovers/approve-handover';
 export type { SearchGuests$Params as SearchGuests$Params } from './fn/guests/search-guests';
 export { searchGuests as searchGuests } from './fn/guests/search-guests';
 export type { GetGuest$Params as GetGuest$Params } from './fn/guests/get-guest';

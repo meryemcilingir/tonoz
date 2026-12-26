@@ -28,6 +28,8 @@ export const NOTIFICATION_ICON: Readonly<Record<string, IconName>> = {
   'stock-low': 'kitchen',
   'dining-loss': 'restaurant',
   'late-charge': 'receipt_long',
+  'handover-posted': 'swap_horiz',
+  'handover-approved': 'task_alt',
 };
 
 /** Colour = meaning: critical red, warning amber; information stays neutral. */

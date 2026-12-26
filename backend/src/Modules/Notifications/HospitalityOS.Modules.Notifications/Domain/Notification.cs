@@ -38,6 +38,12 @@ internal static class NotificationKinds
 
     /// <summary>Task 3.5 (B7): an amount reached a stay after check-out — the front desk follows it up.</summary>
     public const string LateCharge = "late-charge";
+
+    /// <summary>Task 3.9: a shift handover waits for approval — whoever may approve it (<c>handover.approve</c>), not its author.</summary>
+    public const string HandoverPosted = "handover-posted";
+
+    /// <summary>Task 3.9: the author's handover was approved.</summary>
+    public const string HandoverApproved = "handover-approved";
 }
 
 /// <summary>

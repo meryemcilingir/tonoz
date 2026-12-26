@@ -15,6 +15,12 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
 
     public DbSet<Notification> Notifications => Set<Notification>();
 
+    public DbSet<OpenItem> OpenItems => Set<OpenItem>();
+
+    public DbSet<Handover> Handovers => Set<Handover>();
+
+    public DbSet<HandoverItem> HandoverItems => Set<HandoverItem>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -28,6 +34,9 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
 
         // T1, application layer: a caller only ever sees its own tenant. RLS repeats this in the database (T2).
         modelBuilder.Entity<Notification>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<OpenItem>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Handover>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<HandoverItem>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
     }
 
     private sealed class UserIdConverter() : ValueConverter<UserId, Guid>(id => id.Value, value => new UserId(value));

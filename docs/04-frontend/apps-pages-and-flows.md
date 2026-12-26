@@ -46,23 +46,24 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Runner list**: ready orders → picked up → delivered [v0.2] — done in 3.4 (`/runner`, `orders.deliver`; phone first, allergies on every card)
 
 ### F&B management
-- **Menu management** (multilingual items, availability toggle) [v0.2]
-- **Stock items** (quantities, low thresholds) [v0.2]
+- **Menu management** (multilingual items, availability toggle) [v0.2] — done in 3.12 (`/dining/menu`, `menu.manage`: sections and dishes with price, station, EU allergens and stock item; take off / put back; new section and dish, English required and Turkish optional)
+- **Stock items** (quantities, low thresholds) [v0.2] — done in 3.12 (`/dining/stock`, `stock.manage`: on hand, alert level with "Low" icon and word, count in or write off, new item; live)
+- **Losses** [v0.2] — done in 3.12 (`/dining/losses`, `menu.manage`: unbilled food by business day with the day's total and reason)
 - **F&B report** [v0.2] — done in 3.5 (`/dining/report`, `menu.manage`): late room-service charges (read only), unbilled food, recent deliveries with "cancel and refund" (`orders.cancel-delivered`)
 
 ### Management shell
 - **Ops Timeline** (live feed, filters by module/room/severity) [v0.1 basic, v0.4 full]
 - **KPI dashboard** (occupancy, ADR, RevPAR, pickup, F&B revenue, SLA) [v0.4]
 - **Reports** (daily report, revenue by category, request performance) [v0.4]
-- **SLA policies** [v0.2] · **Recovery cases** [v0.3]
+- **SLA policies** [v0.2] — done in 3.12 as Settings → SLA & routing · **Recovery cases** [v0.3]
 - **Automations**: list, builder, templates, dry-run, execution history [v0.4]
 - **Concierge**: settings, knowledge base, logs [v0.3]
 - **Price suggestions** (rule-based, with reasons) [v0.4]
 
 ### Settings shell
-- Property settings, floors, room types, rooms (with QR codes), rate plans & daily rates, cancellation policies [v0.1]
+- Property settings, floors, room types, rooms (with QR codes), rate plans & daily rates, cancellation policies [v0.1] — **Rooms & QR cards** done in 3.12 (`/settings/rooms`, `property.setup.manage`: rooms by number, a new printable QR card per room after a warning that the old card stops working; the card is shown once)
 - Staff & roles [v0.1 read-only templates, v0.2 invitations, v1.0 custom roles]
-- Outlets [v0.2] · Request categories & routing [v0.2] · Feature flags [v0.4]
+- Outlets [v0.2] · Request categories & routing [v0.2] — done in 3.12 (`/settings/requests`: `sla.view` reads, `sla.policies.manage` changes department, minutes and level 2 per category; early check-in stays with housekeeping) · Feature flags [v0.4]
 - Data: CSV import (rooms, rates, guests) / export [v0.4] · Retention & GDPR tools [v1.0]
 
 ### Demo shell (demo tenants only)
@@ -70,7 +71,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **Multi-panel view** with presets [v0.1]
 - **Guided tour** [v0.1]
 - **Tenant Isolation Playground** [v0.1]
-- **Simulator controls** [v0.2]
+- **Simulator controls** [v0.2] — done in 3.11/3.12 (simulator bar: scenario, 1×/10×/60×, pause, finish now, stop, last step; v0.2 roles, the Guest card and presets "Guest requests", "Room service", "Shift handover")
 - Sandbox expiry banner and reset [v0.1]
 
 ## 2. Guest app (`guest`)

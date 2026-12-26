@@ -34,7 +34,14 @@ rows the structure events would have built (owner, 2026-12-13). A dimension even
 that `room-changed` completes. The manual rebuild job (phase 5, an orchestrator — modules.md §2, data-and-persistence.md §6)
 will replace these seed rows.
 
-### Ops Timeline (task 2.6)
+### Ops Timeline (task 2.6; v0.2 events since 3.12)
+**Since task 3.12:** the v0.2 TL events are on the timeline too — `guestservices.*` (request created, routed, completed —
+"after its SLA" when late —, reopened, cancelled, SLA breached, escalated, room privacy, welfare check), `dining.*` (order
+placed, status, delivered, cancelled — with unbilled food —, stock low), `billing.late-charge-recorded/resolved` and
+`housekeeping.cleaning-task-deferred`, with module filters "Guest requests" and "Room service". Excluded from the payload:
+the guest's request text (`Description`), kitchen and manager reasons and notes, the housekeeper's deferral reason.
+`identity.staff-invited/joined` and `simulation.run-*` are not published yet (no outbox there), so they are not shown.
+
 `timeline_entries`: one entry per integration event marked **TL** in domain-events.md that exists in v0.1 (reservations
 created/modified/cancelled/no-show, room assigned, inventory conflict; stay checked in/out/extended/moved, night audit
 completed, business date advanced; charge posted, payment recorded, entry reversed; cleaning task created/assigned/completed,

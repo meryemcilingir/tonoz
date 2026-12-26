@@ -203,7 +203,6 @@ public sealed partial class ScenarioRuns(
         }
 
         clocks.Forget(tenant);
-        guestStays.Forget(tenant);
     }
 
     private async Task PlayAsync(ScenarioRun run)
@@ -225,7 +224,17 @@ public sealed partial class ScenarioRuns(
                 return;
             }
 
-            var demoGuestStay = guestStays.Resolve(run.Tenant, stays.Body.EnumerateArray()) is { } kept ? kept.GetProperty("id").GetGuid() : (Guid?)null;
+            var inHouse = stays.Body.EnumerateArray().ToList();
+            var demoGuestStay = await guestStays.ResolveAsync(run.Tenant, inHouse, cancellationToken).ConfigureAwait(false) is { } kept ? kept.GetProperty("id").GetGuid() : (Guid?)null;
+            if (demoGuestStay is null && inHouse.Count > 0)
+            {
+                // Guests in house but no pinned stay: the run cannot know which stay to leave alone (fail closed).
+                LogNoDemoGuestStay(logger);
+                clocks.SetSpeed(run.Tenant, 1);
+                run.End(ScenarioRunStatus.Stopped);
+                return;
+            }
+
             var context = new ScenarioContext(actors, run.Seed, run.StartedAt, demoGuestStay);
             actors.GuestStay = async (actor, token) => await context.GuestStayAsync(actor, token).ConfigureAwait(false) is { } stay ? stay.GetProperty("id").GetGuid() : null;
             while (run.NextStep < run.Scenario.Steps.Count)
@@ -270,6 +279,9 @@ public sealed partial class ScenarioRuns(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Simulator run not started: the hotel's stays answered {Status}")]
     private static partial void LogNoStays(ILogger logger, int status);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Simulator run not started: no stay could be pinned for the demo guest")]
+    private static partial void LogNoDemoGuestStay(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Simulator step {Step} failed")]
     private static partial void LogStepFailed(ILogger logger, Exception exception, string step);

@@ -26,7 +26,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 - Events no longer wait up to a minute after a restart or deploy: an API instance that stops while it delivers events now hands the unfinished ones back at once, so the next instance delivers them right away (before, they stayed reserved for the stopping instance for one minute — e.g. a guest's bill opened a minute after check-in). An interrupted delivery does not count as a failed attempt.
-- The demo's Hotel Day Simulator never touches the demo guest's stay: on the day that stay departs, "Busy morning" used to be able to check the demo guest out and end the visitor's guest app. The stay is now kept for the demo guest while it is in house, and the guest QR always opens the same stay.
+- The demo's Hotel Day Simulator never touches the demo guest's stay: on the day that stay departs, "Busy morning" used to be able to check the demo guest out and end the visitor's guest app. The stay is now kept for the demo guest while it is in house — stored in the database, so also after a restart — and the guest QR always opens the same stay.
 - A towels or amenities request could not be started by the housekeeper when the room was already clean (found by the new guest-request E2E): such deliveries no longer touch the room's cleanliness, so an inspected room stays inspected; a cleaning request in a clean room cleans it again (H2).
 
 ### Changed

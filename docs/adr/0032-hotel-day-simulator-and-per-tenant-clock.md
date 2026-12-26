@@ -28,10 +28,13 @@ simulation". Choices marked ◆ are Claude's (unattended run).
    `IDemoActorSessions`, the demo role switch's path) or as in-house guests (check-in QR → guest token, as the guest app).
    Permissions, validation, idempotency keys and the outbox apply exactly as for people. The seed chooses the guests from
    the stays sorted by room — never the demo guest's stay ◆. **Amended 2026-12-26 (owner):** the simulator never checks
-   out, moves or changes the demo guest's stay. That stay is pinned by id (`DemoGuestStays`, in memory like the
-   timelines) the first time the guest QR is issued or a run starts — the first in-house stay by room number — and stays
+   out, moves or changes the demo guest's stay. That stay is pinned by id (`DemoGuestStays`; stored in the
+   database, `platform.demo_guest_stays`, a Platform registry table beside the sandboxes, deleted with its tenant — so
+   an API restart never pins another stay; owner, 2026-12-26) the first time the guest QR is issued or a run starts — the first in-house stay by room number — and stays
    pinned while it is in house, so other check-ins and check-outs never shift it; every step works only on the other
-   stays (reception's departures included), and a run whose stay list cannot be read does not play (fail closed).
+   stays (reception's departures included), and a run whose stay list cannot be read, or that has guests in house but no pin, does not play (fail closed).
+   Pinned once, a stay moves only when it has left the house, and only from the stay the caller saw leave (two callers
+   at once end with one pin).
 5. **Boundary (T6).** A run starts only for a tenant Platform confirms as the hotel or sibling of a live sandbox
    (`IDemoSandboxAccess.IsLiveDemoTenantAsync`, new); Identity again refuses an actor session for any other tenant, before
    a user is looked up. The visitor's endpoints `/api/demo/sandboxes/{id}/simulation` (status, start, speed, finish now,
@@ -49,7 +52,7 @@ simulation". Choices marked ◆ are Claude's (unattended run).
 - Negative: after an API restart a simulated hotel continues on platform time (its records may lie up to a few hours
   ahead); a visitor acting during a run can change outcomes (by design). Responses carry one more header in demo hosts.
 - **Single instance only (owner, 2026-12-26).** The timelines (`DemoClocks`) and the runs (`ScenarioRuns`) live in the
-  API process's memory, so they assume exactly one API instance: a second instance would answer a simulated hotel's
+  API process's memory (the demo guest's pinned stay does not: it is in the database), so they assume exactly one API instance: a second instance would answer a simulated hotel's
   requests on platform time and could not see or control its run. Before the demo host runs more than one API instance,
   the timelines (anchor, virtual anchor, speed per tenant) and the run state move to the database, read by every
   instance — a decision for that change, with its own ADR amendment.

@@ -20,7 +20,7 @@ public sealed class DemoGuestAccess(ISimulationTransport transport, IServiceScop
         using var http = transport.CreateClient();
         var reception = new ActorClient(http, scopes, clock, hotel, Guid.CreateVersion7());
         var stays = await reception.SendAsync(Actors.Reception, HttpMethod.Get, "/api/stays", null, null, cancellationToken).ConfigureAwait(false);
-        if (!stays.IsSuccess || pins.Resolve(hotel, stays.Body.EnumerateArray()) is not { } stay)
+        if (!stays.IsSuccess || await pins.ResolveAsync(hotel, stays.Body.EnumerateArray(), cancellationToken).ConfigureAwait(false) is not { } stay)
         {
             return null;
         }

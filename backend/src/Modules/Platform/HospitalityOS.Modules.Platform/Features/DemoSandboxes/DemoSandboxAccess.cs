@@ -67,6 +67,40 @@ internal sealed class DemoSandboxAccess(NpgsqlDataSource app, PlatformDataSource
             && await IsDemoAsync(tenantId.Value, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<Guid?> DemoGuestStayAsync(TenantId tenantId, CancellationToken cancellationToken)
+    {
+        await using var command = platform.DataSource.CreateCommand("SELECT stay_id FROM platform.demo_guest_stays WHERE demo_tenant_id = @t");
+        command.Parameters.AddWithValue("t", tenantId.Value);
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is Guid stay ? stay : null;
+    }
+
+    public async Task<Guid?> PinDemoGuestStayAsync(TenantId tenantId, Guid? replacing, Guid stayId, CancellationToken cancellationToken)
+    {
+        if (!Enabled)
+        {
+            return null;
+        }
+
+        // Insert for a live sandbox tenant only; an existing pin moves only from the stay the caller saw leave.
+        await using (var pin = platform.DataSource.CreateCommand(
+            """
+            INSERT INTO platform.demo_guest_stays (demo_tenant_id, stay_id, pinned_at)
+            SELECT @t, @stay, @now
+            WHERE EXISTS (SELECT 1 FROM platform.demo_sandboxes WHERE (primary_tenant_id = @t OR sibling_tenant_id = @t) AND expires_at > @now)
+            ON CONFLICT (demo_tenant_id) DO UPDATE SET stay_id = EXCLUDED.stay_id, pinned_at = EXCLUDED.pinned_at
+                WHERE platform.demo_guest_stays.stay_id = @replacing
+            """))
+        {
+            pin.Parameters.AddWithValue("t", tenantId.Value);
+            pin.Parameters.AddWithValue("stay", stayId);
+            pin.Parameters.AddWithValue("now", clock.UtcNow);
+            pin.Parameters.Add(new NpgsqlParameter("replacing", NpgsqlTypes.NpgsqlDbType.Uuid) { Value = replacing is { } old ? old : DBNull.Value });
+            await pin.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return await DemoGuestStayAsync(tenantId, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>The token is base64url (as answered at creation); anything else hashes to a value that matches nothing.</summary>
     private static byte[] DecodeToken(string token)
     {

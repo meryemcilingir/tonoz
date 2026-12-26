@@ -58,7 +58,7 @@ The demo is a product feature, not an afterthought: it is what a reviewer sees f
   maintenance request's first escalation tells) for the F-7 E2E; it is not on the role bar.
 - **Current state (task 3.12):** the role bar has the v0.2 roles (housekeeping supervisor, kitchen, runner, F&B manager)
   and **Guest**: the guest is not a panel — the guest app keeps `frame-ancestors 'none'` — but a card with the check-in QR
-  of the demo guest's stay (the first in-house stay by room number, then pinned by id while it is in house; the simulator never touches it) and a link that opens the guest app in
+  of the demo guest's stay (the first in-house stay by room number, then pinned by id in `platform.demo_guest_stays` while it is in house, across restarts; the simulator never touches it) and a link that opens the guest app in
   a new tab (`POST /api/demo/sandboxes/{id}/guest-access`, demo token). Presets "Guest requests" (request queue, housekeeper
   phone, Ops Timeline), "Room service" (kitchen display, runner phone, F&B report) and "Shift handover" (reception
   prepares, front office manager approves, manager's notifications); each preset offers the simulator scenario that shows

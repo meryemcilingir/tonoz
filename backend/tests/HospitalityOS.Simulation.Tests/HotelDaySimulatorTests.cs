@@ -254,6 +254,51 @@ public sealed class HotelDaySimulatorTests(SimulationDatabase database)
         Assert.Equal(room, again.Body.GetProperty("roomNumber").GetString());
     }
 
+    /// <summary>
+    /// The pin is in the database (owner, 2026-12-26): after an API restart between two runs the same stay is still the
+    /// demo guest's, although the "first in house by room" rule would now name another one. Arranged by pinning the second
+    /// stay by room (as if the order had changed since) and letting it leave today; "Room service evening" runs before the
+    /// restart, "Busy morning" after it.
+    /// </summary>
+    [Fact]
+    public async Task The_demo_guests_pinned_stay_survives_an_api_restart_between_two_runs()
+    {
+        var first = await DemoHostAsync();
+        var sandbox = await SandboxAsync(first);
+        Guid pinned;
+        string room;
+        string today;
+        await using (first)
+        {
+            using var reception = await ReceptionAsync(first, sandbox);
+            today = (await reception.GetJsonAsync("/api/business-day", Token)).Body.GetProperty("date").GetString()!;
+            var stays = (await reception.GetJsonAsync("/api/stays", Token)).Body.EnumerateArray().OrderBy(ScenarioContext.RoomNumber, StringComparer.Ordinal).ToList();
+            Assert.True(stays.Count >= 2, "The template hotel has at least two stays in house.");
+            (pinned, room) = (stays[1].GetProperty("id").GetGuid(), ScenarioContext.RoomNumber(stays[1]));
+            await using (var scope = first.Api.Services.CreateAsyncScope())
+            {
+                Assert.Equal(pinned, await scope.ServiceProvider.GetRequiredService<IDemoSandboxAccess>().PinDemoGuestStayAsync(sandbox.Hotel, null, pinned, Token));
+            }
+
+            await SqlHelpers.ScalarAsync<Guid>(first.Empty.Superuser, "UPDATE frontdesk.stays SET expected_departure = @d::date WHERE id = @id RETURNING id", Token, ("d", today), ("id", pinned));
+            var before = await PlayToEndAsync(first, sandbox, ScenarioCatalog.RoomServiceEvening, ScenarioCatalog.DefaultSeed);
+            Assert.DoesNotContain(before, record => record.Outcome.EndsWith($"room {room}", StringComparison.Ordinal));
+        }
+
+        // The API restarts on the same database: nothing of the first process's memory is left.
+        await using var second = await DemoHostAsync(first.Empty);
+        using var visitor = second.Api.CreateHttpsClient();
+        var issued = await DemoAsync(visitor, HttpMethod.Post, $"/api/demo/sandboxes/{sandbox.Id}/guest-access", new { }, sandbox);
+        Assert.True(issued.Status == HttpStatusCode.OK, issued.ToString());
+        Assert.Equal(room, issued.Body.GetProperty("roomNumber").GetString());
+
+        var after = await PlayToEndAsync(second, sandbox, ScenarioCatalog.BusyMorning, ScenarioCatalog.DefaultSeed);
+        Assert.DoesNotContain(after, record => record.Outcome.EndsWith($"room {room}", StringComparison.Ordinal));
+        using var desk = await ReceptionAsync(second, sandbox);
+        Assert.Contains((await desk.GetJsonAsync("/api/stays", Token)).Body.EnumerateArray(), stay => stay.GetProperty("id").GetGuid() == pinned);
+        Assert.Equal(pinned, await SqlHelpers.ScalarAsync<Guid>(first.Empty.Superuser, "SELECT stay_id FROM platform.demo_guest_stays WHERE demo_tenant_id = @t", Token, ("t", sandbox.Hotel.Value)));
+    }
+
     // ---------- steps ----------
 
     /// <summary>The sandbox hotel's receptionist (actor session), for arranging and checking through the staff API.</summary>
@@ -272,9 +317,9 @@ public sealed class HotelDaySimulatorTests(SimulationDatabase database)
     }
 
     /// <summary>A host on a database of its own with both templates from the snapshot, its outbox on, the simulator on the test server.</summary>
-    private async Task<DemoHost> DemoHostAsync()
+    private async Task<DemoHost> DemoHostAsync(EmptyDatabase? restartOn = null)
     {
-        var empty = await database.CreateEmptyDatabaseAsync(Token);
+        var empty = restartOn ?? await database.CreateEmptyDatabaseAsync(Token);
         ApiFactory? self = null;
         var api = new ApiFactory(
             database,
@@ -289,6 +334,11 @@ public sealed class HotelDaySimulatorTests(SimulationDatabase database)
             });
         self = api;
         await api.StartAsync();
+        if (restartOn is not null)
+        {
+            return new DemoHost(api, empty); // a restart: the templates and sandboxes are in the database already
+        }
+
         await using (var scope = api.Services.CreateAsyncScope())
         await using (var file = File.OpenRead(DemoTemplateSnapshotTests.SnapshotPath()))
         {

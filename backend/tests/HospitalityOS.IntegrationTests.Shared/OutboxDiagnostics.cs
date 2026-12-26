@@ -19,8 +19,7 @@ public static class OutboxDiagnostics
         {
             await using var connection = new NpgsqlConnection(superuserConnectionString);
             await connection.OpenAsync(cancellationToken);
-            var dbNow = await ScalarAsync<DateTime>(connection, "SELECT now()", cancellationToken);
-            text.AppendLine(CultureInfo.InvariantCulture, $"--- outbox diagnostics for '{needle}' (database now {dbNow:O}, run clock {runNow:O})");
+            text.AppendLine(CultureInfo.InvariantCulture, $"--- outbox diagnostics for '{needle}' (run clock {runNow:O}; due and lag against it, as the processors see them)");
 
             var events = new List<Guid>();
             foreach (var schema in await SchemasAsync(connection, "outbox_messages", cancellationToken))
@@ -44,13 +43,14 @@ public static class OutboxDiagnostics
 
                 await using var backlog = new NpgsqlCommand(
                     $"""
-                    SELECT count(*) FILTER (WHERE status = 'Pending' AND next_attempt_at <= now()),
+                    SELECT count(*) FILTER (WHERE status = 'Pending' AND next_attempt_at <= @now),
                            count(*) FILTER (WHERE status = 'Processing'),
                            max(locked_until) FILTER (WHERE status = 'Processing'),
-                           now() - min(next_attempt_at) FILTER (WHERE status = 'Pending' AND next_attempt_at <= now())
+                           @now - min(next_attempt_at) FILTER (WHERE status = 'Pending' AND next_attempt_at <= @now)
                     FROM {table} WHERE status IN ('Pending', 'Processing')
                     """,
                     connection);
+                backlog.Parameters.AddWithValue("now", runNow);
                 await using var summary = await backlog.ExecuteReaderAsync(cancellationToken);
                 if (await summary.ReadAsync(cancellationToken) && (summary.GetInt64(0) > 0 || summary.GetInt64(1) > 0))
                 {

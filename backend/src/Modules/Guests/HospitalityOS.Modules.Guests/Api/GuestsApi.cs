@@ -58,8 +58,7 @@ internal sealed class GuestsApi(GuestsDbContext db, ITenantContext tenant, ICloc
 
         var latest = await db.Consents.AsNoTracking()
             .Where(consent => consent.GuestId == guestId && consent.Type == ConsentType.AiProcessing)
-            .OrderByDescending(consent => consent.RecordedAt)
-            .ThenByDescending(consent => consent.Id)
+            .OrderByDescending(consent => consent.Sequence)
             .FirstOrDefaultAsync(cancellationToken);
         return latest is { Granted: true };
     }

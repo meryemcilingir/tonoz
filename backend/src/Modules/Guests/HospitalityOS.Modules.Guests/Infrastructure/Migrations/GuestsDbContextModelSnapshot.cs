@@ -45,6 +45,13 @@ namespace HospitalityOS.Modules.Guests.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("recorded_by");
 
+                    b.Property<long>("Sequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("sequence");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Sequence"));
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -67,8 +74,12 @@ namespace HospitalityOS.Modules.Guests.Infrastructure.Migrations
                     b.HasIndex("GuestId")
                         .HasDatabaseName("ix_consents_guest_id");
 
-                    b.HasIndex("TenantId", "GuestId", "Type", "RecordedAt")
-                        .HasDatabaseName("ix_consents_tenant_id_guest_id_type_recorded_at");
+                    b.HasIndex("Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_consents_sequence");
+
+                    b.HasIndex("TenantId", "GuestId", "Type", "Sequence")
+                        .HasDatabaseName("ix_consents_tenant_id_guest_id_type_sequence");
 
                     b.ToTable("consents", "guests");
                 });

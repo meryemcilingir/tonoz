@@ -76,6 +76,8 @@ internal sealed class GuestConsentConfiguration : IEntityTypeConfiguration<Guest
         builder.Property(consent => consent.Type).HasConversion<string>().HasMaxLength(32);
         builder.Property(consent => consent.Source).HasConversion<string>().HasMaxLength(16);
         builder.HasOne<GuestProfile>().WithMany().HasForeignKey(consent => consent.GuestId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasIndex(consent => new { consent.TenantId, consent.GuestId, consent.Type, consent.RecordedAt });
+        builder.Property(consent => consent.Sequence).UseIdentityAlwaysColumn();
+        builder.HasIndex(consent => consent.Sequence).IsUnique();
+        builder.HasIndex(consent => new { consent.TenantId, consent.GuestId, consent.Type, consent.Sequence });
     }
 }

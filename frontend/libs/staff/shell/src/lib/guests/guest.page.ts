@@ -214,6 +214,20 @@ const KINDS = [
                 </li>
               }
             </ul>
+            @if (view.consentHistory && view.consentHistory.length > 0) {
+              <details class="mt-2" data-testid="consent-history">
+                <summary class="cursor-pointer text-hos-sm">{{ 'guests.consentHistory' | transloco }}</summary>
+                <ol class="m-0 mt-2 flex list-none flex-col gap-1 p-0 text-hos-sm">
+                  @for (decision of view.consentHistory; track $index) {
+                    <li>
+                      {{ 'guests.consentTypes.' + decision.type | transloco }} ·
+                      {{ (decision.granted ? 'guests.given' : 'guests.withdrawn') | transloco }}
+                      <span class="block text-hos-xs text-hos-text-secondary">{{ sourceOf(decision) }}</span>
+                    </li>
+                  }
+                </ol>
+              </details>
+            }
           </section>
         }
 
@@ -304,7 +318,7 @@ export class GuestPage {
     );
   }
 
-  protected sourceOf(consent: ConsentView): string {
+  protected sourceOf(consent: Pick<ConsentView, 'source' | 'recordedAt'>): string {
     if (!consent.source || !consent.recordedAt) {
       return this.transloco.translate('guests.neverDecided');
     }

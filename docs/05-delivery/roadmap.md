@@ -12,7 +12,13 @@ Status legend: ☐ todo · ◐ in progress · ☑ done. Update this file as work
 | 3 | Guest Experience | 17–25 | **v0.2 release** |
 | 4 | Secure AI & Recovery | 26–31 | **v0.3 release** |
 | 5 | Automation & Insights | 32–38 | **v0.4 release** |
-| 6 | SaaS Readiness | 39–50 | **v1.0 release** |
+| C1 | Insights & Revenue *(proposed, commercial track)* | +9 | **v0.5 release** |
+| C2–C3 | Payments & Accounting *(proposed, commercial track)* | +16 | **v0.6 release** |
+| 6 + C4 | SaaS Readiness + Turkey compliance | 39–50, +8 | **v1.0 release** |
+
+**Commercial track (proposed 2026-12-26, owner to decide):** rates & revenue, payments, accounting and the Turkey
+compliance package (section "Commercial track" below). If accepted, v0.4 keeps automation and 5.8–5.9, while 5.6 (KPIs)
+and 5.7 (price suggestions) move to v0.5 with the rates work; the track adds about 32 weeks of the capacity above.
 
 ---
 
@@ -258,6 +264,67 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 
+## Commercial track (proposed 2026-12-26 — owner to decide)
+
+From the owner's brief: what a hotel needs to sell rooms and get paid, in the order the dependencies allow. Sizes:
+**S** ≈ ½ week, **M** ≈ 1 week, **L** ≈ 2 weeks of the capacity above. Each task follows the usual rules: ADR before a
+new module, library or provider; business rules with IDs and Testcontainers tests for money, inventory and
+concurrency; adapters behind interfaces with a simulated implementation as the default (like the AI provider). Columns
+**Decision** and **Pilot** say what needs the owner and what can only be proven in a real hotel. Open questions Q25–Q33.
+
+**Where it fits:** v0.3 (AI concierge) and v0.4 (automation) stay as planned. **v0.5 Insights & Revenue** pairs the KPI
+work (5.6, occupancy, pickup) with rates, because dynamic pricing needs occupancy. **v0.6 Payments & Accounting**
+follows: prepayment needs the non-refundable plan (C1.1), accounting needs payments by method and the city ledger.
+**v1.0** keeps SaaS readiness and replaces 6.5 (adapters with mocks) by the Turkey package (C4), which needs a company,
+contracts and a pilot hotel for anything beyond sandboxes.
+
+### C1 — Rates & revenue management → v0.5
+
+| # | Task | Size | Depends on | Acceptance criteria | Decision | Pilot |
+|---|---|---|---|---|---|---|
+| C1.1 | Rate plan kinds | M | Reservations (1.x) | BAR as the base plan; **non-refundable** (prepayment and cancellation policy snapshot on the booking); **breakfast included** (meal plan; package component posted to F&B revenue, not rooms) | — | real plan names and policies |
+| C1.2 | Seasons & day-of-week prices | M | C1.1 | Season calendar + weekday grid generate `DailyRate`; bulk edit; derived plans follow BAR | — | — |
+| C1.3 | Restrictions | L | C1.1 | Min/max stay (arrival-based), closed to arrival, closed to departure, stop-sell per date × room type × plan; enforced in booking and modification (new rule IDs, concurrency tests) | — | — |
+| C1.4 | Rule-based dynamic pricing | L | C1.2, 5.6, 5.7 | Occupancy thresholds and lead time adjust BAR within floor/ceiling; dry run; every change audited with its reason | auto-apply or suggest only (Q25) | revenue results |
+| C1.5 | ARI model for a channel manager | M | C1.1–C1.3 | Availability, rates and restrictions changes as versioned events (outbox); mapping of room types/plans to channel codes; a mock channel consumer passes contract tests (ready for Channex, C4.4) | — | — |
+| C1.6 | UI | L | C1.1–C1.4 | Rate calendar grid, restriction editor, pricing rules with dry-run chart; 360 px, axe, dark mode | — | usability with a revenue manager |
+
+### C2 — Payments → v0.6
+
+Default stays **charge to room**. **Card data never touches our system**: only the provider's hosted payment page (or
+its iframe) and tokens — PCI DSS **SAQ-A** scope: no card field in our apps, no card number in our logs, API or database.
+
+| # | Task | Size | Depends on | Acceptance criteria | Decision | Pilot |
+|---|---|---|---|---|---|---|
+| C2.1 | ADR + provider abstraction | M | Billing | Module boundary (new Payments module or part of Billing), `IPaymentProvider` (hosted session, token, pre-auth, capture, void, refund, webhook); simulated provider as default; SAQ-A boundary written down | provider (Q26), module, SDK or plain HTTP (Q27) | — |
+| C2.2 | Hosted page, tokens, webhooks | L | C2.1 | Payment session per folio; webhook signature checked, idempotent (inbox); CSP allows only the provider's page; break test: no card field or PAN anywhere | — | real 3-D Secure flows |
+| C2.3 | Pre-authorisation at check-in, capture at check-out | L | C2.2 | Pre-auth amount rule per property; capture of the folio balance at check-out (partial, top-up); release on no capture; expiry handled; money rules with Testcontainers tests | pre-auth support of the chosen provider | card holds at a real desk |
+| C2.4 | Refunds | M | C2.2 | Full/partial refund tied to an append-only reversal entry; above-limit approval (B6) | — | — |
+| C2.5 | "Pay now" in the guest app | M | C2.2, guest app | Optional per property; pays the folio balance; live update of My bill | — | guest acceptance |
+| C2.6 | Prepayment for non-refundable bookings | L | C1.1, C2.2 | Payment link at booking; deposit held on the reservation, moved to the folio at check-in; cancellation keeps or refunds by policy | — | — |
+| C2.7 | Reconciliation | M | C2.3–C2.6 | Provider settlement report against our payments; differences listed | — | a real settlement file |
+
+Until there is a company and a merchant agreement: **sandbox only**, the simulated provider in the demo.
+
+### C3 — Accounting → v0.6
+
+| # | Task | Size | Depends on | Acceptance criteria | Decision | Pilot |
+|---|---|---|---|---|---|---|
+| C3.1 | Departments and revenue codes | S | Billing | Every folio category mapped to a department and a tax code | — | the hotel's chart of accounts |
+| C3.2 | Daily revenue by department, payments by method | M | C3.1, 5.6, night audit | Reports from the closed business day; numbers checked against hand-calculated fixtures | — | — |
+| C3.3 | Tax report | M | C3.1 | VAT per rate and accommodation tax (base and rate configurable per period, never hard-coded) | rules confirmed by an accountant (Q30) | a month checked by the accountant |
+| C3.4 | City ledger (accounts receivable) | L | C2.x, Billing | Company accounts; folio balance transferred at check-out; statements, ageing, payments against AR (moved here from "After 1.0") | — | real company accounts |
+| C3.5 | Export | M | C3.2–C3.4 | CSV and Excel; an import format for Logo and Mikro | Excel library (Q28); target formats | the accountant imports it |
+
+### C4 — Turkey compliance package → v1.0 (replaces 6.5)
+
+| # | Task | Size | Depends on | Acceptance criteria | Decision | Pilot |
+|---|---|---|---|---|---|---|
+| C4.1 | TGA (Circular 2026/1) | S + M | C3 | Requirements written from the circular's text first (S), then implemented (M) | scope confirmed by the owner/legal (Q30) | yes |
+| C4.2 | KBS (guest identity notification) | L | FrontDesk, Guests | Identity document data minimised (KVKK), submission adapter with retries and audit, mock for tests | legal scope (Q30) | **yes — needs the hotel's KBS credentials** |
+| C4.3 | e-Invoice / e-Archive | L | C3.1–C3.4 | Invoice from the folio (UBL-TR) through a **licensed integrator**; cancellation/return; test account | integrator and its cost (Q29); company registered (Q33) | yes |
+| C4.4 | Channex for OTAs | L | C1.5 | ARI push, reservations in (webhook, idempotent), mapping UI, overbooking handling | Channex cost per property (Q31) | **yes — real OTA connections** |
+
 ## Phase 6 — SaaS Readiness → v1.0 (weeks 39–50)
 
 | # | Task | Acceptance criteria |
@@ -266,7 +333,7 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 6.2 | Custom roles & admin app | Clone/edit roles without escalation (tested); platform admin app; impersonation with reason + MFA, fully audited. **B6 approval flow** (owner, 2026-12-13): a receptionist's reversal above the limit is created as "pending approval" and an FDM/GM approves it — replaces the plain 403 of v0.1 (`folio.reverse-above-limit`, task 1.10) |
 | 6.3 | Privacy tools | Export, erasure/anonymisation across modules (`guests.guest-data-erased`), retention jobs; **must also cover the booker snapshot on reservations** (`reservations.reservations.booker_*`, task 1.5 — personal data stored outside the Guests module, see `03-modules/reservations.md` §7) (owner, 2026-12-13); **and the Ops Timeline** (`insights.timeline_entries`, task 2.6 — payload allow-list without guest ids or free text, `data-and-persistence.md` §9) (owner, 2026-12-14) |
 | 6.4 | Backup/restore | Runbook + successful restore drill documented |
-| 6.5 | Adapters | KBS, e-invoice, channel manager, payment interfaces with mocks and contract tests |
+| 6.5 | Adapters | KBS, e-invoice, channel manager, payment interfaces with mocks and contract tests — *if the commercial track is accepted, replaced by C2 and C4* |
 | 6.6 | Night audit (full) | Configurable steps, reports, re-open rules |
 | 6.7 | Offline floor staff | Offline queue with idempotent replay for HK/maintenance |
 | 6.8 | Multi-currency & split folio | Exchange-rate snapshot per entry; routing rules |

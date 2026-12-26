@@ -17,6 +17,7 @@ import { provideTheme } from '@hos/shared/design-tokens';
 import { provideI18n } from '@hos/shared/i18n';
 import { REALTIME_OPTIONS } from '@hos/shared/realtime';
 import { provideProductIdentity } from '@hos/shared/ui';
+import { hotelTimeInterceptor } from '@hos/shared/util';
 import { provideTenantAccent, staffShellRoutes } from '@hos/staff/shell';
 
 export const appConfig: ApplicationConfig = {
@@ -26,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     // Same origin: the API is reached through the dev proxy or the nginx container, so the refresh cookie is first-party.
     provideHttpClient(
       withFetch(),
-      withInterceptors([correlationIdInterceptor, idempotencyKeyInterceptor, authInterceptor]),
+      withInterceptors([correlationIdInterceptor, idempotencyKeyInterceptor, authInterceptor, hotelTimeInterceptor]),
     ),
     provideRouter(staffShellRoutes, withComponentInputBinding()),
     // Tab title and head meta tags carry the product name from its single source (PRODUCT_NAME).

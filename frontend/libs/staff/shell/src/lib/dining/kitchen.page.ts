@@ -9,7 +9,7 @@ import {
   MatProgressBar,
   MatSnackBar,
 } from '@hos/shared/ui';
-import { problemCode } from '@hos/shared/util';
+import { HotelClock, problemCode } from '@hos/shared/util';
 import { AllergyPanelComponent } from './allergy-panel.component';
 import { DiningOrdersStore, minutesSince, OrderAction, TicketAction } from './dining.store';
 
@@ -217,7 +217,8 @@ export class KitchenPage {
   protected readonly stations: readonly StationFilter[] = ['All', 'Kitchen', 'Bar'];
   protected readonly station = signal<StationFilter>('All');
   protected readonly sound = signal(false);
-  private readonly now = signal(Date.now());
+  private readonly clock = inject(HotelClock);
+  private readonly now = signal(this.clock.now());
   private readonly seen = new Set<string>();
   private audio: AudioContext | null = null;
 
@@ -248,7 +249,7 @@ export class KitchenPage {
   });
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), TICK_MS);
+    const timer = setInterval(() => this.now.set(this.clock.now()), TICK_MS);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
       void this.audio?.close();

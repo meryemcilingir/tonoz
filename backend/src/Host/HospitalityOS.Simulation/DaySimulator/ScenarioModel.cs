@@ -52,6 +52,9 @@ public static class Actors
 public sealed class ScenarioContext(ActorClient actors, int seed, DateTimeOffset startedAt)
 {
     private readonly Dictionary<string, object> _notes = new(StringComparer.Ordinal);
+    /// <summary>How many of today's departures the run keeps for its own guests (<c>D1</c>, <c>D2</c>); reception checks out the rest.</summary>
+    public const int DepartingGuests = 2;
+
     private List<JsonElement>? _staying;
     private List<JsonElement>? _departing;
 
@@ -100,8 +103,8 @@ public sealed class ScenarioContext(ActorClient actors, int seed, DateTimeOffset
         {
             var today = await BusinessDateAsync(cancellationToken).ConfigureAwait(false);
             var stays = (await InHouseAsync(cancellationToken).ConfigureAwait(false)).Skip(1).ToList();
-            _staying = Choose([.. stays.Where(stay => Departure(stay) > today)]);
-            _departing = Choose([.. stays.Where(stay => Departure(stay) == today)]);
+            _staying = Choose([.. stays.Where(stay => Departure(stay) > today)], 6);
+            _departing = Choose([.. stays.Where(stay => Departure(stay) == today)], DepartingGuests);
         }
 
         var pool = actor.StartsWith('D') ? _departing : _staying;
@@ -113,10 +116,10 @@ public sealed class ScenarioContext(ActorClient actors, int seed, DateTimeOffset
     public async Task<string> GuestRoomAsync(string actor, CancellationToken cancellationToken) =>
         await GuestStayAsync(actor, cancellationToken).ConfigureAwait(false) is { } stay ? RoomNumber(stay) : "—";
 
-    private List<JsonElement> Choose(List<JsonElement> candidates)
+    private List<JsonElement> Choose(List<JsonElement> candidates, int count)
     {
         var chosen = new List<JsonElement>();
-        while (candidates.Count > 0 && chosen.Count < 6)
+        while (candidates.Count > 0 && chosen.Count < count)
         {
             var index = Random.Next(candidates.Count);
             chosen.Add(candidates[index]);

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthStore } from '@hos/shared/auth';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import { EmptyStateComponent, IconComponent, MatButton } from '@hos/shared/ui';
-import { isoDateIn } from '@hos/shared/util';
+import { HotelClock, isoDateIn } from '@hos/shared/util';
 import { FrontDeskStore } from '@hos/staff/data-access-front-desk';
 import {
   BOARD_PERMISSION,
@@ -207,6 +207,7 @@ export class CommandCenterPage {
   protected readonly businessDay = inject(BusinessDayStore);
   private readonly frontDesk = inject(FrontDeskStore);
   private readonly auth = inject(AuthStore);
+  private readonly clock = inject(HotelClock);
 
   /** Expected arrivals counted from the reservations (also those without a room), once the front desk list is loaded. */
   protected readonly arrivals = computed(() =>
@@ -229,7 +230,7 @@ export class CommandCenterPage {
   /** Today's latest entries (calendar day in the property's time zone). */
   protected readonly todayEntries = computed(() => {
     const zone = this.businessDay.timeZoneId();
-    const today = isoDateIn(Date.now(), zone);
+    const today = isoDateIn(this.clock.now(), zone);
     return this.timeline
       .entries()
       .filter((entry) => isoDateIn(entry.occurredAt, zone) === today)

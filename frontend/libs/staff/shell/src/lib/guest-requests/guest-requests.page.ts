@@ -16,7 +16,7 @@ import {
   MatSelect,
   MatSnackBar,
 } from '@hos/shared/ui';
-import { formatTime, problemCode } from '@hos/shared/util';
+import { HotelClock, formatTime, problemCode } from '@hos/shared/util';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { GuestRequestsStore, isActive, RequestAction, REQUESTS_CREATE } from './guest-requests.store';
 import { RequestTextComponent } from './request-text.component';
@@ -221,7 +221,8 @@ export class GuestRequestsPage {
   protected readonly category = signal<string | null>(null);
   protected readonly priority = signal<string>('Normal');
   protected readonly description = signal('');
-  private readonly now = signal(Date.now());
+  private readonly hotelClock = inject(HotelClock);
+  private readonly now = signal(this.hotelClock.now());
   private key: string | null = null;
 
   /** In-house rooms for a new request (FrontDesk's list needs `reservations.view`). */
@@ -244,7 +245,7 @@ export class GuestRequestsPage {
   ]);
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), TICK_MS);
+    const timer = setInterval(() => this.now.set(this.hotelClock.now()), TICK_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 

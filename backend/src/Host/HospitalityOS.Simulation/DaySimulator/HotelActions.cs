@@ -86,7 +86,7 @@ internal static class HotelActions
 
     // ---------- front desk ----------
 
-    /// <summary>Reception settles the folio by card and checks out the <paramref name="number"/>-th departure of today (by room).</summary>
+    /// <summary>Reception settles the folio by card and checks out the next departure of today (by room), noted as the <paramref name="number"/>-th.</summary>
     public static async Task<string> CheckOutDepartureAsync(ScenarioContext context, int number, string stepKey, CancellationToken cancellationToken)
     {
         var today = await context.BusinessDateAsync(cancellationToken);
@@ -94,19 +94,17 @@ internal static class HotelActions
             .Where(stay => DateOnly.Parse(stay.GetProperty("expectedDeparture").GetString()!, CultureInfo.InvariantCulture) == today)
             .ToList();
         var guests = new List<string>();
-        for (var i = 1; i <= 6; i++)
+        for (var i = 1; i <= ScenarioContext.DepartingGuests; i++)
         {
             guests.Add(await context.GuestRoomAsync(Actors.Departing(i), cancellationToken));
         }
 
-        // The run's departing guests (D1…) leave later in their own scenario steps: reception takes the others first.
-        var others = departures.Where(stay => !guests.Contains(ScenarioContext.RoomNumber(stay))).ToList();
-        if (number < 1 || number > others.Count)
+        // The run's departing guests (D1…) leave later in their own scenario steps: reception takes the others, by room.
+        if (departures.FirstOrDefault(stay => !guests.Contains(ScenarioContext.RoomNumber(stay))) is not { ValueKind: JsonValueKind.Object } stay)
         {
             return Done;
         }
 
-        var stay = others[number - 1];
         context.Note($"departure-{number}", ScenarioContext.RoomNumber(stay));
         return await CheckOutStayAsync(context, stay.GetProperty("id").GetGuid(), ScenarioContext.RoomNumber(stay), stepKey, cancellationToken);
     }

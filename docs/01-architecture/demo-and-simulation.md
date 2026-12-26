@@ -114,6 +114,25 @@ A **deterministic scenario engine** that runs real application commands — not 
 
 Scenarios (v0.2): "Busy morning" (departures, cleaning rush, early check-in), "Room service evening", "Broken AC" (repeat complaint → SLA breach → recovery signal; recovery in v0.3).
 
+**Current state (task 3.11, ADR-0032):** the simulator lives in `HospitalityOS.Simulation/DaySimulator` and is registered
+only where demo sandboxes exist (Development, Testing, Demo; never Production or a process mode).
+- *Clock:* `DemoClocks` keeps one timeline per simulated demo tenant (anchor + speed 1/10/60, 0 = paused; monotonic, never
+  behind platform time); the application's `IClock` is a `TenantAwareClock` that answers the timeline inside that tenant's
+  flows. Tokens, signed links, the sandbox expiry and outbox due times use `PlatformClock`. Responses of a simulated hotel
+  carry `X-Hotel-Time`, which the apps use for countdowns.
+- *Scenarios:* C# step lists in `ScenarioCatalog` (`busy-morning` 20 steps over 2¾ h, `room-service-evening` 28 steps over
+  3 h, `broken-ac` 10 steps over 2 h) using requests with SLA and escalation, DND/MUR, room service to the bill, a late
+  credit after check-out and the shift handover. Actors: the sandbox's seeded staff (REC, FDM, HK, HKS, MTS, TEC, KIT, SRV,
+  FBM through `IDemoActorSessions`) and in-house guests (check-in QR → guest token); every step goes through the real HTTP
+  endpoints. The seed picks the guests; the first in-house stay is left to the demo's guest role.
+- *Controls:* `GET/POST/DELETE /api/demo/sandboxes/{id}/simulation`, `PUT …/speed`, `POST …/finish` (demo token; the
+  sandbox's hotel). "Finish now" plays the rest at once, the clock jumping to each step.
+- *Tests:* `DemoClocksTests` (speeds independent, monotonic, the application clock shifts only in a simulated flow),
+  `HotelDaySimulatorTests` (every scenario replayed with the same seed in two sandboxes gives identical step logs; two
+  tenants at 60× and 10× and a pause; a hotel's tenant and a template refused at Platform, Identity and the run),
+  `DemoEnvironmentTests` (Production resolves no timeline). Nightly workflow **Simulation (nightly)** plays every scenario
+  at 60× and compares with a jumped replay.
+
 ## 7. Recording the demo
 
 Playwright scripts drive the presets and record videos/GIFs for README and landing page; re-run on each release so visuals never go stale.

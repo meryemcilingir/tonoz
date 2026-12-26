@@ -9,7 +9,7 @@ import {
   MatProgressBar,
   MatSnackBar,
 } from '@hos/shared/ui';
-import { formatMoney, problemCode } from '@hos/shared/util';
+import { HotelClock, formatMoney, problemCode } from '@hos/shared/util';
 import { AllergyPanelComponent } from './allergy-panel.component';
 import { DiningOrdersStore, minutesSince, OrderAction } from './dining.store';
 
@@ -123,7 +123,8 @@ export class RunnerPage {
   private readonly transloco = inject(TranslocoService);
   private readonly language = inject(LanguageService);
   private readonly snackBar = inject(MatSnackBar);
-  private readonly now = signal(Date.now());
+  private readonly clock = inject(HotelClock);
+  private readonly now = signal(this.clock.now());
 
   protected groups() {
     return [
@@ -138,7 +139,7 @@ export class RunnerPage {
   }
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), TICK_MS);
+    const timer = setInterval(() => this.now.set(this.clock.now()), TICK_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 

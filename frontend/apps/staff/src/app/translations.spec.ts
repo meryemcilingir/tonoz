@@ -30,6 +30,8 @@ const SAME_IN_BOTH = new Set([
   'guestRequests.priority.Normal',
   'frontDesk.folio.charge',
   'demoNotice.label',
+  // A speed factor ("60×"), the same sign in both languages.
+  'demo.simulation.times',
 ]);
 
 describe('staff translations (TR complete, task 2.12)', () => {

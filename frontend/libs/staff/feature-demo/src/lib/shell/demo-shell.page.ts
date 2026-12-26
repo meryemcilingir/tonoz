@@ -9,6 +9,7 @@ import { IconComponent, LanguageSwitcherComponent, MatButton, ThemeToggleCompone
 import { PRODUCT_NAME } from '@hos/shared/util';
 import { CHECKOUT_HOUSEKEEPING, DEMO_PRESETS, DemoPanelSpec, DemoPreset, ROLE_HOME } from '../demo-presets';
 import { DemoStore } from '../demo.store';
+import { DemoSimulatorComponent } from './demo-simulator.component';
 import { DemoTourComponent } from './demo-tour.component';
 
 /** What the shell shows: a preset of panels side by side, or one role alone (role bar). */
@@ -40,6 +41,7 @@ const TOUR_DONE_KEY = 'hos.demo.tourDone';
     ThemeToggleComponent,
     LanguageSwitcherComponent,
     DemoTourComponent,
+    DemoSimulatorComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex h-dvh flex-col bg-hos-bg text-hos-text-primary' },
@@ -136,6 +138,8 @@ const TOUR_DONE_KEY = 'hos.demo.tourDone';
         </button>
       }
     </div>
+
+    <hos-demo-simulator />
 
     <main
       class="grid min-h-0 flex-1 gap-2 p-2"

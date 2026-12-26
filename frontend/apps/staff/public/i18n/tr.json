@@ -1080,6 +1080,102 @@
         "text": "İzolasyon test takımı her uç noktayı bir otel olarak diğer otelin kimlikleriyle çağırır: {{endpoints}} uç noktada {{checks}} denetim, {{leaks}} sızıntı.",
         "link": "CI çalıştırmalarını görün"
       }
+    },
+    "simulation": {
+      "title": "Otel günü simülatörü",
+      "scenario": "Senaryo",
+      "speed": "Hız",
+      "times": "{{ speed }}×",
+      "play": "Oynat",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "finish": "Hemen bitir",
+      "stop": "Durdur",
+      "progress": "adım {{ done }} / {{ total }}",
+      "stepRefused": "otel bu adıma izin vermedi",
+      "finished": "Senaryo sona kadar oynadı. Başka birini seçin ya da yeniden oynatın.",
+      "stopped": "Senaryo durduruldu.",
+      "failed": "Simülatör bunu yapamadı. Lütfen yeniden deneyin.",
+      "scenarios": {
+        "busy-morning": {
+          "name": "Yoğun sabah",
+          "hint": "Çıkışlar, temizlik telaşı, havlu, Rahatsız etmeyin, erken giriş ve sabah vardiya devri."
+        },
+        "room-service-evening": {
+          "name": "Oda servisi akşamı",
+          "hint": "Mutfaktan odaya ve hesaba siparişler, reddedilen bir sipariş, çıkıştan sonra iade edilen bir şikâyet."
+        },
+        "broken-ac": {
+          "name": "Bozuk klima",
+          "hint": "Bir onarım talebi hizmet süresini aşıp üst kademeye iletiliyor; misafir yeniden şikâyet ediyor; teknisyen onarıyor."
+        }
+      },
+      "steps": {
+        "busy-morning": {
+          "check-out-1": "Bugün ayrılan ilk misafir hesabını kapatıp çıkış yapıyor.",
+          "towels": "Bir misafir misafir uygulamasından temiz havlu istiyor.",
+          "check-out-2": "İkinci ayrılan misafir çıkış yapıyor.",
+          "dnd-on": "Bir misafir Rahatsız etmeyin'i açıyor.",
+          "clean-1-start": "Kat hizmetleri boşalan ilk odaya başlıyor.",
+          "early-check-in": "Gelecek bir misafir erken giriş istiyor; odası temizlik listesinde öne çıkıyor.",
+          "towels-start": "Kat görevlisi havluları odaya götürüyor.",
+          "towels-done": "Havlular teslim edildi: misafir talebini tamamlanmış görüyor.",
+          "check-out-3": "Üçüncü ayrılan misafir çıkış yapıyor.",
+          "clean-1-done": "Boşalan ilk oda temiz.",
+          "inspect-1": "Kat şefi odayı kontrol ediyor.",
+          "mur": "Bir misafir odasının toplanmasını istiyor.",
+          "check-in-1": "Odası hazır ilk gelen misafir giriş yapıyor.",
+          "clean-2-start": "Kat hizmetleri boşalan ikinci odaya başlıyor.",
+          "clean-2-done": "İkinci oda temiz.",
+          "inspect-2": "Kat şefi odayı kontrol ediyor.",
+          "check-in-2": "Odası hazır ikinci gelen misafir giriş yapıyor.",
+          "dnd-off": "Misafir Rahatsız etmeyin'i yeniden kapatıyor.",
+          "handover": "Resepsiyon sabah vardiyasını açık işlerle birlikte devrediyor.",
+          "handover-approved": "Ön büro müdürü devri onaylıyor."
+        },
+        "room-service-evening": {
+          "order-1": "Bir misafir misafir uygulamasından akşam yemeği sipariş ediyor.",
+          "accept-1": "Mutfak siparişi kabul ediyor.",
+          "order-2": "Başka bir misafir sipariş veriyor.",
+          "cook-1": "Mutfak ilk siparişi pişirmeye başlıyor.",
+          "accept-2": "Mutfak ikinci siparişi kabul ediyor.",
+          "ready-1": "İlk sipariş hazır.",
+          "pickup-1": "Servis görevlisi siparişi alıyor.",
+          "deliver-1": "Odaya teslim edildi: tutar misafirin hesabına yansıyor.",
+          "cook-2": "Mutfak ikinci siparişi pişiriyor.",
+          "ready-2": "İkinci sipariş hazır.",
+          "pickup-2": "Servis görevlisi siparişi alıyor.",
+          "deliver-2": "Teslim edildi ve oda hesabına yazıldı.",
+          "order-3": "Üçüncü bir misafir geç saatte sipariş veriyor.",
+          "reject-3": "Mutfak o istasyonu kapatıyor ve siparişi reddediyor; stok geri dönüyor.",
+          "amenities": "Bir misafir fazladan yastık istiyor.",
+          "amenities-start": "Akşam kat görevlisi talebi üstleniyor.",
+          "amenities-done": "Yastık odada.",
+          "order-4": "Bu akşam ayrılacak bir misafir son bir yemek sipariş ediyor.",
+          "accept-4": "Mutfak siparişi kabul ediyor.",
+          "cook-4": "Pişiriliyor.",
+          "ready-4": "Hazır.",
+          "pickup-4": "Servis görevlisi aldı.",
+          "deliver-4": "Teslim edildi ve hesaba yazıldı.",
+          "check-out-4": "Misafir ödemesini yapıp çıkış yapıyor.",
+          "complaint-4": "Misafir arıyor: yemek soğuk gelmiş. Yiyecek-içecek müdürü teslim edilmiş siparişi iptal ediyor; çıkıştan sonra bu, sonradan gelen bir alacak oluyor.",
+          "late-credit": "Resepsiyon sonradan gelen alacağı karta iade ediyor.",
+          "handover": "Resepsiyon akşam vardiyasını devrediyor.",
+          "handover-approved": "Ön büro müdürü devri onaylıyor."
+        },
+        "broken-ac": {
+          "ac-report": "Bir misafir klimanın çalışmadığını bildiriyor; bir iş emri açılıyor.",
+          "ac-repeat": "Henüz kimse gelmedi — talep hizmet süresini aştı ve üst kademeye iletildi. Misafir yeniden şikâyet ediyor.",
+          "ac-assign": "Teknik servis şefi teknisyeni gönderiyor.",
+          "ac-start": "Teknisyen onarıma başlıyor.",
+          "ac-fixed": "Onarıldı: iş emri ve misafirin talebi tamamlandı.",
+          "ac-assign-2": "Tekrarlanan şikâyetin iş emri de teknisyene gidiyor.",
+          "ac-start-2": "Teknisyen odayı yeniden kontrol ediyor.",
+          "ac-fixed-2": "Her şey yolunda: ikinci iş emri kapatıldı.",
+          "handover": "Resepsiyon olayı vardiya devrine not ediyor.",
+          "handover-approved": "Ön büro müdürü devri onaylıyor."
+        }
+      }
     }
   },
   "account": {

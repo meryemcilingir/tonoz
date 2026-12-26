@@ -2,7 +2,7 @@ import { computed, effect, inject, untracked } from '@angular/core';
 import { Api, getRoomBoard, RoomBoardEntry } from '@hos/shared/api-client';
 import { AuthStore } from '@hos/shared/auth';
 import { RealtimeConnection } from '@hos/shared/realtime';
-import { isoDateIn } from '@hos/shared/util';
+import { HotelClock, isoDateIn } from '@hos/shared/util';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import {
   attentionItems,
@@ -130,13 +130,14 @@ export const RoomBoardStore = signalStore(
   withHooks((store) => {
     const auth = inject(AuthStore);
     const realtime = inject(RealtimeConnection);
+    const clock = inject(HotelClock);
     // Property-scoped read models: nothing to load at organisation level (no property selected).
     const allowed = computed(() => auth.currentProperty() !== null && auth.permissionSet().has(BOARD_PERMISSION));
     const subscriptions: (() => void)[] = [];
 
     return {
       onInit() {
-        const ticker = setInterval(() => patchState(store, { now: Date.now() }), CLOCK_TICK_MS);
+        const ticker = setInterval(() => patchState(store, { now: clock.now() }), CLOCK_TICK_MS);
         subscriptions.push(
           () => clearInterval(ticker),
           realtime.onMessage<{ rooms: RoomBoardEntry[] }>(ROOM_BOARD_CHANGED, (envelope) => {

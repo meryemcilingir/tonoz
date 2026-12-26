@@ -30,7 +30,7 @@ import {
   ThemeToggleComponent,
   LANGUAGE_LABELS,
 } from '@hos/shared/ui';
-import { PRODUCT_NAME, formatDate, formatTime } from '@hos/shared/util';
+import { HotelClock, PRODUCT_NAME, formatDate, formatTime } from '@hos/shared/util';
 import { FrontDeskStore } from '@hos/staff/data-access-front-desk';
 import { NOTIFICATIONS_PERMISSION, NotificationsStore } from '@hos/staff/data-access-notifications';
 import { BusinessDayStore, RoomBoardStore, TimelineStore } from '@hos/staff/data-access-operations';
@@ -305,7 +305,8 @@ export class ShellLayoutComponent {
   );
 
   /** Now, refreshed every second (the clock shows minutes; the signal only changes the text when the minute does). */
-  private readonly now = signal(Date.now());
+  private readonly hotelClock = inject(HotelClock);
+  private readonly now = signal(this.hotelClock.now());
   protected readonly businessDate = computed(() => {
     const date = this.businessDay.date();
     return date ? formatDate(date, this.languages.current()) : null;
@@ -382,7 +383,7 @@ export class ShellLayoutComponent {
     view?.addEventListener('online', online);
     view?.addEventListener('offline', offline);
 
-    const ticker = setInterval(() => this.now.set(Date.now()), 1_000);
+    const ticker = setInterval(() => this.now.set(this.hotelClock.now()), 1_000);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(ticker);
       clearTimeout(lostTimer);

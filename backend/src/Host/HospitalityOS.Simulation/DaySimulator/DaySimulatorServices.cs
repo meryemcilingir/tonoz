@@ -15,6 +15,9 @@ public static class DaySimulatorServices
     /// <summary>The response header that tells the staff and guest apps the hotel's time while it is simulated.</summary>
     public const string HotelTimeHeader = "X-Hotel-Time";
 
+    /// <summary>The speed of that clock (0 paused, 1, 10, 60), so the apps can run their countdowns at it between responses.</summary>
+    public const string HotelClockSpeedHeader = "X-Hotel-Clock-Speed";
+
     /// <summary>
     /// The Hotel Day Simulator (task 3.11, ADR-0032): per-tenant virtual clocks, scenario runs and their endpoints —
     /// registered only where demo sandboxes exist (<c>Demo:Enabled</c>: Development, Testing, Demo) and never in
@@ -72,6 +75,7 @@ public static class DaySimulatorServices
                 if (AmbientTenant.Current is { } tenant && clocks.TryGetNow(tenant, clocks.PlatformNow, out var now))
                 {
                     context.Response.Headers[HotelTimeHeader] = now.ToString("O", CultureInfo.InvariantCulture);
+                    context.Response.Headers[HotelClockSpeedHeader] = clocks.SpeedOf(tenant).ToString(CultureInfo.InvariantCulture);
                 }
 
                 return Task.CompletedTask;

@@ -40,7 +40,7 @@ public sealed class HotelDaySimulatorTests(SimulationDatabase database)
 
             // Not vacuous: most steps really changed the hotel (2xx), none failed with an exception.
             Assert.DoesNotContain(one, record => record.Outcome.StartsWith("failed", StringComparison.Ordinal));
-            Assert.True(one.Count(record => record.Outcome.StartsWith('2')) * 3 >= one.Count * 2, report);
+            Assert.True(one.Count(record => record.Outcome.StartsWith('2')) * 4 >= one.Count * 3, report);
         }
     }
 

@@ -49,7 +49,7 @@ public static class Actors
 /// What a step works with: the actors' calls, the seeded random source, the run's notes between steps and lookups that
 /// always list in the same order (by room number), so the same seed on the same hotel chooses the same rooms.
 /// </summary>
-public sealed class ScenarioContext(ActorClient actors, int seed, DateTimeOffset startedAt)
+public sealed class ScenarioContext(ActorClient actors, int seed, DateTimeOffset startedAt, Guid? demoGuestStay = null)
 {
     private readonly Dictionary<string, object> _notes = new(StringComparer.Ordinal);
     /// <summary>How many of today's departures the run keeps for its own guests (<c>D1</c>, <c>D2</c>); reception checks out the rest.</summary>
@@ -85,24 +85,28 @@ public sealed class ScenarioContext(ActorClient actors, int seed, DateTimeOffset
         return DateOnly.Parse(day.Body.GetProperty("date").GetString()!, CultureInfo.InvariantCulture);
     }
 
-    /// <summary>Stays in house now, by room number.</summary>
+    /// <summary>
+    /// Stays in house now that the simulator may act on, by room number: every one but the demo guest's
+    /// (<see cref="DemoGuestStays"/>, pinned when the run started) — no step can check it out, move it or act as its guest.
+    /// </summary>
     public async Task<IReadOnlyList<JsonElement>> InHouseAsync(CancellationToken cancellationToken)
     {
         var stays = await GetAsync(DaySimulator.Actors.Reception, "/api/stays", cancellationToken).ConfigureAwait(false);
-        return stays.IsSuccess ? [.. stays.Body.EnumerateArray().OrderBy(RoomNumber, StringComparer.Ordinal)] : [];
+        return stays.IsSuccess
+            ? [.. stays.Body.EnumerateArray().Where(stay => stay.GetProperty("id").GetGuid() != demoGuestStay).OrderBy(RoomNumber, StringComparer.Ordinal)]
+            : [];
     }
 
     /// <summary>
     /// The stay of a guest actor, chosen once per run by the seed, by room number: <c>G</c> guests from the stays in
-    /// house beyond today, <c>D</c> guests from those leaving today — never the first stay in house, which the demo's
-    /// guest role uses.
+    /// house beyond today, <c>D</c> guests from those leaving today — never the demo guest's stay.
     /// </summary>
     public async Task<JsonElement?> GuestStayAsync(string actor, CancellationToken cancellationToken)
     {
         if (_staying is null || _departing is null)
         {
             var today = await BusinessDateAsync(cancellationToken).ConfigureAwait(false);
-            var stays = (await InHouseAsync(cancellationToken).ConfigureAwait(false)).Skip(1).ToList();
+            var stays = (await InHouseAsync(cancellationToken).ConfigureAwait(false)).ToList();
             _staying = Choose([.. stays.Where(stay => Departure(stay) > today)], 6);
             _departing = Choose([.. stays.Where(stay => Departure(stay) == today)], DepartingGuests);
         }

@@ -32,6 +32,10 @@ internal static class DemoRoles
         ["Runner"] = SystemRoleTemplates.Runner,
         ["FoodAndBeverageManager"] = SystemRoleTemplates.FoodAndBeverageManager,
         ["HousekeepingSupervisor"] = SystemRoleTemplates.HousekeepingSupervisor,
+
+        // Task 3.13: the maintenance supervisor, whom a maintenance request's first escalation tells (F-7 E2E). Not on the
+        // role bar; the Broken AC scenario signs in as this user too.
+        ["MaintenanceSupervisor"] = SystemRoleTemplates.MaintenanceSupervisor,
     };
 
     public const string Hotel = "Hotel";

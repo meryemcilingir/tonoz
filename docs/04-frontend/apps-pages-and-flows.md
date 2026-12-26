@@ -112,6 +112,7 @@ Guest (German) orders 2 items → KDS shows ticket with allergen note → kitche
 
 **F-7 Request with SLA and escalation [v0.2]**
 Guest (Russian) writes "the AC is not cooling" → technician sees Turkish/English translation → work order created → SLA 30 min passes → escalation to MTS → completed → guest sees "resolved".
+E2E (task 3.13, `f7-request-sla-escalation.spec.ts`): in a demo sandbox, whose clock the simulator runs at 60× for the SLA; the guest (the demo guest, guest app in Russian) allows AI processing first (A8) and writes "Кондиционер не работает." (the simulated provider's phrase). The translation is read by the **maintenance supervisor** in the Guest requests queue (`requests.manage`): the technician's work order carries the guest's original text — translation on work orders is not built.
 
 **F-8 Guest recovery [v0.3]**
 Second AC complaint within 24 h + SLA breach → recovery signals → risk above threshold → RecoveryCase opened → GM notified → GM logs a compensation action (complimentary dessert) → case resolved.

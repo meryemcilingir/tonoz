@@ -54,13 +54,27 @@ public sealed partial class OutboxProcessor
     {
         var options = _options.Value;
         var messages = await _store.ClaimAsync(schema, _clock.UtcNow, options.BatchSize, options.LeaseDuration, cancellationToken).ConfigureAwait(false);
-        foreach (var message in messages)
+        for (var index = 0; index < messages.Count; index++)
         {
-            var failures = await _dispatcher.DeliverAsync(message, cancellationToken).ConfigureAwait(false);
-            if (failures.Count == 0)
+            var message = messages[index];
+            IReadOnlyList<(string Consumer, Exception Error)> failures;
+            try
             {
-                await _store.MarkProcessedAsync(message, _clock.UtcNow, cancellationToken).ConfigureAwait(false);
-                continue;
+                failures = await _dispatcher.DeliverAsync(message, cancellationToken).ConfigureAwait(false);
+                if (failures.Count == 0)
+                {
+                    await _store.MarkProcessedAsync(message, _clock.UtcNow, cancellationToken).ConfigureAwait(false);
+                    continue;
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // Stopping (a deploy, a restart): hand the unfinished part of the batch back at once instead of leaving it
+                // claimed until the lease ends — another instance, or this one after the restart, takes it right away.
+                // A consumer that had already committed sees the message again and skips it (inbox).
+                await _store.ReleaseAsync(schema, [.. messages.Skip(index).Select(unfinished => unfinished.Id)], CancellationToken.None).ConfigureAwait(false);
+                LogReleased(_logger, messages.Count - index, schema);
+                throw;
             }
 
             var error = string.Join(
@@ -68,7 +82,8 @@ public sealed partial class OutboxProcessor
                 failures.Select(failure => $"{failure.Consumer}: {failure.Error.GetType().Name}: {failure.Error.Message}"));
             var exhausted = message.Attempts >= options.MaxAttempts;
             var nextAttempt = exhausted ? (DateTimeOffset?)null : _clock.UtcNow + Backoff(message.Attempts, options);
-            await _store.MarkFailedAttemptAsync(message, Truncate(error, 4000), nextAttempt, cancellationToken).ConfigureAwait(false);
+            // Recorded even while stopping (a short write): the attempt really failed, and the message must not stay claimed.
+            await _store.MarkFailedAttemptAsync(message, Truncate(error, 4000), nextAttempt, CancellationToken.None).ConfigureAwait(false);
             if (exhausted)
             {
                 LogFailed(_logger, message.Type, message.Id, message.Attempts);
@@ -89,6 +104,9 @@ public sealed partial class OutboxProcessor
     }
 
     private static string Truncate(string value, int length) => value.Length <= length ? value : value[..length];
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Stopping: {Count} claimed messages of {Schema} released for the next processor")]
+    private static partial void LogReleased(ILogger logger, int count, string schema);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "{EventType} {EventId} failed after {Attempts} attempts; it is Failed and waits for a replay")]
     private static partial void LogFailed(ILogger logger, string eventType, Guid eventId, int attempts);

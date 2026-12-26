@@ -1723,7 +1723,7 @@
       "rotateWarning": "A new card replaces the one in the room: the old card stops working at once. Print the new card and put it in the room.",
       "rotateConfirm": "Make a new card",
       "qrAlt": "QR code of room {{ number }}",
-      "cardText": "Scan to open your room's guest app · Odanızın misafir uygulaması için tarayın",
+      "cardText": "Scan to open your room's guest app · Misafir uygulamanızı açmak için okutun",
       "cardHint": "This card is shown once. Print it now; you can always make a new one.",
       "print": "Print",
       "close": "Done",

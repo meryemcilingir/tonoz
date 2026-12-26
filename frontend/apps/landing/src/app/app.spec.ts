@@ -79,7 +79,7 @@ describe('Landing page', () => {
     const element = render();
 
     const images = [...element.querySelectorAll('img')];
-    expect(images.length).toBe(4);
+    expect(images.length).toBe(5);
     for (const image of images) {
       expect(image.getAttribute('alt')?.length).toBeGreaterThan(20);
     }
@@ -111,7 +111,6 @@ describe('Landing page', () => {
 
     const items = [...element.querySelectorAll('#next li')];
     expect(items.map((item) => item.querySelector('.next-version')?.textContent?.trim())).toEqual([
-      'v0.2',
       'v0.3',
       'v0.4',
       'v1.0',

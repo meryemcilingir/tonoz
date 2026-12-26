@@ -87,24 +87,25 @@ export class App {
 
   protected readonly next: readonly NextRelease[] = [
     {
-      version: 'v0.2',
-      title: 'Guest experience',
-      text: 'a guest app in five languages, service requests with response times, room service and a kitchen display.',
-    },
-    {
       version: 'v0.3',
       title: 'Secure AI concierge',
-      text: 'an assistant that acts only through confirmed, permission-checked steps, and guest recovery.',
+      text:
+        'a chat in the guest app that can only act through confirmed, permission-checked steps, and guest recovery ' +
+        'that notices overdue and repeated complaints and opens a case for the manager.',
     },
     {
       version: 'v0.4',
       title: 'Automation and insights',
-      text: 'rules with a dry run, a KPI dashboard and price suggestions that explain themselves.',
+      text:
+        'rules with a dry run against the last 30 days, a KPI dashboard (occupancy, ADR, RevPAR, response times) and ' +
+        'price suggestions that give their reasons.',
     },
     {
       version: 'v1.0',
       title: 'Ready for many hotels',
-      text: 'self-service sign-up, custom roles, data protection tools and integration adapters.',
+      text:
+        'self-service sign-up, custom roles, data export and erasure tools, adapters for invoicing and channel ' +
+        'managers, and a load-tested, security-reviewed release.',
     },
   ];
 
@@ -118,6 +119,22 @@ export class App {
   };
 
   protected readonly product: readonly ProductBlock[] = [
+    {
+      id: 'guest-experience',
+      title: 'A living hotel, live',
+      text:
+        'Guests order dinner, ask for towels and switch on Do not disturb from their phone, in their own language. ' +
+        'The kitchen display, the runner and housekeeping see it at once, and every delivered order lands on the bill. ' +
+        'In the demo, the Hotel Day Simulator plays such an evening through the real application at sixty times speed.',
+      shot: {
+        stem: 'demo-room-service',
+        width: 1440,
+        height: 900,
+        widths: [1440, 960, 640],
+        alt: 'The live demo during a simulated room-service evening: the kitchen display with a new order, the runner on the way to room 107 with its order, and the F&B report, side by side.',
+        maxDisplayWidth: 680,
+      },
+    },
     {
       id: 'front-desk',
       title: 'Front desk',

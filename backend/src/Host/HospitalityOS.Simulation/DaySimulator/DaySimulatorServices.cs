@@ -43,6 +43,7 @@ public static class DaySimulatorServices
         services.TryAddPlatformClock();
         services.TryAddSingleton<ISimulationTransport, LoopbackTransport>();
         services.AddSingleton<ScenarioRuns>();
+        services.AddSingleton<DemoGuestStays>();
         services.AddSingleton<DemoGuestAccess>();
         return true;
     }

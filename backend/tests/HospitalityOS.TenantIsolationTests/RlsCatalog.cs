@@ -22,11 +22,13 @@ internal static class RlsCatalog
     /// <c>platform.tenant_clone_rows</c> is the clone's staging table, filled and emptied inside one transaction;
     /// <c>platform.demo_template_rows</c> holds the frozen templates' rows (demo data only), staged once.
     /// Task 3.8 (ADR-0024): <c>identity.password_reset_tokens</c> belong to the global user, like refresh tokens.
+    /// Task 3.13 (ADR-0032 §4, owner): <c>platform.demo_guest_stays</c> — the demo guest's pinned stay per sandbox tenant,
+    /// part of the same demo registry (no rights for <c>hos_app</c>; deleted with its tenant).
     /// </remarks>
     public static readonly string[] TenantlessTables =
     [
         "identity.password_reset_tokens", "identity.refresh_tokens", "identity.sessions", "identity.users",
-        "platform.demo_sandboxes", "platform.demo_template_rows", "platform.demo_templates", "platform.tenant_clone_rows",
+        "platform.demo_guest_stays", "platform.demo_sandboxes", "platform.demo_template_rows", "platform.demo_templates", "platform.tenant_clone_rows",
     ];
 
     private const string MigrationsHistoryTable = "__ef_migrations_history";

@@ -399,3 +399,68 @@ public sealed class OutboxNotificationTests(PostgresFixture database, ListeningM
         }
     }
 }
+
+/// <summary>
+/// A processor that stops (a deploy, a restart, a test host disposed) while it delivers a batch hands the unfinished
+/// messages back at once; before, they stayed claimed until the one-minute lease ran out, and every other processor
+/// waited for it (the "folio not opened within 60 s" flake of the FrontDesk tests).
+/// </summary>
+[Collection(MessagingTestGroup.Name)]
+public sealed class OutboxShutdownTests(PostgresFixture database)
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task A_stopping_processor_hands_its_claimed_messages_back_at_once_instead_of_after_the_lease()
+    {
+        var tenant = await database.CreateTenantAsync(Token);
+        var held = new NoteRequested(Guid.CreateVersion7(), ConsumerGate.HoldText);
+        var stopping = new ListeningMessagingHost(database);
+        await stopping.InitializeAsync();
+        Guid id;
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(1), Token); // let the processor reach its LISTEN wait
+            await using (var scope = stopping.Api.Services.CreateAsyncScope())
+            {
+                scope.ServiceProvider.GetRequiredService<TenantContext>().Set(tenant.TenantId, tenant.PropertyId);
+                id = (await scope.ServiceProvider.GetRequiredService<IDispatcher>().SendAsync(new RequestNote(held), Token)).Value;
+            }
+
+            // The background loop has claimed it and waits in the held consumer.
+            var waited = System.Diagnostics.Stopwatch.StartNew(); // a timeout, not a date
+            while ((await OutboxSql.FindAsync(database, id, Token))!.Status != "Processing")
+            {
+                Assert.True(waited.Elapsed < TimeSpan.FromSeconds(15), "The processor did not claim the message within 15 s.");
+                await Task.Delay(100, Token);
+            }
+        }
+        finally
+        {
+            // The host stops while the delivery is still held (the gate stays closed).
+            await stopping.Api.DisposeAsync();
+        }
+
+        var released = await OutboxSql.FindAsync(database, id, Token);
+        Assert.Equal("Pending", released!.Status);
+        Assert.Equal(0, released.Attempts); // the interrupted delivery is not counted as a failed attempt
+
+        // The next processor takes it on its first pass, its clock still at the run's time: no lease had to run out.
+        var next = new MessagingHost(database);
+        await next.InitializeAsync();
+        try
+        {
+            while (await next.Processor.ProcessBatchAsync(Token) > 0)
+            {
+            }
+
+            Assert.Equal("Processed", (await OutboxSql.FindAsync(database, id, Token))!.Status);
+            Assert.Equal(1L, await OutboxSql.HandledAsync(database, tenant.TenantId, held.NoteId, nameof(NoteWriter), Token));
+        }
+        finally
+        {
+            await next.DisposeAsync();
+            stopping.Gate.Release();
+        }
+    }
+}

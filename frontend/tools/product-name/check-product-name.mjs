@@ -18,8 +18,10 @@ const skippedDirectories = new Set([
   'test-results',
   'playwright-report',
 ]);
-// Written before every landing build from PRODUCT_SITE_URL (tools/landing/write-seo-files.mjs), git-ignored.
-const skippedPaths = [join('apps', 'landing', 'generated')];
+// Written from the single source before every build, git-ignored: the landing page's robots.txt and sitemap.xml
+// (tools/landing/write-seo-files.mjs, PRODUCT_SITE_URL) and the guest app's manifest (tools/guest/write-manifest.mjs,
+// PRODUCT_NAME).
+const skippedPaths = [join('apps', 'landing', 'generated'), join('apps', 'guest', 'generated')];
 const skippedFiles = new Set([
   singleSource,
   join('libs', 'shared', 'api-client', 'openapi.json'),

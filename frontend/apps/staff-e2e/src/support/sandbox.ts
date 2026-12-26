@@ -11,7 +11,7 @@ export interface Sandbox {
 /** A role's session in the sandbox (the demo role switch: a real session and token, ADR-0007). */
 export interface SandboxSession {
   /** The whole session response, as the API's sign-in would return it. */
-  session: { accessToken: string; propertyId: string | null };
+  session: { accessToken: string; propertyId: string | null; user: { displayName: string } };
   /** API calls as that role. */
   api: APIRequestContext;
 }
@@ -26,11 +26,11 @@ export async function createSandbox(baseURL: string): Promise<Sandbox> {
   return { id: body.id, token: body.token, tenantId: body.hotel.tenantId };
 }
 
-/** Signs in as a demo role of the sandbox's hotel: Receptionist, FrontOfficeManager, Housekeeper, Technician or Manager (general manager). */
+/** Signs in as a demo role of the sandbox's hotel (the role switch's names; Manager is the general manager). */
 export async function sandboxSession(
   baseURL: string,
   sandbox: Sandbox,
-  role: 'Receptionist' | 'FrontOfficeManager' | 'Housekeeper' | 'Technician' | 'Manager',
+  role: 'Receptionist' | 'FrontOfficeManager' | 'Housekeeper' | 'Technician' | 'MaintenanceSupervisor' | 'Manager',
 ): Promise<SandboxSession> {
   const anonymous = await playwrightRequest.newContext({ baseURL });
   const response = await anonymous.post(`/api/demo/sandboxes/${sandbox.id}/switch-role`, {

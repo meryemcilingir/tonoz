@@ -75,7 +75,10 @@ Table per module schema: `outbox_messages`
   transaction `WITH due AS (SELECT … WHERE (status = 'Pending' AND next_attempt_at <= now) OR (status = 'Processing' AND
   locked_until <= now) ORDER BY sequence LIMIT n FOR UPDATE SKIP LOCKED) UPDATE … SET status = 'Processing',
   locked_until = now + lease, attempts = attempts + 1`. A processor that dies leaves `Processing` rows that become
-  claimable when the lease (default 1 min) ends.
+  claimable when the lease (default 1 min) ends. A processor that **stops** (deploy, restart) hands back what it claimed
+  and has not finished at once — `Pending`, due as before, the interrupted attempt not counted — so the next processor
+  takes it without waiting for the lease; a consumer that had already committed skips it (inbox). A failed attempt is
+  recorded even while stopping. (Found through the FrontDesk test flake "folio not opened within 60 s", 2026-12-26.)
 - Handle (T4, E2): each consumer of the event runs in its own DI scope with the message's tenant, property, correlation
   and causation (= this event's id) restored, in a normal **`hos_app`** unit of work: `INSERT … inbox_messages … ON
   CONFLICT DO NOTHING` first (no row → already handled → skipped), then the handler, then commit. Events published by

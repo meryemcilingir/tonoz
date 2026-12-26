@@ -1723,7 +1723,7 @@
       "rotateWarning": "Yeni kart odadakinin yerine geçer: eski kart hemen çalışmaz olur. Yeni kartı yazdırıp odaya koyun.",
       "rotateConfirm": "Yeni kart oluştur",
       "qrAlt": "Oda {{ number }} QR kodu",
-      "cardText": "Scan to open your room's guest app · Odanızın misafir uygulaması için tarayın",
+      "cardText": "Scan to open your room's guest app · Misafir uygulamanızı açmak için okutun",
       "cardHint": "Bu kart yalnızca bir kez gösterilir. Şimdi yazdırın; istediğiniz zaman yenisini oluşturabilirsiniz.",
       "print": "Yazdır",
       "close": "Tamam",

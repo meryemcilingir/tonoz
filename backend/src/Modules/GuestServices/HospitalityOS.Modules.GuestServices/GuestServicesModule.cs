@@ -33,6 +33,7 @@ public static class GuestServicesModule
         services.AddScoped<RequestProgress>();
         services.AddScoped<PrivacyChanges>();
         services.AddScoped<Contracts.IGuestServicesApi, Api.GuestServicesApi>();
+        services.AddScoped<Contracts.IGuestServicesOpenWork, Api.GuestServicesOpenWork>();
         return services
             .AddModuleDbContext<GuestServicesDbContext>(GuestServicesDbContext.Schema)
             .AddModuleMessaging(GuestServicesDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(GuestServicesModule).Assembly)

@@ -52,4 +52,17 @@ public static class SchedulingServiceCollectionExtensions
         services.AddSingleton(new PropertyJob(name, schema, table, (dispatcher, cancellationToken) => dispatcher.SendAsync(new TCommand(), cancellationToken), interval));
         return services;
     }
+
+    /// <summary>
+    /// Like <see cref="AddPropertyJob{TCommand}"/>, but never scheduled: it runs only when started by name
+    /// (<see cref="PropertyJobRunner.RunJobAsync"/>) — a maintenance job such as a read-model rebuild (owner, 2026-12-26).
+    /// </summary>
+    public static IServiceCollection AddManualPropertyJob<TCommand>(this IServiceCollection services, string name, string schema, string table)
+        where TCommand : ICommand<Result>, new()
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        services.AddSingleton(new PropertyJob(name, schema, table, (dispatcher, cancellationToken) => dispatcher.SendAsync(new TCommand(), cancellationToken), Manual: true));
+        return services;
+    }
 }

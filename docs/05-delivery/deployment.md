@@ -43,6 +43,14 @@ C="-f compose.production.yml --env-file .env"
    docker compose $C run --rm migrator
    ```
 
+2a. **Rebuild the handover's open items** (owner, 2026-12-26; ADR-0031 amendment) — the shift handover lists open requests, orders, late charges and work orders from events; this one-shot step adds what was opened before its events were consumed and closes what was finished, from the owning modules' current state. It runs as the application role per property, with the API's environment, and exits 0 (1 when a property failed — run it again; it is idempotent, a second run changes nothing).
+
+   ```sh
+   docker compose $C run --rm --no-deps api rebuild-open-items
+   ```
+
+   Needed once for the release that brings it (v0.2) and harmless afterwards; Demo does not need it (its templates were played through the real endpoints, so their events built the list).
+
 3. **Start API and web** — `up` runs the migrator again first (a no-op now) and starts the API only after it exited 0, then the web container once the API is healthy.
 
    ```sh

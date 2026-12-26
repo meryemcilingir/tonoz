@@ -18,7 +18,8 @@ entities.md), may synchronously use only Identity and PropertySetup. Choices mar
    Within a module's outbox the order is kept, so a close never overtakes its open. A row holds the room number, a
    category/priority/amount — no guest name or text. It is never the truth: the owning module decides; the list only says
    what to look at. Items opened before 3.9 was deployed are not in it ◆ (no backfill: open items age out within a shift
-   or two; the seed plays its history through the real endpoints).
+   or two; the seed plays its history through the real endpoints). *Amended 2026-12-26: a rebuild fills them in — see
+   below.*
 2. **A handover** (`notifications.handovers`, audited) is prepared by anyone with `handover.write`: shift (Morning,
    Evening, Night ◆), an optional note (2000 characters), and a **snapshot** of the open items at that moment
    (`handover_items`) — it reads the same later; the detail marks items finished since ("done at …") ◆. One handover per
@@ -46,3 +47,19 @@ entities.md), may synchronously use only Identity and PropertySetup. Choices mar
   handover would fail when one module fails.
 - **Put the handover in Insights** — rejected: the catalog and entities place it in Notifications, next to the people it tells.
 - **Approval by anyone with `handover.view`** — rejected: the owner asked for a permission to be refused.
+
+## Amendment (2026-12-26, owner): open-items rebuild
+The read model only knows items whose events it has seen. The owner asked for a rebuild command following the pattern of
+the Insights rebuild (modules.md §2, data-and-persistence.md §6): a **maintenance job, not run time**.
+- **`RebuildOpenItems`**, a manual property job (`AddManualPropertyJob`: never scheduled, only run by name), started by the
+  process mode **`rebuild-open-items`** after the migrator (deployment.md §3, step 2a). Properties are listed from
+  `property.rooms` (the existing column grant to `hos_platform`), so a property Notifications has never heard of is
+  included; each runs as `hos_app` in its tenant (T4).
+- It calls four new query contracts — `IGuestServicesOpenWork`, `IDiningOpenWork`, `IBillingOpenWork`,
+  `IMaintenanceOpenWork` — the only synchronous use of those modules by Notifications, like the Insights rebuild's. The
+  rows carry exactly what the opening events carry (room, category/priority, amount), never personal data.
+- It **converges** on the owning modules: a missing item is added (opened when the source was), an item closed here but
+  open there is opened again, one open here but finished there is closed (a lost closing event) ◆. A second run with the
+  same state changes no row (tested); handover snapshots are never touched.
+- Run while the API serves, a race with a closing event can leave an item open until the next run ◆ — the deploy step runs
+  it before the new API starts, and it can be repeated at any time.

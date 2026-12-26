@@ -43,6 +43,7 @@ audited, `xmin` row version; **HandoverItem** — the snapshot of the open items
 | ListHandovers / GetHandover | Query | `GET /api/handovers` (30 latest, counts per kind, names) · `GET /api/handovers/{id}` (snapshot, items done since, `mayApprove`) | `handover.view` | — | v0.2 | ☑ (3.9) |
 | ApproveHandover | Command | `POST /api/handovers/{id}/approval` → 200; 409 `handover_already_approved`, 422 `handover_own` | `handover.approve` | N1 | v0.2 | ☑ (3.9) |
 | Consume open items | Consumers | request created/completed/cancelled/reopened, order placed/delivered/cancelled/rejected, late charge recorded/resolved, work order created/completed | system | — | v0.2 | ☑ (3.9) |
+| RebuildOpenItems | Manual job | process mode `rebuild-open-items` (deployment.md §3): every property's open items from the owning modules' state through `IGuestServicesOpenWork`, `IDiningOpenWork`, `IBillingOpenWork`, `IMaintenanceOpenWork` — adds missing, reopens, closes finished; idempotent | system | — | v0.2 | ☑ (owner, 2026-12-26) |
 | PruneNotifications | Job | property job `notifications.retention`, daily: notifications and finished open items older than 90 days | system | — | v0.2 | ☑ (3.9) |
 
 `notifications.view` is a new permission held by every staff role of a tenant (security-and-authorization.md §4).

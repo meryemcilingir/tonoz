@@ -42,8 +42,11 @@ try
     // Process modes: `seed-demo` (Development only: virtual clock, loopback, plays the demo template, exits) and `migrate`
     // (one-shot: applies pending migrations as hos_migrator, exits; runs before the API in production) and `seed-templates`
     // (Demo only, one-shot: loads the frozen demo templates from the mounted snapshot, after migrate, before the API).
-    var builder = WebApplication.CreateBuilder(SeedTemplatesMode.NormalizeArguments(MigrateMode.NormalizeArguments(SeedDemoMode.NormalizeArguments(args))));
+    // `rebuild-open-items` (one-shot, after migrate: the shift handover's open items from the owning modules' state).
+    var builder = WebApplication.CreateBuilder(
+        RebuildOpenItemsMode.NormalizeArguments(SeedTemplatesMode.NormalizeArguments(MigrateMode.NormalizeArguments(SeedDemoMode.NormalizeArguments(args)))));
     var migrateOnly = MigrateMode.Configure(builder);
+    var rebuildOpenItemsOnly = RebuildOpenItemsMode.Configure(builder);
     var seedTemplatesOnly = SeedTemplatesMode.Configure(builder);
 
     builder.AddSerilogLogging();
@@ -113,6 +116,11 @@ try
     if (seedTemplatesOnly)
     {
         return await SeedTemplatesMode.RunAsync(app);
+    }
+
+    if (rebuildOpenItemsOnly)
+    {
+        return await RebuildOpenItemsMode.RunAsync(app);
     }
 
     // Development and tests only (Database:MigrateOnStartup), with the migration role hos_migrator.

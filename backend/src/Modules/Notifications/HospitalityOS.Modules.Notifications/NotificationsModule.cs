@@ -33,7 +33,11 @@ public static class NotificationsModule
             .AddRequestHandlers(typeof(NotificationsModule).Assembly)
 
             // Task 3.9: notifications (and finished open items) older than 90 days go, with the daily jobs.
-            .AddPropertyJob<PruneNotifications>(PruneNotifications.JobName, NotificationsDbContext.Schema, "notifications");
+            .AddPropertyJob<PruneNotifications>(PruneNotifications.JobName, NotificationsDbContext.Schema, "notifications")
+
+            // Never scheduled: the open-items rebuild, started by the `rebuild-open-items` process mode (deployment.md). Every
+            // property with rooms (PropertySetup's column grant), not only those Notifications has heard of.
+            .AddManualPropertyJob<RebuildOpenItems>(RebuildOpenItems.JobName, "property", "rooms");
     }
 
     /// <summary>Maps <c>/api/notifications</c> and <c>/api/handovers</c> (task 3.9).</summary>

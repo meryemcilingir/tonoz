@@ -40,6 +40,7 @@
    - **Atomic stay operations** (ADR-0016, supersedes ADR-0004): `CheckIn`, `WalkIn`, `ExtendStay`, `MoveRoom` (FrontDesk → Reservations) and `CheckOut` (FrontDesk → Billing, Reservations; ADR-0020) share one DB transaction. `DeactivateRoom` (ADR-0021, `DELETE /api/rooms/{id}`) is FrontDesk's too: it locks the room, checks its own in-house stays and Reservations' segments, and deactivates the room through PropertySetup's contract in the same transaction.
    - **Orchestrators** (Night Audit in FrontDesk, Concierge, Automation, Simulation) may call whitelisted public commands; each call is its own transaction and each step is idempotent and resumable.
    - **Insights rebuild** (owner, 2026-12-14) is an orchestrator of the same kind: a maintenance job an administrator starts by hand, outside normal run time, that may call the source modules' **query** contracts to rebuild the read models. Only this job may do so; Insights' run-time rule — fed by integration events only, no synchronous dependency — is unchanged. Not in v0.1 (roadmap, phase 5).
+   - **Open-items rebuild** (owner, 2026-12-26, ADR-0031 amendment) is the same kind for the shift handover's read model in Notifications: the process mode `rebuild-open-items`, run after the migrations, calls the four `I…OpenWork` query contracts of GuestServices, Dining, Billing and Maintenance. Only `RebuildOpenItems` uses them; at run time the open items still come from events only.
 4. All other cross-module side effects are integration events through the outbox (eventual consistency).
 
 ## 3. Synchronous dependency graph
@@ -56,7 +57,8 @@ Housekeeping    → PropertySetup, Identity (query: may this user clean here —
 Maintenance     → PropertySetup, Identity (query: may this user carry out work orders here; who can be assigned; task 2.4)
 GuestServices   → FrontDesk (active stay lookup: `IFrontDeskApi`, task 3.3), PropertySetup, Reservations (query: an arriving reservation for an early check-in, ADR-0026)
 Dining          → FrontDesk (in-house stay, business date), PropertySetup, Guests (query: food allergies of a reservation's guest, task 3.4, ADR-0027)
-Notifications   → Identity (recipients by permission in the property, owner 2026-12-15), PropertySetup (room numbers)
+Notifications   → Identity (recipients by permission in the property, owner 2026-12-15), PropertySetup (room numbers);
+                  the open-items rebuild only (a maintenance orchestrator, §2): GuestServices, Dining, Billing, Maintenance (`I…OpenWork`)
 Concierge       → Dining, GuestServices, Reservations, FrontDesk, Guests
                   (v0.2, task 3.6: GuestServices — a request's text and the recorded translation; Guests — the AiProcessing consent)
 Automation      → GuestServices, Housekeeping, Maintenance, Notifications

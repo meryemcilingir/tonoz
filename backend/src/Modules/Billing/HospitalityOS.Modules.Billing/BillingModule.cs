@@ -27,6 +27,7 @@ public static class BillingModule
         services.AddScoped<Folios>();
         services.AddScoped<Features.LateCharges.LateChargeLedger>();
         services.AddScoped<Contracts.IBillingApi, Api.BillingApi>();
+        services.AddScoped<Contracts.IBillingOpenWork, Api.BillingOpenWork>();
         return services
             .AddModuleDbContext<BillingDbContext>(BillingDbContext.Schema)
             .AddModuleMessaging(BillingDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(BillingModule).Assembly)

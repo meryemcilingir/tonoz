@@ -29,6 +29,7 @@ public static class DiningModule
         services.AddScoped<OrderEnding>();
         services.AddScoped<OrderViews>();
         services.AddScoped<DiningDates>();
+        services.AddScoped<Contracts.IDiningOpenWork, Api.DiningOpenWork>();
         return services
             .AddModuleDbContext<DiningDbContext>(DiningDbContext.Schema)
             .AddModuleMessaging(DiningDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(DiningModule).Assembly)

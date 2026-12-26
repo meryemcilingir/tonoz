@@ -9868,6 +9868,38 @@
           }
         }
       },
+      "ConsentDecisionView": {
+        "required": [
+          "type",
+          "granted",
+          "source",
+          "recordedBy",
+          "recordedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "granted": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          },
+          "recordedBy": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ConsentView": {
         "required": [
           "type",
@@ -11088,7 +11120,8 @@
           "phone",
           "possibleDuplicateOf",
           "consents",
-          "history"
+          "history",
+          "consentHistory"
         ],
         "type": "object",
         "properties": {
@@ -11159,6 +11192,15 @@
             ],
             "items": {
               "$ref": "#/components/schemas/HistoryView"
+            }
+          },
+          "consentHistory": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ConsentDecisionView"
             }
           }
         }

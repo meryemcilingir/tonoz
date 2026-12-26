@@ -27,6 +27,7 @@ export type { CleaningTaskStatus } from './models/cleaning-task-status';
 export type { CleaningTaskType } from './models/cleaning-task-type';
 export type { ConfigurePropertySettings } from './models/configure-property-settings';
 export type { ConsentBody } from './models/consent-body';
+export type { ConsentDecisionView } from './models/consent-decision-view';
 export type { ConsentView } from './models/consent-view';
 export type { CreateCancellationPolicy } from './models/create-cancellation-policy';
 export type { CreateFloor } from './models/create-floor';

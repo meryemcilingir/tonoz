@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, resource, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, listInHouseStays, ServiceRequestResponse } from '@hos/shared/api-client';
-import { AuthStore } from '@hos/shared/auth';
+import { AuthStore, HotelClock } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import {
   EmptyStateComponent,
@@ -221,7 +221,8 @@ export class GuestRequestsPage {
   protected readonly category = signal<string | null>(null);
   protected readonly priority = signal<string>('Normal');
   protected readonly description = signal('');
-  private readonly now = signal(Date.now());
+  private readonly hotelClock = inject(HotelClock);
+  private readonly now = signal(this.hotelClock.now());
   private key: string | null = null;
 
   /** In-house rooms for a new request (FrontDesk's list needs `reservations.view`). */
@@ -244,7 +245,7 @@ export class GuestRequestsPage {
   ]);
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), TICK_MS);
+    const timer = setInterval(() => this.now.set(this.hotelClock.now()), TICK_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 

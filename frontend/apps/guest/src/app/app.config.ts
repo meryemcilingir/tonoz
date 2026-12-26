@@ -10,7 +10,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { guestAuthInterceptor, GuestSession } from '@hos/guest/data-access';
 import { GUEST_LANGUAGES, guestRoutes } from '@hos/guest/shell';
-import { idempotencyKeyInterceptor } from '@hos/shared/auth';
+import { hotelTimeInterceptor, idempotencyKeyInterceptor } from '@hos/shared/auth';
 import { provideTheme } from '@hos/shared/design-tokens';
 import { provideI18n } from '@hos/shared/i18n';
 import { REALTIME_OPTIONS } from '@hos/shared/realtime';
@@ -21,7 +21,10 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     // Same origin: nginx (or the dev proxy) forwards /api/guest to the API; only guest endpoints are reachable here.
-    provideHttpClient(withFetch(), withInterceptors([guestAuthInterceptor, idempotencyKeyInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([guestAuthInterceptor, idempotencyKeyInterceptor, hotelTimeInterceptor]),
+    ),
     provideRouter(guestRoutes, withComponentInputBinding()),
     provideProductIdentity(),
     provideI18n({ availableLanguages: GUEST_LANGUAGES, defaultLanguage: 'en', storageKey: 'hos.guest.language' }),

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { HotelClock } from '@hos/shared/auth';
 import { OrderResponse, TicketResponse } from '@hos/shared/api-client';
 import { TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import {
@@ -217,7 +218,8 @@ export class KitchenPage {
   protected readonly stations: readonly StationFilter[] = ['All', 'Kitchen', 'Bar'];
   protected readonly station = signal<StationFilter>('All');
   protected readonly sound = signal(false);
-  private readonly now = signal(Date.now());
+  private readonly clock = inject(HotelClock);
+  private readonly now = signal(this.clock.now());
   private readonly seen = new Set<string>();
   private audio: AudioContext | null = null;
 
@@ -248,7 +250,7 @@ export class KitchenPage {
   });
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), TICK_MS);
+    const timer = setInterval(() => this.now.set(this.clock.now()), TICK_MS);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
       void this.audio?.close();

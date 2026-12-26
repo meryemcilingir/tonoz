@@ -1080,6 +1080,102 @@
         "text": "The isolation suite calls every endpoint as one hotel with the other hotel's ids: {{checks}} checks across {{endpoints}} endpoints, {{leaks}} leaks.",
         "link": "See the CI runs"
       }
+    },
+    "simulation": {
+      "title": "Hotel Day Simulator",
+      "scenario": "Scenario",
+      "speed": "Speed",
+      "times": "{{ speed }}×",
+      "play": "Play",
+      "pause": "Pause",
+      "resume": "Resume",
+      "finish": "Finish now",
+      "stop": "Stop",
+      "progress": "step {{ done }} of {{ total }}",
+      "stepRefused": "the hotel did not allow this step",
+      "finished": "The scenario has played to the end. Pick another one or play it again.",
+      "stopped": "The scenario was stopped.",
+      "failed": "The simulator could not do that. Please try again.",
+      "scenarios": {
+        "busy-morning": {
+          "name": "Busy morning",
+          "hint": "Departures, a cleaning rush, towels, Do not disturb, an early check-in and the morning handover."
+        },
+        "room-service-evening": {
+          "name": "Room service evening",
+          "hint": "Orders from the kitchen to the room and the bill, a rejected order, a complaint refunded after check-out."
+        },
+        "broken-ac": {
+          "name": "Broken AC",
+          "hint": "A repair request runs past its SLA and escalates; the guest complains again; the technician fixes it."
+        }
+      },
+      "steps": {
+        "busy-morning": {
+          "check-out-1": "The first guest leaving today settles the bill and checks out.",
+          "towels": "A guest asks for fresh towels in the guest app.",
+          "check-out-2": "A second departure checks out.",
+          "dnd-on": "A guest switches on Do not disturb.",
+          "clean-1-start": "Housekeeping starts the first room that was vacated.",
+          "early-check-in": "An arriving guest asks to check in early; their room moves up the cleaning list.",
+          "towels-start": "The housekeeper takes the towels to the room.",
+          "towels-done": "Towels delivered: the guest sees the request done.",
+          "check-out-3": "A third departure checks out.",
+          "clean-1-done": "The first vacated room is clean.",
+          "inspect-1": "The supervisor inspects it.",
+          "mur": "A guest asks for their room to be made up.",
+          "check-in-1": "The first arrival with a room checks in.",
+          "clean-2-start": "Housekeeping starts the second vacated room.",
+          "clean-2-done": "The second room is clean.",
+          "inspect-2": "The supervisor inspects it.",
+          "check-in-2": "The second arrival with a room checks in.",
+          "dnd-off": "The guest switches Do not disturb off again.",
+          "handover": "Reception hands the morning over with what is still open.",
+          "handover-approved": "The front office manager approves the handover."
+        },
+        "room-service-evening": {
+          "order-1": "A guest orders dinner in the guest app.",
+          "accept-1": "The kitchen accepts it.",
+          "order-2": "Another guest orders.",
+          "cook-1": "The kitchen starts cooking the first order.",
+          "accept-2": "The kitchen accepts the second order.",
+          "ready-1": "The first order is ready.",
+          "pickup-1": "The runner picks it up.",
+          "deliver-1": "Delivered to the room: the charge appears on the guest's bill.",
+          "cook-2": "The kitchen cooks the second order.",
+          "ready-2": "The second order is ready.",
+          "pickup-2": "The runner picks it up.",
+          "deliver-2": "Delivered and charged to the room.",
+          "order-3": "A third guest orders late.",
+          "reject-3": "The kitchen is closing that station and rejects it; the stock goes back.",
+          "amenities": "A guest asks for an extra pillow.",
+          "amenities-start": "The evening housekeeper takes it up.",
+          "amenities-done": "The pillow is in the room.",
+          "order-4": "A guest leaving tonight orders a last meal.",
+          "accept-4": "The kitchen accepts it.",
+          "cook-4": "Cooking.",
+          "ready-4": "Ready.",
+          "pickup-4": "Picked up.",
+          "deliver-4": "Delivered and charged.",
+          "check-out-4": "The guest pays and checks out.",
+          "complaint-4": "They call: the food was cold. The F&B manager cancels the delivered order; after check-out it becomes a late credit.",
+          "late-credit": "Reception refunds the late credit to the card.",
+          "handover": "Reception hands the evening over.",
+          "handover-approved": "The front office manager approves it."
+        },
+        "broken-ac": {
+          "ac-report": "A guest reports that the air conditioning does not work; a work order is opened.",
+          "ac-repeat": "Nobody came yet — the request is past its SLA and escalated. The guest complains again.",
+          "ac-assign": "The maintenance supervisor sends the technician.",
+          "ac-start": "The technician starts the repair.",
+          "ac-fixed": "Repaired: the work order and the guest's request are completed.",
+          "ac-assign-2": "The repeat complaint's work order goes to the technician too.",
+          "ac-start-2": "The technician checks the room again.",
+          "ac-fixed-2": "All good: the second work order is closed.",
+          "handover": "Reception notes the incident in the handover.",
+          "handover-approved": "The front office manager approves it."
+        }
+      }
     }
   },
   "account": {

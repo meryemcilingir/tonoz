@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HotelClock } from '@hos/shared/auth';
 import { formatHotelTime, GuestStayStore } from '@hos/guest/data-access';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 
@@ -42,6 +43,7 @@ import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 export class HotelPage implements OnInit {
   protected readonly store = inject(GuestStayStore);
   private readonly language = inject(LanguageService);
+  private readonly clock = inject(HotelClock);
 
   protected readonly checkIn = computed(() => this.time(this.store.hotel()?.checkInTime));
   protected readonly checkOut = computed(() => this.time(this.store.hotel()?.checkOutTime));
@@ -50,7 +52,7 @@ export class HotelPage implements OnInit {
     const zone = this.store.hotel()?.timeZoneId;
     return zone
       ? new Intl.DateTimeFormat(this.language.current(), { hour: 'numeric', minute: '2-digit', timeZone: zone }).format(
-          new Date(),
+          new Date(this.clock.now()),
         )
       : '';
   });

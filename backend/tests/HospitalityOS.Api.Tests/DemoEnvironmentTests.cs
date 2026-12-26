@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.IntegrationTests;
+using HospitalityOS.Simulation.DaySimulator;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -41,6 +43,29 @@ public sealed class DemoEnvironmentTests(PostgresFixture database)
         // Not mapped at all (an unknown route answers 401 through the fallback policy, so the route table is the proof).
         var routes = api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Select(endpoint => endpoint.RoutePattern.RawText ?? string.Empty);
         Assert.DoesNotContain(routes, route => route.StartsWith("/api/demo", StringComparison.Ordinal));
+
+        // The Hotel Day Simulator (task 3.11, ADR-0032) is not part of a Production host: no per-tenant clock, no runs, and
+        // the application's clock is never tenant-aware — no tenant's time can ever be shifted.
+        Assert.Null(api.Services.GetService<DemoClocks>());
+        Assert.Null(api.Services.GetService<ITenantTimeShifts>());
+        Assert.Null(api.Services.GetService<ScenarioRuns>());
+        Assert.IsNotType<TenantAwareClock>(api.Services.GetRequiredService<IClock>());
+        Assert.DoesNotContain(routes, route => route.Contains("simulation", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Production_never_registers_the_simulator_even_when_asked_to()
+    {
+        // Demo:Enabled in Production does not start at all (above); the simulator's own guard holds even without that check.
+        var services = new ServiceCollection();
+        services.AddSingleton<IClock, SystemClock>();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Demo:Enabled"] = "true" }).Build();
+        var production = new Microsoft.Extensions.Hosting.Internal.HostingEnvironment { EnvironmentName = "Production" };
+
+        Assert.False(services.AddHotelDaySimulator(configuration, production));
+        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(ITenantTimeShifts));
+        await using var provider = services.BuildServiceProvider();
+        Assert.IsType<SystemClock>(provider.GetRequiredService<IClock>());
     }
 
     [Fact]
@@ -60,6 +85,9 @@ public sealed class DemoEnvironmentTests(PostgresFixture database)
         // The endpoint exists (no templates in this database: 503, not 404).
         using var sandbox = await client.PostAsJsonAsync(new Uri("/api/demo/sandboxes", UriKind.Relative), new { }, Token);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, sandbox.StatusCode);
+
+        // The simulator exists here (task 3.11): sandboxes' tenants may get a virtual clock.
+        Assert.NotNull(api.Services.GetService<ScenarioRuns>());
     }
 
     [Theory]

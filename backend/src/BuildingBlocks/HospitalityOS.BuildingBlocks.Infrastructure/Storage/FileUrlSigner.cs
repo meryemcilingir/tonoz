@@ -15,7 +15,7 @@ namespace HospitalityOS.BuildingBlocks.Infrastructure.Storage;
 /// a URL signature can never be used as a token signature or the other way round. Changing the key, the expiry or any
 /// character of the path breaks the signature; an expired URL is refused even with a valid signature.
 /// </summary>
-public sealed class FileUrlSigner(IOptions<JwtOptions> jwt, IOptions<StorageOptions> storage, IClock clock) : IFileUrlSigner
+public sealed class FileUrlSigner(IOptions<JwtOptions> jwt, IOptions<StorageOptions> storage, PlatformClock clock) : IFileUrlSigner
 {
     private static readonly byte[] _purpose = Encoding.ASCII.GetBytes("hos.file-urls.v1");
     private readonly byte[] _key = HKDF.DeriveKey(HashAlgorithmName.SHA256, jwt.Value.SigningKeyBytes(), 32, info: _purpose);

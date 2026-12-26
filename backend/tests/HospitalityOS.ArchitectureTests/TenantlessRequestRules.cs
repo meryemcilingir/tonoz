@@ -17,6 +17,8 @@ internal static class TenantlessRequestRules
         "HospitalityOS.Modules.Identity.Features.Logout.Logout",
         "HospitalityOS.Modules.Identity.Features.SelectProperty.SelectProperty",
         "HospitalityOS.Modules.Identity.Features.SwitchDemoRole.SwitchDemoRole",
+        // Task 3.11 (ADR-0032): the simulator's actors sign in like the role switch, only in a live sandbox's tenant.
+        "HospitalityOS.Modules.Identity.Features.DemoActors.StartDemoActorSession",
         // Task 3.8 (ADR-0024): forgot password works on the global user before any sign-in.
         "HospitalityOS.Modules.Identity.Features.PasswordReset.RequestPasswordReset",
         "HospitalityOS.Modules.Identity.Features.PasswordReset.ResetPassword",

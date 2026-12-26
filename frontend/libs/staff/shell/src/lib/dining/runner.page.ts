@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { HotelClock } from '@hos/shared/auth';
 import { OrderResponse } from '@hos/shared/api-client';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import {
@@ -123,7 +124,8 @@ export class RunnerPage {
   private readonly transloco = inject(TranslocoService);
   private readonly language = inject(LanguageService);
   private readonly snackBar = inject(MatSnackBar);
-  private readonly now = signal(Date.now());
+  private readonly clock = inject(HotelClock);
+  private readonly now = signal(this.clock.now());
 
   protected groups() {
     return [
@@ -138,7 +140,7 @@ export class RunnerPage {
   }
 
   constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), TICK_MS);
+    const timer = setInterval(() => this.now.set(this.clock.now()), TICK_MS);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 

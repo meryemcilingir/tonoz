@@ -16,7 +16,7 @@ internal sealed record IssuedAccessToken(string Token, DateTimeOffset ExpiresAt)
 /// Issues staff access tokens (HS256, <see cref="JwtOptions.AccessTokenLifetime"/>) with <c>sub</c>, <c>sid</c>, and the
 /// session's selected <c>tid</c>/<c>pid</c>; <c>platform</c> for platform administrators. Never permissions.
 /// </summary>
-internal sealed class AccessTokenIssuer(IOptions<JwtOptions> options, IClock clock)
+internal sealed class AccessTokenIssuer(IOptions<JwtOptions> options, PlatformClock clock)
 {
     private static readonly JsonWebTokenHandler _handler = new();
 

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AUTH_ROUTES, AuthStore } from '@hos/shared/auth';
+import { AUTH_ROUTES, AuthStore, HotelClock } from '@hos/shared/auth';
 import { ThemeService } from '@hos/shared/design-tokens';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { RealtimeConnection } from '@hos/shared/realtime';
@@ -305,7 +305,8 @@ export class ShellLayoutComponent {
   );
 
   /** Now, refreshed every second (the clock shows minutes; the signal only changes the text when the minute does). */
-  private readonly now = signal(Date.now());
+  private readonly hotelClock = inject(HotelClock);
+  private readonly now = signal(this.hotelClock.now());
   protected readonly businessDate = computed(() => {
     const date = this.businessDay.date();
     return date ? formatDate(date, this.languages.current()) : null;
@@ -382,7 +383,7 @@ export class ShellLayoutComponent {
     view?.addEventListener('online', online);
     view?.addEventListener('offline', offline);
 
-    const ticker = setInterval(() => this.now.set(Date.now()), 1_000);
+    const ticker = setInterval(() => this.now.set(this.hotelClock.now()), 1_000);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(ticker);
       clearTimeout(lostTimer);

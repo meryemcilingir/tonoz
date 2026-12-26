@@ -21,7 +21,8 @@ internal sealed class OutboxPublisher(
     ICurrentUser currentUser,
     ICorrelationContext correlation,
     MessagingRegistry registry,
-    IClock clock)
+    IClock clock,
+    PlatformClock platformClock)
     : IIntegrationEventPublisher
 {
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -49,12 +50,14 @@ internal sealed class OutboxPublisher(
                 (id, tenant_id, property_id, type, schema_version, payload, correlation_id, causation_id, actor_type, actor_id,
                  occurred_at, status, attempts, next_attempt_at)
             VALUES (@id, @tenant_id, @property_id, @type, @schema_version, @payload, @correlation_id, @causation_id, @actor_type, @actor_id,
-                    @occurred_at, 'Pending', 0, @occurred_at);
+                    @occurred_at, 'Pending', 0, @due_at);
             SELECT pg_notify('{MessagingSql.NotificationChannel}', @schema);
             """,
             session.Connection,
             transaction);
 #pragma warning restore CA2100
+        // Due on platform time (ADR-0032): a simulated tenant's clock may run ahead; the processor checks with platform time.
+        command.Parameters.AddWithValue("due_at", platformClock.UtcNow);
         command.Parameters.AddWithValue("id", id);
         command.Parameters.AddWithValue("tenant_id", tenantId.Value);
         command.Parameters.AddWithValue("property_id", (object?)tenantContext.PropertyId?.Value ?? DBNull.Value);

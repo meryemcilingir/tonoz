@@ -37,6 +37,7 @@ public static class MessagingServiceCollectionExtensions
         // A factory, not an instance: the container disposes only what it created, so the pool closes with the host.
         services.TryAddSingleton(_ => new PlatformDataSource(connectionString));
         services.TryAddSingleton(provider => new MessagingRegistry(provider.GetServices<ModuleMessagingRegistration>()));
+        services.TryAddPlatformClock();
         services.TryAddScoped<IIntegrationEventPublisher, OutboxPublisher>();
         services.TryAddSingleton<OutboxStore>();
         services.TryAddSingleton<IntegrationEventDispatcher>();

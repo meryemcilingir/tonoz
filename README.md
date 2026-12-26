@@ -20,9 +20,9 @@ never show one hotel group's data to another — are enforced by the database an
      by CI on every push (task 2.11): it cannot show other numbers than the ones CI verified. The test count badge reads
      backend-tests.json on the `badges` branch, written by CI from the test run summary of every push to main. -->
 
-| Live sync | Check-in | Night audit |
+| Guest request | Room service | Live sync |
 |---|---|---|
-| ![The housekeeper completes a room on the phone; the front desk's Room Board beside it turns the room clean without a reload](docs/media/live-sync.gif) | ![A receptionist opens an arrival without a room, takes the first suggested room and checks the guest in; the Room Board shows the room occupied](docs/media/check-in.gif) | ![The front office manager runs the night audit: five steps complete and the business date moves to the next day](docs/media/night-audit.gif) |
+| ![The guest opens the guest app from the check-in QR and reports that the air conditioning is not working; the maintenance supervisor's queue shows it at once with its SLA, and half an hour later on the demo hotel's clock it escalates](docs/media/guest-request.gif) | ![The guest orders a lentil soup; their celery allergy is marked on the dish and confirmed before ordering; the kitchen display shows the ticket live with the allergy and no name, and the guest's phone follows when the kitchen accepts](docs/media/room-service.gif) | ![The housekeeper completes a room on the phone; the front desk's Room Board beside it turns the room clean without a reload](docs/media/live-sync.gif) |
 
 Recorded in CI on the Demo environment by a Playwright script ([how](docs/media/README.md)).
 

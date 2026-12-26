@@ -1,11 +1,14 @@
-// Product video and GIFs (task 2.14) for docs/media: a visitor's sandbox in the Demo environment, driven like a real user
-// with Playwright and recorded, then cut and encoded with ffmpeg.
+// Product video and GIFs (task 2.14, v0.2 storyline from release 3.13) for docs/media: a visitor's sandbox in the Demo
+// environment, driven like a real user with Playwright and recorded, then cut and encoded with ffmpeg.
 //
 //   a) Command Center overview (general manager)
-//   b) live sync: the housekeeper cleans a room on the phone (a second browser context), the receptionist's Room Board
-//      follows without a reload — both side by side
-//   c) a check-in from the arrivals list to the assigned room (receptionist)
-//   d) the night audit closes the day and advances the business date (front office manager)
+//   b) guest request: the demo guest's check-in QR opens the guest app on the phone; the guest reports that the air
+//      conditioning does not work and the maintenance supervisor's queue shows it at once with its SLA; the hotel's clock
+//      runs at 60× (Hotel Day Simulator) and the request escalates — the wait is cut out
+//   c) room service: the guest orders a dish with their recorded allergen — marked on the menu and confirmed first —
+//      and the kitchen display shows the ticket live; the kitchen accepts and the phone follows without a reload
+//   d) live sync: the housekeeper cleans a room on the phone, the receptionist's Room Board follows without a reload
+//   e) end card
 //
 // Run in frontend/: `node tools/media/record-demo.mjs` against a running Demo stack (BASE_URL, default
 // http://localhost:8080; OUT, default ../docs/media; WORK, the raw recordings, default a temp folder; FFMPEG, default
@@ -73,6 +76,10 @@ async function createSandbox() {
   return api('POST', '/api/demo/sandboxes', { body: {} });
 }
 
+/** The visitor's demo endpoints of the sandbox (demo token in the header, as the demo shell sends it). */
+const demo = (sandbox, method, url, body) =>
+  api(method, `/api/demo/sandboxes/${sandbox.id}${url}`, { headers: { 'X-Demo-Token': sandbox.token }, body });
+
 const switchRole = (sandbox, role) =>
   api('POST', `/api/demo/sandboxes/${sandbox.id}/switch-role`, {
     headers: { 'X-Demo-Token': sandbox.token },
@@ -112,6 +119,27 @@ async function recordedPage(sandbox, role, { viewport, phone = false, name }) {
   });
   await context.addInitScript({ content: `(${pointerOverlay.toString()})(${phone});` });
   await context.route('**/api/sessions/current/refresh', (route) => route.fulfill({ json: session }));
+  const startedAt = Date.now();
+  const page = await context.newPage();
+  const recording = { name, page, context, startedAt, file: null };
+  recordings.push(recording);
+  return recording;
+}
+
+/** The guest's own phone (no staff session): the guest app on its own origin, opened from the check-in QR link. */
+async function recordedGuest(name) {
+  const dir = path.join(WORK, name);
+  const context = await browser.newContext({
+    viewport: PHONE,
+    deviceScaleFactor: 1,
+    colorScheme: 'light',
+    locale: 'en-GB',
+    isMobile: true,
+    hasTouch: true,
+    recordVideo: { dir, size: PHONE },
+  });
+  context.setDefaultTimeout(STEP_TIMEOUT);
+  await context.addInitScript({ content: `(${pointerOverlay.toString()})(true);` });
   const startedAt = Date.now();
   const page = await context.newPage();
   const recording = { name, page, context, startedAt, file: null };
@@ -277,6 +305,49 @@ async function card(recording, { title, line }) {
   );
 }
 
+/** The check-in QR (the API's SVG) on a card over the page, as reception shows it to the guest. */
+async function qrCard(recording, svg, line) {
+  await recording.page.evaluate(
+    ([markup, text]) => {
+      document.getElementById('media-card')?.remove();
+      const box = document.createElement('div');
+      box.id = 'media-card';
+      box.setAttribute('aria-hidden', 'true');
+      Object.assign(box.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '2147483645',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 'var(--space-4)',
+        background: 'var(--color-surface-subtle)',
+        color: 'var(--color-text-primary)',
+        font: 'var(--font-weight-medium) var(--text-xl) / var(--leading-xl) var(--font-ui)',
+        transition: 'opacity 500ms ease-out',
+      });
+      const code = document.createElement('div');
+      Object.assign(code.style, {
+        width: '280px',
+        height: '280px',
+        padding: 'var(--space-4)',
+        background: 'var(--color-surface)',
+        borderRadius: 'var(--radius-md)',
+        boxShadow: 'var(--shadow-dialog)',
+      });
+      code.innerHTML = markup;
+      code.querySelector('svg')?.setAttribute('width', '100%');
+      code.querySelector('svg')?.setAttribute('height', '100%');
+      const sub = document.createElement('div');
+      sub.textContent = text;
+      box.append(code, sub);
+      document.body.append(box);
+    },
+    [svg, line],
+  );
+}
+
 async function hideCard(recording) {
   await recording.page.evaluate(() => {
     const box = document.getElementById('media-card');
@@ -346,7 +417,7 @@ async function type(locator, text) {
 async function commandCenter(sandbox) {
   const manager = await recordedPage(sandbox, 'Manager', { viewport: VIDEO, name: 'a-command-center' });
   await open(manager, '/command-center', 'Command Center');
-  await card(manager, { title: PRODUCT_NAME, line: 'One live hotel, six departments, one shared state' });
+  await card(manager, { title: PRODUCT_NAME, line: 'One live hotel: guests, staff and every department in one state' });
   await sleep(800);
   const start = Date.now();
   await sleep(2600);
@@ -358,17 +429,13 @@ async function commandCenter(sandbox) {
   await sleep(1800);
   await page.mouse.move(VIDEO.width * 0.7, VIDEO.height * 0.55, { steps: 25 });
   await sleep(1500);
-  await page.mouse.wheel(0, 280);
-  await sleep(1800);
-  await page.mouse.wheel(0, -280);
-  await sleep(1200);
   // One room of the rack: every dimension is its own signal (and its own accessible name).
   const room = page.locator('hos-room-cell button[data-room]').nth(6);
   await expect(room).toBeVisible();
   const box = await room.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 25 });
   await caption(manager, 'Occupancy, cleanliness and service state: separate signals per room');
-  await sleep(4200);
+  await sleep(3200);
   const end = Date.now();
   await finish(manager);
   return { kind: 'single', name: 'command-center', recording: manager, start, end };
@@ -413,110 +480,152 @@ async function liveSync(sandbox) {
   const end = Date.now();
   log(`live sync: room ${room} ${before} → ${await cell.getAttribute('data-cleanliness')}`);
   await finish(board, phone);
-  // The poster: the room in Cleaning on both screens (the hero above it already shows the Command Center).
-  return { kind: 'side-by-side', name: 'live-sync', left: board, right: phone, start, end, poster: 8.5 };
+  return { kind: 'side-by-side', name: 'live-sync', left: board, right: phone, start, end };
 }
 
-async function checkIn(sandbox) {
-  const desk = await recordedPage(sandbox, 'Receptionist', { viewport: VIDEO, name: 'c-check-in' });
-  await open(desk, '/front-desk', 'Front Desk');
-  const { page } = desk;
-  const arrivals = page.getByTestId('arrivals');
-  await expect(arrivals.locator('tr[data-reservation]').first()).toBeVisible();
+/** The demo guest's stay (the one the simulator never touches): its check-in QR, link and room. */
+async function demoGuest(sandbox) {
+  const access = await demo(sandbox, 'POST', '/guest-access', {});
+  log(`demo guest: room ${access.roomNumber}`);
+  return access;
+}
+
+async function guestRequest(sandbox, access) {
+  const room = access.roomNumber;
+  const queue = await recordedPage(sandbox, 'MaintenanceSupervisor', { viewport: BOARD, name: 'b-queue' });
+  const phone = await recordedGuest('b-phone');
+  await open(queue, '/guest-requests', 'Guest requests');
+  await phone.page.goto('about:blank');
 
   const start = Date.now();
-  await caption(desk, "Check-in: today's arrivals at the front desk");
+  await qrCard(queue, access.qrSvg, `Room ${room}: the guest's check-in QR`);
+  await caption(queue, 'The guest scans the check-in QR: their stay opens on the phone');
+  await phone.page.goto(access.url);
+  await expect(phone.page.getByTestId('guest-room')).toBeVisible();
   await sleep(2400);
-  const assign = arrivals.getByRole('link', { name: 'Assign room' }).first();
-  let room;
-  if (await assign.isVisible()) {
-    // An arrival still without a room: open it, take the first suggested room, check the guest in.
-    await press(desk, assign);
-    await expect(page.getByTestId('reservation-status')).toHaveText('Confirmed');
-    await sleep(1000);
-    await press(desk, page.getByRole('button', { name: 'Assign room' }));
-    const suggestion = page.locator('button[data-room]').first();
-    await expect(suggestion).toBeVisible();
-    await caption(desk, 'Suggested rooms: clean and vacant ones come first');
-    await sleep(2200);
-    room = await suggestion.getAttribute('data-room');
-    await press(desk, suggestion);
-    await expect(page.getByTestId('line-room')).toContainText(`Room ${room}`);
-    await sleep(1400);
-    await press(desk, page.getByRole('button', { name: 'Check in' }));
-    await confirmCheckIn(desk);
-    await expect(page.getByTestId('reservation-status')).toHaveText('In house');
-  } else {
-    // Every arrival already has its room: check the first one in from the list.
-    const row = arrivals
-      .locator('tr[data-reservation]')
-      .filter({ has: page.getByRole('button', { name: 'Check in' }) });
-    await expect(row.first()).toBeVisible();
-    room = (await row.first().locator('td').nth(2).locator('.data-text').textContent())?.trim();
-    await caption(desk, `The guest's room ${room} is already assigned`);
-    await sleep(2000);
-    await press(desk, row.first().getByRole('button', { name: 'Check in' }));
-    await confirmCheckIn(desk);
-    await expect(page.getByText(`checked in to room ${room}`)).toBeVisible();
-  }
-  await caption(desk, `Checked in to room ${room}: board, housekeeping and billing know`);
-  await sleep(3200);
-  // The same room on the Room Board, occupied now.
-  await press(desk, page.getByRole('navigation').getByRole('link', { name: 'Room Board' }));
-  await expect(page.getByRole('heading', { name: 'Room Board', level: 1 })).toBeVisible();
-  const cell = page.locator(`hos-room-cell button[data-room="${room}"]`);
-  await expect(cell).toHaveAttribute('data-occupancy', 'Occupied');
-  await spotlight(desk, cell);
-  await caption(desk, `On the Room Board, room ${room} is occupied`);
-  await sleep(3800);
-  const end = Date.now();
-  await finish(desk);
-  return { kind: 'single', name: 'check-in', recording: desk, start, end };
-}
-
-/** The check-in dialog; a room that is not clean yet asks for the documented override (F1). */
-async function confirmCheckIn(desk) {
-  const dialog = desk.page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
+  await hideCard(queue);
+  await press(phone, phone.page.getByTestId('guest-requests-link'), { phone: true });
+  await caption(queue, 'Something is broken: the guest tells the hotel in their own words');
   await sleep(900);
-  await press(desk, dialog.getByRole('button', { name: 'Check in', exact: true }));
-  const reason = dialog.getByLabel('Reason');
-  const outcome = await Promise.race([
-    reason.waitFor({ state: 'visible' }).then(() => 'override'),
-    dialog.waitFor({ state: 'hidden' }).then(() => 'done'),
-  ]);
-  if (outcome === 'override') {
-    await type(reason, 'Guest agreed to wait for the final touch-up');
-    await press(desk, dialog.getByRole('button', { name: 'Check in anyway' }));
-  }
-  await expect(dialog).toBeHidden();
+  await phone.page.locator('[data-category="MaintenanceIssue"]').check();
+  await sleep(500);
+  await type(phone.page.locator('#request-text'), 'The air conditioning is not working.');
+  await press(phone, phone.page.getByTestId('send-request'), { phone: true });
+  const mine = phone.page.locator('[data-request]').filter({ hasText: 'air conditioning' });
+  await expect(mine.getByTestId('request-status')).toHaveText('Received');
+  const queued = queue.page
+    .getByRole('region', { name: /Open requests/ })
+    .locator('[data-request]')
+    .filter({ hasText: room });
+  await expect(queued).toBeVisible();
+  await spotlight(queue, queued);
+  await caption(queue, 'Maintenance sees it at once, with its 30-minute SLA');
+  await sleep(4200);
+  const firstEnd = Date.now();
+
+  // Half an hour passes in the hotel: the simulator runs the demo hotel's clock at 60×. The wait is not in the video.
+  await hideCaption(queue);
+  await demo(sandbox, 'POST', '/simulation', { scenario: 'room-service-evening', speed: 60 });
+  await expect(queued.getByTestId('request-escalated')).toContainText(/Escalated/, { timeout: 150_000 });
+  await demo(sandbox, 'DELETE', '/simulation');
+  await spotlight(queue, queued);
+  const secondStart = Date.now();
+  await caption(queue, 'Half an hour later, nobody has acted: it escalates to the supervisor');
+  await sleep(4600);
+  const secondEnd = Date.now();
+  await finish(queue, phone);
+  return [
+    { kind: 'side-by-side', name: 'guest-request', left: queue, right: phone, start, end: firstEnd },
+    {
+      kind: 'side-by-side',
+      name: 'guest-request-escalated',
+      left: queue,
+      right: phone,
+      start: secondStart,
+      end: secondEnd,
+    },
+  ];
 }
 
-async function nightAudit(sandbox) {
-  const office = await recordedPage(sandbox, 'FrontOfficeManager', { viewport: VIDEO, name: 'd-night-audit' });
-  await open(office, '/night-audit', 'Night Audit');
-  const { page } = office;
-  const date = page.getByTestId('audit-business-date');
-  await expect(date).not.toHaveText('');
-  const before = (await date.textContent())?.trim();
+/** The demo guest's food allergy, recorded by reception (celery: the lentil soup of the template's menu contains it). */
+async function recordAllergy(sandbox, room) {
+  const desk = await switchRole(sandbox, 'Receptionist');
+  const headers = { Authorization: `Bearer ${desk.accessToken}` };
+  const stays = await api('GET', '/api/stays', { headers });
+  const stay = stays.find((candidate) => candidate.roomNumber === room);
+  if (!stay) throw new Error(`No stay in room ${room}.`);
+  const guest = await api('GET', `/api/guests/by-reservation/${stay.reservationId}`, { headers });
+  await api('POST', `/api/guests/${guest.id}/preferences`, {
+    headers,
+    body: { category: 'Allergy', allergyTag: 'Food', allergen: 'Celery', value: 'Celery — severe' },
+  });
+}
+
+async function roomService(sandbox, first) {
+  // A new QR for the same pinned stay (the guest scans it again later in the evening).
+  const access = await demoGuest(sandbox);
+  const room = access.roomNumber;
+  if (room !== first.roomNumber) throw new Error(`The demo guest moved from room ${first.roomNumber} to ${room}.`);
+  await recordAllergy(sandbox, room);
+  const kitchen = await recordedPage(sandbox, 'Kitchen', { viewport: BOARD, name: 'c-kitchen' });
+  const phone = await recordedGuest('c-phone');
+  await open(kitchen, '/kitchen', 'Kitchen display');
+  await phone.page.goto(access.url);
+  await expect(phone.page.getByTestId('guest-room')).toBeVisible();
 
   const start = Date.now();
-  await caption(office, `Night audit: closing ${before} step by step`);
+  await caption(kitchen, 'Room service: the guest orders from the menu on the phone');
+  await press(phone, phone.page.getByTestId('guest-room-service-link'), { phone: true });
+  await expect(phone.page.getByTestId('allergy-notice')).toBeVisible();
+  const soup = phone.page.locator('[data-menu-item]').filter({ hasText: 'Red lentil soup' });
+  await expect(soup.getByTestId('item-allergy-warning')).toContainText('celery');
+  await soup.scrollIntoViewIfNeeded();
+  await spotlight(phone, soup);
+  await caption(kitchen, "Every dish shows its EU allergens; the guest's own allergy is marked");
+  await sleep(3400);
+  await press(phone, soup.getByTestId('add-item'), { phone: true });
+  await sleep(700);
+  await press(phone, phone.page.getByTestId('place-order'), { phone: true });
+  await expect(phone.page.getByTestId('allergy-confirm')).toContainText('Red lentil soup');
+  const posterAt = Date.now() + 900;
+  await caption(kitchen, 'Before the order is sent, the guest confirms it on purpose');
   await sleep(3000);
-  await press(office, page.getByRole('button', { name: 'Run night audit' }));
-  await expect(page.getByTestId('audit-completed')).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByTestId('audit-steps').locator('[data-status="Completed"]')).toHaveCount(5);
-  await expect(date).not.toHaveText(before ?? '');
-  const after = (await date.textContent())?.trim();
-  await caption(office, `The business date moves to ${after} for every department`);
-  await sleep(4000);
-  await hideCaption(office);
-  await card(office, { title: PRODUCT_NAME, line: `Source-available on GitHub · ${PRODUCT_SITE}` });
+  await press(phone, phone.page.getByTestId('order-anyway'), { phone: true });
+  const mine = phone.page.locator('[data-order]').first();
+  await expect(mine.getByTestId('order-status')).toHaveText('Sent to the kitchen');
+  const ticket = kitchen.page.locator('[data-column="new"]').locator(`[data-ticket-room="${room}"]`);
+  await expect(ticket).toBeVisible();
+  await expect(ticket.getByTestId('ticket-allergies')).toContainText('Celery — severe');
+  await spotlight(kitchen, ticket);
+  await caption(kitchen, 'The kitchen display shows the ticket live: allergy in full, never the name');
+  await sleep(3800);
+  await press(kitchen, ticket.locator('[data-action="accept"]'));
+  await expect(mine.getByTestId('order-status')).toHaveText('Accepted');
+  await caption(kitchen, "Accepted: the guest's phone follows, without a reload");
   await sleep(3600);
   const end = Date.now();
-  log(`night audit: ${before} → ${after}`);
-  await finish(office);
-  return { kind: 'single', name: 'night-audit', recording: office, start, end };
+  await finish(kitchen, phone);
+  return {
+    kind: 'side-by-side',
+    name: 'room-service',
+    left: kitchen,
+    right: phone,
+    start,
+    end,
+    poster: (posterAt - start) / 1000,
+  };
+}
+
+async function endCard(sandbox) {
+  const manager = await recordedPage(sandbox, 'Manager', { viewport: VIDEO, name: 'e-end' });
+  await open(manager, '/command-center', 'Command Center');
+  await card(manager, { title: PRODUCT_NAME, line: `Source-available on GitHub · ${PRODUCT_SITE}` });
+  await sleep(900);
+  const start = Date.now();
+  await sleep(3600);
+  const end = Date.now();
+  await finish(manager);
+  return { kind: 'single', name: 'end', recording: manager, start, end };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -612,6 +721,15 @@ function encodeVideo(clips, file) {
   throw new Error(`The video stays over ${BUDGET.video / MB} MB.`);
 }
 
+/** Clips one after the other as one near-lossless clip (the GIF of a scene in two parts). */
+function join(files, name) {
+  const list = path.join(WORK, `${name}.txt`);
+  fs.writeFileSync(list, files.map((clip) => `file '${clip.replace(/\\/g, '/')}'`).join('\n'));
+  const file = path.join(WORK, `${name}.mp4`);
+  ffmpeg('-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', file);
+  return file;
+}
+
 /** A GIF of one clip (looping, own palette): the largest width and frame rate that keep it under the budget. */
 function encodeGif(clip, file) {
   for (const [width, fps] of [
@@ -672,12 +790,15 @@ try {
   const sandbox = await createSandbox();
   log(`sandbox ${sandbox.hotel?.name ?? ''} until ${sandbox.expiresAt}`);
 
+  const access = await demoGuest(sandbox);
   const scenes = [];
-  for (const scene of [commandCenter, liveSync, checkIn, nightAudit]) {
+  for (const scene of [commandCenter, guestRequest, roomService, liveSync, endCard]) {
     log(`scene ${scene.name}…`);
-    const recorded = await scene(sandbox);
-    log(`scene ${scene.name}: ${seconds(recorded).toFixed(1)} s`);
-    scenes.push(recorded);
+    // A scene may give several parts of its recordings (the guest request: before and after the cut-out wait).
+    for (const recorded of [await scene(sandbox, access)].flat()) {
+      log(`scene ${recorded.name}: ${seconds(recorded).toFixed(1)} s`);
+      scenes.push(recorded);
+    }
   }
   const total = scenes.reduce((sum, scene) => sum + seconds(scene), 0);
   log(`total ${total.toFixed(1)} s`);
@@ -715,8 +836,13 @@ try {
     '4',
     path.join(WORK, 'contact-sheet.jpg'),
   );
-  for (const name of ['live-sync', 'check-in', 'night-audit']) {
-    encodeGif(clips.find((clip) => clip.scene.name === name).file, path.join(staged, `${name}.gif`));
+  const clipOf = (name) => clips.find((clip) => clip.scene.name === name).file;
+  encodeGif(
+    join([clipOf('guest-request'), clipOf('guest-request-escalated')], 'guest-request-joined'),
+    path.join(staged, 'guest-request.gif'),
+  );
+  for (const name of ['room-service', 'live-sync']) {
+    encodeGif(clipOf(name), path.join(staged, `${name}.gif`));
   }
 
   // Only now, with every scene recorded and every budget met, the files replace what OUT had.

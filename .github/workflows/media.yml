@@ -70,6 +70,8 @@ jobs:
         run: |
           cp deploy/.env.production.example deploy/.env
           sed -i "s|^HOS_IMAGE_TAG=.*|HOS_IMAGE_TAG=media|" deploy/.env
+          # The guest QR links of the video open the guest app on the runner (its own origin, port 8081).
+          sed -i "s|^HOS_GUEST_APP_URL=.*|HOS_GUEST_APP_URL=http://localhost:8081|" deploy/.env
           while grep -q 'change-me' deploy/.env; do
             sed -i "0,/change-me/s//$(openssl rand -base64 32 | tr -d '\n/+=')/" deploy/.env
           done

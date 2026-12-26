@@ -82,6 +82,22 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('menu.manage')],
             loadComponent: () => import('./dining/fb-report.page').then((m) => m.FbReportPage),
           },
+          // Notification center and shift handover (task 3.9).
+          {
+            path: 'notifications',
+            canActivate: [permissionGuard('notifications.view')],
+            loadComponent: () => import('./notifications/notifications.page').then((m) => m.NotificationsPage),
+          },
+          {
+            path: 'handovers',
+            canActivate: [permissionGuard('handover.view')],
+            loadComponent: () => import('./handovers/handovers.page').then((m) => m.HandoversPage),
+          },
+          {
+            path: 'handovers/:id',
+            canActivate: [permissionGuard('handover.view')],
+            loadComponent: () => import('./handovers/handover.page').then((m) => m.HandoverPage),
+          },
           // Guests (task 3.7): what a page shows follows the caller's department (matrix note 7), decided by the server.
           {
             path: 'guests',

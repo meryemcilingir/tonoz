@@ -12,12 +12,7 @@ import { EmptyStateComponent, IconComponent, LoadErrorComponent, MatButton, MatP
 import { formatTime } from '@hos/shared/util';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { NotificationsStore } from '@hos/staff/data-access-notifications';
-import {
-  notificationIcon,
-  notificationParams,
-  notificationTextKey,
-  notificationTone,
-} from './notification-text';
+import { notificationIcon, notificationParams, notificationTextKey, notificationTone } from './notification-text';
 
 type Filter = 'all' | 'unread';
 
@@ -35,7 +30,11 @@ type Filter = 'all' | 'unread';
     <header class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="m-0 text-hos-2xl font-semibold">{{ 'notifications.center.title' | transloco }}</h1>
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex rounded-hos-md border border-hos-border" role="group" [attr.aria-label]="'notifications.center.filter' | transloco">
+        <div
+          class="flex rounded-hos-md border border-hos-border"
+          role="group"
+          [attr.aria-label]="'notifications.center.filter' | transloco"
+        >
           @for (option of filters; track option) {
             <button
               type="button"
@@ -102,7 +101,14 @@ type Filter = 'all' | 'unread';
         }
       </ul>
       @if (hasMore()) {
-        <button mat-stroked-button type="button" class="self-center" [disabled]="loading()" (click)="older()" data-testid="notifications-older">
+        <button
+          mat-stroked-button
+          type="button"
+          class="self-center"
+          [disabled]="loading()"
+          (click)="older()"
+          data-testid="notifications-older"
+        >
           {{ 'notifications.center.older' | transloco }}
         </button>
       }
@@ -160,7 +166,11 @@ export class NotificationsPage {
 
   protected async open(item: NotificationResponse): Promise<void> {
     if (!item.readAt) {
-      this.items.update((items) => items.map((candidate) => (candidate.id === item.id ? { ...candidate, readAt: new Date().toISOString() } : candidate)));
+      this.items.update((items) =>
+        items.map((candidate) =>
+          candidate.id === item.id ? { ...candidate, readAt: new Date().toISOString() } : candidate,
+        ),
+      );
       this.unread.update((count) => Math.max(0, count - 1));
       void this.api.invoke(markNotificationRead, { id: item.id }).then(() => this.bell.load());
     }

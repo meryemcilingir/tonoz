@@ -149,7 +149,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 ### Notifications
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|
-| `notifications.handover-posted` | noteId, department, openItems | Insights | v0.2 | ● | ● |
+| `notifications.handover-posted` | noteId, department, openItems | Insights | later (not published in 3.9: no consumer yet, ADR-0031) | ● | ● |
 
 ### Simulation
 | Event | Key data | Consumers | Rel | Auto | TL |

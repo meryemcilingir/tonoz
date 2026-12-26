@@ -111,7 +111,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 ### GuestServices
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|
-| `guestservices.service-request-created` | requestId, stayId, roomId, category, channel, language | Concierge (translate), Insights | v0.2 | ● | ● |
+| `guestservices.service-request-created` | requestId, stayId, roomId, category, channel, language | Concierge (translation job for guest-app requests, task 3.6; the text is not on the event), Insights | v0.2 | ● | ● |
 | `guestservices.service-request-routed` | requestId, department, category, priority, roomId?, stayId?, reservationId?, reservationLineIds, requestedFor? (early check-in), description? (task 3.3) | Housekeeping (request task / early check-in bonus) / Maintenance (work order) / Dining | v0.2 | — | ● |
 | `guestservices.service-request-completed` | requestId, durationMinutes, withinSla | Insights, GuestHub | v0.2 | ● | ● |
 | `guestservices.service-request-reopened` | requestId, reopenCount | Insights | v0.2 | ● | ● |

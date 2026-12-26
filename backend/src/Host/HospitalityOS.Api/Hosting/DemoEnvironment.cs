@@ -10,6 +10,7 @@ namespace HospitalityOS.Api.Hosting;
 /// <item>Demo features (<c>Demo:Enabled</c>) exist only in Development, Testing and Demo — never in Production.</item>
 /// <item>Demo always has them on, with the limits: sandboxes live at most 3 h, at most 50 at a time, at most 3 new ones
 /// per client IP and hour (rate limiting on).</item>
+/// <item>Demo always runs the simulated AI provider (A6, ADR-0030).</item>
 /// <item>The virtual clock (<c>seed-demo</c>) is refused outside Development by <c>SeedDemoMode</c>, Demo included.</item>
 /// </list>
 /// </summary>
@@ -65,6 +66,12 @@ internal static class DemoEnvironment
         if (!configuration.GetValue("RateLimiting:Enabled", true))
         {
             problems.Add("RateLimiting:Enabled must be true");
+        }
+
+        // A6 (ADR-0030): the public demo always uses the simulated AI provider — no key, no external call, no cost.
+        if (!string.Equals(configuration["Ai:Provider"] ?? "Simulated", "Simulated", StringComparison.OrdinalIgnoreCase))
+        {
+            problems.Add("Ai:Provider must be Simulated");
         }
 
         var perIp = configuration.GetValue("RateLimiting:DemoSandboxesPerHour", MaxSandboxesPerIpAndHour);

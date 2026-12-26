@@ -12806,6 +12806,35 @@
           }
         }
       },
+      "RequestTranslationView": {
+        "required": [
+          "status",
+          "text",
+          "language",
+          "simulated"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "simulated": {
+            "type": "boolean"
+          }
+        }
+      },
       "ReservationLineInput": {
         "required": [
           "roomTypeId",
@@ -13828,6 +13857,16 @@
           },
           "routedEntityCreated": {
             "type": "boolean"
+          },
+          "translation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RequestTranslationView"
+              }
+            ]
           }
         }
       },

@@ -90,6 +90,53 @@ namespace HospitalityOS.Modules.GuestServices.Infrastructure.Migrations
                     b.ToTable("request_escalations", "guestservices");
                 });
 
+            modelBuilder.Entity("HospitalityOS.Modules.GuestServices.Domain.RequestTranslationRecord", b =>
+                {
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("language");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<bool>("Simulated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("simulated");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("RequestId")
+                        .HasName("pk_request_translations");
+
+                    b.HasIndex("TenantId", "PropertyId")
+                        .HasDatabaseName("ix_request_translations_tenant_id_property_id");
+
+                    b.ToTable("request_translations", "guestservices");
+                });
+
             modelBuilder.Entity("HospitalityOS.Modules.GuestServices.Domain.RoomPrivacy", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -351,6 +398,16 @@ namespace HospitalityOS.Modules.GuestServices.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_request_escalations_requests_request_id");
+                });
+
+            modelBuilder.Entity("HospitalityOS.Modules.GuestServices.Domain.RequestTranslationRecord", b =>
+                {
+                    b.HasOne("HospitalityOS.Modules.GuestServices.Domain.ServiceRequest", null)
+                        .WithOne()
+                        .HasForeignKey("HospitalityOS.Modules.GuestServices.Domain.RequestTranslationRecord", "RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_request_translations_requests_request_id");
                 });
 #pragma warning restore 612, 618
         }

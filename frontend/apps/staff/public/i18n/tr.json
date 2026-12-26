@@ -1280,6 +1280,15 @@
       "guest-services.request_changed": "Bu talep az önce başka biri tarafından değiştirildi. Liste yenilendi.",
       "guest-services.request_not_found": "Bu talep artık mevcut değil.",
       "request.validation_failed": "Lütfen talebi tamamlayın (arıza ve diğer talepler için açıklama gerekir)."
+    },
+    "translation": {
+      "original": "Özgün metin, {{ language }}",
+      "machine": "{{ language }} dilinden makine çevirisi",
+      "simulated": "{{ language }} dilinden simülasyon çevirisi (yapay zekâ modeli değil)",
+      "showOriginal": "Özgün metni göster",
+      "showTranslation": "Çeviriyi göster",
+      "notAllowed": "Özgün metin, {{ language }}: misafir yapay zekâ ile çeviriye izin vermedi.",
+      "unavailable": "Özgün metin, {{ language }}: çeviri yapılamadı."
     }
   },
   "dining": {

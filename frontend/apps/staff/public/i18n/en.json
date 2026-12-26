@@ -1280,6 +1280,15 @@
       "guest-services.request_changed": "Someone else changed this request just now. The list has been refreshed.",
       "guest-services.request_not_found": "This request no longer exists.",
       "request.validation_failed": "Please complete the request (a description is needed for repairs and other requests)."
+    },
+    "translation": {
+      "original": "Original in {{ language }}",
+      "machine": "Machine translation from {{ language }}",
+      "simulated": "Simulated translation from {{ language }} (no AI model)",
+      "showOriginal": "Show original",
+      "showTranslation": "Show translation",
+      "notAllowed": "Original in {{ language }}: the guest has not allowed AI translation.",
+      "unavailable": "Original in {{ language }}: no translation could be made."
     }
   },
   "dining": {

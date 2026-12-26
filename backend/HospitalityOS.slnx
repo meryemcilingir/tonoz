@@ -21,6 +21,10 @@
     <Project Path="src/Modules/Dining/HospitalityOS.Modules.Dining.Contracts/HospitalityOS.Modules.Dining.Contracts.csproj" />
     <Project Path="src/Modules/Dining/HospitalityOS.Modules.Dining/HospitalityOS.Modules.Dining.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Concierge/">
+    <Project Path="src/Modules/Concierge/HospitalityOS.Modules.Concierge.Contracts/HospitalityOS.Modules.Concierge.Contracts.csproj" />
+    <Project Path="src/Modules/Concierge/HospitalityOS.Modules.Concierge/HospitalityOS.Modules.Concierge.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Guests/">
     <Project Path="src/Modules/Guests/HospitalityOS.Modules.Guests.Contracts/HospitalityOS.Modules.Guests.Contracts.csproj" />
     <Project Path="src/Modules/Guests/HospitalityOS.Modules.Guests/HospitalityOS.Modules.Guests.csproj" />
@@ -77,6 +81,7 @@
     <Project Path="tests/Modules/HospitalityOS.Modules.Housekeeping.Tests/HospitalityOS.Modules.Housekeeping.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Identity.Tests/HospitalityOS.Modules.Identity.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Insights.Tests/HospitalityOS.Modules.Insights.Tests.csproj" />
+    <Project Path="tests/Modules/HospitalityOS.Modules.Concierge.Tests/HospitalityOS.Modules.Concierge.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Guests.Tests/HospitalityOS.Modules.Guests.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Dining.Tests/HospitalityOS.Modules.Dining.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.GuestServices.Tests/HospitalityOS.Modules.GuestServices.Tests.csproj" />

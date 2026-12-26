@@ -132,6 +132,7 @@ export type { RatePlanBody } from './models/rate-plan-body';
 export type { RatePlanOffer } from './models/rate-plan-offer';
 export type { RatePlanResponse } from './models/rate-plan-response';
 export type { RecordPaymentBody } from './models/record-payment-body';
+export type { RequestTranslationView } from './models/request-translation-view';
 export type { ReservationLineInput } from './models/reservation-line-input';
 export type { ReservationLineResponse } from './models/reservation-line-response';
 export type { ReservationResponse } from './models/reservation-response';

@@ -83,3 +83,18 @@ internal sealed class RoomPrivacyConfiguration : IEntityTypeConfiguration<RoomPr
         builder.HasIndex(privacy => new { privacy.TenantId, privacy.PropertyId, privacy.State });
     }
 }
+
+internal sealed class RequestTranslationRecordConfiguration : IEntityTypeConfiguration<RequestTranslationRecord>
+{
+    public void Configure(EntityTypeBuilder<RequestTranslationRecord> builder)
+    {
+        builder.ToTable("request_translations");
+        builder.HasKey(row => row.RequestId);
+        builder.Property(row => row.RequestId).ValueGeneratedNever();
+        builder.Property(row => row.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(row => row.Text).HasMaxLength(RequestTranslationRecord.TextMaxLength);
+        builder.Property(row => row.Language).HasMaxLength(16);
+        builder.HasOne<ServiceRequest>().WithOne().HasForeignKey<RequestTranslationRecord>(row => row.RequestId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(row => new { row.TenantId, row.PropertyId });
+    }
+}

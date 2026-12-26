@@ -58,7 +58,7 @@ The demo is a product feature, not an afterthought: it is what a reviewer sees f
   maintenance request's first escalation tells) for the F-7 E2E; it is not on the role bar.
 - **Current state (task 3.12):** the role bar has the v0.2 roles (housekeeping supervisor, kitchen, runner, F&B manager)
   and **Guest**: the guest is not a panel — the guest app keeps `frame-ancestors 'none'` — but a card with the check-in QR
-  of the first in-house stay (by room number; the simulator never uses that stay) and a link that opens the guest app in
+  of the demo guest's stay (the first in-house stay by room number, then pinned by id while it is in house; the simulator never touches it) and a link that opens the guest app in
   a new tab (`POST /api/demo/sandboxes/{id}/guest-access`, demo token). Presets "Guest requests" (request queue, housekeeper
   phone, Ops Timeline), "Room service" (kitchen display, runner phone, F&B report) and "Shift handover" (reception
   prepares, front office manager approves, manager's notifications); each preset offers the simulator scenario that shows
@@ -133,7 +133,7 @@ only where demo sandboxes exist (Development, Testing, Demo; never Production or
   3 h, `broken-ac` 10 steps over 2 h) using requests with SLA and escalation, DND/MUR, room service to the bill, a late
   credit after check-out and the shift handover. Actors: the sandbox's seeded staff (REC, FDM, HK, HKS, MTS, TEC, KIT, SRV,
   FBM through `IDemoActorSessions`) and in-house guests (check-in QR → guest token); every step goes through the real HTTP
-  endpoints. The seed picks the guests; the first in-house stay is left to the demo's guest role.
+  endpoints. The seed picks the guests; the demo guest's stay (pinned, see above) is left out of every step — no check-out, move, payment or guest action, even on the day it departs (`Busy_morning_on_the_demo_guests_departure_day…`).
 - *Controls:* `GET/POST/DELETE /api/demo/sandboxes/{id}/simulation`, `PUT …/speed`, `POST …/finish` (demo token; the
   sandbox's hotel). "Finish now" plays the rest at once, the clock jumping to each step.
 - *Tests:* `DemoClocksTests` (speeds independent, monotonic, the application clock shifts only in a simulated flow),

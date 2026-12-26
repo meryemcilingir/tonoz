@@ -1,6 +1,6 @@
 {
-  "name": "Guest app",
-  "short_name": "Guest",
+  "name": "Tonoz",
+  "short_name": "Tonoz",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

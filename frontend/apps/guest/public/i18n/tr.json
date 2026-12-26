@@ -47,14 +47,14 @@
     "requests": "Talepler",
     "openRequests": "Açık talepler: {{ count }}",
     "roomService": "Oda servisi",
-    "openOrders": "Yolda olan sipariş: {{ count }}",
+    "openOrders": "Devam eden sipariş: {{ count }}",
     "bill": "Hesabım"
   },
   "hotel": {
     "title": "Otel bilgileri",
     "back": "Ana sayfa",
-    "checkIn": "Giriş saati",
-    "checkOut": "Çıkış saati",
+    "checkIn": "Giriş saati (en erken)",
+    "checkOut": "Çıkış saati (en geç)",
     "localTime": "Oteldeki yerel saat"
   },
   "privacy": {
@@ -65,7 +65,7 @@
     "types": {
       "Marketing": {
         "title": "Kampanyalar ve haberler",
-        "text": "Otelden kampanya ve haber gönderebiliriz."
+        "text": "Size otelimizle ilgili kampanya ve haberler gönderebiliriz."
       },
       "ProfileStorage": {
         "title": "Beni hatırla",
@@ -91,7 +91,7 @@
       },
       "MakeUpRoom": {
         "title": "Lütfen odamı temizleyin",
-        "text": "Kat hizmetleri en kısa sürede gelecek."
+        "text": "Kat görevlimiz en kısa sürede gelecektir."
       }
     }
   },
@@ -103,7 +103,7 @@
       "Towels": "Havlu",
       "Amenities": "Yastık, banyo malzemesi ve diğer eşyalar",
       "Cleaning": "Temizlik",
-      "MaintenanceIssue": "Bir şey arızalı",
+      "MaintenanceIssue": "Arızalı bir şey var",
       "Other": "Başka bir konu",
       "EarlyCheckIn": "Erken giriş"
     },
@@ -118,7 +118,7 @@
     "none": "Henüz bir talep göndermediniz.",
     "status": {
       "Received": "Alındı",
-      "InProgress": "İlgileniliyor",
+      "InProgress": "İlgileniyoruz",
       "Completed": "Tamamlandı",
       "Cancelled": "İptal edildi"
     },
@@ -146,9 +146,9 @@
     "orderAnyway": "Yine de sipariş ver",
     "changeOrder": "Siparişi değiştir",
     "order": "Sipariş ver",
-    "placed": "Teşekkürler. Siparişiniz mutfağa iletildi.",
+    "placed": "Teşekkür ederiz. Siparişiniz mutfağa iletildi.",
     "nowUnavailable": "Üzgünüz, artık mevcut değil: {{ items }}. Siparişinizden çıkardık.",
-    "failed": "Siparişiniz gönderilemedi. Lütfen tekrar deneyin veya resepsiyonu arayın.",
+    "failed": "Siparişiniz gönderilemedi. Lütfen tekrar deneyin ya da resepsiyonu arayın.",
     "loadFailed": "Menü yüklenemedi.",
     "mine": "Siparişleriniz",
     "orderedAt": "Sipariş saati: {{ time }}",
@@ -165,7 +165,7 @@
     },
     "ended": {
       "Kitchen": "Mutfak bu siparişi alamadı. Ücret alınmadı.",
-      "NotAccepted": "Mutfak bu siparişi zamanında onaylayamadı. Ücret alınmadı; lütfen yeniden sipariş verin veya resepsiyonu arayın.",
+      "NotAccepted": "Mutfak bu siparişi zamanında onaylayamadı. Ücret alınmadı; lütfen yeniden sipariş verin ya da resepsiyonu arayın.",
       "Guest": "Bu siparişi iptal ettiniz.",
       "Staff": "Ekibimiz bu siparişi iptal etti. Ücret alınmadı.",
       "GuestDeparted": "Çıkışta iptal edildi. Ücret alınmadı."
@@ -173,7 +173,7 @@
   },
   "allergens": {
     "Gluten": "glüten",
-    "Crustaceans": "kabuklu deniz ürünleri",
+    "Crustaceans": "kabuklular (karides, yengeç vb.)",
     "Eggs": "yumurta",
     "Fish": "balık",
     "Peanuts": "yer fıstığı",

@@ -27,7 +27,11 @@ simulation". Choices marked ◆ are Claude's (unattended run).
    virtual minute, acting through the **real HTTP endpoints** as the sandbox's seeded staff (new Identity contract
    `IDemoActorSessions`, the demo role switch's path) or as in-house guests (check-in QR → guest token, as the guest app).
    Permissions, validation, idempotency keys and the outbox apply exactly as for people. The seed chooses the guests from
-   the stays sorted by room — never the first in-house stay, which the demo's guest role uses ◆.
+   the stays sorted by room — never the demo guest's stay ◆. **Amended 2026-12-26 (owner):** the simulator never checks
+   out, moves or changes the demo guest's stay. That stay is pinned by id (`DemoGuestStays`, in memory like the
+   timelines) the first time the guest QR is issued or a run starts — the first in-house stay by room number — and stays
+   pinned while it is in house, so other check-ins and check-outs never shift it; every step works only on the other
+   stays (reception's departures included), and a run whose stay list cannot be read does not play (fail closed).
 5. **Boundary (T6).** A run starts only for a tenant Platform confirms as the hotel or sibling of a live sandbox
    (`IDemoSandboxAccess.IsLiveDemoTenantAsync`, new); Identity again refuses an actor session for any other tenant, before
    a user is looked up. The visitor's endpoints `/api/demo/sandboxes/{id}/simulation` (status, start, speed, finish now,

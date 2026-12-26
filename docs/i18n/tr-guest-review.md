@@ -1,13 +1,16 @@
-# Turkish strings a guest reads — review for v0.2.0
+# Turkish strings a guest reads — reviewed for v0.2.0
 
-Everything a guest reads in Turkish: the whole guest app (`frontend/apps/guest/public/i18n/tr.json`, 148 strings)
-and the one staff-app string printed on the room QR card. Staff strings are not part of this review.
+**Status: reviewed by the owner on 2026-12-26; the corrections are applied in `tr.json`** (status "İlgileniyoruz",
+"Devam eden sipariş", check-in/out times with "en erken"/"en geç", the marketing and make-up-room texts, "Arızalı bir
+şey var", the crustaceans allergen, the order confirmation, the room QR card line, and "ya da" instead of "veya" in
+guest sentences — "veya" stays in the allergy notice). The table below is the reviewed text. Regenerate it after a
+change to the guest app's `tr.json`; a new or changed guest string needs the owner's review again.
 
-How to review: correct the **TR** column in place (or leave a note next to a row); the corrections are then copied into
-`tr.json`. `{{ name }}` placeholders must stay exactly as they are. Keys are grouped by the screen they belong to.
+Scope: the whole guest app (`frontend/apps/guest/public/i18n/tr.json`, 148 strings) and the one staff-app
+string printed on the room QR card. Staff strings are not part of this review. `{{ name }}` placeholders stay as they
+are. Keys are grouped by the screen they belong to.
 
-Not in `tr.json`: the install name of the guest app (`manifest.webmanifest`, "Guest app") is English in every
-language; a browser shows it in the install prompt. Say if it should be localised.
+The install name of the guest app (`manifest.webmanifest`) is "Tonoz" in every language (owner).
 
 ## `common`
 
@@ -83,7 +86,7 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | `home.requests` | Requests | Talepler |
 | `home.openRequests` | Open: {{ count }} | Açık talepler: {{ count }} |
 | `home.roomService` | Room service | Oda servisi |
-| `home.openOrders` | {{ count }} order(s) on the way | Yolda olan sipariş: {{ count }} |
+| `home.openOrders` | {{ count }} order(s) on the way | Devam eden sipariş: {{ count }} |
 | `home.bill` | My bill | Hesabım |
 
 ## `hotel`
@@ -92,8 +95,8 @@ language; a browser shows it in the install prompt. Say if it should be localise
 |---|---|---|
 | `hotel.title` | Hotel information | Otel bilgileri |
 | `hotel.back` | Home | Ana sayfa |
-| `hotel.checkIn` | Check-in from | Giriş saati |
-| `hotel.checkOut` | Check-out until | Çıkış saati |
+| `hotel.checkIn` | Check-in from | Giriş saati (en erken) |
+| `hotel.checkOut` | Check-out until | Çıkış saati (en geç) |
 | `hotel.localTime` | Local time at the hotel | Oteldeki yerel saat |
 
 ## `privacy`
@@ -105,7 +108,7 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | `privacy.saved` | Saved. | Kaydedildi. |
 | `privacy.unavailable` | Your choices cannot be shown yet. Please try again in a moment or ask reception. | Seçimleriniz henüz gösterilemiyor. Biraz sonra tekrar deneyin ya da resepsiyona sorun. |
 | `privacy.types.Marketing.title` | Offers and news | Kampanyalar ve haberler |
-| `privacy.types.Marketing.text` | We may send you offers and news from the hotel. | Otelden kampanya ve haber gönderebiliriz. |
+| `privacy.types.Marketing.text` | We may send you offers and news from the hotel. | Size otelimizle ilgili kampanya ve haberler gönderebiliriz. |
 | `privacy.types.ProfileStorage.title` | Remember me | Beni hatırla |
 | `privacy.types.ProfileStorage.text` | We keep your preferences for your next stay. | Tercihlerinizi bir sonraki konaklamanız için saklarız. |
 | `privacy.types.AiProcessing.title` | Translation and AI assistance | Çeviri ve yapay zekâ desteği |
@@ -122,7 +125,7 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | `roomPrivacy.states.DoNotDisturb.title` | Do not disturb | Rahatsız etmeyin |
 | `roomPrivacy.states.DoNotDisturb.text` | Nobody will come in. The day’s cleaning waits until you switch this off. | Odanıza kimse girmez. Günlük temizlik, bu ayarı kapatana kadar bekler. |
 | `roomPrivacy.states.MakeUpRoom.title` | Please make up my room | Lütfen odamı temizleyin |
-| `roomPrivacy.states.MakeUpRoom.text` | Housekeeping will come as soon as possible. | Kat hizmetleri en kısa sürede gelecek. |
+| `roomPrivacy.states.MakeUpRoom.text` | Housekeeping will come as soon as possible. | Kat görevlimiz en kısa sürede gelecektir. |
 
 ## `requests`
 
@@ -134,7 +137,7 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | `requests.categories.Towels` | Towels | Havlu |
 | `requests.categories.Amenities` | Pillows, toiletries and other items | Yastık, banyo malzemesi ve diğer eşyalar |
 | `requests.categories.Cleaning` | Cleaning | Temizlik |
-| `requests.categories.MaintenanceIssue` | Something is broken | Bir şey arızalı |
+| `requests.categories.MaintenanceIssue` | Something is broken | Arızalı bir şey var |
 | `requests.categories.Other` | Something else | Başka bir konu |
 | `requests.categories.EarlyCheckIn` | Early check-in | Erken giriş |
 | `requests.describe` | Please describe it | Lütfen açıklayın |
@@ -147,7 +150,7 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | `requests.mine` | Your requests | Talepleriniz |
 | `requests.none` | You have not sent any requests yet. | Henüz bir talep göndermediniz. |
 | `requests.status.Received` | Received | Alındı |
-| `requests.status.InProgress` | In progress | İlgileniliyor |
+| `requests.status.InProgress` | In progress | İlgileniyoruz |
 | `requests.status.Completed` | Done | Tamamlandı |
 | `requests.status.Cancelled` | Cancelled | İptal edildi |
 | `requests.sentAt` | Sent at {{ time }} | Gönderilme saati: {{ time }} |
@@ -177,9 +180,9 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | `roomService.orderAnyway` | Order anyway | Yine de sipariş ver |
 | `roomService.changeOrder` | Change my order | Siparişi değiştir |
 | `roomService.order` | Order | Sipariş ver |
-| `roomService.placed` | Thank you. The kitchen has your order. | Teşekkürler. Siparişiniz mutfağa iletildi. |
+| `roomService.placed` | Thank you. The kitchen has your order. | Teşekkür ederiz. Siparişiniz mutfağa iletildi. |
 | `roomService.nowUnavailable` | Sorry, no longer available: {{ items }}. We removed it from your order. | Üzgünüz, artık mevcut değil: {{ items }}. Siparişinizden çıkardık. |
-| `roomService.failed` | Your order could not be sent. Please try again or call reception. | Siparişiniz gönderilemedi. Lütfen tekrar deneyin veya resepsiyonu arayın. |
+| `roomService.failed` | Your order could not be sent. Please try again or call reception. | Siparişiniz gönderilemedi. Lütfen tekrar deneyin ya da resepsiyonu arayın. |
 | `roomService.loadFailed` | The menu could not be loaded. | Menü yüklenemedi. |
 | `roomService.mine` | Your orders | Siparişleriniz |
 | `roomService.orderedAt` | Ordered at {{ time }} | Sipariş saati: {{ time }} |
@@ -193,7 +196,7 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | `roomService.status.Rejected` | Not accepted | Kabul edilmedi |
 | `roomService.status.Cancelled` | Cancelled | İptal edildi |
 | `roomService.ended.Kitchen` | The kitchen could not take this order. Nothing was charged. | Mutfak bu siparişi alamadı. Ücret alınmadı. |
-| `roomService.ended.NotAccepted` | The kitchen could not confirm this order in time. Nothing was charged — please order again or call reception. | Mutfak bu siparişi zamanında onaylayamadı. Ücret alınmadı; lütfen yeniden sipariş verin veya resepsiyonu arayın. |
+| `roomService.ended.NotAccepted` | The kitchen could not confirm this order in time. Nothing was charged — please order again or call reception. | Mutfak bu siparişi zamanında onaylayamadı. Ücret alınmadı; lütfen yeniden sipariş verin ya da resepsiyonu arayın. |
 | `roomService.ended.Guest` | You cancelled this order. | Bu siparişi iptal ettiniz. |
 | `roomService.ended.Staff` | Our team cancelled this order. Nothing was charged. | Ekibimiz bu siparişi iptal etti. Ücret alınmadı. |
 | `roomService.ended.GuestDeparted` | Cancelled at check-out. Nothing was charged. | Çıkışta iptal edildi. Ücret alınmadı. |
@@ -203,7 +206,7 @@ language; a browser shows it in the install prompt. Say if it should be localise
 | Key | EN | TR |
 |---|---|---|
 | `allergens.Gluten` | gluten | glüten |
-| `allergens.Crustaceans` | crustaceans | kabuklu deniz ürünleri |
+| `allergens.Crustaceans` | crustaceans | kabuklular (karides, yengeç vb.) |
 | `allergens.Eggs` | eggs | yumurta |
 | `allergens.Fish` | fish | balık |
 | `allergens.Peanuts` | peanuts | yer fıstığı |
@@ -238,4 +241,4 @@ The room QR card (Settings → Rooms & QR cards) carries one fixed bilingual lin
 
 | Key | EN | TR |
 |---|---|---|
-| `settings.rooms.cardText` | Scan to open your room's guest app · Odanızın misafir uygulaması için tarayın | Scan to open your room's guest app · Odanızın misafir uygulaması için tarayın |
+| `settings.rooms.cardText` | Scan to open your room's guest app · Misafir uygulamanızı açmak için okutun | Scan to open your room's guest app · Misafir uygulamanızı açmak için okutun |

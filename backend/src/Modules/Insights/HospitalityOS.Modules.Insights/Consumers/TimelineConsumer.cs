@@ -15,7 +15,7 @@ namespace HospitalityOS.Modules.Insights.Consumers;
 /// never contain personal data: no guest identifiers and no staff free text; the payload is filtered by
 /// <see cref="TimelinePayload"/>.
 /// </summary>
-internal sealed class TimelineConsumer(TimelineRecorder timeline) :
+internal sealed partial class TimelineConsumer(TimelineRecorder timeline) :
     IIntegrationEventHandler<ReservationCreated>,
     IIntegrationEventHandler<ReservationModified>,
     IIntegrationEventHandler<ReservationCancelled>,
@@ -40,6 +40,9 @@ internal sealed class TimelineConsumer(TimelineRecorder timeline) :
     IIntegrationEventHandler<RoomOperationalStatusChanged>
 {
     private static readonly Dictionary<string, string> _none = [];
+
+    /// <summary>The recorder, for the handlers of the guest-experience events (the other part of this class).</summary>
+    private TimelineRecorder Recorder => timeline;
 
     public Task HandleAsync(ReservationCreated integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken) =>
         timeline.RecordAsync(integrationEvent, context, null, new Dictionary<string, string>

@@ -1,5 +1,15 @@
-/** The four roles of the demo's role bar (ADR-0007), as the role switch expects them. */
-export const DEMO_ROLES = ['Receptionist', 'FrontOfficeManager', 'Housekeeper', 'Technician', 'Manager'] as const;
+/** The staff roles of the demo's role bar (ADR-0007; v0.2 roles since task 3.12), as the role switch expects them. */
+export const DEMO_ROLES = [
+  'Receptionist',
+  'FrontOfficeManager',
+  'Housekeeper',
+  'HousekeepingSupervisor',
+  'Technician',
+  'Kitchen',
+  'Runner',
+  'FoodAndBeverageManager',
+  'Manager',
+] as const;
 export type DemoRole = (typeof DEMO_ROLES)[number];
 
 /** Which of the sandbox's hotels: the template hotel or its sibling, Harbor City Hotel (isolation playground). */

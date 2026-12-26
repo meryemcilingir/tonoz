@@ -32,6 +32,9 @@ const SAME_IN_BOTH = new Set([
   'demoNotice.label',
   // A speed factor ("60×"), the same sign in both languages.
   'demo.simulation.times',
+  // The room QR card is printed in both languages at once; a stock count is a number and its unit.
+  'settings.rooms.cardText',
+  'dining.stock.onHand',
 ]);
 
 describe('staff translations (TR complete, task 2.12)', () => {

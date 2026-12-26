@@ -66,7 +66,8 @@
       "housekeeping": "Kat hizmetleri",
       "maintenance": "Teknik servis",
       "team": "Ekip",
-      "dining": "Oda servisi"
+      "dining": "Oda servisi",
+      "settings": "Ayarlar"
     },
     "commandCenter": "Komuta Merkezi",
     "roomBoard": "Oda Panosu",
@@ -87,7 +88,12 @@
     "lateCharges": "Geç gelen ücretler",
     "fbReport": "Yiyecek-içecek raporu",
     "handovers": "Vardiya devri",
-    "notifications": "Bildirimler"
+    "notifications": "Bildirimler",
+    "menu": "Menü",
+    "stock": "Stok",
+    "losses": "Kayıplar",
+    "requestSettings": "Hizmet süresi ve yönlendirme",
+    "rooms": "Odalar ve QR kartları"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -250,7 +256,9 @@
       "reservations": "Rezervasyonlar",
       "billing": "Faturalama",
       "housekeeping": "Kat hizmetleri",
-      "maintenance": "Teknik servis"
+      "maintenance": "Teknik servis",
+      "guestservices": "Misafir talepleri",
+      "dining": "Oda servisi"
     },
     "values": {
       "chargeCategory": {
@@ -295,6 +303,30 @@
         "PhysicalCountReduced": "oda sayısı azaldı",
         "RoomOutOfOrder": "oda arızalı",
         "RoomOutOfService": "oda hizmet dışı"
+      },
+      "orderStatus": {
+        "Placed": "verildi",
+        "Accepted": "kabul edildi",
+        "Rejected": "reddedildi",
+        "Preparing": "hazırlanıyor",
+        "Ready": "hazır",
+        "PickedUp": "yolda",
+        "Delivered": "teslim edildi",
+        "Cancelled": "iptal edildi"
+      },
+      "lateChargeKind": {
+        "Charge": "ücret",
+        "Credit": "alacak"
+      },
+      "lateChargeOutcome": {
+        "Settled": "tahsil edildi",
+        "WrittenOff": "silindi",
+        "Cancelled": "iptal edildi"
+      },
+      "orderChannel": {
+        "GuestApp": "misafir uygulaması",
+        "Staff": "personel",
+        "Concierge": "konsiyerj"
       }
     }
   },
@@ -320,19 +352,50 @@
     "billing": {
       "charge-posted": "Harcama işlendi: {{ amount }} ({{ category }})",
       "payment-recorded": "Ödeme alındı: {{ amount }} ({{ method }})",
-      "entry-reversed": "Folyo kaydı iptal edildi: {{ amount }}"
+      "entry-reversed": "Folyo kaydı iptal edildi: {{ amount }}",
+      "late-charge-recorded": "Oda {{ room }} için çıkıştan sonra {{ kind }}: {{ amount }} ({{ category }})",
+      "late-charge-recorded-no-room": "Çıkıştan sonra {{ kind }}: {{ amount }} ({{ category }})",
+      "late-charge-resolved": "Sonradan gelen {{ kind }} ({{ amount }}): {{ outcome }}"
     },
     "housekeeping": {
       "cleaning-task-created": "{{ room }} numaralı oda için temizlik görevi oluşturuldu ({{ taskType }})",
       "cleaning-task-assigned": "{{ room }} numaralı odanın temizlik görevi atandı",
       "cleaning-task-completed": "{{ room }} numaralı oda {{ minutes }} dakikada temizlendi",
-      "room-cleanliness-changed": "{{ room }} numaralı oda artık {{ state }}"
+      "room-cleanliness-changed": "{{ room }} numaralı oda artık {{ state }}",
+      "cleaning-task-deferred": "Oda {{ room }} temizliği sonraya bırakıldı (Rahatsız etmeyin)"
     },
     "maintenance": {
       "work-order-created": "{{ room }} numaralı oda için iş emri: {{ category }}, öncelik {{ priority }}",
       "work-order-completed": "{{ room }} numaralı odanın iş emri tamamlandı",
       "room-operational-status-changed": "{{ room }} numaralı oda: {{ from }} itibarıyla {{ state }}",
       "room-operational-status-changed-until": "{{ room }} numaralı oda: {{ from }} – {{ to }} arası {{ state }}"
+    },
+    "guestservices": {
+      "service-request-created": "Oda {{ room }} için yeni misafir talebi: {{ requestCategory }} ({{ channel }})",
+      "service-request-created-no-room": "Yeni misafir talebi: {{ requestCategory }} ({{ channel }})",
+      "service-request-routed": "Oda {{ room }} talebi şuraya iletildi: {{ department }} ({{ priority }} öncelik)",
+      "service-request-routed-no-room": "Talep ({{ requestCategory }}) şuraya iletildi: {{ department }} ({{ priority }} öncelik)",
+      "service-request-completed": "Bir misafir talebi {{ minutes }} dakikada tamamlandı",
+      "service-request-completed-late": "Bir misafir talebi {{ minutes }} dakikada, hizmet süresi aşıldıktan sonra tamamlandı",
+      "service-request-reopened": "Bir misafir talebi yeniden açıldı ({{ count }}×)",
+      "service-request-cancelled": "Bir talep iptal edildi: {{ requestCategory }}",
+      "sla-breached": "Bir talep hizmet süresini {{ minutes }} dakika aştı: {{ requestCategory }}",
+      "request-escalated": "Oda {{ room }} talebi {{ level }}. kademeye iletildi ({{ department }})",
+      "request-escalated-no-room": "Talep ({{ requestCategory }}) {{ level }}. kademeye iletildi ({{ department }})",
+      "room-privacy-changed": "Oda {{ room }}: {{ privacy }}",
+      "welfare-check-due": "Oda {{ room }} şu tarihten beri Rahatsız etmeyin gösteriyor: {{ since }}. Lütfen misafiri kontrol edin"
+    },
+    "dining": {
+      "order-placed": "Oda {{ room }} için oda servisi siparişi: {{ amount }} ({{ channel }})",
+      "order-placed-no-room": "Oda servisi siparişi: {{ amount }} ({{ channel }})",
+      "order-status-changed": "Bir oda servisi siparişinin yeni durumu: {{ status }}",
+      "order-delivered": "Oda servisi oda {{ room }} teslim edildi ({{ amount }})",
+      "order-delivered-no-room": "Oda servisi teslim edildi ({{ amount }})",
+      "order-cancelled": "Oda {{ room }} için oda servisi siparişi iptal edildi",
+      "order-cancelled-no-room": "Bir oda servisi siparişi iptal edildi",
+      "order-cancelled-loss": "Oda {{ room }} için oda servisi siparişi iptal edildi: {{ amount }} tutarında yiyecek faturalanmadı",
+      "order-cancelled-loss-no-room": "Bir oda servisi siparişi iptal edildi: {{ amount }} tutarında yiyecek faturalanmadı",
+      "stock-low": "Stok azaldı: {{ name }} ({{ quantity }} kaldı, uyarı eşiği {{ threshold }})"
     }
   },
   "frontDesk": {
@@ -983,11 +1046,19 @@
       "FrontOfficeManager": "Ön büro müdürü",
       "Housekeeper": "Kat görevlisi",
       "Technician": "Teknisyen",
-      "Manager": "Müdür"
+      "Manager": "Müdür",
+      "HousekeepingSupervisor": "Kat şefi",
+      "Kitchen": "Mutfak",
+      "Runner": "Servis görevlisi",
+      "FoodAndBeverageManager": "Yiyecek-içecek müdürü",
+      "Guest": "Misafir"
     },
     "presets": {
       "checkoutHousekeeping": "Çıkış → Kat hizmetleri",
-      "oooConflict": "Arızalı oda çakışması"
+      "oooConflict": "Arızalı oda çakışması",
+      "guestRequests": "Misafir talepleri",
+      "roomService": "Oda servisi",
+      "shiftHandover": "Vardiya devri"
     },
     "hints": {
       "checkOut": "Ayrılan bir misafirin çıkışını yapın.",
@@ -1000,7 +1071,18 @@
       "frontOffice": "Günü gece denetimiyle kapatır.",
       "housekeeper": "Bugünün temizliği, her adım tek dokunuş.",
       "technician": "Yapılacak iş emirleri.",
-      "manager": "Otelin tamamı tek bakışta."
+      "manager": "Otelin tamamı tek bakışta.",
+      "requestQueue": "Talepler hizmet süresi geri sayımıyla canlı olarak burada görünür",
+      "requestTask": "Talep telefonda bir göreve dönüşür",
+      "timeline": "Her adım Operasyon Zaman Çizelgesi'ne düşer",
+      "kitchen": "Yeni siparişler süre ve misafirin alerjileriyle burada görünür",
+      "runner": "Hazır siparişler odalara gider; teslimat hesaba yazar",
+      "fbReport": "Faturalanmayan yiyecekler ve çıkıştan sonraki ücretler",
+      "handoverPrepare": "Devri hazırlayın: hâlâ açık olanlar",
+      "handoverApprove": "Onaylayın — bir kez, asla kendi devrinizi değil",
+      "notifications": "Kime ne bildirildi, canlı",
+      "housekeepingSupervisor": "Görev atayın ve odaları kontrol edin",
+      "menu": "Yemekleri menüden kaldırın, stok ve kayıpları yönetin"
     },
     "resetsIn": "Bu demo oteli {{hours}} sa {{minutes}} dk sonra sıfırlanacak.",
     "expired": "Bu demo oteli sıfırlandı.",
@@ -1176,6 +1258,17 @@
           "handover-approved": "Ön büro müdürü devri onaylıyor."
         }
       }
+    },
+    "guest": {
+      "title": "Misafir olun",
+      "text": "Kodu telefonunuzla tarayın ya da misafir uygulamasını yeni sekmede açın. Havlu isteyin, akşam yemeği sipariş edin ya da Rahatsız etmeyin'i açın — personel panelleri bunu canlı gösterir.",
+      "room": "Oda {{ number }} misafiri",
+      "qrAlt": "Oda {{ number }} için misafir uygulaması QR kodu",
+      "open": "Misafir uygulamasını aç",
+      "validity": "Kod misafir çıkış yapana kadar çalışır. Yeni kod öncekini geçersiz kılar.",
+      "newCode": "Yeni kod",
+      "failed": "Misafir uygulaması şu anda açılamadı.",
+      "retry": "Yeniden dene"
     }
   },
   "account": {
@@ -1503,6 +1596,59 @@
       "reason": "Neden (hesapta görünür)",
       "cancelConfirm": "Siparişi iptal et",
       "cancelled": "Sipariş iptal edildi. Ücret hesaptan düşülüyor."
+    },
+    "menu": {
+      "title": "Menü",
+      "subtitle": "Misafirlerin sipariş edebilecekleri: bir yemeği menüden kaldırın ya da geri koyun, bölüm ve yemek ekleyin.",
+      "noOutlet": "Henüz bir oda servisi noktası yok.",
+      "available": "Menüde",
+      "unavailable": "Menüde değil",
+      "takeOff": "Menüden kaldır",
+      "putBack": "Menüye koy",
+      "noDishes": "Bu bölümde henüz yemek yok.",
+      "inStock": "Stokta {{ count }}",
+      "newSection": "Yeni bölüm",
+      "addSection": "Bölüm ekle",
+      "newDish": "Yeni yemek",
+      "section": "Bölüm",
+      "nameEn": "Ad (İngilizce)",
+      "nameTr": "Ad (Türkçe, isteğe bağlı)",
+      "price": "Fiyat ({{ currency }})",
+      "station": "İstasyon",
+      "stockItem": "Stok kalemi",
+      "noStock": "Sayılmaz",
+      "allergens": "AB alerjenleri",
+      "addDish": "Yemek ekle",
+      "saved": "Kaydedildi.",
+      "sectionAdded": "Bölüm eklendi.",
+      "dishAdded": "Yemek menüye eklendi.",
+      "failed": "Bu işlem yapılamadı. Lütfen yeniden deneyin."
+    },
+    "stock": {
+      "title": "Stok",
+      "subtitle": "Mutfakta neler var. Siparişler verildiğinde bir porsiyon ayırır, erken biterse geri verir.",
+      "empty": "Henüz stok kalemi yok.",
+      "alertAt": "Uyarı eşiği {{ threshold }} {{ unit }}",
+      "low": "Az kaldı",
+      "onHand": "{{ count }} {{ unit }}",
+      "change": "Değişiklik",
+      "apply": "Uygula",
+      "changeHint": "Pozitif sayılar gelen teslimatı ekler, negatif sayılar bozulanı düşer.",
+      "newItem": "Yeni stok kalemi",
+      "name": "Ad",
+      "unit": "Birim",
+      "quantity": "Eldeki",
+      "threshold": "Uyarı eşiği",
+      "add": "Ekle",
+      "adjusted": "Stok güncellendi.",
+      "added": "Stok kalemi eklendi.",
+      "failed": "Bu işlem yapılamadı. Lütfen yeniden deneyin."
+    },
+    "losses": {
+      "title": "Kayıplar",
+      "subtitle": "Hazırlanıp hiç faturalanmayan yiyecekler: misafir ayrılmıştı ya da teslim edilen bir sipariş şikâyet üzerine iptal edildi.",
+      "empty": "Kayıp yok. Hazırlanan her şey hesaba yansıdı.",
+      "dayTotal": "{{ count }} siparişte {{ total }}"
     }
   },
   "handovers": {
@@ -1545,6 +1691,42 @@
       "openItems": "Açık işler yüklenemedi; devir yine de onları listeler.",
       "notifications.handover_already_approved": "Bu devri başka biri zaten onayladı.",
       "notifications.handover_own": "Bu devri siz hazırladınız; bir çalışma arkadaşınız onaylar."
+    }
+  },
+  "settings": {
+    "requests": {
+      "title": "Hizmet süresi ve yönlendirme",
+      "subtitle": "Her misafir talebi türü için: hangi departman üstlenir, kaç dakikada tamamlanmalı ve ne zaman yöneticilere çıkar.",
+      "loadFailed": "Talep ayarları yüklenemedi.",
+      "guestCanRequest": "Misafirler bunu misafir uygulamasından isteyebilir",
+      "staffOnly": "Yalnızca personel girer",
+      "customised": "Bu otel için değiştirildi",
+      "department": "Departman",
+      "target": "Tamamlama süresi (dk)",
+      "level2": "Yöneticilere (dk sonra)",
+      "save": "Kaydet",
+      "saved": "Kaydedildi. Yeni talepler buna göre işlenir.",
+      "invalid": "5 ile 1440 dakika arası girin. Erken giriş her zaman kat hizmetlerine gider.",
+      "failed": "Bu işlem yapılamadı. Lütfen yeniden deneyin.",
+      "summary": "{{ department }} · {{ target }} dk · {{ level2 }} dk sonra yöneticilere"
+    },
+    "rooms": {
+      "title": "Odalar ve QR kartları",
+      "subtitle": "Her odada QR kodlu bir kart bulunur. Misafir kartı tarar ve rezervasyon sahibinin soyadını doğrulayarak misafir uygulamasını açar.",
+      "loadFailed": "Odalar yüklenemedi.",
+      "empty": "Bu otelde henüz oda yok.",
+      "floor": "Kat {{ floor }}",
+      "inactive": "kullanımda değil",
+      "newCard": "Yeni QR kartı",
+      "cardTitle": "Oda {{ number }} QR kartı",
+      "rotateWarning": "Yeni kart odadakinin yerine geçer: eski kart hemen çalışmaz olur. Yeni kartı yazdırıp odaya koyun.",
+      "rotateConfirm": "Yeni kart oluştur",
+      "qrAlt": "Oda {{ number }} QR kodu",
+      "cardText": "Scan to open your room's guest app · Odanızın misafir uygulaması için tarayın",
+      "cardHint": "Bu kart yalnızca bir kez gösterilir. Şimdi yazdırın; istediğiniz zaman yenisini oluşturabilirsiniz.",
+      "print": "Yazdır",
+      "close": "Tamam",
+      "failed": "Yeni kart oluşturulamadı. Eski kart çalışmaya devam ediyor."
     }
   }
 }

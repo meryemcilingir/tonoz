@@ -105,6 +105,24 @@ internal static class SimulatorEndpoints
             .AllowAnonymousWithoutPermission(Exemption);
     }
 
+    /// <summary>
+    /// <c>POST /api/demo/sandboxes/{sandboxId}/guest-access</c> (task 3.12): the demo guest's check-in QR — link and SVG — for
+    /// the visitor to open the guest app; demo token as every demo endpoint, the sandbox's hotel only.
+    /// </summary>
+    public static void MapGuestAccess(IEndpointRouteBuilder endpoints) =>
+        endpoints.MapPost(
+                "/api/demo/sandboxes/{sandboxId:guid}/guest-access",
+                async (Guid sandboxId, HttpContext http, IDemoSandboxAccess access, DemoGuestAccess guests, CancellationToken cancellationToken) =>
+                    await HotelAsync(sandboxId, http, access, cancellationToken) is not { } tenant ? NotFound()
+                    : await guests.IssueAsync(tenant, cancellationToken) is { } issued ? Results.Ok(issued)
+                    : Problem(StatusCodes.Status409Conflict, "demo.no_guest_in_house", "No guest is staying in this demo hotel right now."))
+            .WithTags("Demo")
+            .WithName("IssueDemoGuestAccess")
+            .Produces<DemoGuestAccessResponse>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .AllowAnonymousWithoutPermission(Exemption);
+
     /// <summary>The sandbox's hotel (Aurora) when the demo token opens the sandbox; otherwise nothing is revealed.</summary>
     private static async Task<TenantId?> HotelAsync(Guid sandboxId, HttpContext http, IDemoSandboxAccess access, CancellationToken cancellationToken) =>
         (await access.VerifyAsync(sandboxId, http.Request.Headers[TokenHeader], cancellationToken))?.Hotel;

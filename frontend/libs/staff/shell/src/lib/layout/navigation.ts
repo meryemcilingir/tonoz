@@ -117,6 +117,27 @@ export const NAVIGATION: readonly NavSection[] = [
         permission: 'menu.manage',
         requiresProperty: true,
       },
+      {
+        path: '/dining/menu',
+        label: 'nav.menu',
+        icon: 'restaurant_menu',
+        permission: 'menu.manage',
+        requiresProperty: true,
+      },
+      {
+        path: '/dining/stock',
+        label: 'nav.stock',
+        icon: 'inventory_2',
+        permission: 'stock.manage',
+        requiresProperty: true,
+      },
+      {
+        path: '/dining/losses',
+        label: 'nav.losses',
+        icon: 'savings',
+        permission: 'menu.manage',
+        requiresProperty: true,
+      },
     ],
   },
   {
@@ -175,6 +196,25 @@ export const NAVIGATION: readonly NavSection[] = [
         requiresProperty: true,
       },
       { path: '/staff', label: 'nav.staff', icon: 'group', permission: 'staff.invite', requiresProperty: true },
+    ],
+  },
+  {
+    label: 'nav.sections.settings',
+    items: [
+      {
+        path: '/settings/requests',
+        label: 'nav.requestSettings',
+        icon: 'alt_route',
+        permission: 'sla.view',
+        requiresProperty: true,
+      },
+      {
+        path: '/settings/rooms',
+        label: 'nav.rooms',
+        icon: 'qr_code_2',
+        permission: 'property.setup.manage',
+        requiresProperty: true,
+      },
     ],
   },
 ];

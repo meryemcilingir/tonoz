@@ -20,7 +20,15 @@ export function mergeTimeline(
 }
 
 /** Module of an entry, for filters and icons (`frontdesk`, `reservations`, `billing`, `housekeeping`, `maintenance`). */
-export const TIMELINE_MODULES = ['frontdesk', 'reservations', 'billing', 'housekeeping', 'maintenance'] as const;
+export const TIMELINE_MODULES = [
+  'frontdesk',
+  'reservations',
+  'billing',
+  'housekeeping',
+  'maintenance',
+  'guestservices',
+  'dining',
+] as const;
 
 export interface TimelineFilter {
   readonly module: string | null;

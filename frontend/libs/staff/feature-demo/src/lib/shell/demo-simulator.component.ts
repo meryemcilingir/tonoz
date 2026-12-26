@@ -1,5 +1,15 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import { IconComponent, MatButton } from '@hos/shared/ui';
 import { firstValueFrom } from 'rxjs';
@@ -155,6 +165,9 @@ export class DemoSimulatorComponent {
   protected readonly status = signal<SimulationStatus | null>(null);
   protected readonly busy = signal(false);
   protected readonly failed = signal(false);
+  /** The scenario of the chosen preset, picked for the visitor while nothing is playing. */
+  readonly suggested = input<string | null>(null);
+
   protected readonly scenario = signal('busy-morning');
   protected readonly chosenSpeed = signal(60);
 
@@ -175,6 +188,12 @@ export class DemoSimulatorComponent {
   });
 
   constructor() {
+    effect(() => {
+      const suggested = this.suggested();
+      if (suggested && !untracked(() => this.active())) {
+        this.scenario.set(suggested);
+      }
+    });
     void this.refresh();
     const timer = setInterval(() => {
       if (this.active()) {

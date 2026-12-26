@@ -9,13 +9,15 @@ import { IconComponent, LanguageSwitcherComponent, MatButton, ThemeToggleCompone
 import { PRODUCT_NAME } from '@hos/shared/util';
 import { CHECKOUT_HOUSEKEEPING, DEMO_PRESETS, DemoPanelSpec, DemoPreset, ROLE_HOME } from '../demo-presets';
 import { DemoStore } from '../demo.store';
+import { DemoGuestComponent } from './demo-guest.component';
 import { DemoSimulatorComponent } from './demo-simulator.component';
 import { DemoTourComponent } from './demo-tour.component';
 
 /** What the shell shows: a preset of panels side by side, or one role alone (role bar). */
 type DemoView =
   | { readonly kind: 'preset'; readonly preset: DemoPreset }
-  | { readonly kind: 'role'; readonly role: DemoRole };
+  | { readonly kind: 'role'; readonly role: DemoRole }
+  | { readonly kind: 'guest' };
 
 interface ShownPanel {
   readonly key: string;
@@ -42,6 +44,7 @@ const TOUR_DONE_KEY = 'hos.demo.tourDone';
     LanguageSwitcherComponent,
     DemoTourComponent,
     DemoSimulatorComponent,
+    DemoGuestComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex h-dvh flex-col bg-hos-bg text-hos-text-primary' },
@@ -74,6 +77,14 @@ const TOUR_DONE_KEY = 'hos.demo.tourDone';
             {{ 'demo.roles.' + role | transloco }}
           </button>
         }
+        <button
+          type="button"
+          class="min-h-9 shrink-0 cursor-pointer rounded-hos-pill border border-hos-border bg-transparent px-2.5 text-hos-sm whitespace-nowrap text-hos-text-secondary hover:border-hos-border-strong aria-pressed:border-hos-accent aria-pressed:bg-hos-accent aria-pressed:text-hos-on-accent"
+          [attr.aria-pressed]="view().kind === 'guest'"
+          (click)="showGuest()"
+        >
+          {{ 'demo.roles.Guest' | transloco }}
+        </button>
       </div>
 
       <div
@@ -139,39 +150,43 @@ const TOUR_DONE_KEY = 'hos.demo.tourDone';
       }
     </div>
 
-    <hos-demo-simulator />
+    <hos-demo-simulator [suggested]="suggestedScenario()" />
 
-    <main
-      class="grid min-h-0 flex-1 gap-2 p-2"
-      [class.md:grid-cols-3]="panels().length === 3"
-      [attr.aria-label]="'demo.panels' | transloco"
-    >
-      @for (panel of panels(); track panel.key; let index = $index) {
-        <section
-          class="flex min-h-0 flex-col overflow-hidden rounded-hos-md border border-hos-border bg-hos-surface"
-          [class.max-md:hidden]="index !== activeTab()"
-          [attr.id]="'demo-panel-' + index"
-          [attr.aria-labelledby]="'demo-panel-title-' + index"
-          [attr.data-demo-role]="panel.spec.role"
-        >
-          <div class="border-b border-hos-divider px-3 py-2">
-            <h2 [id]="'demo-panel-title-' + index" class="m-0 text-hos-sm font-semibold">
-              {{ 'demo.roles.' + panel.spec.role | transloco }}
-            </h2>
-            <p class="m-0 text-hos-xs text-hos-text-secondary">{{ panel.spec.hintKey | transloco }}</p>
-          </div>
-          <div class="flex min-h-0 flex-1 justify-center bg-hos-surface-subtle">
-            <iframe
-              class="h-full w-full border-0 bg-hos-bg"
-              [class.max-w-[400px]]="panel.spec.phone"
-              [attr.name]="panel.frameName"
-              [src]="panel.url"
-              [title]="('demo.roles.' + panel.spec.role | transloco) + ' — ' + (panel.spec.hintKey | transloco)"
-            ></iframe>
-          </div>
-        </section>
-      }
-    </main>
+    @if (view().kind === 'guest') {
+      <hos-demo-guest />
+    } @else {
+      <main
+        class="grid min-h-0 flex-1 gap-2 p-2"
+        [class.md:grid-cols-3]="panels().length === 3"
+        [attr.aria-label]="'demo.panels' | transloco"
+      >
+        @for (panel of panels(); track panel.key; let index = $index) {
+          <section
+            class="flex min-h-0 flex-col overflow-hidden rounded-hos-md border border-hos-border bg-hos-surface"
+            [class.max-md:hidden]="index !== activeTab()"
+            [attr.id]="'demo-panel-' + index"
+            [attr.aria-labelledby]="'demo-panel-title-' + index"
+            [attr.data-demo-role]="panel.spec.role"
+          >
+            <div class="border-b border-hos-divider px-3 py-2">
+              <h2 [id]="'demo-panel-title-' + index" class="m-0 text-hos-sm font-semibold">
+                {{ 'demo.roles.' + panel.spec.role | transloco }}
+              </h2>
+              <p class="m-0 text-hos-xs text-hos-text-secondary">{{ panel.spec.hintKey | transloco }}</p>
+            </div>
+            <div class="flex min-h-0 flex-1 justify-center bg-hos-surface-subtle">
+              <iframe
+                class="h-full w-full border-0 bg-hos-bg"
+                [class.max-w-[400px]]="panel.spec.phone"
+                [attr.name]="panel.frameName"
+                [src]="panel.url"
+                [title]="('demo.roles.' + panel.spec.role | transloco) + ' — ' + (panel.spec.hintKey | transloco)"
+              ></iframe>
+            </div>
+          </section>
+        }
+      </main>
+    }
 
     @if (panels().length > 1) {
       <nav
@@ -232,8 +247,17 @@ export class DemoShellPage implements OnInit {
   protected readonly hoursLeft = computed(() => Math.floor(this.demo.minutesLeft() / 60));
   protected readonly minutesPart = computed(() => this.demo.minutesLeft() % 60);
 
+  /** The scenario that shows the chosen preset at work, offered first in the simulator bar. */
+  protected readonly suggestedScenario = computed(() => {
+    const view = this.view();
+    return view.kind === 'preset' ? view.preset.scenario : null;
+  });
+
   protected readonly panels = computed<ShownPanel[]>(() => {
     const view = this.view();
+    if (view.kind === 'guest') {
+      return [];
+    }
     const specs = view.kind === 'preset' ? view.preset.panels : [ROLE_HOME[view.role]];
     const generation = this.generation();
     return specs.map((spec, index) => ({
@@ -262,6 +286,11 @@ export class DemoShellPage implements OnInit {
 
   protected showRole(role: DemoRole): void {
     this.view.set({ kind: 'role', role });
+    this.activeTab.set(0);
+  }
+
+  protected showGuest(): void {
+    this.view.set({ kind: 'guest' });
     this.activeTab.set(0);
   }
 

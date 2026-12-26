@@ -296,6 +296,12 @@ internal enum ConsentType
 /// One consent decision, append-only: the latest entry per type wins; without any entry a consent is not given (opt-in,
 /// owner 2026-12-24). The source (staff on the guest's word, or the guest in the app), who and when are kept.
 /// </summary>
+/// <remarks>
+/// "Latest" is the highest <see cref="Sequence"/>, a monotonic database identity assigned on insert (owner, 2026-12-26,
+/// rule GU4): two decisions recorded at the same instant still have a strict order, the history lists them in it, and
+/// a decision committed later with a lower number never replaces the one already shown. <see cref="RecordedAt"/> is
+/// what the guest or reception is told, never the order.
+/// </remarks>
 internal sealed class GuestConsent
 {
     private GuestConsent()
@@ -317,6 +323,9 @@ internal sealed class GuestConsent
     public UserId? RecordedBy { get; private set; }
 
     public DateTimeOffset RecordedAt { get; private set; }
+
+    /// <summary>Order of the decisions (database identity, <c>GENERATED ALWAYS</c>); never set by the code.</summary>
+    public long Sequence { get; private set; }
 
     public static GuestConsent Record(TenantId tenantId, Guid guestId, ConsentType type, bool granted, DataSource source, UserId? by, DateTimeOffset now) => new()
     {

@@ -39,6 +39,9 @@ internal sealed record PreferenceView(Guid Id, string Category, string? AllergyT
 /// <summary>The latest decision per consent type; never decided = not given (opt-in), with no source.</summary>
 internal sealed record ConsentView(string Type, bool Granted, string? Source, Guid? RecordedBy, DateTimeOffset? RecordedAt);
 
+/// <summary>One consent decision as recorded, for the history (newest first, in the order of the database sequence).</summary>
+internal sealed record ConsentDecisionView(string Type, bool Granted, string Source, Guid? RecordedBy, DateTimeOffset RecordedAt);
+
 internal sealed record HistoryView(string Kind, Guid ReservationId, Guid? StayId, DateOnly? Date, DateOnly? Departure, DateTimeOffset OccurredAt);
 
 /// <summary>
@@ -59,7 +62,8 @@ internal sealed record GuestView(
     string? Phone,
     Guid? PossibleDuplicateOf,
     IReadOnlyList<ConsentView>? Consents,
-    IReadOnlyList<HistoryView>? History);
+    IReadOnlyList<HistoryView>? History,
+    IReadOnlyList<ConsentDecisionView>? ConsentHistory);
 
 internal sealed class GuestReader(GuestsDbContext db, IIdentityApi identity, ICurrentUser user)
 {
@@ -83,9 +87,12 @@ internal sealed class GuestReader(GuestsDbContext db, IIdentityApi identity, ICu
 
         IReadOnlyList<ConsentView>? consents = null;
         IReadOnlyList<HistoryView>? history = null;
+        IReadOnlyList<ConsentDecisionView>? consentHistory = null;
         if (full)
         {
-            consents = await LatestConsentsAsync(db, guestId, cancellationToken);
+            var decisions = await db.Consents.AsNoTracking().Where(consent => consent.GuestId == guestId).OrderByDescending(consent => consent.Sequence).ToListAsync(cancellationToken);
+            consents = Latest(decisions);
+            consentHistory = [.. decisions.Select(decision => new ConsentDecisionView(decision.Type.ToString(), decision.Granted, decision.Source.ToString(), decision.RecordedBy?.Value, decision.RecordedAt))];
             history = await db.History.AsNoTracking().Where(entry => entry.GuestId == guestId).OrderByDescending(entry => entry.OccurredAt)
                 .Select(entry => new HistoryView(entry.Kind.ToString(), entry.ReservationId, entry.StayId, entry.Date, entry.Departure, entry.OccurredAt))
                 .ToListAsync(cancellationToken);
@@ -104,18 +111,23 @@ internal sealed class GuestReader(GuestsDbContext db, IIdentityApi identity, ICu
             full ? profile.Phone : null,
             full ? profile.PossibleDuplicateOf : null,
             consents,
-            history);
+            history,
+            consentHistory);
     }
 
     /// <summary>The latest decision per consent type (append-only rows); a type never decided is not given.</summary>
     public static async Task<IReadOnlyList<ConsentView>> LatestConsentsAsync(GuestsDbContext db, Guid guestId, CancellationToken cancellationToken)
     {
         var rows = await db.Consents.AsNoTracking().Where(consent => consent.GuestId == guestId).ToListAsync(cancellationToken);
-        return [.. Enum.GetValues<ConsentType>().Select(type =>
-            rows.Where(row => row.Type == type).OrderByDescending(row => row.RecordedAt).ThenByDescending(row => row.Id).FirstOrDefault() is { } latest
+        return Latest(rows);
+    }
+
+    /// <summary>Per type the decision with the highest sequence (rule GU4: the database order, never the timestamp).</summary>
+    private static IReadOnlyList<ConsentView> Latest(IReadOnlyList<GuestConsent> rows) =>
+        [.. Enum.GetValues<ConsentType>().Select(type =>
+            rows.Where(row => row.Type == type).MaxBy(row => row.Sequence) is { } latest
                 ? new ConsentView(type.ToString(), latest.Granted, latest.Source.ToString(), latest.RecordedBy?.Value, latest.RecordedAt)
                 : new ConsentView(type.ToString(), false, null, null, null))];
-    }
 }
 
 // ---------- Queries ----------

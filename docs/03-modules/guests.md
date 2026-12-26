@@ -14,7 +14,7 @@ data (GDPR). Not: the booker snapshot of a reservation (Reservations keeps it, a
 | `GuestReservation` | Which reservation belongs to which guest (written in the booking transaction, ADR-0025). |
 | `StayHistoryEntry` | Booked, Cancelled, CheckedIn, CheckedOut per reservation/stay (from events). |
 | `GuestPreference` | Category Pillow, RoomLocation, Allergy (tagged **Food** or **Room**, check constraint), Dietary, Note (with a department); source Staff/Guest, who, when. A food allergy carries an **allergen** (task 3.4, ADR-0027): one of the 14 EU codes or `Other` (default) — always with its text. |
-| `GuestConsent` | Marketing, ProfileStorage, AiProcessing; append-only; the latest wins; none = not given (opt-in). |
+| `GuestConsent` | Marketing, ProfileStorage, AiProcessing; append-only; the latest wins — highest `sequence` (`bigint GENERATED ALWAYS AS IDENTITY`, never the timestamp, owner 2026-12-26); none = not given (opt-in). The full view carries `consentHistory`, newest first in sequence order. |
 
 Rules GU1–GU5 (business-rules.md); department views: `GuestDataAudience` (one place).
 

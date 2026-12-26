@@ -154,7 +154,7 @@ internal static class TimelinePayload
             nameof(OrderCancelled.OrderId), nameof(OrderCancelled.StayId), nameof(OrderCancelled.UnbilledLoss), nameof(OrderCancelled.LossAmount),
             nameof(OrderCancelled.Currency), nameof(OrderCancelled.RoomNumber), nameof(OrderCancelled.AfterCharge),
         ],
-        [typeof(StockLow)] = [nameof(StockLow.StockItemId), nameof(StockLow.Name), nameof(StockLow.Quantity), nameof(StockLow.Threshold)],
+        [typeof(StockLow)] = [nameof(StockLow.StockItemId), nameof(StockLow.Quantity), nameof(StockLow.Threshold)],
     };
 
     /// <summary>Fields deliberately left out of the timeline: guest identifiers and staff free text.</summary>
@@ -171,6 +171,9 @@ internal static class TimelinePayload
         [typeof(ServiceRequestRouted)] = [nameof(ServiceRequestRouted.Description)],
         [typeof(OrderStatusChanged)] = [nameof(OrderStatusChanged.Reason)],
         [typeof(OrderCancelled)] = [nameof(OrderCancelled.Reason), nameof(OrderCancelled.Note)],
+
+        // A stock item's name is text staff typed: kept out of the payload like every name; the summary shows it.
+        [typeof(StockLow)] = [nameof(StockLow.Name)],
     };
 
     /// <summary>The event as JSON with only its allowed fields; an event without an entry yields <c>{}</c>.</summary>

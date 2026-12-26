@@ -39,6 +39,7 @@ export type { CreateRoomType } from './models/create-room-type';
 export type { CreateServiceRequestBody } from './models/create-service-request-body';
 export type { CreateWorkOrder } from './models/create-work-order';
 export type { DeleteWorkOrderPhotoRequest } from './models/delete-work-order-photo-request';
+export type { DemoGuestAccessResponse } from './models/demo-guest-access-response';
 export type { DemoHotelResponse } from './models/demo-hotel-response';
 export type { DemoSandboxResponse } from './models/demo-sandbox-response';
 export type { DemoSandboxStatusResponse } from './models/demo-sandbox-status-response';

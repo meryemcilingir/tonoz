@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, resource } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Api, listDiningLosses, OrderResponse } from '@hos/shared/api-client';
 import { AuthStore } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { RealtimeConnection } from '@hos/shared/realtime';
-import { EmptyStateComponent, LoadErrorComponent, MatProgressBar } from '@hos/shared/ui';
+import { EmptyStateComponent, IconComponent, LoadErrorComponent, MatButton, MatProgressBar } from '@hos/shared/ui';
 import { formatDate, formatMoney } from '@hos/shared/util';
 import { ORDERS_CHANGED } from './dining.store';
 
@@ -21,13 +22,25 @@ interface LossDay {
  */
 @Component({
   selector: 'hos-losses-page',
-  imports: [TranslocoPipe, EmptyStateComponent, LoadErrorComponent, MatProgressBar],
+  imports: [
+    TranslocoPipe,
+    RouterLink,
+    IconComponent,
+    EmptyStateComponent,
+    LoadErrorComponent,
+    MatButton,
+    MatProgressBar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto flex max-w-5xl flex-col gap-6 p-4 md:p-6">
       <header>
         <h1 class="m-0 text-hos-2xl font-semibold">{{ 'dining.losses.title' | transloco }}</h1>
         <p class="mt-1 mb-0 text-hos-sm text-hos-text-secondary">{{ 'dining.losses.subtitle' | transloco }}</p>
+        <!-- Also the page's keyboard entry: a scrolled list of losses has nothing else to focus (axe, 360 px). -->
+        <a mat-button routerLink="/dining/report" class="mt-2">
+          <hos-icon matButtonIcon name="monitoring" size="sm" />{{ 'dining.losses.report' | transloco }}
+        </a>
       </header>
 
       @if (losses.error() && !losses.hasValue()) {

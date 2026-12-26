@@ -1648,7 +1648,8 @@
       "title": "Kayıplar",
       "subtitle": "Hazırlanıp hiç faturalanmayan yiyecekler: misafir ayrılmıştı ya da teslim edilen bir sipariş şikâyet üzerine iptal edildi.",
       "empty": "Kayıp yok. Hazırlanan her şey hesaba yansıdı.",
-      "dayTotal": "{{ count }} siparişte {{ total }}"
+      "dayTotal": "{{ count }} siparişte {{ total }}",
+      "report": "Yiyecek-içecek raporunu gör"
     }
   },
   "handovers": {

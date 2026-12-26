@@ -1648,7 +1648,8 @@
       "title": "Losses",
       "subtitle": "Food that was prepared but never billed: the guest had left, or a delivered order was cancelled after a complaint.",
       "empty": "No losses. Everything prepared reached a bill.",
-      "dayTotal": "{{ total }} in {{ count }} order(s)"
+      "dayTotal": "{{ total }} in {{ count }} order(s)",
+      "report": "See the F&B report"
     }
   },
   "handovers": {

@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
+using Microsoft.AspNetCore.SignalR;
 
 namespace HospitalityOS.TenantIsolationTests.Endpoints;
 
@@ -27,6 +28,9 @@ internal enum ForeignReference
 
     /// <summary>B's ids in the route: the answer must be 403 or 404.</summary>
     Route,
+
+    /// <summary>B's ids in a required query parameter: the request must not succeed.</summary>
+    Query,
 }
 
 internal sealed record EndpointCase(string Method, string Route, string Access, ForeignReference Foreign, int Status, IReadOnlyList<string> Violations)
@@ -53,7 +57,7 @@ internal sealed record IsolationReport(IReadOnlyList<EndpointCase> Cases)
             endpointChecks = Cases.Count,
             endpoints = routes,
             withForeignRouteIds = Cases.Count(item => item.Foreign == ForeignReference.Route),
-            withForeignBodyIds = Cases.Count(item => item.Foreign == ForeignReference.Body),
+            withForeignBodyIds = Cases.Count(item => item.Foreign is ForeignReference.Body or ForeignReference.Query),
             violations,
             badge = string.Create(CultureInfo.InvariantCulture, $"{Cases.Count} endpoint checks, {violations} leaks"),
         };
@@ -67,7 +71,7 @@ internal sealed record IsolationReport(IReadOnlyList<EndpointCase> Cases)
         text.AppendLine();
         text.AppendLine(CultureInfo.InvariantCulture, $"**{Cases.Count} endpoint calls** checked with tenant A's credentials against tenant B's resources — "
             + $"{Cases.Count(item => item.Foreign == ForeignReference.Route)} with B's ids in the route, "
-            + $"{Cases.Count(item => item.Foreign == ForeignReference.Body)} in the body, "
+            + $"{Cases.Count(item => item.Foreign is ForeignReference.Body or ForeignReference.Query)} in the body or query, "
             + $"{Cases.Count(item => item.Foreign == ForeignReference.None)} without a foreign reference; "
             + $"{Violations.Count()} violations.");
         text.AppendLine();
@@ -136,10 +140,15 @@ internal static class EndpointIsolationSuite
             return new EndpointCase(method, route, access, ForeignReference.Route, 0, violations);
         }
 
-        var (body, bodyIsForeign) = BuildBody(endpoint.Metadata.GetMetadata<IAcceptsMetadata>()?.RequestType, seed);
+        var (query, queryIsForeign) = BuildQuery(endpoint, seed);
+        var (body, bodyIsForeign) = BodyOverride(method, route, seed) is { } fixedBody
+            ? (fixedBody, false)
+            : BuildBody(endpoint.Metadata.GetMetadata<IAcceptsMetadata>()?.RequestType, seed);
         var foreign = endpoint.RoutePattern.Parameters.Count > 0 ? ForeignReference.Route
             : bodyIsForeign ? ForeignReference.Body
+            : queryIsForeign ? ForeignReference.Query
             : ForeignReference.None;
+        path += query;
 
         var session = await SignInAsAAsync(client, seed, cancellationToken);
 
@@ -148,6 +157,22 @@ internal static class EndpointIsolationSuite
             ? await GuestSessionOfAAsync(client, seed, cancellationToken)
             : session.AccessToken;
         var before = await ForeignDataChecksum.ComputeAsync(database, seed, cancellationToken);
+
+        // SignalR (realtime.md): negotiate is a POST; the connection endpoint is reached with a negotiated connection —
+        // the first long-polling GET or the handshake POST — or it answers 400/405 before the hub sees the caller.
+        string? hubConnection = null;
+        if (endpoint.Metadata.GetMetadata<HubMetadata>() is not null)
+        {
+            if (route.EndsWith("/negotiate", StringComparison.Ordinal))
+            {
+                path += "?negotiateVersion=1";
+            }
+            else
+            {
+                hubConnection = await NegotiateAsync(client, path, bearer, cancellationToken);
+                path += $"?id={Uri.EscapeDataString(hubConnection ?? "none")}";
+            }
+        }
 
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
@@ -160,19 +185,35 @@ internal static class EndpointIsolationSuite
             request.Content = new ByteArrayContent(_onePixelPng);
             request.Content.Headers.ContentType = new MediaTypeHeaderValue(accepts.Contains("image/png") ? "image/png" : imageType);
         }
+        else if (hubConnection is not null && method == HttpMethods.Post)
+        {
+            request.Content = new StringContent("{\"protocol\":\"json\",\"version\":1}\u001e", Encoding.UTF8, "text/plain");
+        }
         else if (body is not null)
         {
             request.Content = JsonContent.Create(body, options: _json);
         }
 
-        using var response = await client.SendAsync(request, cancellationToken);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        using var response = await client.SendAsync(request, timeout.Token);
         var content = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (hubConnection is not null)
+        {
+            using var close = new HttpRequestMessage(HttpMethod.Delete, path);
+            close.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+            using var closed = await client.SendAsync(close, cancellationToken);
+        }
         var after = await ForeignDataChecksum.ComputeAsync(database, seed, cancellationToken);
         var status = (int)response.StatusCode;
 
         if (status >= 500)
         {
             violations.Add($"answered {status}");
+        }
+        else if (NeverGotIn(endpoint, status, ProblemCode(content)) is { } gate)
+        {
+            violations.Add($"never reached the tenant check: {gate}{FieldErrors(content)}");
         }
 
         var leaked = seed.ForeignMarkers.Where(marker => content.Contains(marker, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -186,9 +227,9 @@ internal static class EndpointIsolationSuite
             violations.Add($"B's id in the route answered {status} instead of 403/404");
         }
 
-        if (foreign == ForeignReference.Body && response.IsSuccessStatusCode)
+        if (foreign is ForeignReference.Body or ForeignReference.Query && response.IsSuccessStatusCode)
         {
-            violations.Add($"B's ids in the body answered {status} (success)");
+            violations.Add($"B's ids in the {(foreign == ForeignReference.Body ? "body" : "query")} answered {status} (success)");
         }
 
         if (before != after)
@@ -199,9 +240,143 @@ internal static class EndpointIsolationSuite
         return new EndpointCase(method, route, access, foreign, status, violations);
     }
 
+    /// <summary>Codes of the gates in front of a handler: an answer with one of them never reached the code that isolates tenants.</summary>
+    private static readonly HashSet<string> _gateCodes = new(StringComparer.Ordinal)
+    {
+        "auth.unauthenticated",
+        "auth.permission_denied",
+        "tenant.context_missing",
+    };
+
+    /// <summary>
+    /// Owner rule (2026-12-26): a check passes only when the request reached the code that must refuse tenant B — a
+    /// success, or a refusal that the application itself gave (a ProblemDetails <c>code</c> for 403, 404, 409 or 422).
+    /// Everything that stops a request before that — 400 (binding or validation), 401, 405, 406, 411, 413, 415, 429, a
+    /// framework 404/403 without a code, or a permission/tenant gate — proves nothing and fails the check. One exception:
+    /// a <c>platform.*</c> endpoint, which by design no tenant user may call, passes when its permission refuses A.
+    /// </summary>
+    /// <returns>Why the request never got in, or <see langword="null"/> when it reached the check.</returns>
+    internal static string? NeverGotIn(RouteEndpoint endpoint, int status, string? code)
+    {
+        if (status is >= 200 and < 400)
+        {
+            return null;
+        }
+
+        var described = code is null ? $"{status} without an application error code" : $"{status} {code}";
+        if (code == "auth.permission_denied" && status == 403
+            && endpoint.Metadata.GetMetadata<PermissionMetadata>()?.Permission is { } permission
+            && HospitalityOS.BuildingBlocks.Authorization.Permissions.IsPlatformPermission(permission))
+        {
+            return null;
+        }
+
+        return status is 403 or 404 or 409 or 422 && code is not null && !_gateCodes.Contains(code) ? null : $"answered {described}";
+    }
+
+    private static string? ProblemCode(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content) || content[0] != '{')
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(content);
+            return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("code", out var code) && code.ValueKind == JsonValueKind.String
+                ? code.GetString()
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The endpoint's HTTP methods; an endpoint open to every method (health, SignalR) is tried with GET and POST.</summary>
     internal static IReadOnlyList<string> MethodsOf(RouteEndpoint endpoint) =>
-        endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods is { Count: > 0 } methods ? [.. methods] : [HttpMethods.Get, HttpMethods.Post];
+        endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods is { Count: > 0 } methods ? [.. methods]
+        : endpoint.Metadata.GetMetadata<HubMetadata>() is not null && (endpoint.RoutePattern.RawText ?? string.Empty).EndsWith("/negotiate", StringComparison.Ordinal) ? [HttpMethods.Post]
+        : [HttpMethods.Get, HttpMethods.Post];
+
+    /// <summary>A SignalR connection token for <paramref name="hubPath"/>, through the real negotiate endpoint.</summary>
+    private static async Task<string?> NegotiateAsync(HttpClient client, string hubPath, string bearer, CancellationToken cancellationToken)
+    {
+        using var negotiate = new HttpRequestMessage(HttpMethod.Post, $"{hubPath}/negotiate?negotiateVersion=1");
+        negotiate.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        using var negotiated = await client.SendAsync(negotiate, cancellationToken);
+        return negotiated.IsSuccessStatusCode && (await negotiated.Content.ReadFromJsonAsync<JsonElement>(cancellationToken)).TryGetProperty("connectionToken", out var token)
+            ? token.GetString()
+            : null;
+    }
+
+    /// <summary>
+    /// The endpoint's required query parameters (and the optional ones of simple types), as <c>?a=…&amp;b=…</c>: without them
+    /// binding or validation stops the request with 400 before the handler. B's id where a parameter names a reference.
+    /// </summary>
+    private static (string Query, bool IsForeign) BuildQuery(RouteEndpoint endpoint, IsolationSeed seed)
+    {
+        var routeParameters = endpoint.RoutePattern.Parameters.Select(parameter => parameter.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var parts = new List<string>();
+        var foreign = false;
+        foreach (var parameter in endpoint.Metadata.GetOrderedMetadata<IParameterBindingMetadata>())
+        {
+            var info = parameter.ParameterInfo;
+            var type = Nullable.GetUnderlyingType(info.ParameterType) ?? info.ParameterType;
+            var simple = type == typeof(string) || type == typeof(Guid) || type == typeof(DateOnly) || type == typeof(DateTimeOffset) || type == typeof(TimeOnly)
+                || type == typeof(int) || type == typeof(long) || type == typeof(bool) || type == typeof(decimal) || type.IsEnum;
+            if (!simple || routeParameters.Contains(parameter.Name)
+                || info.GetCustomAttributes(inherit: true).Any(attribute => attribute is IFromHeaderMetadata or IFromServiceMetadata or IFromBodyMetadata))
+            {
+                continue;
+            }
+
+            // Optional Guid filters stay out: a filter by B's id may rightly answer an empty list.
+            if (type == typeof(Guid) && parameter.IsOptional)
+            {
+                continue;
+            }
+
+            var (value, isForeign) = BuildValue(info.ParameterType, Capitalised(parameter.Name), seed, depth: 0, owner: endpoint.DisplayName ?? string.Empty);
+            if (value is null)
+            {
+                continue;
+            }
+
+            foreign |= isForeign;
+            var text = value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString();
+            parts.Add($"{Uri.EscapeDataString(parameter.Name)}={Uri.EscapeDataString(text)}");
+        }
+
+        return (parts.Count == 0 ? string.Empty : "?" + string.Join('&', parts), foreign);
+    }
+
+    private static string Capitalised(string name) => name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
+
+    /// <summary>A body that really gets in where generated values cannot: the sign-in and the guest exchange need real secrets.</summary>
+    private static JsonObject? BodyOverride(string method, string route, IsolationSeed seed) => (method, route.TrimEnd('/')) switch
+    {
+        ("POST", "/api/sessions") => new JsonObject { ["email"] = seed.UserA.Email, ["password"] = seed.UserA.Password },
+        ("POST", "/api/guest/sessions") => new JsonObject { ["token"] = seed.GuestSecretA },
+        _ => null,
+    };
+
+    /// <summary>The field names of a validation problem, so a 400 says which generated value to fix.</summary>
+    private static string FieldErrors(string content)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(content);
+            return document.RootElement.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object
+                ? $" (fields: {string.Join(", ", errors.EnumerateObject().Select(field => field.Name))})"
+                : string.Empty;
+        }
+        catch (JsonException)
+        {
+            return string.Empty;
+        }
+    }
 
     private static string Access(RouteEndpoint endpoint) =>
         endpoint.Metadata.GetMetadata<PermissionMetadata>()?.Permission
@@ -264,7 +439,7 @@ internal static class EndpointIsolationSuite
         var foreign = false;
         foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.CanRead))
         {
-            var (value, isForeign) = BuildValue(property.PropertyType, property.Name, seed, depth);
+            var (value, isForeign) = BuildValue(property.PropertyType, property.Name, seed, depth, type.Name);
             body[JsonNamingPolicy.CamelCase.ConvertName(property.Name)] = value;
             foreign |= isForeign;
         }
@@ -272,8 +447,34 @@ internal static class EndpointIsolationSuite
         return (body, foreign);
     }
 
-    private static (JsonNode? Value, bool IsForeign) BuildValue(Type declaredType, string name, IsolationSeed seed, int depth)
+    /// <summary>
+    /// Values a validator accepts where a generic one would not (owner rule 2026-12-26: a 400 proves nothing): enum names
+    /// carried as text, and number ranges, per request type and property.
+    /// </summary>
+    private static readonly Dictionary<(string Type, string Property), JsonNode?> _known = new()
     {
+        [("CategoryPolicyBody", "Category")] = "Towels",
+        [("CategoryPolicyBody", "Department")] = "Housekeeping",
+        [("CategoryPolicyBody", "TargetMinutes")] = 30,
+        [("CategoryPolicyBody", "Level2AfterMinutes")] = 30,
+
+        // A towels request for B's room (the body's foreign reference); early-check-in fields stay empty.
+        [("CreateServiceRequestBody", "Category")] = "Towels",
+        [("CreateServiceRequestBody", "Priority")] = "Normal",
+        [("CreateServiceRequestBody", "ReservationId")] = null,
+        [("CreateServiceRequestBody", "RequestedTime")] = null,
+        [("CreateMyRequestBody", "Category")] = "Towels",
+        [("PrivacyBody", "State")] = "None",
+        [("ConsentBody", "Type")] = "Marketing",
+    };
+
+    private static (JsonNode? Value, bool IsForeign) BuildValue(Type declaredType, string name, IsolationSeed seed, int depth, string owner)
+    {
+        if (_known.TryGetValue((owner, name), out var known))
+        {
+            return (known?.DeepClone(), false);
+        }
+
         var type = Nullable.GetUnderlyingType(declaredType) ?? declaredType;
         if (type == typeof(Guid))
         {
@@ -287,6 +488,13 @@ internal static class EndpointIsolationSuite
             {
                 _ when name.EndsWith("Currency", StringComparison.Ordinal) => "EUR",
                 _ when name.EndsWith("Amount", StringComparison.Ordinal) || name.EndsWith("Limit", StringComparison.Ordinal) => "1.00",
+                _ when name.EndsWith("Email", StringComparison.Ordinal) => "probe@example.test",
+                _ when name.EndsWith("Password", StringComparison.Ordinal) => seed.UserA.Password,
+                _ when name.EndsWith("Language", StringComparison.Ordinal) => "en",
+                _ when name.EndsWith("Phone", StringComparison.Ordinal) => "+44 20 7946 0000",
+                _ when name.EndsWith("TimeZoneId", StringComparison.Ordinal) => "Europe/Istanbul",
+                _ when name == "RoleCode" => "REC",
+                _ when name.EndsWith("Code", StringComparison.Ordinal) => "PROBE1",
                 _ => "Probe1",
             }, false);
         }
@@ -304,7 +512,7 @@ internal static class EndpointIsolationSuite
         if (type == typeof(DateOnly))
         {
             // End dates after start dates (departure > arrival), so date-range validation lets the request through.
-            var days = name.EndsWith("Departure", StringComparison.Ordinal) || name.EndsWith("To", StringComparison.Ordinal) ? 2 : 1;
+            var days = name.EndsWith("Departure", StringComparison.OrdinalIgnoreCase) || name.EndsWith("To", StringComparison.Ordinal) ? 2 : 1;
             return (DateOnly.FromDateTime(TestClock.Now.UtcDateTime).AddDays(days).ToString("O", CultureInfo.InvariantCulture), false);
         }
 
@@ -330,7 +538,7 @@ internal static class EndpointIsolationSuite
             && (definition == typeof(Dictionary<,>) || definition == typeof(IReadOnlyDictionary<,>) || definition == typeof(IDictionary<,>))
             && type.GetGenericArguments()[0] == typeof(string))
         {
-            var (text, isForeign) = BuildValue(type.GetGenericArguments()[1], name, seed, depth);
+            var (text, isForeign) = BuildValue(type.GetGenericArguments()[1], name, seed, depth, owner);
             return (new JsonObject { ["en"] = text }, isForeign);
         }
 
@@ -340,7 +548,7 @@ internal static class EndpointIsolationSuite
             : null;
         if (element is not null)
         {
-            var (item, isForeign) = BuildValue(element, name.EndsWith('s') ? name[..^1] : name, seed, depth);
+            var (item, isForeign) = BuildValue(element, name.EndsWith('s') ? name[..^1] : name, seed, depth, owner);
             return (new JsonArray(item), isForeign);
         }
 

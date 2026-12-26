@@ -1,8 +1,8 @@
 {
-  "endpointChecks": 171,
+  "endpointChecks": 169,
   "endpoints": 138,
   "withForeignRouteIds": 76,
   "withForeignBodyIds": 12,
   "violations": 0,
-  "badge": "171 endpoint checks, 0 leaks"
+  "badge": "169 endpoint checks, 0 leaks"
 }

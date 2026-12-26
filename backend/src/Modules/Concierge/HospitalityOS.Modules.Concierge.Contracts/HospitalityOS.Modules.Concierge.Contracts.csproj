@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public surface of the Concierge module (task 3.6): the only project other modules may reference. v0.2 offers no
+       synchronous API yet — translation runs on GuestServices' events (ADR-0030); the conversation tools come in v0.3. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\HospitalityOS.BuildingBlocks\HospitalityOS.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+</Project>

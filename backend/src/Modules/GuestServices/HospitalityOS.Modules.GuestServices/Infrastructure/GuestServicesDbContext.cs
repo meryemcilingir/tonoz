@@ -23,6 +23,8 @@ internal sealed class GuestServicesDbContext(DbContextOptions<GuestServicesDbCon
 
     public DbSet<RoomPrivacy> Privacy => Set<RoomPrivacy>();
 
+    public DbSet<RequestTranslationRecord> Translations => Set<RequestTranslationRecord>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -35,5 +37,6 @@ internal sealed class GuestServicesDbContext(DbContextOptions<GuestServicesDbCon
         modelBuilder.Entity<CategoryRoute>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
         modelBuilder.Entity<StayRequestGate>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
         modelBuilder.Entity<RoomPrivacy>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RequestTranslationRecord>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
     }
 }

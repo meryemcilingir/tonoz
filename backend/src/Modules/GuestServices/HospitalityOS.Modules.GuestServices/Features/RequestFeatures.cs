@@ -38,7 +38,15 @@ internal sealed record ServiceRequestResponse(
     int EscalationLevel,
     int ReopenCount,
     DateTimeOffset? CompletedAt,
-    bool RoutedEntityCreated);
+    bool RoutedEntityCreated,
+    RequestTranslationView? Translation = null);
+
+/// <summary>
+/// The guest's text in the staff's language (task 3.6, ADR-0030): <c>Translated</c> with the text, <c>NotAllowed</c> (the
+/// guest has not allowed AI processing), <c>Unavailable</c> (the provider failed); <see langword="null"/> while it is pending
+/// or when there is nothing to translate. The original stays in <c>Description</c>.
+/// </summary>
+internal sealed record RequestTranslationView(string Status, string? Text, string? Language, bool Simulated);
 
 /// <summary>
 /// A request as its guest sees it: what they asked and where it stands — <c>Received</c>, <c>InProgress</c>,
@@ -95,7 +103,7 @@ internal sealed class RequestIntake(
 }
 
 /// <summary>Request rows → responses, with room numbers (and, for an early check-in, the arriving rooms).</summary>
-internal sealed class RequestViews(IPropertySetupApi setup, IReservationsApi reservations)
+internal sealed class RequestViews(IPropertySetupApi setup, IReservationsApi reservations, GuestServicesDbContext db)
 {
     public async Task<IReadOnlyList<ServiceRequestResponse>> DescribeAsync(PropertyId propertyId, IReadOnlyList<ServiceRequest> requests, CancellationToken cancellationToken)
     {
@@ -109,6 +117,10 @@ internal sealed class RequestViews(IPropertySetupApi setup, IReservationsApi res
                 : [.. arrival.Lines.Where(line => line.RoomId is not null).Select(line => rooms.GetValueOrDefault(line.RoomId!.Value.Value)).OfType<string>()];
         }
 
+        var ids = requests.Where(request => request.Channel == RequestChannel.GuestApp && request.Description != null).Select(request => request.Id).ToList();
+        var translations = ids.Count == 0
+            ? new Dictionary<Guid, RequestTranslationRecord>()
+            : await db.Translations.AsNoTracking().Where(row => ids.Contains(row.RequestId)).ToDictionaryAsync(row => row.RequestId, cancellationToken);
         return [.. requests.Select(request => new ServiceRequestResponse(
             request.Id,
             request.Category.ToString(),
@@ -130,7 +142,10 @@ internal sealed class RequestViews(IPropertySetupApi setup, IReservationsApi res
             request.EscalationLevel,
             request.ReopenCount,
             request.CompletedAt,
-            request.RoutedEntityId is not null))];
+            request.RoutedEntityId is not null,
+            translations.TryGetValue(request.Id, out var translation)
+                ? new RequestTranslationView(translation.Status.ToString(), translation.Text, translation.Language, translation.Simulated)
+                : null))];
     }
 
     public async Task<ServiceRequestResponse> DescribeOneAsync(ServiceRequest request, CancellationToken cancellationToken) =>

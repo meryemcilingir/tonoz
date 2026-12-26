@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Concierge module internals (task 3.6, ADR-0030): the AI provider abstraction (simulated by default, Gemini behind
+       configuration), redaction, the per-property translation cache and the translation of guest requests. Everything is
+       internal except ConciergeModule. Sync dependencies (modules.md §3): GuestServices (the request's text, the recorded
+       translation) and Guests (the AiProcessing consent). -->
+
+  <ItemGroup>
+    <!-- Design-time only (`dotnet ef migrations add`); not shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\HospitalityOS.BuildingBlocks.Infrastructure\HospitalityOS.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\HospitalityOS.Modules.Concierge.Contracts\HospitalityOS.Modules.Concierge.Contracts.csproj" />
+    <ProjectReference Include="..\..\GuestServices\HospitalityOS.Modules.GuestServices.Contracts\HospitalityOS.Modules.GuestServices.Contracts.csproj" />
+    <ProjectReference Include="..\..\Guests\HospitalityOS.Modules.Guests.Contracts\HospitalityOS.Modules.Guests.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HospitalityOS.Modules.Concierge.Tests" />
+  </ItemGroup>
+
+</Project>

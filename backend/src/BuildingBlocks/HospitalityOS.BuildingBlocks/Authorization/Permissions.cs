@@ -209,6 +209,9 @@ public static class Permissions
     {
         public const string Write = "handover.write";
         public const string View = "handover.view";
+
+        /// <summary>Approves a shift handover, once, never one's own (task 3.9): the department supervisors and the GM.</summary>
+        public const string Approve = "handover.approve";
     }
 
     /// <summary>Own in-app notifications: bell and panel (task 2.7). Every staff role of a tenant.</summary>

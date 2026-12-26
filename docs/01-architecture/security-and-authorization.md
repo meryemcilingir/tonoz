@@ -126,6 +126,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 | reports.financial | — | ● | ● | ◐⁹ | — | — | — | — | — | — | — | — |
 | audit.view | ◐¹⁰ | ● | ● | — | — | — | — | — | — | — | — | — |
 | handover.write / view | — | — | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
+| handover.approve (approve a shift handover once, never one's own; task 3.9) | — | — | ● | ● | — | ● | — | ● | — | ● | — | — |
 | notifications.view (own, task 2.7) | — | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 
 **Notes**

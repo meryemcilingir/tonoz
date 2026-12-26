@@ -91,6 +91,7 @@ public static class PermissionClassification
         [Permissions.Reports.Operational] = PermissionClass.Operational,
         [Permissions.Handover.Write] = PermissionClass.Operational,
         [Permissions.Handover.View] = PermissionClass.Operational,
+        [Permissions.Handover.Approve] = PermissionClass.Operational,
         [Permissions.Notifications.View] = PermissionClass.Operational,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 

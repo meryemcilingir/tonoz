@@ -466,6 +466,7 @@ internal static class EndpointIsolationSuite
         [("CreateMyRequestBody", "Category")] = "Towels",
         [("PrivacyBody", "State")] = "None",
         [("ConsentBody", "Type")] = "Marketing",
+        [("PrepareHandover", "Shift")] = "Morning",
     };
 
     private static (JsonNode? Value, bool IsForeign) BuildValue(Type declaredType, string name, IsolationSeed seed, int depth, string owner)

@@ -82,7 +82,7 @@ internal sealed class SwitchDemoRoleHandler(
         }
 
         var tenant = request.Hotel == DemoRoles.Sibling ? grant.Sibling : grant.Hotel;
-        if (await FindDemoUserAsync(tenant, roleCode, cancellationToken) is not var (userId, property))
+        if (await DemoUsers.FindAsync(session, tenant, roleCode, cancellationToken) is not var (userId, property))
         {
             return SandboxNotFound;
         }
@@ -102,14 +102,18 @@ internal sealed class SwitchDemoRoleHandler(
         await securityEvents.RecordAsync(new SecurityEvent(SecurityEventKinds.DemoRoleSwitched, userId.Value, tenant.Value, request.Role), cancellationToken);
         return response;
     }
+}
 
+/// <summary>The seeded users of a demo tenant (the role switch and the simulator's actors, task 3.11).</summary>
+internal static class DemoUsers
+{
     /// <summary>
     /// The seeded user with the role at a property of the demo tenant, read in that tenant's RLS context (set for this
     /// one statement batch and cleared again, so the rest of the unit of work stays tenant-less). The user row is
     /// key-share locked: a sandbox reset running at the same time either waits for this sign-in to commit (and then
     /// deletes its session too) or has already deleted the user, and the switch answers 404 instead of failing.
     /// </summary>
-    private async Task<(UserId User, PropertyId Property)?> FindDemoUserAsync(TenantId tenant, string roleCode, CancellationToken cancellationToken)
+    public static async Task<(UserId User, PropertyId Property)?> FindAsync(DbSession session, TenantId tenant, string roleCode, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand(
             """

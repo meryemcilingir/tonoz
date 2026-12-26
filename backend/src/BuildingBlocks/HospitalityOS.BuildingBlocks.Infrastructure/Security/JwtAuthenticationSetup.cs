@@ -1,3 +1,4 @@
+using HospitalityOS.BuildingBlocks.Time;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,6 +52,7 @@ public static class JwtAuthenticationSetup
         services.TryAddScoped<ScopePrincipal>();
         services.TryAddScoped<BuildingBlocks.Security.ICurrentUser, HttpCurrentUser>();
         services.TryAddScoped<BuildingBlocks.Security.ICurrentGuest, HttpCurrentGuest>();
+        services.TryAddPlatformClock();
         services.TryAddScoped<GuestTokenIssuer>();
 
         return services;

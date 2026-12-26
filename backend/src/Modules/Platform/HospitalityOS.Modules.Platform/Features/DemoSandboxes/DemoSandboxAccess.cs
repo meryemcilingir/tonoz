@@ -13,7 +13,7 @@ namespace HospitalityOS.Modules.Platform.Features.DemoSandboxes;
 /// <see cref="IDemoSandboxAccess"/>: the registry row (<c>hos_platform</c>) by id, the token's SHA-256 compared in
 /// constant time, the expiry, and — read in each tenant's own RLS context — that both tenants are demo tenants (T6).
 /// </summary>
-internal sealed class DemoSandboxAccess(NpgsqlDataSource app, PlatformDataSource platform, IClock clock, IOptions<DemoOptions> options) : IDemoSandboxAccess
+internal sealed class DemoSandboxAccess(NpgsqlDataSource app, PlatformDataSource platform, PlatformClock clock, IOptions<DemoOptions> options) : IDemoSandboxAccess
 {
     public bool Enabled => options.Value.Enabled;
 
@@ -50,6 +50,21 @@ internal sealed class DemoSandboxAccess(NpgsqlDataSource app, PlatformDataSource
         return await IsDemoAsync(hotel, cancellationToken).ConfigureAwait(false) && await IsDemoAsync(sibling, cancellationToken).ConfigureAwait(false)
             ? new DemoSandboxGrant(sandboxId, new TenantId(hotel), new TenantId(sibling), expiresAt)
             : null;
+    }
+
+    public async Task<bool> IsLiveDemoTenantAsync(TenantId tenantId, CancellationToken cancellationToken)
+    {
+        if (!Enabled)
+        {
+            return false;
+        }
+
+        await using var command = platform.DataSource.CreateCommand(
+            "SELECT EXISTS (SELECT 1 FROM platform.demo_sandboxes WHERE (primary_tenant_id = @t OR sibling_tenant_id = @t) AND expires_at > @now)");
+        command.Parameters.AddWithValue("t", tenantId.Value);
+        command.Parameters.AddWithValue("now", clock.UtcNow);
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is true
+            && await IsDemoAsync(tenantId.Value, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>The token is base64url (as answered at creation); anything else hashes to a value that matches nothing.</summary>

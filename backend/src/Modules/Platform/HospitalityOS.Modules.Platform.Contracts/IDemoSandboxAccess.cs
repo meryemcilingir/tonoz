@@ -16,6 +16,12 @@ public interface IDemoSandboxAccess
     /// are demo tenants; otherwise <see langword="null"/> (the caller answers 404 and reveals nothing).
     /// </summary>
     Task<DemoSandboxGrant?> VerifyAsync(Guid sandboxId, string? token, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Whether <paramref name="tenantId"/> is the hotel or the sibling of a sandbox that has not expired, and a demo tenant
+    /// (task 3.11, rule T6): the Hotel Day Simulator acts only in such a tenant — never in a template, never in a hotel's.
+    /// </summary>
+    Task<bool> IsLiveDemoTenantAsync(TenantId tenantId, CancellationToken cancellationToken);
 }
 
 /// <summary>An open sandbox: the template hotel's tenant, its sibling (Harbor City Hotel) and the expiry.</summary>

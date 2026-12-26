@@ -121,7 +121,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// </summary>
     private static void UseRunClock(IServiceCollection services)
     {
-        services.Replace(ServiceDescriptor.Singleton<IClock>(TestClock.Shared));
+        // Where the Hotel Day Simulator is registered (Demo:Enabled), a simulated demo tenant's flows read its virtual clock
+        // over the run's clock, as in the application (ADR-0032).
+        services.Replace(ServiceDescriptor.Singleton<IClock>(provider =>
+            provider.GetService<ITenantTimeShifts>() is { } shifts ? new TenantAwareClock(TestClock.Shared, shifts) : TestClock.Shared));
         foreach (var scheme in new[] { JwtBearerDefaults.AuthenticationScheme, GuestAuthentication.Scheme })
         {
             services.PostConfigure<JwtBearerOptions>(scheme, bearer =>

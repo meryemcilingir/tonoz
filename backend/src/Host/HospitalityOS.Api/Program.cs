@@ -33,6 +33,7 @@ using HospitalityOS.Modules.Platform;
 using HospitalityOS.Modules.PropertySetup;
 using HospitalityOS.Modules.Reservations;
 using HospitalityOS.Simulation;
+using HospitalityOS.Simulation.DaySimulator;
 using Serilog;
 
 SerilogSetup.CreateBootstrapLogger();
@@ -103,6 +104,9 @@ try
 
     // After the modules: replaces the clock. Throws outside Development, so a production process never runs on virtual time.
     var seedDemo = SeedDemoMode.Configure(builder);
+    // The Hotel Day Simulator (task 3.11, ADR-0032): per-tenant virtual clocks and scenario runs where demo sandboxes
+    // exist (Development, Testing, Demo); never in Production or a process mode. After every other IClock registration.
+    builder.Services.AddHotelDaySimulator(builder.Configuration, builder.Environment);
     // Production / Demo / Development: demo features only where they belong, Demo only within the sandbox limits.
     DemoEnvironment.Verify(builder);
 
@@ -137,6 +141,8 @@ try
     app.UseAuthentication();
     // Tenant from the tid/pid claims; missing → empty context → refused by the fallback policy below.
     app.UseTenantContext();
+    // A simulated demo hotel's responses carry its virtual time (X-Hotel-Time) for the apps' countdowns.
+    app.UseHotelTimeHeader();
     app.UseAuthorization();
     // Named per-IP policies on the anonymous endpoints (login, refresh, demo sandboxes); 429 with Retry-After.
     app.UseRateLimiter();
@@ -145,6 +151,7 @@ try
 
     app.MapHealthProbes();
     app.MapPlatformEndpoints();
+    app.MapHotelDaySimulator();
     app.MapIdentityEndpoints();
     app.MapPropertySetupEndpoints();
     app.MapReservationsEndpoints();

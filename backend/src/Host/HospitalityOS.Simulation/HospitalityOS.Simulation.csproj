@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\BuildingBlocks\HospitalityOS.BuildingBlocks\HospitalityOS.BuildingBlocks.csproj" />
     <ProjectReference Include="..\..\BuildingBlocks\HospitalityOS.BuildingBlocks.Infrastructure\HospitalityOS.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Platform\HospitalityOS.Modules.Platform.Contracts\HospitalityOS.Modules.Platform.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\HospitalityOS.Modules.Identity.Contracts\HospitalityOS.Modules.Identity.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

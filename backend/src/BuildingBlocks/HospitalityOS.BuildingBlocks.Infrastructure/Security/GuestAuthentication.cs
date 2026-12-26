@@ -51,7 +51,7 @@ public sealed record IssuedGuestToken(string Token, DateTimeOffset ExpiresAt);
 /// with <c>typ</c>, <c>gat</c>, <c>stay</c>, <c>tid</c>, <c>pid</c> and <c>jti</c> — never a <c>sub</c>. Only the module that
 /// owns guest access calls it, after it verified the guest's secret inside the tenant (ADR-0022).
 /// </summary>
-public sealed class GuestTokenIssuer(IOptions<JwtOptions> options, IClock clock)
+public sealed class GuestTokenIssuer(IOptions<JwtOptions> options, PlatformClock clock)
 {
     private static readonly JsonWebTokenHandler _handler = new();
 

@@ -3,6 +3,7 @@ using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Infrastructure.Email;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
 using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
+using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.Identity.Domain.Users;
 using HospitalityOS.Modules.Identity.Features.Common;
 using HospitalityOS.Modules.Identity.Features.GetMyPermissions;
@@ -37,10 +38,12 @@ public static class IdentityModule
 
         // ASP.NET Core Identity's PBKDF2 hasher (stack: "ASP.NET Core Identity"); stores and UserManager are not used (ADR-0013).
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+        services.TryAddPlatformClock();
         services.AddScoped<AccessTokenIssuer>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<IPermissionResolver, PermissionResolver>();
         services.AddScoped<Contracts.IIdentityApi, Api.IdentityApi>();
+        services.AddScoped<Contracts.IDemoActorSessions, Features.DemoActors.DemoActorSessions>();
 
         // Task 3.8 (ADR-0024): invitation links locate their tenant like guest links (ADR-0022); the mail queue reports
         // each invitation e-mail's delivery state back to its row.

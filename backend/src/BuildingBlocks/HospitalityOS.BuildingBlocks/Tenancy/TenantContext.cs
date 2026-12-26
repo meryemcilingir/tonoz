@@ -24,5 +24,6 @@ public sealed class TenantContext : ITenantContext
 
         TenantId = tenantId;
         PropertyId = propertyId;
+        AmbientTenant.Set(tenantId);
     }
 }

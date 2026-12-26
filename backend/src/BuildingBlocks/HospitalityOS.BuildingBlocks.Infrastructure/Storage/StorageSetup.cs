@@ -1,5 +1,6 @@
 using HospitalityOS.BuildingBlocks.Infrastructure.Authorization;
 using HospitalityOS.BuildingBlocks.Storage;
+using HospitalityOS.BuildingBlocks.Time;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -21,6 +22,7 @@ public static class StorageSetup
             .Validate(options => options.UrlLifetime > TimeSpan.Zero && options.UrlLifetime <= TimeSpan.FromHours(1), $"{StorageOptions.SectionName}:UrlLifetime must be short (at most an hour, T5).")
             .ValidateOnStart();
         services.AddScoped<IFileStorage, LocalFileStorage>();
+        services.TryAddPlatformClock();
         services.AddSingleton<FileUrlSigner>();
         services.AddSingleton<IFileUrlSigner>(provider => provider.GetRequiredService<FileUrlSigner>());
         services.AddSingleton<IImageSanitizer, SkiaImageSanitizer>();

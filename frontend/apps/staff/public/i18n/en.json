@@ -890,6 +890,7 @@
       "maintenance.concurrent_change": "The work order changed at the same moment. Try again.",
       "request.validation_failed": "Some details are missing or not valid.",
       "maintenance.too_many_photos": "This work order already has six photos.",
+      "maintenance.photo_not_found": "This photo is no longer on the work order.",
       "storage.not_an_image": "That file is not a photo we can use. Please choose a JPEG, PNG or WebP picture.",
       "storage.image_too_large": "This photo is too large. Please choose one under 10 MB."
     },
@@ -903,7 +904,16 @@
       "tooLarge": "This photo is larger than 10 MB.",
       "alt": "Photo {{ number }} of the problem",
       "added": "Photo added.",
-      "uploading": "Uploading photo…"
+      "uploading": "Uploading photo…",
+      "delete": "Delete",
+      "deleteLabel": "Delete photo {{ number }}",
+      "deleteTitle": "Delete this photo?",
+      "deleteExplanation": "The photo is removed for good, also for everyone who has it open. The reason is kept in the audit log.",
+      "deleteReason": "Reason",
+      "deleteReasonHint": "For example: shows a guest or their belongings.",
+      "deleteReasonRequired": "Enter a reason.",
+      "deleteConfirm": "Delete photo",
+      "deleted": "Photo deleted."
     }
   },
   "notifications": {

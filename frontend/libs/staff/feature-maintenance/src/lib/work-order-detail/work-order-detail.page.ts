@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   inject,
@@ -18,6 +19,7 @@ import {
   WorkOrderPhotoResponse,
   WorkOrderResponse,
 } from '@hos/shared/api-client';
+import { AuthStore } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import { RealtimeConnection } from '@hos/shared/realtime';
 import {
@@ -25,6 +27,7 @@ import {
   LoadErrorComponent,
   IconComponent,
   MatButton,
+  MatDialog,
   MatProgressBar,
   MatSnackBar,
   type IconName,
@@ -35,10 +38,12 @@ import {
   placeOf,
   PRIORITY_TONE,
   uploadPhoto,
+  WO_DELETE_PHOTOS,
   WORK_ORDERS_CHANGED,
 } from '@hos/staff/data-access-maintenance';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { maintenanceErrorKey } from '../shared/maintenance-errors';
+import { DeletePhotoDialog, type DeletePhotoData } from './delete-photo.dialog';
 
 /**
  * The technician's work order on the phone (task 2.4): where, what, how urgent, when reported and started; one large
@@ -114,7 +119,7 @@ import { maintenanceErrorKey } from '../shared/maintenance-errors';
           } @else {
             <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3" data-testid="work-order-photos">
               @for (photo of photos(); track photo.id; let index = $index) {
-                <li>
+                <li class="relative">
                   <a [href]="photo.url" target="_blank" rel="noopener">
                     <img
                       class="aspect-[4/3] w-full rounded-hos-sm border border-hos-border object-cover"
@@ -125,6 +130,18 @@ import { maintenanceErrorKey } from '../shared/maintenance-errors';
                       loading="lazy"
                     />
                   </a>
+                  @if (canDeletePhotos()) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="mt-1 min-h-(--touch-target-min) w-full"
+                      (click)="deletePhoto(photo, index + 1)"
+                      [attr.aria-label]="'maintenance.photos.deleteLabel' | transloco: { number: index + 1 }"
+                      data-testid="delete-photo"
+                    >
+                      <hos-icon name="delete" size="sm" />{{ 'maintenance.photos.delete' | transloco }}
+                    </button>
+                  }
                 </li>
               }
             </ul>
@@ -185,6 +202,10 @@ export class WorkOrderDetailPage {
   private readonly businessDay = inject(BusinessDayStore);
   private readonly languages = inject(LanguageService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
+  private readonly auth = inject(AuthStore);
+  /** Owner, 2026-12-26: managers (GM, maintenance supervisor) may delete a photo with a reason; technicians cannot. */
+  protected readonly canDeletePhotos = computed(() => this.auth.permissionSet().has(WO_DELETE_PHOTOS));
   private readonly transloco = inject(TranslocoService);
   protected readonly order = signal<WorkOrderResponse | null>(null);
   protected readonly failed = signal<'notFound' | 'error' | null>(null);
@@ -258,6 +279,19 @@ export class WorkOrderDetailPage {
     } finally {
       this.uploading.set(false);
     }
+  }
+
+  protected deletePhoto(photo: WorkOrderPhotoResponse, number: number): void {
+    const data: DeletePhotoData = { workOrderId: this.id(), photoId: photo.id, photoUrl: photo.url, number };
+    this.dialog
+      .open<DeletePhotoDialog, DeletePhotoData, boolean>(DeletePhotoDialog, { data, width: '28rem' })
+      .afterClosed()
+      .subscribe((deleted) => {
+        if (deleted) {
+          this.photos.update((photos) => photos.filter((candidate) => candidate.id !== photo.id));
+          this.snackBar.open(this.transloco.translate('maintenance.photos.deleted'), undefined, { duration: 3000 });
+        }
+      });
   }
 
   /** Photos come with signed URLs that expire after a few minutes; every load signs them again. */

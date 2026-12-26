@@ -12,6 +12,7 @@ const KNOWN = new Set([
   'maintenance.room_not_found',
   'maintenance.concurrent_change',
   'maintenance.too_many_photos',
+  'maintenance.photo_not_found',
   'storage.not_an_image',
   'storage.image_too_large',
   'request.validation_failed',

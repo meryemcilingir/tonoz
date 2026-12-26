@@ -56,3 +56,18 @@ internal sealed class MaintenanceBusinessDateConfiguration : IEntityTypeConfigur
         builder.HasIndex(copy => new { copy.TenantId, copy.PropertyId }).IsUnique();
     }
 }
+
+internal sealed class WorkOrderPhotoConfiguration : IEntityTypeConfiguration<WorkOrderPhoto>
+{
+    public void Configure(EntityTypeBuilder<WorkOrderPhoto> builder)
+    {
+        builder.ToTable("work_order_photos");
+        builder.HasKey(photo => photo.Id);
+        builder.Property(photo => photo.Id).ValueGeneratedNever();
+        builder.Property(photo => photo.StorageKey).HasMaxLength(300);
+        builder.Ignore(photo => photo.Key);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(photo => photo.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(photo => new { photo.TenantId, photo.WorkOrderId, photo.UploadedAt });
+        builder.HasIndex(photo => photo.StorageKey).IsUnique();
+    }
+}

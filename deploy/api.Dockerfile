@@ -29,6 +29,11 @@ RUN apk add --no-cache icu-libs tzdata
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     ASPNETCORE_HTTP_PORTS=8080
 
+# Work order photos (task 3.10, Q13): the volume is mounted here; created owned by the app user so a new named volume
+# inherits that owner.
+RUN mkdir -p /var/lib/hos/files && chown $APP_UID /var/lib/hos/files
+ENV Storage__Root=/var/lib/hos/files
+
 WORKDIR /app
 COPY --from=build /app ./
 

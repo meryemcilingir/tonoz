@@ -38,7 +38,7 @@ The goal: a reviewer sees a real PMS core with live cross-department updates, pr
 - Concierge (partial): translation service with `SimulatedAiProvider` + optional Gemini (synthetic data only).
 - Guests: preferences, consents, stay history.
 - Housekeeping: DND deferral, request-driven tasks, smarter priority (early check-in requests).
-- Maintenance: photos (`IFileStorage`).
+- Maintenance: photos (`IFileStorage`) — done in task 3.10.
 - Notifications: full notification center, shift handover.
 - Simulation: Hotel Day Simulator v1 (3 scenarios, virtual clock, speed control).
 - Frontend: guest app (EN, TR, DE, RU, AR/RTL), Kitchen and Service shells, F&B management, demo presets for room service and SLA.

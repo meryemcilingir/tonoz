@@ -152,7 +152,7 @@ For development (.NET SDK from `backend/global.json`, Node.js 24+): [CLAUDE.md �
 
 | Layer | What it proves |
 |---|---|
-| **Tenant isolation suite** | Every endpoint is called with one hotel group's session and another's ids — 168 checks across 136 endpoints, 0 leaks on the last push (the badge reads CI's own report). New endpoints are covered automatically; forced RLS on every tenant table; pooled-connection leakage; realtime groups |
+| **Tenant isolation suite** | Every endpoint is called with one hotel group's session and another's ids — 171 checks across 138 endpoints, 0 leaks on the last push (the badge reads CI's own report). New endpoints are covered automatically; forced RLS on every tenant table; pooled-connection leakage; realtime groups |
 | **Business rules against real PostgreSQL** | Testcontainers, no in-memory fakes: e.g. `R1_parallel_bookings_for_last_room_only_one_succeeds` fires 20 parallel bookings at the last room, exactly one wins; fault injection breaks each atomic stay operation in either module |
 | **Architecture tests** | Module boundaries, `Contracts` free of infrastructure, an acyclic module graph; deliberate violations prove the rules fail |
 | **End-to-end (Playwright)** | Flows F-1…F-5 and F-11 through the real stack, live board latency (< 1 s after the commit), reconnect and catch-up, error/offline/Turkish states, axe on every screen in light/dark at 1440/360 px, the landing page with Lighthouse ≥ 95 |

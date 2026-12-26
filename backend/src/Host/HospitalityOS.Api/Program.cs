@@ -15,6 +15,7 @@ using HospitalityOS.BuildingBlocks.Infrastructure.Messaging;
 using HospitalityOS.BuildingBlocks.Infrastructure.Persistence;
 using HospitalityOS.BuildingBlocks.Infrastructure.Scheduling;
 using HospitalityOS.BuildingBlocks.Infrastructure.Security;
+using HospitalityOS.BuildingBlocks.Infrastructure.Storage;
 using HospitalityOS.BuildingBlocks.Infrastructure.Tenancy;
 using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.Billing;
@@ -68,6 +69,8 @@ try
     // queue with MailKit; Production refuses to start without Email:Host.
     builder.Services.AddStaffLinks(builder.Configuration);
     builder.Services.AddEmail(builder.Configuration, builder.Environment);
+    // Work order photos (task 3.10, Q13): files on the volume under the tenant's prefix, signed URLs, SkiaSharp re-encoding.
+    builder.Services.AddFileStorage(builder.Configuration);
     // Fallback policy: authenticated (else 401) with a tenant context (else 403 tenant.context_missing); endpoints
     // declare a permission (403 auth.permission_denied) or an explicit exemption.
     builder.Services.AddHospitalityAuthorization();
@@ -147,6 +150,7 @@ try
     app.MapRealtimeHubs();
     app.MapApiContract(app.Configuration);
     app.MapDeploymentEndpoints();
+    app.MapFileEndpoints();
 
     // Every endpoint declares exactly one permission or an explicit exemption; otherwise the API does not start.
     app.VerifyEndpointPermissions();

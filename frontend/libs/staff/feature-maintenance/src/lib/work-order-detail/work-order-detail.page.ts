@@ -9,7 +9,15 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Api, completeWorkOrder, getWorkOrder, startWorkOrder, WorkOrderResponse } from '@hos/shared/api-client';
+import {
+  Api,
+  completeWorkOrder,
+  getWorkOrder,
+  listWorkOrderPhotos,
+  startWorkOrder,
+  WorkOrderPhotoResponse,
+  WorkOrderResponse,
+} from '@hos/shared/api-client';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import { RealtimeConnection } from '@hos/shared/realtime';
 import {
@@ -22,7 +30,13 @@ import {
   type IconName,
 } from '@hos/shared/ui';
 import { formatTime, isNotFound } from '@hos/shared/util';
-import { CATEGORY_ICON, placeOf, PRIORITY_TONE, WORK_ORDERS_CHANGED } from '@hos/staff/data-access-maintenance';
+import {
+  CATEGORY_ICON,
+  placeOf,
+  PRIORITY_TONE,
+  uploadPhoto,
+  WORK_ORDERS_CHANGED,
+} from '@hos/staff/data-access-maintenance';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { maintenanceErrorKey } from '../shared/maintenance-errors';
 
@@ -91,6 +105,48 @@ import { maintenanceErrorKey } from '../shared/maintenance-errors';
             <dd class="m-0 data-text">{{ time(o.startedAt) }}</dd>
           }
         </dl>
+        <section class="flex flex-col gap-2" aria-labelledby="photos-heading">
+          <h2 id="photos-heading" class="m-0 text-hos-md font-semibold">
+            {{ 'maintenance.photos.title' | transloco }}
+          </h2>
+          @if (photos().length === 0) {
+            <p class="m-0 text-hos-sm text-hos-text-secondary">{{ 'maintenance.photos.none' | transloco }}</p>
+          } @else {
+            <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3" data-testid="work-order-photos">
+              @for (photo of photos(); track photo.id; let index = $index) {
+                <li>
+                  <a [href]="photo.url" target="_blank" rel="noopener">
+                    <img
+                      class="aspect-[4/3] w-full rounded-hos-sm border border-hos-border object-cover"
+                      [src]="photo.url"
+                      [alt]="'maintenance.photos.alt' | transloco: { number: index + 1 }"
+                      [width]="photo.width"
+                      [height]="photo.height"
+                      loading="lazy"
+                    />
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+          @if (photos().length < maxPhotos && o.status !== 'Completed') {
+            <label
+              class="flex min-h-(--touch-target-min) cursor-pointer items-center gap-2 self-start rounded-hos-md border border-hos-border px-3 text-hos-sm font-medium"
+            >
+              <hos-icon name="add_a_photo" size="sm" />
+              {{ (uploading() ? 'maintenance.photos.uploading' : 'maintenance.photos.addMore') | transloco }}
+              <input
+                class="sr-only"
+                type="file"
+                capture="environment"
+                accept="image/jpeg,image/png,image/webp"
+                [disabled]="uploading()"
+                (change)="addPhoto($event)"
+                data-testid="add-photo-input"
+              />
+            </label>
+          }
+        </section>
         @if (o.status === 'Assigned') {
           <button
             mat-flat-button
@@ -134,6 +190,9 @@ export class WorkOrderDetailPage {
   protected readonly failed = signal<'notFound' | 'error' | null>(null);
   protected readonly busy = signal(false);
   protected readonly place = placeOf;
+  protected readonly photos = signal<WorkOrderPhotoResponse[]>([]);
+  protected readonly uploading = signal(false);
+  protected readonly maxPhotos = 6;
 
   constructor() {
     effect(() => {
@@ -181,7 +240,37 @@ export class WorkOrderDetailPage {
     }
   }
 
+  /** Task 3.10: a photo from the camera; the server checks and re-encodes it (no location data is kept). */
+  protected async addPhoto(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    this.uploading.set(true);
+    try {
+      await uploadPhoto(this.api, this.id(), file);
+      await this.loadPhotos(this.id());
+      this.snackBar.open(this.transloco.translate('maintenance.photos.added'), undefined, { duration: 3000 });
+    } catch (error) {
+      this.snackBar.open(this.transloco.translate(maintenanceErrorKey(error)), undefined, { duration: 5000 });
+    } finally {
+      this.uploading.set(false);
+    }
+  }
+
+  /** Photos come with signed URLs that expire after a few minutes; every load signs them again. */
+  private async loadPhotos(id: string): Promise<void> {
+    try {
+      this.photos.set(await this.api.invoke(listWorkOrderPhotos, { id }));
+    } catch {
+      // The work order itself shows its own load error; the photos stay as they were.
+    }
+  }
+
   private async load(id: string): Promise<void> {
+    void this.loadPhotos(id);
     try {
       this.order.set(await this.api.invoke(getWorkOrder, { id }));
       this.failed.set(null);

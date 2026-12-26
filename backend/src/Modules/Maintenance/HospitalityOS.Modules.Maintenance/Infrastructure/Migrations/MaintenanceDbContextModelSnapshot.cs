@@ -213,6 +213,76 @@ namespace HospitalityOS.Modules.Maintenance.Infrastructure.Migrations
 
                     b.ToTable("work_orders", "maintenance");
                 });
+
+            modelBuilder.Entity("HospitalityOS.Modules.Maintenance.Domain.WorkOrderPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<int>("SizeBytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<Guid?>("UploadedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_order_photos");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_order_photos_storage_key");
+
+                    b.HasIndex("WorkOrderId")
+                        .HasDatabaseName("ix_work_order_photos_work_order_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId", "UploadedAt")
+                        .HasDatabaseName("ix_work_order_photos_tenant_id_work_order_id_uploaded_at");
+
+                    b.ToTable("work_order_photos", "maintenance");
+                });
+
+            modelBuilder.Entity("HospitalityOS.Modules.Maintenance.Domain.WorkOrderPhoto", b =>
+                {
+                    b.HasOne("HospitalityOS.Modules.Maintenance.Domain.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_photos_work_orders_work_order_id");
+                });
 #pragma warning restore 612, 618
         }
     }

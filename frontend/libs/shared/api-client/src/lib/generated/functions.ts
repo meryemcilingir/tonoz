@@ -227,6 +227,14 @@ export type { StartWorkOrder$Params as StartWorkOrder$Params } from './fn/work-o
 export { startWorkOrder as startWorkOrder } from './fn/work-orders/start-work-order';
 export type { CompleteWorkOrder$Params as CompleteWorkOrder$Params } from './fn/work-orders/complete-work-order';
 export { completeWorkOrder as completeWorkOrder } from './fn/work-orders/complete-work-order';
+export type { ListWorkOrderPhotos$Params as ListWorkOrderPhotos$Params } from './fn/work-orders/list-work-order-photos';
+export { listWorkOrderPhotos as listWorkOrderPhotos } from './fn/work-orders/list-work-order-photos';
+export type { AddWorkOrderPhoto$Jpeg$Params as AddWorkOrderPhoto$Jpeg$Params } from './fn/work-orders/add-work-order-photo-jpeg';
+export { addWorkOrderPhoto$Jpeg as addWorkOrderPhoto$Jpeg } from './fn/work-orders/add-work-order-photo-jpeg';
+export type { AddWorkOrderPhoto$Png$Params as AddWorkOrderPhoto$Png$Params } from './fn/work-orders/add-work-order-photo-png';
+export { addWorkOrderPhoto$Png as addWorkOrderPhoto$Png } from './fn/work-orders/add-work-order-photo-png';
+export type { AddWorkOrderPhoto$Webp$Params as AddWorkOrderPhoto$Webp$Params } from './fn/work-orders/add-work-order-photo-webp';
+export { addWorkOrderPhoto$Webp as addWorkOrderPhoto$Webp } from './fn/work-orders/add-work-order-photo-webp';
 export type { ListOperationalPeriods$Params as ListOperationalPeriods$Params } from './fn/maintenance/list-operational-periods';
 export { listOperationalPeriods as listOperationalPeriods } from './fn/maintenance/list-operational-periods';
 export type { StartOperationalPeriod$Params as StartOperationalPeriod$Params } from './fn/maintenance/start-operational-period';

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, Injector, signal } from '@angular/core';
-import { CreateWorkOrder, WorkOrderResponse } from '@hos/shared/api-client';
+import { WorkOrderResponse } from '@hos/shared/api-client';
 import { AuthStore } from '@hos/shared/auth';
 import { TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import {
@@ -18,7 +18,7 @@ import { WO_CREATE, WorkOrdersStore } from '@hos/staff/data-access-maintenance';
 import { firstValueFrom } from 'rxjs';
 import { maintenanceErrorKey } from '../shared/maintenance-errors';
 import { WorkOrderCardComponent } from '../shared/work-order-card.component';
-import { ReportWorkOrderDialog } from './report-work-order.dialog';
+import { ReportWorkOrderDialog, WorkOrderReport } from './report-work-order.dialog';
 
 type View = 'mine' | 'all';
 
@@ -166,17 +166,26 @@ export class WorkOrdersPage {
   }
 
   protected async report(): Promise<void> {
-    const body = await firstValueFrom(
+    const report = await firstValueFrom(
       this.dialog
         .open<
           ReportWorkOrderDialog,
           unknown,
-          CreateWorkOrder
+          WorkOrderReport
         >(ReportWorkOrderDialog, { injector: this.injector, width: '30rem' })
         .afterClosed(),
     );
-    if (body) {
-      await this.run(() => this.store.create(body, crypto.randomUUID()), 'maintenance.done.report');
+    if (report) {
+      // The work order first (its own Idempotency-Key), then the photo: a refused photo never loses the report.
+      await this.run(
+        async () => {
+          const created = await this.store.create(report.body, crypto.randomUUID());
+          if (report.photo) {
+            await this.store.addPhoto(created.id, report.photo);
+          }
+        },
+        report.photo ? 'maintenance.done.reportWithPhoto' : 'maintenance.done.report',
+      );
     }
   }
 

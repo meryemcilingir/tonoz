@@ -235,6 +235,8 @@ export type { AddWorkOrderPhoto$Png$Params as AddWorkOrderPhoto$Png$Params } fro
 export { addWorkOrderPhoto$Png as addWorkOrderPhoto$Png } from './fn/work-orders/add-work-order-photo-png';
 export type { AddWorkOrderPhoto$Webp$Params as AddWorkOrderPhoto$Webp$Params } from './fn/work-orders/add-work-order-photo-webp';
 export { addWorkOrderPhoto$Webp as addWorkOrderPhoto$Webp } from './fn/work-orders/add-work-order-photo-webp';
+export type { DeleteWorkOrderPhoto$Params as DeleteWorkOrderPhoto$Params } from './fn/work-orders/delete-work-order-photo';
+export { deleteWorkOrderPhoto as deleteWorkOrderPhoto } from './fn/work-orders/delete-work-order-photo';
 export type { ListOperationalPeriods$Params as ListOperationalPeriods$Params } from './fn/maintenance/list-operational-periods';
 export { listOperationalPeriods as listOperationalPeriods } from './fn/maintenance/list-operational-periods';
 export type { StartOperationalPeriod$Params as StartOperationalPeriod$Params } from './fn/maintenance/start-operational-period';

@@ -124,7 +124,7 @@ internal sealed class ListWorkOrderPhotosHandler(MaintenanceDbContext db, ITenan
 /// Owner, 2026-12-26: a photo can show a guest or their belongings, so a manager (<c>workorders.photos.delete</c>: GM, MTS)
 /// can erase it with a reason — never a technician or the reporter. The file and the row go; an audited, insert-only
 /// <see cref="WorkOrderPhotoDeletion"/> keeps who, when and why. A signed URL handed out before stops working at once (the
-/// file is gone). Two managers deleting the same photo: the photo's row lock lets one win, the other gets 404.
+/// file is gone). Two managers deleting the same photo: the work order's row lock lets one win, the other gets 404.
 /// </summary>
 internal sealed record DeleteWorkOrderPhoto(Guid WorkOrderId, Guid PhotoId, string Reason) : ICommand<Result>;
 
@@ -154,8 +154,9 @@ internal sealed class DeleteWorkOrderPhotoHandler(
             return MaintenanceErrors.WorkOrderNotFound;
         }
 
-        // The row lock serialises two deletions of the same photo: the second finds nothing once the first committed.
-        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM maintenance.work_order_photos WHERE id = {request.PhotoId} FOR UPDATE", cancellationToken);
+        // The work order's row lock (as for adding) serialises two deletions of the same photo: the second finds nothing
+        // once the first committed. (Photos themselves cannot be locked: the application role may not update them.)
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM maintenance.work_orders WHERE id = {order.Id} FOR UPDATE", cancellationToken);
         var photo = await db.Photos.SingleOrDefaultAsync(candidate => candidate.Id == request.PhotoId && candidate.WorkOrderId == order.Id, cancellationToken);
         if (photo is null)
         {

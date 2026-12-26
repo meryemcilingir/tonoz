@@ -1,3 +1,4 @@
+using HospitalityOS.Testing.Time;
 using Npgsql;
 
 namespace HospitalityOS.IntegrationTests;
@@ -89,11 +90,12 @@ public static class MaintenanceSeed
             INSERT INTO maintenance.work_order_photos (id, tenant_id, property_id, work_order_id, storage_key, width, height, size_bytes, uploaded_by, uploaded_at)
             VALUES (@photo, @tenant_id, @property_id, @order,
                     'tenants/' || @tenant_id::text || '/properties/' || @property_id::text || '/maintenance/work-orders/' || @order::text || '/' || @photo::text || '.jpg',
-                    10, 10, 100, NULL, now());
+                    10, 10, 100, NULL, @now);
             """,
             cancellationToken,
             ("photo", photoId),
             ("order", workOrderId),
+            ("now", TestClock.Now),
             ("tenant_id", hotel.Tenant.TenantId.Value),
             ("property_id", hotel.Tenant.PropertyId.Value));
         await transaction.CommitAsync(cancellationToken);

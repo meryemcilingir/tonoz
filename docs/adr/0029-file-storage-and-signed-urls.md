@@ -37,8 +37,8 @@ listed for review).
    also deleted **automatically 12 months after the work order was completed** (property job `maintenance.photo-retention`,
    with the daily jobs, 200 per run ◆; photos of open work orders stay). Either way the row and the file go and an
    insert-only, audited `maintenance.work_order_photo_deletions` record keeps the work order, the photo id, the kind
-   (`Manual`/`Retention`), the reason, who and when — no image, no key. Two deletions of the same photo serialise on its
-   row lock (the second gets 404). The file is deleted **before the commit** ◆: if the commit then failed, the row would
+   (`Manual`/`Retention`), the reason, who and when — no image, no key. Two deletions of the same photo serialise on the work
+   order's row lock (the second gets 404). The file is deleted **before the commit** ◆: if the commit then failed, the row would
    point at a missing file and the delete could simply run again — the failure mode errs towards erasure, never a file the
    database no longer knows. A signed URL handed out earlier stops working at once (the file is gone: 403 like any
    invalid link).

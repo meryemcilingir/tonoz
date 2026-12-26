@@ -200,7 +200,9 @@ export async function createOwnRooms(baseURL: string, count: number): Promise<Ow
       .poll(
         async () => {
           rooms = (await boardRooms(setup)).filter((room) => ids.includes(room.roomId));
-          return rooms.filter((room) => room.cleanliness === 'Clean' && room.occupancy === 'Vacant').length;
+          // A dimension event can open a board row before the room's own event names it (insights.md): wait for the number too.
+          return rooms.filter((room) => room.cleanliness === 'Clean' && room.occupancy === 'Vacant' && !!room.number)
+            .length;
         },
         { timeout: 30_000, message: 'the own rooms appear clean and vacant on the board' },
       )

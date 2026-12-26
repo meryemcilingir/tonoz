@@ -32,6 +32,12 @@ public sealed class DemoRoleSwitchTests(PostgresFixture database)
             ["Housekeeper"] = "HK",
             ["Technician"] = "TEC",
             ["Manager"] = "GM",
+
+            // v0.2 presets (task 3.12).
+            ["Kitchen"] = "KIT",
+            ["Runner"] = "SRV",
+            ["FoodAndBeverageManager"] = "FBM",
+            ["HousekeepingSupervisor"] = "HKS",
         };
 
         foreach (var (role, code) in codes)

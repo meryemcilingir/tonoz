@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using HospitalityOS.Modules.Billing.Contracts.IntegrationEvents;
+using HospitalityOS.Modules.Dining.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
+using HospitalityOS.Modules.GuestServices.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Housekeeping.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Maintenance.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Reservations.Contracts.IntegrationEvents;
@@ -102,6 +104,57 @@ internal static class TimelinePayload
             nameof(RoomOperationalStatusChanged.PeriodId), nameof(RoomOperationalStatusChanged.RoomId), nameof(RoomOperationalStatusChanged.State),
             nameof(RoomOperationalStatusChanged.From), nameof(RoomOperationalStatusChanged.To), nameof(RoomOperationalStatusChanged.WorkOrderId),
         ],
+        [typeof(LateChargeRecorded)] =
+        [
+            nameof(LateChargeRecorded.LateChargeId), nameof(LateChargeRecorded.StayId), nameof(LateChargeRecorded.FolioId), nameof(LateChargeRecorded.Kind),
+            nameof(LateChargeRecorded.Amount), nameof(LateChargeRecorded.Currency), nameof(LateChargeRecorded.Category), nameof(LateChargeRecorded.SourceType),
+            nameof(LateChargeRecorded.SourceId), nameof(LateChargeRecorded.RoomNumber),
+        ],
+        [typeof(LateChargeResolved)] =
+        [
+            nameof(LateChargeResolved.LateChargeId), nameof(LateChargeResolved.StayId), nameof(LateChargeResolved.Kind), nameof(LateChargeResolved.Outcome),
+            nameof(LateChargeResolved.Amount), nameof(LateChargeResolved.Currency), nameof(LateChargeResolved.Category), nameof(LateChargeResolved.AboveLimit),
+        ],
+        [typeof(CleaningTaskDeferred)] = [nameof(CleaningTaskDeferred.TaskId), nameof(CleaningTaskDeferred.RoomId)],
+        [typeof(ServiceRequestCreated)] =
+        [
+            nameof(ServiceRequestCreated.RequestId), nameof(ServiceRequestCreated.StayId), nameof(ServiceRequestCreated.RoomId),
+            nameof(ServiceRequestCreated.Category), nameof(ServiceRequestCreated.Channel), nameof(ServiceRequestCreated.Language),
+        ],
+        [typeof(ServiceRequestRouted)] =
+        [
+            nameof(ServiceRequestRouted.RequestId), nameof(ServiceRequestRouted.Department), nameof(ServiceRequestRouted.Category),
+            nameof(ServiceRequestRouted.Priority), nameof(ServiceRequestRouted.RoomId), nameof(ServiceRequestRouted.StayId),
+            nameof(ServiceRequestRouted.ReservationId), nameof(ServiceRequestRouted.ReservationLineIds), nameof(ServiceRequestRouted.RequestedFor),
+        ],
+        [typeof(ServiceRequestCompleted)] = [nameof(ServiceRequestCompleted.RequestId), nameof(ServiceRequestCompleted.DurationMinutes), nameof(ServiceRequestCompleted.WithinSla)],
+        [typeof(ServiceRequestReopened)] = [nameof(ServiceRequestReopened.RequestId), nameof(ServiceRequestReopened.ReopenCount)],
+        [typeof(ServiceRequestCancelled)] = [nameof(ServiceRequestCancelled.RequestId), nameof(ServiceRequestCancelled.Department), nameof(ServiceRequestCancelled.Category)],
+        [typeof(SlaBreached)] = [nameof(SlaBreached.RequestId), nameof(SlaBreached.Category), nameof(SlaBreached.MinutesLate)],
+        [typeof(RequestEscalated)] =
+        [
+            nameof(RequestEscalated.RequestId), nameof(RequestEscalated.Level), nameof(RequestEscalated.Department), nameof(RequestEscalated.Category),
+            nameof(RequestEscalated.RoomId), nameof(RequestEscalated.NotifyPermission),
+        ],
+        [typeof(RoomPrivacyChanged)] = [nameof(RoomPrivacyChanged.RoomId), nameof(RoomPrivacyChanged.State), nameof(RoomPrivacyChanged.StayId)],
+        [typeof(WelfareCheckDue)] = [nameof(WelfareCheckDue.RoomId), nameof(WelfareCheckDue.DoNotDisturbSince)],
+        [typeof(OrderPlaced)] =
+        [
+            nameof(OrderPlaced.OrderId), nameof(OrderPlaced.StayId), nameof(OrderPlaced.RoomId), nameof(OrderPlaced.Total), nameof(OrderPlaced.Currency),
+            nameof(OrderPlaced.Channel), nameof(OrderPlaced.BusinessDate),
+        ],
+        [typeof(OrderStatusChanged)] = [nameof(OrderStatusChanged.OrderId), nameof(OrderStatusChanged.StayId), nameof(OrderStatusChanged.Status)],
+        [typeof(OrderDelivered)] =
+        [
+            nameof(OrderDelivered.OrderId), nameof(OrderDelivered.StayId), nameof(OrderDelivered.Total), nameof(OrderDelivered.Currency),
+            nameof(OrderDelivered.ChargeToRoom), nameof(OrderDelivered.BusinessDate), nameof(OrderDelivered.RoomNumber), nameof(OrderDelivered.SourceRequestId),
+        ],
+        [typeof(OrderCancelled)] =
+        [
+            nameof(OrderCancelled.OrderId), nameof(OrderCancelled.StayId), nameof(OrderCancelled.UnbilledLoss), nameof(OrderCancelled.LossAmount),
+            nameof(OrderCancelled.Currency), nameof(OrderCancelled.RoomNumber), nameof(OrderCancelled.AfterCharge),
+        ],
+        [typeof(StockLow)] = [nameof(StockLow.StockItemId), nameof(StockLow.Quantity), nameof(StockLow.Threshold)],
     };
 
     /// <summary>Fields deliberately left out of the timeline: guest identifiers and staff free text.</summary>
@@ -112,6 +165,15 @@ internal static class TimelinePayload
         [typeof(StayRoomMoved)] = [nameof(StayRoomMoved.Reason)],
         [typeof(EntryReversed)] = [nameof(EntryReversed.Reason)],
         [typeof(RoomOperationalStatusChanged)] = [nameof(RoomOperationalStatusChanged.Reason)],
+
+        // v0.2 (task 3.12): a guest's own words, a kitchen's or manager's reason, a housekeeper's note.
+        [typeof(CleaningTaskDeferred)] = [nameof(CleaningTaskDeferred.Reason)],
+        [typeof(ServiceRequestRouted)] = [nameof(ServiceRequestRouted.Description)],
+        [typeof(OrderStatusChanged)] = [nameof(OrderStatusChanged.Reason)],
+        [typeof(OrderCancelled)] = [nameof(OrderCancelled.Reason), nameof(OrderCancelled.Note)],
+
+        // A stock item's name is text staff typed: kept out of the payload like every name; the summary shows it.
+        [typeof(StockLow)] = [nameof(StockLow.Name)],
     };
 
     /// <summary>The event as JSON with only its allowed fields; an event without an entry yields <c>{}</c>.</summary>

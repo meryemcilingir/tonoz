@@ -53,6 +53,21 @@ public sealed class HandoverTests(PostgresFixture database)
         await PublishAsync(hotel, "billing", "billing.late-charge-recorded", LateCharge(lateSettled, 12m));
         await PublishAsync(hotel, "billing", "billing.late-charge-resolved", new { lateChargeId = lateSettled, stayId = Guid.CreateVersion7(), kind = "Charge", outcome = "Settled", amount = 12m, currency = "EUR", category = "FoodAndBeverage", aboveLimit = false });
 
+        // Settled: every published event delivered (a count of 1, 1, 1, 1 can also be a moment between an order's "placed"
+        // and its "delivered"), then the list is exactly what is open.
+        await Eventually.UntilAsync(
+            () => SqlHelpers.ScalarAsync<long>(
+                database.SuperuserConnectionString,
+                """
+                SELECT (SELECT count(*) FROM dining.outbox_messages WHERE tenant_id = @t AND status IN ('Pending', 'Processing'))
+                     + (SELECT count(*) FROM billing.outbox_messages WHERE tenant_id = @t AND status IN ('Pending', 'Processing'))
+                     + (SELECT count(*) FROM maintenance.outbox_messages WHERE tenant_id = @t AND status IN ('Pending', 'Processing'))
+                     + (SELECT count(*) FROM guestservices.outbox_messages WHERE tenant_id = @t AND status IN ('Pending', 'Processing'))
+                """,
+                Token,
+                ("t", hotel.Hotel.Tenant.TenantId.Value)),
+            pending => pending == 0,
+            Token);
         var open = await Eventually.UntilAsync(
             () => hotel.Desk.GetJsonAsync("/api/handovers/open-items", Token),
             response => response.Status == HttpStatusCode.OK && Counts(response.Body) == (1, 1, 1, 1),

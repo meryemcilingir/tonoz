@@ -54,6 +54,13 @@ The demo is a product feature, not an afterthought: it is what a reviewer sees f
   the frame, and its `AuthStore` takes its session from the role switch instead of the refresh cookie. The sandbox (id,
   token, expiry, hotels) is kept in `localStorage`. nginx allows same-origin framing only (`X-Frame-Options: SAMEORIGIN`,
   `frame-ancestors 'self'`).
+- **Current state (task 3.12):** the role bar has the v0.2 roles (housekeeping supervisor, kitchen, runner, F&B manager)
+  and **Guest**: the guest is not a panel — the guest app keeps `frame-ancestors 'none'` — but a card with the check-in QR
+  of the first in-house stay (by room number; the simulator never uses that stay) and a link that opens the guest app in
+  a new tab (`POST /api/demo/sandboxes/{id}/guest-access`, demo token). Presets "Guest requests" (request queue, housekeeper
+  phone, Ops Timeline), "Room service" (kitchen display, runner phone, F&B report) and "Shift handover" (reception
+  prepares, front office manager approves, manager's notifications); each preset offers the simulator scenario that shows
+  it at work.
 
 ## 5. Tenant Isolation Playground
 

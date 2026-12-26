@@ -42,9 +42,11 @@ public sealed class EarlyCheckInTests(PostgresFixture database)
 
         // A room is assigned: arrival bonus + early check-in bonus, due at the wanted time.
         await hotel.AssignAsync(booking, rooms[0], Token);
+        // Two events, two outboxes: the arrival (Reservations → Housekeeping) and the early check-in's room (at list time)
+        // need not arrive together — wait for both before asserting the sum.
         var bonused = await Eventually.UntilAsync(
             () => TaskAsync(supervisor, Id(first)),
-            task => task.GetProperty("earlyCheckInAt").ValueKind != JsonValueKind.Null,
+            task => task.GetProperty("earlyCheckInAt").ValueKind != JsonValueKind.Null && task.GetProperty("arrivalToday").GetBoolean(),
             Token);
         Assert.Equal(plain + 30 + 40, bonused.GetProperty("priorityScore").GetInt32());
         Assert.Equal(wanted, Instant(bonused, "earlyCheckInAt"));

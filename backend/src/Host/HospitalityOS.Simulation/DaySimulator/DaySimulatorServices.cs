@@ -43,6 +43,7 @@ public static class DaySimulatorServices
         services.TryAddPlatformClock();
         services.TryAddSingleton<ISimulationTransport, LoopbackTransport>();
         services.AddSingleton<ScenarioRuns>();
+        services.AddSingleton<DemoGuestAccess>();
         return true;
     }
 
@@ -53,6 +54,7 @@ public static class DaySimulatorServices
         if (endpoints.ServiceProvider.GetService<ScenarioRuns>() is not null)
         {
             SimulatorEndpoints.Map(endpoints);
+            SimulatorEndpoints.MapGuestAccess(endpoints);
         }
     }
 

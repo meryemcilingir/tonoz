@@ -68,6 +68,7 @@ public sealed class EndpointCatalogTests(PostgresFixture database)
                 "GET /api/files",
                 "GET /api/me/permissions",
                 "POST /api/demo/sandboxes/",
+                "POST /api/demo/sandboxes/{sandboxId:guid}/guest-access",
                 "POST /api/demo/sandboxes/{sandboxId:guid}/simulation/",
                 "POST /api/demo/sandboxes/{sandboxId:guid}/simulation/finish",
                 "POST /api/demo/sandboxes/{sandboxId:guid}/switch-role",

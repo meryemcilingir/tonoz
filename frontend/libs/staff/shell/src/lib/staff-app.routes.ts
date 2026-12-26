@@ -82,6 +82,33 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('menu.manage')],
             loadComponent: () => import('./dining/fb-report.page').then((m) => m.FbReportPage),
           },
+          // Menu, stock and losses (task 3.12).
+          {
+            path: 'dining/menu',
+            canActivate: [permissionGuard('menu.manage')],
+            loadComponent: () => import('./dining/menu.page').then((m) => m.MenuPage),
+          },
+          {
+            path: 'dining/stock',
+            canActivate: [permissionGuard('stock.manage')],
+            loadComponent: () => import('./dining/stock.page').then((m) => m.StockPage),
+          },
+          {
+            path: 'dining/losses',
+            canActivate: [permissionGuard('menu.manage')],
+            loadComponent: () => import('./dining/losses.page').then((m) => m.LossesPage),
+          },
+          // Settings (task 3.12): request SLA and routing, rooms and their QR cards.
+          {
+            path: 'settings/requests',
+            canActivate: [permissionGuard('sla.view')],
+            loadComponent: () => import('./settings/request-policies.page').then((m) => m.RequestPoliciesPage),
+          },
+          {
+            path: 'settings/rooms',
+            canActivate: [permissionGuard('property.setup.manage')],
+            loadComponent: () => import('./settings/rooms.page').then((m) => m.RoomsPage),
+          },
           // Notification center and shift handover (task 3.9).
           {
             path: 'notifications',

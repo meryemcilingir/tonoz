@@ -173,6 +173,32 @@ public sealed class HotelDaySimulatorTests(SimulationDatabase database)
         Assert.Equal(before, await SessionsAsync(superuser, tenant));
     }
 
+    [Fact]
+    public async Task The_demo_guest_opens_the_guest_app_of_the_first_in_house_stay_and_only_with_the_sandboxs_token()
+    {
+        await using var host = await DemoHostAsync();
+        var sandbox = await SandboxAsync(host);
+        var other = await SandboxAsync(host);
+        using var visitor = host.Api.CreateHttpsClient();
+
+        var issued = await DemoAsync(visitor, HttpMethod.Post, $"/api/demo/sandboxes/{sandbox.Id}/guest-access", new { }, sandbox);
+        Assert.True(issued.Status == HttpStatusCode.OK, issued.ToString());
+        Assert.StartsWith("<svg", issued.Body.GetProperty("qrSvg").GetString(), StringComparison.Ordinal);
+        var url = issued.Body.GetProperty("url").GetString()!;
+        var token = Uri.UnescapeDataString(url[(url.IndexOf("#t=", StringComparison.Ordinal) + 3)..]);
+
+        // The guest app exchanges it like any check-in QR: the stay in the lowest room number, which the simulator leaves alone.
+        using var guest = host.Api.CreateHttpsClient();
+        var session = await guest.PostJsonAsync("/api/guest/sessions", new { token }, Token);
+        Assert.True(session.Status == HttpStatusCode.OK, session.ToString());
+        using var app = host.Api.CreateHttpsClient().WithBearer(session.Body.GetProperty("accessToken").GetString()!);
+        var stay = await app.GetJsonAsync("/api/guest/stay", Token);
+        Assert.Equal(issued.Body.GetProperty("roomNumber").GetString(), stay.Body.GetProperty("roomNumber").GetString());
+
+        // Another sandbox's id with this token reveals nothing.
+        Assert.Equal(HttpStatusCode.NotFound, (await DemoAsync(visitor, HttpMethod.Post, $"/api/demo/sandboxes/{other.Id}/guest-access", new { }, sandbox)).Status);
+    }
+
     // ---------- steps ----------
 
     private sealed record Sandbox(Guid Id, string Token, TenantId Hotel, TenantId Sibling);

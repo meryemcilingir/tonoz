@@ -66,7 +66,8 @@
       "housekeeping": "Housekeeping",
       "maintenance": "Maintenance",
       "team": "Team",
-      "dining": "Room service"
+      "dining": "Room service",
+      "settings": "Settings"
     },
     "commandCenter": "Command Center",
     "roomBoard": "Room Board",
@@ -87,7 +88,12 @@
     "lateCharges": "Late charges",
     "fbReport": "F&B report",
     "handovers": "Shift handover",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "menu": "Menu",
+    "stock": "Stock",
+    "losses": "Losses",
+    "requestSettings": "SLA & routing",
+    "rooms": "Rooms & QR cards"
   },
   "common": {
     "retry": "Try again",
@@ -250,7 +256,9 @@
       "reservations": "Reservations",
       "billing": "Billing",
       "housekeeping": "Housekeeping",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "guestservices": "Guest requests",
+      "dining": "Room service"
     },
     "values": {
       "chargeCategory": {
@@ -295,6 +303,30 @@
         "PhysicalCountReduced": "fewer rooms available",
         "RoomOutOfOrder": "room out of order",
         "RoomOutOfService": "room out of service"
+      },
+      "orderStatus": {
+        "Placed": "placed",
+        "Accepted": "accepted",
+        "Rejected": "rejected",
+        "Preparing": "being prepared",
+        "Ready": "ready",
+        "PickedUp": "on its way",
+        "Delivered": "delivered",
+        "Cancelled": "cancelled"
+      },
+      "lateChargeKind": {
+        "Charge": "charge",
+        "Credit": "credit"
+      },
+      "lateChargeOutcome": {
+        "Settled": "settled",
+        "WrittenOff": "written off",
+        "Cancelled": "cancelled"
+      },
+      "orderChannel": {
+        "GuestApp": "guest app",
+        "Staff": "staff",
+        "Concierge": "concierge"
       }
     }
   },
@@ -320,19 +352,50 @@
     "billing": {
       "charge-posted": "Charge posted: {{ amount }} ({{ category }})",
       "payment-recorded": "Payment recorded: {{ amount }} ({{ method }})",
-      "entry-reversed": "Folio entry reversed: {{ amount }}"
+      "entry-reversed": "Folio entry reversed: {{ amount }}",
+      "late-charge-recorded": "Late {{ kind }} for room {{ room }} after check-out: {{ amount }} ({{ category }})",
+      "late-charge-recorded-no-room": "Late {{ kind }} after check-out: {{ amount }} ({{ category }})",
+      "late-charge-resolved": "Late {{ kind }} of {{ amount }} {{ outcome }}"
     },
     "housekeeping": {
       "cleaning-task-created": "Cleaning task created for room {{ room }} ({{ taskType }})",
       "cleaning-task-assigned": "Cleaning task for room {{ room }} assigned",
       "cleaning-task-completed": "Room {{ room }} cleaned in {{ minutes }} min",
-      "room-cleanliness-changed": "Room {{ room }} is now {{ state }}"
+      "room-cleanliness-changed": "Room {{ room }} is now {{ state }}",
+      "cleaning-task-deferred": "Cleaning of room {{ room }} left for later (Do not disturb)"
     },
     "maintenance": {
       "work-order-created": "Work order for room {{ room }}: {{ category }}, {{ priority }} priority",
       "work-order-completed": "Work order for room {{ room }} completed",
       "room-operational-status-changed": "Room {{ room }}: {{ state }} from {{ from }}",
       "room-operational-status-changed-until": "Room {{ room }}: {{ state }} from {{ from }} to {{ to }}"
+    },
+    "guestservices": {
+      "service-request-created": "New guest request for room {{ room }}: {{ requestCategory }} ({{ channel }})",
+      "service-request-created-no-room": "New guest request: {{ requestCategory }} ({{ channel }})",
+      "service-request-routed": "Request for room {{ room }} sent to {{ department }} ({{ priority }} priority)",
+      "service-request-routed-no-room": "{{ requestCategory }} request sent to {{ department }} ({{ priority }} priority)",
+      "service-request-completed": "A guest request was completed in {{ minutes }} min",
+      "service-request-completed-late": "A guest request was completed in {{ minutes }} min, after its SLA",
+      "service-request-reopened": "A guest request was reopened ({{ count }}×)",
+      "service-request-cancelled": "A {{ requestCategory }} request was cancelled",
+      "sla-breached": "A {{ requestCategory }} request is {{ minutes }} min past its SLA",
+      "request-escalated": "Request for room {{ room }} escalated to level {{ level }} ({{ department }})",
+      "request-escalated-no-room": "{{ requestCategory }} request escalated to level {{ level }} ({{ department }})",
+      "room-privacy-changed": "Room {{ room }}: {{ privacy }}",
+      "welfare-check-due": "Room {{ room }} has shown Do not disturb since {{ since }}: please check on the guest"
+    },
+    "dining": {
+      "order-placed": "Room service order for room {{ room }}: {{ amount }} ({{ channel }})",
+      "order-placed-no-room": "Room service order: {{ amount }} ({{ channel }})",
+      "order-status-changed": "A room service order is now {{ status }}",
+      "order-delivered": "Room service delivered to room {{ room }} ({{ amount }})",
+      "order-delivered-no-room": "Room service delivered ({{ amount }})",
+      "order-cancelled": "Room service order for room {{ room }} cancelled",
+      "order-cancelled-no-room": "A room service order was cancelled",
+      "order-cancelled-loss": "Room service order for room {{ room }} cancelled: {{ amount }} of food not billed",
+      "order-cancelled-loss-no-room": "A room service order was cancelled: {{ amount }} of food not billed",
+      "stock-low": "Low stock: {{ name }} ({{ quantity }} left, alert at {{ threshold }})"
     }
   },
   "frontDesk": {
@@ -983,11 +1046,19 @@
       "FrontOfficeManager": "Front office manager",
       "Housekeeper": "Housekeeper",
       "Technician": "Technician",
-      "Manager": "Manager"
+      "Manager": "Manager",
+      "HousekeepingSupervisor": "Housekeeping supervisor",
+      "Kitchen": "Kitchen",
+      "Runner": "Runner",
+      "FoodAndBeverageManager": "F&B manager",
+      "Guest": "Guest"
     },
     "presets": {
       "checkoutHousekeeping": "Check-out → Housekeeping",
-      "oooConflict": "Out-of-order conflict"
+      "oooConflict": "Out-of-order conflict",
+      "guestRequests": "Guest requests",
+      "roomService": "Room service",
+      "shiftHandover": "Shift handover"
     },
     "hints": {
       "checkOut": "Check out a departing guest.",
@@ -1000,7 +1071,18 @@
       "frontOffice": "Closes the day with the night audit.",
       "housekeeper": "Today's cleaning, one tap per step.",
       "technician": "Work orders to fix.",
-      "manager": "The whole hotel at a glance."
+      "manager": "The whole hotel at a glance.",
+      "requestQueue": "Requests arrive here live with their SLA countdown",
+      "requestTask": "The request becomes a task on the phone",
+      "timeline": "Every step lands on the Ops Timeline",
+      "kitchen": "New orders appear here with a timer and the guest's allergies",
+      "runner": "Ready orders go to the rooms; delivery puts them on the bill",
+      "fbReport": "Unbilled food and late charges after check-out",
+      "handoverPrepare": "Prepare the handover: what is still open",
+      "handoverApprove": "Approve it — once, never your own",
+      "notifications": "Who was told what, live",
+      "housekeepingSupervisor": "Assign tasks and inspect rooms",
+      "menu": "Take dishes off the menu, manage stock and losses"
     },
     "resetsIn": "This demo hotel resets in {{hours}} h {{minutes}} min.",
     "expired": "This demo hotel has been reset.",
@@ -1176,6 +1258,17 @@
           "handover-approved": "The front office manager approves it."
         }
       }
+    },
+    "guest": {
+      "title": "Be the guest",
+      "text": "Scan the code with your phone, or open the guest app in a new tab. Ask for towels, order dinner or switch on Do not disturb — the staff panels show it live.",
+      "room": "Guest in room {{ number }}",
+      "qrAlt": "Guest app QR code for room {{ number }}",
+      "open": "Open the guest app",
+      "validity": "The code works until the guest checks out. A new code ends the previous one.",
+      "newCode": "New code",
+      "failed": "The guest app could not be opened right now.",
+      "retry": "Try again"
     }
   },
   "account": {
@@ -1503,6 +1596,60 @@
       "reason": "Reason (shown on the bill)",
       "cancelConfirm": "Cancel order",
       "cancelled": "Order cancelled. The charge is being taken off the bill."
+    },
+    "menu": {
+      "title": "Menu",
+      "subtitle": "What guests can order: take a dish off the menu or put it back, add sections and dishes.",
+      "noOutlet": "There is no room-service outlet yet.",
+      "available": "On the menu",
+      "unavailable": "Off the menu",
+      "takeOff": "Take off",
+      "putBack": "Put back",
+      "noDishes": "No dishes in this section yet.",
+      "inStock": "{{ count }} in stock",
+      "newSection": "New section",
+      "addSection": "Add section",
+      "newDish": "New dish",
+      "section": "Section",
+      "nameEn": "Name (English)",
+      "nameTr": "Name (Turkish, optional)",
+      "price": "Price ({{ currency }})",
+      "station": "Station",
+      "stockItem": "Stock item",
+      "noStock": "Not counted",
+      "allergens": "EU allergens",
+      "addDish": "Add dish",
+      "saved": "Saved.",
+      "sectionAdded": "Section added.",
+      "dishAdded": "Dish added to the menu.",
+      "failed": "That did not work. Please try again."
+    },
+    "stock": {
+      "title": "Stock",
+      "subtitle": "What the kitchen has. Orders reserve a portion when placed and give it back when they end early.",
+      "empty": "No stock items yet.",
+      "alertAt": "Alert at {{ threshold }} {{ unit }}",
+      "low": "Low",
+      "onHand": "{{ count }} {{ unit }}",
+      "change": "Change",
+      "apply": "Apply",
+      "changeHint": "Positive numbers count in a delivery, negative ones write off what spoiled.",
+      "newItem": "New stock item",
+      "name": "Name",
+      "unit": "Unit",
+      "quantity": "On hand",
+      "threshold": "Alert at",
+      "add": "Add",
+      "adjusted": "Stock updated.",
+      "added": "Stock item added.",
+      "failed": "That did not work. Please try again."
+    },
+    "losses": {
+      "title": "Losses",
+      "subtitle": "Food that was prepared but never billed: the guest had left, or a delivered order was cancelled after a complaint.",
+      "empty": "No losses. Everything prepared reached a bill.",
+      "dayTotal": "{{ total }} in {{ count }} order(s)",
+      "report": "See the F&B report"
     }
   },
   "handovers": {
@@ -1545,6 +1692,42 @@
       "openItems": "The open items could not be loaded; the handover lists them anyway.",
       "notifications.handover_already_approved": "Someone has already approved this handover.",
       "notifications.handover_own": "You prepared this handover — a colleague approves it."
+    }
+  },
+  "settings": {
+    "requests": {
+      "title": "SLA & routing",
+      "subtitle": "For each kind of guest request: which department takes it, how many minutes it may take and when it goes up to the managers.",
+      "loadFailed": "The request settings could not be loaded.",
+      "guestCanRequest": "Guests can ask for this in the guest app",
+      "staffOnly": "Entered by staff only",
+      "customised": "Changed for this hotel",
+      "department": "Department",
+      "target": "Minutes to complete",
+      "level2": "To managers after (min)",
+      "save": "Save",
+      "saved": "Saved. New requests follow it.",
+      "invalid": "Use 5 to 1440 minutes. Early check-in always goes to housekeeping.",
+      "failed": "That did not work. Please try again.",
+      "summary": "{{ department }} · {{ target }} min · to managers after {{ level2 }} min"
+    },
+    "rooms": {
+      "title": "Rooms & QR cards",
+      "subtitle": "Each room has a card with a QR code. Guests scan it and confirm the booker's last name to open the guest app.",
+      "loadFailed": "The rooms could not be loaded.",
+      "empty": "This hotel has no rooms yet.",
+      "floor": "Floor {{ floor }}",
+      "inactive": "not in use",
+      "newCard": "New QR card",
+      "cardTitle": "QR card for room {{ number }}",
+      "rotateWarning": "A new card replaces the one in the room: the old card stops working at once. Print the new card and put it in the room.",
+      "rotateConfirm": "Make a new card",
+      "qrAlt": "QR code of room {{ number }}",
+      "cardText": "Scan to open your room's guest app · Odanızın misafir uygulaması için tarayın",
+      "cardHint": "This card is shown once. Print it now; you can always make a new one.",
+      "print": "Print",
+      "close": "Done",
+      "failed": "The new card could not be made. The old card still works."
     }
   }
 }

@@ -12,6 +12,9 @@ const frontOffice = { email: 'frontoffice@aurora.test', password: 'Aurora-Demo-2
 const hkSupervisor = { email: 'hk.supervisor@aurora.test', password: 'Aurora-Demo-2026!' };
 const housekeeper = { email: 'housekeeper@aurora.test', password: 'Aurora-Demo-2026!' };
 const maintenance = { email: 'maintenance@aurora.test', password: 'Aurora-Demo-2026!' };
+const manager = { email: 'manager@aurora.test', password: 'Aurora-Demo-2026!' };
+const kitchen = { email: 'kitchen@aurora.test', password: 'Aurora-Demo-2026!' };
+const runner = { email: 'runner@aurora.test', password: 'Aurora-Demo-2026!' };
 
 async function signIn(page: Page, user: { email: string; password: string }): Promise<void> {
   await page.getByLabel('Email').fill(user.email);
@@ -171,6 +174,47 @@ for (const viewport of A11Y_VIEWPORTS) {
         await page.getByRole('button', { name: 'Block a room' }).click();
         await expect(page.getByRole('dialog')).toBeVisible();
         await check('Block a room dialog');
+      });
+
+      test('guest experience screens (v0.2) have no serious accessibility violations', async ({ page }, testInfo) => {
+        test.setTimeout(150_000);
+        const check = (label: string) =>
+          expectNoSeriousA11yViolations(page, testInfo, `${label} (${theme}, ${viewport.name})`);
+
+        await page.goto('/login');
+        await signIn(page, manager);
+        for (const [path, heading] of [
+          ['/guest-requests', 'Guest requests'],
+          ['/guests', 'Guests'],
+          ['/handovers', 'Shift handover'],
+          ['/notifications', 'Notifications'],
+          ['/dining/report', 'F&B report'],
+          ['/dining/menu', 'Menu'],
+          ['/dining/stock', 'Stock'],
+          ['/dining/losses', 'Losses'],
+          ['/settings/requests', 'SLA & routing'],
+          ['/settings/rooms', 'Rooms & QR cards'],
+        ] as const) {
+          await openPage(page, path, heading);
+          await check(heading);
+        }
+        // The new-card dialog asks first (the old card would stop working): checked, then cancelled.
+        await page.getByRole('button', { name: 'New QR card' }).first().click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await check('New QR card dialog');
+        await page.getByRole('button', { name: 'Cancel' }).click();
+        await page.context().clearCookies();
+
+        await page.goto('/login');
+        await signIn(page, kitchen);
+        await openPage(page, '/kitchen', 'Kitchen display');
+        await check('Kitchen display');
+        await page.context().clearCookies();
+
+        await page.goto('/login');
+        await signIn(page, runner);
+        await openPage(page, '/runner', 'Runner');
+        await check('Runner');
       });
 
       // The navigation is a drawer only on narrow screens.

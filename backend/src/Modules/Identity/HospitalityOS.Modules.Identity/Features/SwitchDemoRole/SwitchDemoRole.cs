@@ -26,6 +26,12 @@ internal static class DemoRoles
         ["Housekeeper"] = SystemRoleTemplates.Housekeeper,
         ["Technician"] = SystemRoleTemplates.Technician,
         ["Manager"] = SystemRoleTemplates.GeneralManager,
+
+        // v0.2 (task 3.12): the kitchen, the runner, the F&B manager and the housekeeping supervisor for the new presets.
+        ["Kitchen"] = SystemRoleTemplates.KitchenStaff,
+        ["Runner"] = SystemRoleTemplates.Runner,
+        ["FoodAndBeverageManager"] = SystemRoleTemplates.FoodAndBeverageManager,
+        ["HousekeepingSupervisor"] = SystemRoleTemplates.HousekeepingSupervisor,
     };
 
     public const string Hotel = "Hotel";
@@ -66,7 +72,8 @@ internal sealed class SwitchDemoRoleHandler(
     public static readonly Error SandboxNotFound = Error.NotFound("demo.sandbox_not_found", "This demo hotel no longer exists. Start a new one.");
 
     public static readonly Error InvalidRole = Error.Validation(
-        "demo.invalid_role", "Choose Receptionist, FrontOfficeManager, Housekeeper, Technician or Manager, in the Hotel or its Sibling.");
+        "demo.invalid_role",
+        "Choose Receptionist, FrontOfficeManager, Housekeeper, HousekeepingSupervisor, Technician, Kitchen, Runner, FoodAndBeverageManager or Manager, in the Hotel or its Sibling.");
 
     public async Task<Result<SessionResponse>> HandleAsync(SwitchDemoRole request, CancellationToken cancellationToken)
     {

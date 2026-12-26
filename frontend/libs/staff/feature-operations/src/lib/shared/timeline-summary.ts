@@ -16,7 +16,7 @@ export function summaryParams(
   const args = entry.summaryArgs ?? {};
   const params: Record<string, string> = { ...args };
 
-  for (const key of ['arrival', 'departure', 'from', 'to', 'businessDate']) {
+  for (const key of ['arrival', 'departure', 'from', 'to', 'businessDate', 'since']) {
     const value = args[key];
     if (value) {
       params[key] = formatDate(value, language, { year: false });
@@ -36,6 +36,14 @@ export function summaryParams(
     priority: 'opsTimeline.values.priority',
     source: 'opsTimeline.values.source',
     reason: 'opsTimeline.values.conflictReason',
+    // v0.2 events (task 3.12): the request and room screens' own words for the same values.
+    requestCategory: 'guestRequests.category',
+    department: 'guestRequests.department',
+    channel: entry.module === 'dining' ? 'opsTimeline.values.orderChannel' : 'guestRequests.channel',
+    privacy: 'board.privacy',
+    status: 'opsTimeline.values.orderStatus',
+    kind: 'opsTimeline.values.lateChargeKind',
+    outcome: 'opsTimeline.values.lateChargeOutcome',
   };
   for (const [key, prefix] of Object.entries(enumKey)) {
     const value = args[key];
@@ -44,7 +52,7 @@ export function summaryParams(
       const translated = translate(translationKey);
       const text = translated && translated !== translationKey ? translated : value;
       // State names are capitalised labels elsewhere; inside a sentence they read in lower case.
-      params[key] = key === 'state' ? text.toLocaleLowerCase(language) : text;
+      params[key] = key === 'state' || key === 'privacy' ? text.toLocaleLowerCase(language) : text;
     }
   }
 
@@ -63,8 +71,26 @@ export function summaryKey(entry: TimelineEntryResponse): string {
   if (entry.type === 'maintenance.room-operational-status-changed' && args['to']) {
     return `${entry.summaryKey}-until`;
   }
-  return entry.summaryKey;
+  if (entry.type === 'guestservices.service-request-completed' && args['withinSla'] === 'false') {
+    return `${entry.summaryKey}-late`;
+  }
+  let key = entry.summaryKey;
+  if (entry.type === 'dining.order-cancelled' && args['unbilledLoss'] === 'true') {
+    key = `${key}-loss`;
+  }
+  // Requests for an arriving guest (early check-in) and orders or late charges whose room is gone have no room.
+  return NO_ROOM_VARIANTS.has(entry.type) && !args['room'] ? `${key}-no-room` : key;
 }
+
+const NO_ROOM_VARIANTS = new Set([
+  'billing.late-charge-recorded',
+  'guestservices.service-request-created',
+  'guestservices.service-request-routed',
+  'guestservices.request-escalated',
+  'dining.order-placed',
+  'dining.order-delivered',
+  'dining.order-cancelled',
+]);
 
 const ICONS: Readonly<Record<string, IconName>> = {
   'reservations.reservation-created': 'mobile_ticket',
@@ -87,6 +113,23 @@ const ICONS: Readonly<Record<string, IconName>> = {
   'housekeeping.cleaning-task-completed': 'check',
   'maintenance.work-order-created': 'handyman',
   'maintenance.work-order-completed': 'build',
+  'billing.late-charge-recorded': 'receipt_long',
+  'billing.late-charge-resolved': 'task_alt',
+  'housekeeping.cleaning-task-deferred': 'schedule',
+  'guestservices.service-request-created': 'room_service',
+  'guestservices.service-request-routed': 'alt_route',
+  'guestservices.service-request-completed': 'task_alt',
+  'guestservices.service-request-reopened': 'replay',
+  'guestservices.service-request-cancelled': 'cancel',
+  'guestservices.sla-breached': 'timer_off',
+  'guestservices.request-escalated': 'priority_high',
+  'guestservices.room-privacy-changed': 'do_not_disturb_on',
+  'guestservices.welfare-check-due': 'health_and_safety',
+  'dining.order-placed': 'restaurant_menu',
+  'dining.order-status-changed': 'skillet',
+  'dining.order-delivered': 'room_service',
+  'dining.order-cancelled': 'cancel',
+  'dining.stock-low': 'inventory_2',
 };
 
 const STATE_ICONS: Readonly<Record<string, IconName>> = {
@@ -111,6 +154,9 @@ export function entryIcon(entry: TimelineEntryResponse): IconName {
 export function isCritical(entry: TimelineEntryResponse): boolean {
   return (
     entry.type === 'reservations.inventory-conflict-detected' ||
+    entry.type === 'guestservices.sla-breached' ||
+    entry.type === 'guestservices.request-escalated' ||
+    entry.type === 'guestservices.welfare-check-due' ||
     (entry.type === 'maintenance.room-operational-status-changed' && entry.summaryArgs?.['state'] === 'OutOfOrder')
   );
 }

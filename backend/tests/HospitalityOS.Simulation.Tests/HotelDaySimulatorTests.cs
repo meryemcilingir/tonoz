@@ -199,7 +199,70 @@ public sealed class HotelDaySimulatorTests(SimulationDatabase database)
         Assert.Equal(HttpStatusCode.NotFound, (await DemoAsync(visitor, HttpMethod.Post, $"/api/demo/sandboxes/{other.Id}/guest-access", new { }, sandbox)).Status);
     }
 
+    /// <summary>
+    /// ADR-0032 §4: the simulator never checks out, moves or changes the demo guest's stay. On a day when that stay departs
+    /// (the first one reception would otherwise check out), "Busy morning" plays to the end; the visitor's guest session
+    /// still works, the stay is in house in the same room with the same departure and folio, and a new QR names it again.
+    /// </summary>
+    [Fact]
+    public async Task Busy_morning_on_the_demo_guests_departure_day_leaves_the_demo_guests_stay_and_session_alone()
+    {
+        await using var host = await DemoHostAsync();
+        var sandbox = await SandboxAsync(host);
+        using var visitor = host.Api.CreateHttpsClient();
+        var issued = await DemoAsync(visitor, HttpMethod.Post, $"/api/demo/sandboxes/{sandbox.Id}/guest-access", new { }, sandbox);
+        Assert.True(issued.Status == HttpStatusCode.OK, issued.ToString());
+        var room = issued.Body.GetProperty("roomNumber").GetString()!;
+        var url = issued.Body.GetProperty("url").GetString()!;
+        using var guest = host.Api.CreateHttpsClient();
+        var session = await guest.PostJsonAsync("/api/guest/sessions", new { token = Uri.UnescapeDataString(url[(url.IndexOf("#t=", StringComparison.Ordinal) + 3)..]) }, Token);
+        Assert.True(session.Status == HttpStatusCode.OK, session.ToString());
+        using var app = host.Api.CreateHttpsClient().WithBearer(session.Body.GetProperty("accessToken").GetString()!);
+
+        // The demo guest's stay leaves today: it is now the first departure by room number, the one reception takes first.
+        using var reception = await ReceptionAsync(host, sandbox);
+        var today = (await reception.GetJsonAsync("/api/business-day", Token)).Body.GetProperty("date").GetString()!;
+        var stay = (await reception.GetJsonAsync("/api/stays", Token)).Body.EnumerateArray().Single(candidate => candidate.GetProperty("roomNumber").GetString() == room);
+        var stayId = stay.GetProperty("id").GetGuid();
+        await SqlHelpers.ScalarAsync<Guid>(
+            host.Empty.Superuser,
+            "UPDATE frontdesk.stays SET expected_departure = @d::date WHERE id = @id RETURNING id",
+            Token,
+            ("d", today),
+            ("id", stayId));
+        var folioBefore = (await reception.GetJsonAsync($"/api/folios?stayId={stayId}", Token)).Body;
+
+        var log = await PlayToEndAsync(host, sandbox, ScenarioCatalog.BusyMorning, ScenarioCatalog.DefaultSeed);
+
+        // Not vacuous: reception did check out other departures of today.
+        var report = string.Join(Environment.NewLine, log);
+        Assert.Contains(log, record => record.Key.StartsWith("check-out", StringComparison.Ordinal) && record.Outcome.StartsWith("200 room", StringComparison.Ordinal));
+        Assert.DoesNotContain(log, record => record.Outcome.EndsWith($"room {room}", StringComparison.Ordinal));
+
+        var guestStay = await app.GetJsonAsync("/api/guest/stay", Token);
+        Assert.True(guestStay.Status == HttpStatusCode.OK, $"{guestStay}{Environment.NewLine}{report}");
+        Assert.Equal(room, guestStay.Body.GetProperty("roomNumber").GetString());
+        var after = (await reception.GetJsonAsync("/api/stays", Token)).Body.EnumerateArray().Single(candidate => candidate.GetProperty("id").GetGuid() == stayId);
+        Assert.Equal(room, after.GetProperty("roomNumber").GetString());
+        Assert.Equal(today, after.GetProperty("expectedDeparture").GetString());
+        var folioAfter = (await reception.GetJsonAsync($"/api/folios?stayId={stayId}", Token)).Body;
+        Assert.Equal(folioBefore.GetProperty("entries").GetArrayLength(), folioAfter.GetProperty("entries").GetArrayLength());
+        Assert.Equal(folioBefore.GetProperty("balance").ToString(), folioAfter.GetProperty("balance").ToString());
+
+        // The pin holds after the run's check-ins and check-outs: the next QR is for the same stay.
+        var again = await DemoAsync(visitor, HttpMethod.Post, $"/api/demo/sandboxes/{sandbox.Id}/guest-access", new { }, sandbox);
+        Assert.Equal(room, again.Body.GetProperty("roomNumber").GetString());
+    }
+
     // ---------- steps ----------
+
+    /// <summary>The sandbox hotel's receptionist (actor session), for arranging and checking through the staff API.</summary>
+    private static async Task<HttpClient> ReceptionAsync(DemoHost host, Sandbox sandbox)
+    {
+        await using var scope = host.Api.Services.CreateAsyncScope();
+        var session = await scope.ServiceProvider.GetRequiredService<IDemoActorSessions>().StartAsync(sandbox.Hotel, Actors.Reception, Token);
+        return host.Api.CreateHttpsClient().WithBearer(session!.AccessToken);
+    }
 
     private sealed record Sandbox(Guid Id, string Token, TenantId Hotel, TenantId Sibling);
 

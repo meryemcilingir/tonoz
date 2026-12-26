@@ -284,7 +284,11 @@ public sealed class GuestAccessTests(PostgresFixture database)
     public async Task Break_brute_force_on_the_surname_locks_the_room_across_ips_and_unlocks_after_the_window()
     {
         var clock = new FakeClock(TestClock.Now);
-        await using var api = new ApiFactory(database, configureServices: services => services.Replace(ServiceDescriptor.Singleton<IClock>(clock)));
+        // A fake-clock host never processes the shared outbox (its clock moves 15 minutes ahead); the shared host does.
+        await using var api = new ApiFactory(
+            database,
+            configureServices: services => services.Replace(ServiceDescriptor.Singleton<IClock>(clock)),
+            settings: new Dictionary<string, string> { ["Messaging:Outbox:Enabled"] = "false" });
         await api.StartAsync();
         var (hotel, _, _) = await InHouseAsync(api: api, lastName: "Hopper");
         var room = hotel.Hotel.Type("DBL").RoomIds[0];
@@ -482,9 +486,14 @@ public sealed class GuestAccessTests(PostgresFixture database)
         var checkedIn = await hotel.CheckInAsync(booking, cancellationToken: Token);
         Assert.Equal(HttpStatusCode.Created, checkedIn.Status);
         var stay = checkedIn.Body.GetProperty("id").GetGuid();
-        // Billing opens the folio from the check-in event: on a loaded runner that has taken more than 20 s (known-flaky list).
-        var folio = await Eventually.UntilAsync(() => hotel.Desk.GetJsonAsync($"/api/folios?stayId={stay}", Token), response => response.Status == HttpStatusCode.OK, Token, TimeSpan.FromSeconds(60));
-        Assert.True(folio.Status == HttpStatusCode.OK, $"The folio of the stay was not opened within 60 s: {folio}");
+        // Billing opens the folio from the check-in event, within seconds. It used to take 60 s when a test host that was
+        // being disposed had claimed the event (its lease kept it); a stopping processor now hands it back at once.
+        var folio = await Eventually.UntilAsync(() => hotel.Desk.GetJsonAsync($"/api/folios?stayId={stay}", Token), response => response.Status == HttpStatusCode.OK, Token, TimeSpan.FromSeconds(30));
+        if (folio.Status != HttpStatusCode.OK)
+        {
+            Assert.Fail($"The folio of the stay was not opened within 30 s: {folio}{Environment.NewLine}{await OutboxDiagnostics.DescribeAsync(database.SuperuserConnectionString, stay.ToString(), TestClock.Now, Token)}");
+        }
+
         return (hotel, stay, folio.Body.GetProperty("id").GetGuid());
     }
 

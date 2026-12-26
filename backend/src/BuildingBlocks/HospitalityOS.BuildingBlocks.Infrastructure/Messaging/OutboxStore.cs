@@ -109,6 +109,17 @@ internal sealed class OutboxStore(PlatformDataSource platform)
                 ("id", message.Id),
                 ("error", error));
 
+    /// <summary>
+    /// Claimed messages the processor did not finish (it is stopping) go back to <c>Pending</c>, due as before; the
+    /// interrupted attempt is not counted, since it is not a failure of the message.
+    /// </summary>
+    public Task ReleaseAsync(string schema, Guid[] ids, CancellationToken cancellationToken) =>
+        ExecuteAsync(
+            schema,
+            "UPDATE {0} SET status = 'Pending', locked_until = NULL, attempts = GREATEST(attempts - 1, 0) WHERE id = ANY(@ids) AND status = 'Processing'",
+            cancellationToken,
+            ("ids", ids));
+
     private async Task ExecuteAsync(string schema, string sqlFormat, CancellationToken cancellationToken, params (string Name, object Value)[] parameters)
     {
         await using var connection = await platform.DataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);

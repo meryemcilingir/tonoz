@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using HospitalityOS.IntegrationTests;
+using HospitalityOS.Testing.Time;
 
 namespace HospitalityOS.Modules.FrontDesk.Tests;
 
@@ -162,9 +163,14 @@ public sealed class CheckOutTests(PostgresFixture database)
         var checkedIn = await hotel.CheckInAsync(booking, cancellationToken: Token);
         Assert.True(checkedIn.Status == HttpStatusCode.Created, $"check-in in the arrange step: {checkedIn}");
         var stay = checkedIn.Body.GetProperty("id").GetGuid();
-        // Billing opens the folio from the check-in event: on a loaded runner that has taken more than 20 s (known-flaky list).
-        var folio = await Eventually.UntilAsync(() => hotel.Desk.GetJsonAsync($"/api/folios?stayId={stay}", Token), response => response.Status == HttpStatusCode.OK, Token, TimeSpan.FromSeconds(60));
-        Assert.True(folio.Status == HttpStatusCode.OK, $"The folio of the stay was not opened within 60 s: {folio}");
+        // Billing opens the folio from the check-in event, within seconds. It used to take 60 s when a test host that was
+        // being disposed had claimed the event (its lease kept it); a stopping processor now hands it back at once.
+        var folio = await Eventually.UntilAsync(() => hotel.Desk.GetJsonAsync($"/api/folios?stayId={stay}", Token), response => response.Status == HttpStatusCode.OK, Token, TimeSpan.FromSeconds(30));
+        if (folio.Status != HttpStatusCode.OK)
+        {
+            Assert.Fail($"The folio of the stay was not opened within 30 s: {folio}{Environment.NewLine}{await OutboxDiagnostics.DescribeAsync(database.SuperuserConnectionString, stay.ToString(), TestClock.Now, Token)}");
+        }
+
         return (hotel, stay, folio.Body.GetProperty("id").GetGuid());
     }
 

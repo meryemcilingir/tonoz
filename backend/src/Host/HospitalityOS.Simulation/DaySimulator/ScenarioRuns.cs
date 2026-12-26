@@ -101,6 +101,7 @@ public sealed partial class ScenarioRuns(
     IServiceScopeFactory scopes,
     ISimulationTransport transport,
     PlatformClock platformClock,
+    DemoGuestStays guestStays,
     IHostApplicationLifetime lifetime,
     ILogger<ScenarioRuns> logger)
 {
@@ -202,6 +203,7 @@ public sealed partial class ScenarioRuns(
         }
 
         clocks.Forget(tenant);
+        guestStays.Forget(tenant);
     }
 
     private async Task PlayAsync(ScenarioRun run)
@@ -210,11 +212,22 @@ public sealed partial class ScenarioRuns(
         var cancellationToken = linked.Token;
         using var http = transport.CreateClient();
         var actors = new ActorClient(http, scopes, platformClock, run.Tenant, run.Id);
-        var context = new ScenarioContext(actors, run.Seed, run.StartedAt);
-        actors.GuestStay = async (actor, token) => await context.GuestStayAsync(actor, token).ConfigureAwait(false) is { } stay ? stay.GetProperty("id").GetGuid() : null;
         using var logScope = logger.BeginScope(new Dictionary<string, object?> { ["TenantId"] = run.Tenant.ToString(), ["Scenario"] = run.Scenario.Key });
         try
         {
+            // The demo guest's stay is pinned before the first step; without the hotel's stays the run does not play (fail closed).
+            var stays = await actors.SendAsync(Actors.Reception, HttpMethod.Get, "/api/stays", null, null, cancellationToken).ConfigureAwait(false);
+            if (!stays.IsSuccess)
+            {
+                LogNoStays(logger, (int)stays.Status);
+                clocks.SetSpeed(run.Tenant, 1);
+                run.End(ScenarioRunStatus.Stopped);
+                return;
+            }
+
+            var demoGuestStay = guestStays.Resolve(run.Tenant, stays.Body.EnumerateArray()) is { } kept ? kept.GetProperty("id").GetGuid() : (Guid?)null;
+            var context = new ScenarioContext(actors, run.Seed, run.StartedAt, demoGuestStay);
+            actors.GuestStay = async (actor, token) => await context.GuestStayAsync(actor, token).ConfigureAwait(false) is { } stay ? stay.GetProperty("id").GetGuid() : null;
             while (run.NextStep < run.Scenario.Steps.Count)
             {
                 var step = run.Scenario.Steps[run.NextStep];
@@ -254,6 +267,9 @@ public sealed partial class ScenarioRuns(
             run.End(ScenarioRunStatus.Stopped);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Simulator run not started: the hotel's stays answered {Status}")]
+    private static partial void LogNoStays(ILogger logger, int status);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Simulator step {Step} failed")]
     private static partial void LogStepFailed(ILogger logger, Exception exception, string step);

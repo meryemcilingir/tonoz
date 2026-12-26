@@ -44,6 +44,11 @@ simulation". Choices marked ◆ are Claude's (unattended run).
   scenarios are smoke tests; Production cannot even resolve a timeline.
 - Negative: after an API restart a simulated hotel continues on platform time (its records may lie up to a few hours
   ahead); a visitor acting during a run can change outcomes (by design). Responses carry one more header in demo hosts.
+- **Single instance only (owner, 2026-12-26).** The timelines (`DemoClocks`) and the runs (`ScenarioRuns`) live in the
+  API process's memory, so they assume exactly one API instance: a second instance would answer a simulated hotel's
+  requests on platform time and could not see or control its run. Before the demo host runs more than one API instance,
+  the timelines (anchor, virtual anchor, speed per tenant) and the run state move to the database, read by every
+  instance — a decision for that change, with its own ADR amendment.
 - Follow-ups: per-department actors and more scenarios with v0.3 (recovery, concierge); "jump to night audit".
 
 ## Alternatives considered

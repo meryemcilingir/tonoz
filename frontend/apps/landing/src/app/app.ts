@@ -87,24 +87,25 @@ export class App {
 
   protected readonly next: readonly NextRelease[] = [
     {
-      version: 'v0.2',
-      title: 'Guest experience',
-      text: 'a guest app in five languages, service requests with response times, room service and a kitchen display.',
-    },
-    {
       version: 'v0.3',
       title: 'Secure AI concierge',
-      text: 'an assistant that acts only through confirmed, permission-checked steps, and guest recovery.',
+      text:
+        'a chat in the guest app that can only act through confirmed, permission-checked steps, and guest recovery ' +
+        'that notices overdue and repeated complaints and opens a case for the manager.',
     },
     {
       version: 'v0.4',
       title: 'Automation and insights',
-      text: 'rules with a dry run, a KPI dashboard and price suggestions that explain themselves.',
+      text:
+        'rules with a dry run against the last 30 days, a KPI dashboard (occupancy, ADR, RevPAR, response times) and ' +
+        'price suggestions that give their reasons.',
     },
     {
       version: 'v1.0',
       title: 'Ready for many hotels',
-      text: 'self-service sign-up, custom roles, data protection tools and integration adapters.',
+      text:
+        'self-service sign-up, custom roles, data export and erasure tools, adapters for invoicing and channel ' +
+        'managers, and a load-tested, security-reviewed release.',
     },
   ];
 

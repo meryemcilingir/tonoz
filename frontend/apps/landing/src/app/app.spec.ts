@@ -111,7 +111,6 @@ describe('Landing page', () => {
 
     const items = [...element.querySelectorAll('#next li')];
     expect(items.map((item) => item.querySelector('.next-version')?.textContent?.trim())).toEqual([
-      'v0.2',
       'v0.3',
       'v0.4',
       'v1.0',

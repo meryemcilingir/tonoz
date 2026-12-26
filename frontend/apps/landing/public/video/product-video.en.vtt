@@ -1,34 +1,40 @@
 WEBVTT
 
-00:00:03.403 --> 00:00:10.736
+00:00:03.404 --> 00:00:07.757
 Command Center: the whole hotel at a glance
 
-00:00:10.936 --> 00:00:14.589
+00:00:07.957 --> 00:00:10.609
 Occupancy, cleanliness and service state: separate signals per room
 
-00:00:15.139 --> 00:00:21.954
+00:00:11.163 --> 00:00:14.321
+The guest scans the check-in QR: their stay opens on the phone
+
+00:00:14.521 --> 00:00:18.525
+Something is broken: the guest tells the hotel in their own words
+
+00:00:18.725 --> 00:00:22.727
+Maintenance sees it at once, with its 30-minute SLA
+
+00:00:22.927 --> 00:00:26.980
+Half an hour later, nobody has acted: it escalates to the supervisor
+
+00:00:28.094 --> 00:00:32.907
+Every dish shows its EU allergens; the guest's own allergy is marked
+
+00:00:33.107 --> 00:00:36.729
+Before the order is sent, the guest confirms it on purpose
+
+00:00:36.929 --> 00:00:41.308
+The kitchen display shows the ticket live: allergy in full, never the name
+
+00:00:41.508 --> 00:00:44.562
+Accepted: the guest's phone follows, without a reload
+
+00:00:45.112 --> 00:00:52.057
 Live sync: the housekeeper cleans room 208 on the phone
 
-00:00:22.154 --> 00:00:26.063
+00:00:52.257 --> 00:00:56.176
 The front desk board follows every tap, without a reload
 
-00:00:26.263 --> 00:00:29.719
+00:00:56.376 --> 00:00:59.830
 Room 208 is clean: everyone sees it at once
-
-00:00:30.269 --> 00:00:35.207
-Check-in: today's arrivals at the front desk
-
-00:00:35.407 --> 00:00:42.633
-Suggested rooms: clean and vacant ones come first
-
-00:00:42.833 --> 00:00:46.626
-Checked in to room 311: board, housekeeping and billing know
-
-00:00:46.826 --> 00:00:50.078
-On the Room Board, room 311 is occupied
-
-00:00:50.628 --> 00:00:54.899
-Night audit: closing Wed, 23 Dec 2026 step by step
-
-00:00:55.099 --> 00:00:58.902
-The business date moves to Thu, 24 Dec 2026 for every department

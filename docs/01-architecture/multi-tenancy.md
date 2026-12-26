@@ -172,6 +172,23 @@ call). A route parameter without a known resource of B fails the suite, so a new
 untested — extend `IsolationSeed` with the new resource instead. A companion test proves the suite reports an endpoint
 that echoes B's id, one that writes to B past RLS, and one with an unknown route parameter. The suite writes
 `tenant-isolation-report.md` (endpoint count per category, status per endpoint), which CI shows on the run summary.
+
+**A check counts only when the request got in (owner, 2026-12-26).** A refusal that came from a gate in front of the
+handler proves nothing about isolation, so it fails the check: 400 (binding or validation), 401, 405, 406, 411, 413,
+415, 429, a 403/404 without an application error `code` (framework answers) and the gates `auth.unauthenticated`,
+`auth.permission_denied`, `tenant.context_missing`. A check passes on a success or on a refusal the application itself
+gave (ProblemDetails `code` on 403, 404, 409, 422) — the only exception is a `platform.*` endpoint, which no tenant user
+may call by design: its `auth.permission_denied` is the check. To get in, the suite fills required and simple optional
+query parameters (B's ids in required id parameters, counted with the body references), speaks the SignalR protocol on
+hubs (POST negotiate; the connection endpoint with a negotiated connection: the first long-polling GET and the handshake
+POST), signs in with A's real credentials and exchanges A's real guest token, and uses values validators accept (e-mail,
+phone, language, time zone, role code, and per request type the enum names carried as text). A violation from a 400
+names the rejected fields. Introducing the rule found **21 checks that had been passing for the wrong reason**: 15
+answered 400 (validation or missing query parameters: availability, reservations list and create, walk-in, invitations,
+password-reset confirmation, property settings, outlets, staff and guest requests, category policies, guest consents,
+guest privacy), 2 answered 401 (sign-in and guest exchange with made-up credentials) and 4 SignalR checks answered 400
+or 405 (both hubs, called without a connection). All 21 now reach the handler; the companion test proves a 400 and a
+code-less 404 are reported.
 - **Realtime test**: a client of tenant A never receives a message published for tenant B (task 0.11,
   `RealtimeTests`; the hub endpoints are also part of the endpoint suite).
 - **Cache/file tests**: wrappers reject keys/paths without tenant prefix.

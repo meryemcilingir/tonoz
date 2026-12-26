@@ -14,7 +14,7 @@ namespace HospitalityOS.Api.Hosting;
 internal static partial class RebuildOpenItemsMode
 {
     public const string Verb = "rebuild-open-items";
-    public const string RebuildOpenItems = "RebuildOpenItems";
+    public const string RebuildOpenItems = SeedDemoMode.RebuildOpenItems;
 
     /// <summary>The job the mode runs (Notifications' manual property job).</summary>
     public const string JobName = "notifications.rebuild-open-items";

@@ -34,6 +34,9 @@ public static partial class SeedDemoMode
     /// <summary>The hosted demo's template loader (HospitalityOS.Api.Hosting.SeedTemplatesMode, Demo only); not this one.</summary>
     public const string SeedTemplates = "SeedTemplates";
 
+    /// <summary>The open-items rebuild (deployment.md step 2a), handled by the API host.</summary>
+    public const string RebuildOpenItems = "RebuildOpenItems";
+
     private const char PsqlMetaCommandPrefix = (char)92; // backslash: \set and friends are psql commands, not SQL
 
     /// <summary>Turns the <c>seed-demo</c> verb into the configuration value <c>Host:Mode=SeedDemo</c>.</summary>
@@ -52,14 +55,16 @@ public static partial class SeedDemoMode
     {
         ArgumentNullException.ThrowIfNull(builder);
         var mode = builder.Configuration[ModeKey];
-        if (string.IsNullOrEmpty(mode) || string.Equals(mode, Migrate, StringComparison.Ordinal) || string.Equals(mode, SeedTemplates, StringComparison.Ordinal))
+        if (string.IsNullOrEmpty(mode) || string.Equals(mode, Migrate, StringComparison.Ordinal) || string.Equals(mode, SeedTemplates, StringComparison.Ordinal)
+            || string.Equals(mode, RebuildOpenItems, StringComparison.Ordinal))
         {
             return false;
         }
 
         if (!string.Equals(mode, SeedDemo, StringComparison.Ordinal))
         {
-            throw new InvalidOperationException($"Unknown {ModeKey} '{mode}'. The process modes are '{SeedDemo}', '{Migrate}' and '{SeedTemplates}'.");
+            throw new InvalidOperationException(
+                $"Unknown {ModeKey} '{mode}'. The process modes are '{SeedDemo}', '{Migrate}', '{SeedTemplates}' and '{RebuildOpenItems}'.");
         }
 
         if (!builder.Environment.IsDevelopment())

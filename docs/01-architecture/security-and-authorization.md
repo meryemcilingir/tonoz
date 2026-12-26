@@ -109,6 +109,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 | workorders.create | — | — | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | workorders.assign / rooms.set-ooo | — | — | ● | — | — | — | — | ● | — | — | — | — |
 | workorders.execute | — | — | — | — | — | — | — | ● | ◐ | — | — | — |
+| workorders.photos.delete (erase a work order photo with a reason, audited; owner, 2026-12-26) | — | — | ● | — | — | — | — | ● | — | — | — | — |
 | requests.create | — | — | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | requests.manage / sla.view | — | — | ● | ● | ● | ● | — | ● | — | ● | — | — |
 | sla.policies.manage | — | ● | ● | — | — | — | — | — | — | — | — | — |
@@ -117,7 +118,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 | orders.view | — | — | ● | ● | ● | — | — | — | — | ● | ● | ● |
 | orders.deliver (picked up, delivered) | — | — | — | — | — | — | — | — | — | ● | ● | ● |
 | orders.prepare (accept, reject, preparing, ready) | — | — | — | — | — | — | — | — | — | ● | ● | — |
-| orders.cancel-delivered (complaint after delivery; the room charge is reversed, task 3.5) | — | — | ● | — | — | — | — | — | — | ● | — | — |
+| orders.cancel-delivered (complaint after delivery; the room charge is reversed, task 3.5; sensitive, owner 2026-12-26) | — | — | ● | — | — | — | — | — | — | ● | — | — |
 | concierge.configure / logs.view | — | ● | ● | — | — | — | — | — | — | — | — | — |
 | automations.manage / dry-run | — | ● | ● | — | — | — | — | — | — | — | — | — |
 | timeline.view | — | ● | ● | ● | ● | ● | — | ● | — | ● | — | — |
@@ -138,6 +139,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 8. Task 3.4 (owner, 2026-12-25): the runner's limit (only `Ready → PickedUp → Delivered`) became permissions of their own, each saying what it allows: `orders.prepare` (accept, reject, preparing, ready: FBM, KIT) and `orders.deliver` (picked up, delivered: FBM, KIT, SRV) replace `orders.update-status`. Like `hk.tasks.execute` and `workorders.execute`, both are execution permissions the GM does not hold.
 9. Revenue reports, not owner-level reports.
 10. Only during an active, reason-logged impersonation session.
+11. Owner review, 2026-12-26: `orders.cancel-delivered` (it creates refunds) and `workorders.photos.delete` (it erases evidence that may show guests, GDPR) are **sensitive**, not execution permissions (`PermissionClassification`): an inviter needs to hold them to grant them, and an owner who grants them without holding them writes the security event of note 1.
 
 ## 5. Guest capabilities (token-based, fixed set)
 

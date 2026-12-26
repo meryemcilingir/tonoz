@@ -26,7 +26,16 @@ public sealed class PermissionClassificationTests
         Assert.Equal(PermissionClass.Administrative, PermissionClassification.Of(Permissions.Roles.Manage));
         Assert.Equal(PermissionClass.Sensitive, PermissionClassification.Of(Permissions.Guests.ViewSensitive));
         Assert.Equal(PermissionClass.Operational, PermissionClassification.Of(Permissions.Stays.CheckIn));
+        Assert.Equal(PermissionClass.Operational, PermissionClassification.Of(Permissions.Orders.Deliver));
         Assert.Equal(PermissionClass.Administrative, PermissionClassification.Of("something.new"));
+    }
+
+    [Fact]
+    public void Refunds_and_erasing_photos_are_sensitive_not_execution_permissions()
+    {
+        // Owner, 2026-12-26: cancelling a delivered order creates a refund; deleting a photo erases evidence (GDPR).
+        Assert.Equal(PermissionClass.Sensitive, PermissionClassification.Of(Permissions.Orders.CancelDelivered));
+        Assert.Equal(PermissionClass.Sensitive, PermissionClassification.Of(Permissions.WorkOrders.DeletePhotos));
     }
 
     private static List<string> DeclaredPermissions() =>

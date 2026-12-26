@@ -274,6 +274,67 @@ namespace HospitalityOS.Modules.Maintenance.Infrastructure.Migrations
                     b.ToTable("work_order_photos", "maintenance");
                 });
 
+            modelBuilder.Entity("HospitalityOS.Modules.Maintenance.Domain.WorkOrderPhotoDeletion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PhotoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("photo_id");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("property_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<Guid>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_order_photo_deletions");
+
+                    b.HasIndex("PhotoId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_order_photo_deletions_photo_id");
+
+                    b.HasIndex("WorkOrderId")
+                        .HasDatabaseName("ix_work_order_photo_deletions_work_order_id");
+
+                    b.HasIndex("TenantId", "WorkOrderId")
+                        .HasDatabaseName("ix_work_order_photo_deletions_tenant_id_work_order_id");
+
+                    b.ToTable("work_order_photo_deletions", "maintenance");
+                });
+
             modelBuilder.Entity("HospitalityOS.Modules.Maintenance.Domain.WorkOrderPhoto", b =>
                 {
                     b.HasOne("HospitalityOS.Modules.Maintenance.Domain.WorkOrder", null)
@@ -282,6 +343,16 @@ namespace HospitalityOS.Modules.Maintenance.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_work_order_photos_work_orders_work_order_id");
+                });
+
+            modelBuilder.Entity("HospitalityOS.Modules.Maintenance.Domain.WorkOrderPhotoDeletion", b =>
+                {
+                    b.HasOne("HospitalityOS.Modules.Maintenance.Domain.WorkOrder", null)
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_order_photo_deletions_work_orders_work_order_id");
                 });
 #pragma warning restore 612, 618
         }

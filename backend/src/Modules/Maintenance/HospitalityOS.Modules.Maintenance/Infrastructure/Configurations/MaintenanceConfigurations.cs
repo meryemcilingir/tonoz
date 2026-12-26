@@ -71,3 +71,18 @@ internal sealed class WorkOrderPhotoConfiguration : IEntityTypeConfiguration<Wor
         builder.HasIndex(photo => photo.StorageKey).IsUnique();
     }
 }
+
+internal sealed class WorkOrderPhotoDeletionConfiguration : IEntityTypeConfiguration<WorkOrderPhotoDeletion>
+{
+    public void Configure(EntityTypeBuilder<WorkOrderPhotoDeletion> builder)
+    {
+        builder.ToTable("work_order_photo_deletions");
+        builder.HasKey(deletion => deletion.Id);
+        builder.Property(deletion => deletion.Id).ValueGeneratedNever();
+        builder.Property(deletion => deletion.Kind).HasConversion<string>().HasMaxLength(20);
+        builder.Property(deletion => deletion.Reason).HasMaxLength(WorkOrderPhotoDeletion.ReasonMaxLength);
+        builder.HasOne<WorkOrder>().WithMany().HasForeignKey(deletion => deletion.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(deletion => deletion.PhotoId).IsUnique(); // a photo is deleted once
+        builder.HasIndex(deletion => new { deletion.TenantId, deletion.WorkOrderId });
+    }
+}

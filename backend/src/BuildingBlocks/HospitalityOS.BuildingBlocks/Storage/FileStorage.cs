@@ -15,6 +15,14 @@ public interface IFileStorage
 
     /// <summary>The file, or <see langword="null"/> when it does not exist.</summary>
     Task<Stream?> OpenAsync(FileKey key, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes the file (erasure, retention; owner 2026-12-26). Only under the current tenant's prefix; a file that does not
+    /// exist is not an error, so a repeated delete succeeds. Callers delete before their unit of work commits: if the
+    /// commit then fails, the row still points at a missing file and the delete can simply run again — erring towards
+    /// erasure, never leaving a file the database no longer knows.
+    /// </summary>
+    Task DeleteAsync(FileKey key, CancellationToken cancellationToken);
 }
 
 /// <summary>Short-lived signed download URLs (T5). Verification is part of the file endpoint, not of callers.</summary>

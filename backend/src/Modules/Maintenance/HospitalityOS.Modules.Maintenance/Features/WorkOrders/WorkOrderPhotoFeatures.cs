@@ -1,3 +1,4 @@
+using FluentValidation;
 using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Infrastructure.Authorization;
@@ -117,11 +118,126 @@ internal sealed class ListWorkOrderPhotosHandler(MaintenanceDbContext db, ITenan
     }
 }
 
+// ---------- DeleteWorkOrderPhoto ----------
+
+/// <summary>
+/// Owner, 2026-12-26: a photo can show a guest or their belongings, so a manager (<c>workorders.photos.delete</c>: GM, MTS)
+/// can erase it with a reason — never a technician or the reporter. The file and the row go; an audited, insert-only
+/// <see cref="WorkOrderPhotoDeletion"/> keeps who, when and why. A signed URL handed out before stops working at once (the
+/// file is gone). Two managers deleting the same photo: the photo's row lock lets one win, the other gets 404.
+/// </summary>
+internal sealed record DeleteWorkOrderPhoto(Guid WorkOrderId, Guid PhotoId, string Reason) : ICommand<Result>;
+
+/// <summary>The body of <c>POST /api/work-orders/{id}/photos/{photoId}/deletion</c>.</summary>
+internal sealed record DeleteWorkOrderPhotoRequest(string Reason);
+
+internal sealed class DeleteWorkOrderPhotoValidator : AbstractValidator<DeleteWorkOrderPhoto>
+{
+    public DeleteWorkOrderPhotoValidator() => RuleFor(request => request.Reason).NotEmpty().MaximumLength(WorkOrderPhotoDeletion.ReasonMaxLength);
+}
+
+internal sealed class DeleteWorkOrderPhotoHandler(
+    MaintenanceDbContext db,
+    ITenantContext tenant,
+    ICurrentUser user,
+    IFileStorage storage,
+    IRealtimeNotifier notifier,
+    IClock clock)
+    : ICommandHandler<DeleteWorkOrderPhoto, Result>
+{
+    public async Task<Result> HandleAsync(DeleteWorkOrderPhoto request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var order = await WorkOrderViews.FindAsync(db, tenant, request.WorkOrderId, cancellationToken);
+        if (order is null)
+        {
+            return MaintenanceErrors.WorkOrderNotFound;
+        }
+
+        // The row lock serialises two deletions of the same photo: the second finds nothing once the first committed.
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM maintenance.work_order_photos WHERE id = {request.PhotoId} FOR UPDATE", cancellationToken);
+        var photo = await db.Photos.SingleOrDefaultAsync(candidate => candidate.Id == request.PhotoId && candidate.WorkOrderId == order.Id, cancellationToken);
+        if (photo is null)
+        {
+            return MaintenanceErrors.PhotoNotFound;
+        }
+
+        await PhotoRemoval.RemoveAsync(db, storage, [photo], candidate => WorkOrderPhotoDeletion.ByManager(candidate, request.Reason, user.UserId, clock.UtcNow), cancellationToken);
+        await WorkOrderViews.HintAsync(notifier, order, cancellationToken);
+        return Result.Success();
+    }
+}
+
+// ---------- PurgeExpiredWorkOrderPhotos ----------
+
+/// <summary>
+/// Retention (owner, 2026-12-26): photos of a work order completed more than <see cref="WorkOrderPhotoDeletion.RetentionMonths"/>
+/// months ago are deleted — file and row, each leaving a <see cref="WorkOrderPhotoDeletion"/> of kind <c>Retention</c>.
+/// Photos of open work orders stay. Runs with the daily property jobs, at most <see cref="BatchSize"/> photos per run;
+/// idempotent (a deleted photo is no longer found).
+/// </summary>
+internal sealed record PurgeExpiredWorkOrderPhotos : ICommand<Result>
+{
+    public const string JobName = "maintenance.photo-retention";
+
+    public const int BatchSize = 200;
+}
+
+internal sealed class PurgeExpiredWorkOrderPhotosHandler(MaintenanceDbContext db, ITenantContext tenant, IFileStorage storage, IClock clock)
+    : ICommandHandler<PurgeExpiredWorkOrderPhotos, Result>
+{
+    public async Task<Result> HandleAsync(PurgeExpiredWorkOrderPhotos request, CancellationToken cancellationToken)
+    {
+        if (tenant.PropertyId is not { } propertyId)
+        {
+            return TenancyErrors.PropertyContextMissing;
+        }
+
+        var now = clock.UtcNow;
+        var cutoff = WorkOrderPhotoDeletion.Retention(now);
+        var expired = await (
+                from photo in db.Photos
+                join order in db.WorkOrders on photo.WorkOrderId equals order.Id
+                where photo.PropertyId == propertyId && order.Status == WorkOrderStatus.Completed && order.CompletedAt != null && order.CompletedAt < cutoff
+                orderby photo.UploadedAt
+                select photo)
+            .Take(PurgeExpiredWorkOrderPhotos.BatchSize)
+            .ToListAsync(cancellationToken);
+        if (expired.Count > 0)
+        {
+            await PhotoRemoval.RemoveAsync(db, storage, expired, photo => WorkOrderPhotoDeletion.ByRetention(photo, now), cancellationToken);
+        }
+
+        return Result.Success();
+    }
+}
+
+/// <summary>Removes photos: the deletion records and the row deletes are saved, then the files go (before the commit, see <see cref="IFileStorage.DeleteAsync"/>).</summary>
+internal static class PhotoRemoval
+{
+    public static async Task RemoveAsync(
+        MaintenanceDbContext db, IFileStorage storage, IReadOnlyList<WorkOrderPhoto> photos, Func<WorkOrderPhoto, WorkOrderPhotoDeletion> record, CancellationToken cancellationToken)
+    {
+        foreach (var photo in photos)
+        {
+            db.PhotoDeletions.Add(record(photo));
+            db.Photos.Remove(photo);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        foreach (var photo in photos)
+        {
+            await storage.DeleteAsync(photo.Key, cancellationToken);
+        }
+    }
+}
+
 internal static class WorkOrderPhotoEndpoints
 {
     /// <summary>
     /// <c>POST /api/work-orders/{id}/photos</c> (the image as the request body: <c>image/jpeg</c>, <c>image/png</c> or
     /// <c>image/webp</c>) and <c>GET …/photos</c>; <c>workorders.create</c> plus the reporter/assignee/supervisor check.
+    /// <c>POST …/photos/{photoId}/deletion</c> with a reason: <c>workorders.photos.delete</c> (owner, 2026-12-26).
     /// </summary>
     public static void Map(IEndpointRouteBuilder orders)
     {
@@ -149,6 +265,16 @@ internal static class WorkOrderPhotoEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequirePermission(Permissions.WorkOrders.Create);
+
+        orders.MapPost(
+                "/{id:guid}/photos/{photoId:guid}/deletion",
+                async (Guid id, Guid photoId, DeleteWorkOrderPhotoRequest request, IDispatcher dispatcher, CancellationToken cancellationToken) =>
+                    (await dispatcher.SendAsync(new DeleteWorkOrderPhoto(id, photoId, request.Reason), cancellationToken)).ToHttpResult())
+            .WithName("DeleteWorkOrderPhoto")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequirePermission(Permissions.WorkOrders.DeletePhotos);
     }
 
     /// <summary>The body, or <see langword="null"/> once it passes <paramref name="limit"/> (nothing beyond it is buffered).</summary>

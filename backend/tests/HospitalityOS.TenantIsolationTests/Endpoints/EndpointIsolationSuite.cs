@@ -451,24 +451,28 @@ internal static class EndpointIsolationSuite
     /// Values a validator accepts where a generic one would not (owner rule 2026-12-26: a 400 proves nothing): enum names
     /// carried as text, and number ranges, per request type and property.
     /// </summary>
-    private static readonly Dictionary<(string Type, string Property), JsonNode> _known = new()
+    private static readonly Dictionary<(string Type, string Property), JsonNode?> _known = new()
     {
-        [("SetCategoryPolicy", "Category")] = "Towels",
-        [("SetCategoryPolicy", "Department")] = "Housekeeping",
-        [("SetCategoryPolicy", "TargetMinutes")] = 30,
-        [("SetCategoryPolicy", "Level2AfterMinutes")] = 30,
-        [("CreateServiceRequest", "Category")] = "Towels",
-        [("CreateServiceRequest", "Priority")] = "Normal",
-        [("CreateMyRequest", "Category")] = "Towels",
-        [("SetMyPrivacy", "State")] = "None",
-        [("SetMyConsent", "Type")] = "Marketing",
+        [("CategoryPolicyBody", "Category")] = "Towels",
+        [("CategoryPolicyBody", "Department")] = "Housekeeping",
+        [("CategoryPolicyBody", "TargetMinutes")] = 30,
+        [("CategoryPolicyBody", "Level2AfterMinutes")] = 30,
+
+        // A towels request for B's room (the body's foreign reference); early-check-in fields stay empty.
+        [("CreateServiceRequestBody", "Category")] = "Towels",
+        [("CreateServiceRequestBody", "Priority")] = "Normal",
+        [("CreateServiceRequestBody", "ReservationId")] = null,
+        [("CreateServiceRequestBody", "RequestedTime")] = null,
+        [("CreateMyRequestBody", "Category")] = "Towels",
+        [("PrivacyBody", "State")] = "None",
+        [("ConsentBody", "Type")] = "Marketing",
     };
 
     private static (JsonNode? Value, bool IsForeign) BuildValue(Type declaredType, string name, IsolationSeed seed, int depth, string owner)
     {
         if (_known.TryGetValue((owner, name), out var known))
         {
-            return (known.DeepClone(), false);
+            return (known?.DeepClone(), false);
         }
 
         var type = Nullable.GetUnderlyingType(declaredType) ?? declaredType;

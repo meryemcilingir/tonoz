@@ -174,6 +174,10 @@ internal static class EndpointIsolationSuite
         {
             violations.Add($"answered {status}");
         }
+        else if (NeverGotIn(endpoint, status, ProblemCode(content)) is { } gate)
+        {
+            violations.Add($"never reached the tenant check: {gate}");
+        }
 
         var leaked = seed.ForeignMarkers.Where(marker => content.Contains(marker, StringComparison.OrdinalIgnoreCase)).ToList();
         if (leaked.Count > 0)
@@ -197,6 +201,60 @@ internal static class EndpointIsolationSuite
         }
 
         return new EndpointCase(method, route, access, foreign, status, violations);
+    }
+
+    /// <summary>Codes of the gates in front of a handler: an answer with one of them never reached the code that isolates tenants.</summary>
+    private static readonly HashSet<string> _gateCodes = new(StringComparer.Ordinal)
+    {
+        "auth.unauthenticated",
+        "auth.permission_denied",
+        "tenant.context_missing",
+    };
+
+    /// <summary>
+    /// Owner rule (2026-12-26): a check passes only when the request reached the code that must refuse tenant B — a
+    /// success, or a refusal that the application itself gave (a ProblemDetails <c>code</c> for 403, 404, 409 or 422).
+    /// Everything that stops a request before that — 400 (binding or validation), 401, 405, 406, 411, 413, 415, 429, a
+    /// framework 404/403 without a code, or a permission/tenant gate — proves nothing and fails the check. One exception:
+    /// a <c>platform.*</c> endpoint, which by design no tenant user may call, passes when its permission refuses A.
+    /// </summary>
+    /// <returns>Why the request never got in, or <see langword="null"/> when it reached the check.</returns>
+    internal static string? NeverGotIn(RouteEndpoint endpoint, int status, string? code)
+    {
+        if (status is >= 200 and < 400)
+        {
+            return null;
+        }
+
+        var described = code is null ? $"{status} without an application error code" : $"{status} {code}";
+        if (code == "auth.permission_denied" && status == 403
+            && endpoint.Metadata.GetMetadata<PermissionMetadata>()?.Permission is { } permission
+            && HospitalityOS.BuildingBlocks.Authorization.Permissions.IsPlatformPermission(permission))
+        {
+            return null;
+        }
+
+        return status is 403 or 404 or 409 or 422 && code is not null && !_gateCodes.Contains(code) ? null : $"answered {described}";
+    }
+
+    private static string? ProblemCode(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content) || content[0] != '{')
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(content);
+            return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("code", out var code) && code.ValueKind == JsonValueKind.String
+                ? code.GetString()
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The endpoint's HTTP methods; an endpoint open to every method (health, SignalR) is tried with GET and POST.</summary>

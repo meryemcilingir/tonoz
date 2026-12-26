@@ -31,7 +31,8 @@ public sealed class EndpointIsolationTests(PostgresFixture database, EndpointIso
 
         Assert.NotEmpty(report.Cases);
         Assert.Equal(endpoints.Sum(endpoint => EndpointIsolationSuite.MethodsOf(endpoint).Count), report.Cases.Count);
-        Assert.Empty(report.Violations);
+        var violations = report.Violations.ToList();
+        Assert.True(violations.Count == 0, $"{violations.Count} violation(s):\n{string.Join('\n', violations)}");
         await CheckCommittedSummaryAsync(report);
     }
 
@@ -83,6 +84,8 @@ public sealed class EndpointIsolationTests(PostgresFixture database, EndpointIso
         Assert.Contains(violations, violation => violation.StartsWith("POST /api/leaky-property-renames: B's ids in the body answered 204", StringComparison.Ordinal));
         Assert.Contains(violations, violation => violation.StartsWith("POST /api/leaky-property-renames: tenant B's data changed", StringComparison.Ordinal));
         Assert.Contains(violations, violation => violation.StartsWith("GET /api/leaky-widgets/{widgetId}: route parameter 'widgetId' has no resource", StringComparison.Ordinal));
+        Assert.Contains(violations, violation => violation.StartsWith("GET /api/validating-properties/{propertyId}: never reached the tenant check: answered 400 probe.invalid", StringComparison.Ordinal));
+        Assert.Contains(violations, violation => violation.StartsWith("GET /api/silent-properties/{propertyId}: never reached the tenant check: answered 404 without an application error code", StringComparison.Ordinal));
         Assert.DoesNotContain(violations, violation => violation.StartsWith("GET /api/safe-properties/", StringComparison.Ordinal));
     }
 
@@ -143,8 +146,16 @@ public sealed class EndpointIsolationTests(PostgresFixture database, EndpointIso
                 endpoints.MapGet("/api/leaky-widgets/{widgetId}", (Guid widgetId) => Results.NotFound())
                     .RequirePermission(Permissions.PropertySetup.Manage);
 
-                // Correct behaviour for comparison: not found in the caller's tenant.
-                endpoints.MapGet("/api/safe-properties/{propertyId}", (Guid propertyId) => Results.NotFound())
+                // Correct behaviour for comparison: not found in the caller's tenant, said by the application.
+                endpoints.MapGet("/api/safe-properties/{propertyId}", (Guid propertyId) => Results.Problem(statusCode: 404, extensions: new Dictionary<string, object?> { ["code"] = "probe.not_found" }))
+                    .RequirePermission(Permissions.PropertySetup.Manage);
+
+                // Stops every request at validation: a 404 would be right, but this one never looks: it must not pass.
+                endpoints.MapGet("/api/validating-properties/{propertyId}", (Guid propertyId) => Results.Problem(statusCode: 400, extensions: new Dictionary<string, object?> { ["code"] = "probe.invalid" }))
+                    .RequirePermission(Permissions.PropertySetup.Manage);
+
+                // A framework 404 (no application code) is not a refusal by the code that isolates tenants.
+                endpoints.MapGet("/api/silent-properties/{propertyId}", (Guid propertyId) => Results.NotFound())
                     .RequirePermission(Permissions.PropertySetup.Manage);
             }));
             return new(Api.StartAsync());

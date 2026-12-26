@@ -21,15 +21,25 @@ namespace HospitalityOS.Modules.Notifications.Features;
 internal sealed record OpenItemResponse(string Kind, Guid SourceId, string? RoomNumber, string? Detail, decimal? Amount, string? Currency, DateTimeOffset OpenedAt, DateTimeOffset? ClosedAt = null);
 
 internal sealed record HandoverSummaryResponse(
-    Guid Id, string Shift, Guid PreparedBy, DateTimeOffset PreparedAt, Guid? ApprovedBy, DateTimeOffset? ApprovedAt, IReadOnlyDictionary<string, int> Counts);
+    Guid Id,
+    string Shift,
+    Guid PreparedBy,
+    string? PreparedByName,
+    DateTimeOffset PreparedAt,
+    Guid? ApprovedBy,
+    string? ApprovedByName,
+    DateTimeOffset? ApprovedAt,
+    IReadOnlyDictionary<string, int> Counts);
 
 internal sealed record HandoverResponse(
     Guid Id,
     string Shift,
     string? Note,
     Guid PreparedBy,
+    string? PreparedByName,
     DateTimeOffset PreparedAt,
     Guid? ApprovedBy,
+    string? ApprovedByName,
     DateTimeOffset? ApprovedAt,
     bool MayApprove,
     IReadOnlyList<OpenItemResponse> Items);
@@ -50,6 +60,10 @@ internal static class HandoverViews
 
     public static OpenItemResponse Describe(OpenItem item) =>
         new(item.Kind.ToString(), item.SourceId, item.RoomNumber, item.Detail, item.Amount, item.Currency, item.OpenedAt);
+
+    /// <summary>Display names of this property's staff (everyone holds <c>handover.view</c>): screens never show ids.</summary>
+    public static async Task<IReadOnlyDictionary<UserId, string>> NamesAsync(IIdentityApi identity, CancellationToken cancellationToken) =>
+        (await identity.ListWithPermissionAsync(Permissions.Handover.View, cancellationToken)).ToDictionary(member => member.Id, member => member.DisplayName);
 
     public static IQueryable<OpenItem> OpenNow(NotificationsDbContext db, PropertyId propertyId) =>
         db.OpenItems.AsNoTracking().Where(item => item.PropertyId == propertyId && item.ClosedAt == null).OrderBy(item => item.Kind).ThenBy(item => item.OpenedAt);
@@ -121,7 +135,7 @@ internal sealed class PrepareHandoverHandler(NotificationsDbContext db, ITenantC
             new() { ["shift"] = handover.Shift.ToString(), ["count"] = items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) },
             $"/handovers/{handover.Id}",
             cancellationToken);
-        return HandoverDetail.Of(handover, [.. open.Select(HandoverViews.Describe)], mayApprove: false);
+        return HandoverDetail.Of(handover, [.. open.Select(HandoverViews.Describe)], mayApprove: false, await HandoverViews.NamesAsync(identity, cancellationToken));
     }
 }
 
@@ -132,7 +146,7 @@ internal sealed record ListHandovers : IQuery<Result<IReadOnlyList<HandoverSumma
     public const int Limit = 30;
 }
 
-internal sealed class ListHandoversHandler(NotificationsDbContext db, ITenantContext tenant) : IQueryHandler<ListHandovers, Result<IReadOnlyList<HandoverSummaryResponse>>>
+internal sealed class ListHandoversHandler(NotificationsDbContext db, ITenantContext tenant, IIdentityApi identity) : IQueryHandler<ListHandovers, Result<IReadOnlyList<HandoverSummaryResponse>>>
 {
     public async Task<Result<IReadOnlyList<HandoverSummaryResponse>>> HandleAsync(ListHandovers request, CancellationToken cancellationToken)
     {
@@ -148,12 +162,15 @@ internal sealed class ListHandoversHandler(NotificationsDbContext db, ITenantCon
             .GroupBy(item => new { item.HandoverId, item.Kind })
             .Select(group => new { group.Key.HandoverId, group.Key.Kind, Count = group.Count() })
             .ToListAsync(cancellationToken);
+        var names = await HandoverViews.NamesAsync(identity, cancellationToken);
         return Result.Success<IReadOnlyList<HandoverSummaryResponse>>([.. handovers.Select(handover => new HandoverSummaryResponse(
             handover.Id,
             handover.Shift.ToString(),
             handover.PreparedBy.Value,
+            names.GetValueOrDefault(handover.PreparedBy),
             handover.PreparedAt,
             handover.ApprovedBy?.Value,
+            handover.ApprovedBy is { } approver ? names.GetValueOrDefault(approver) : null,
             handover.ApprovedAt,
             HandoverViews.Kinds.ToDictionary(kind => kind, kind => counts.Where(count => count.HandoverId == handover.Id && count.Kind.ToString() == kind).Sum(count => count.Count))))]);
     }
@@ -161,7 +178,7 @@ internal sealed class ListHandoversHandler(NotificationsDbContext db, ITenantCon
 
 internal sealed record GetHandover(Guid HandoverId) : IQuery<Result<HandoverResponse>>;
 
-internal sealed class GetHandoverHandler(NotificationsDbContext db, ITenantContext tenant, ICurrentUser user, IPermissionResolver permissions) : IQueryHandler<GetHandover, Result<HandoverResponse>>
+internal sealed class GetHandoverHandler(NotificationsDbContext db, ITenantContext tenant, ICurrentUser user, IPermissionResolver permissions, IIdentityApi identity) : IQueryHandler<GetHandover, Result<HandoverResponse>>
 {
     public async Task<Result<HandoverResponse>> HandleAsync(GetHandover request, CancellationToken cancellationToken)
     {
@@ -180,14 +197,26 @@ internal sealed class GetHandoverHandler(NotificationsDbContext db, ITenantConte
         return HandoverDetail.Of(
             handover,
             [.. items.Select(item => new OpenItemResponse(item.Kind.ToString(), item.SourceId, item.RoomNumber, item.Detail, item.Amount, item.Currency, item.OpenedAt, closed.GetValueOrDefault((item.Kind, item.SourceId))))],
-            mayApprove);
+            mayApprove,
+            await HandoverViews.NamesAsync(identity, cancellationToken));
     }
 }
 
 internal static class HandoverDetail
 {
-    public static HandoverResponse Of(Handover handover, IReadOnlyList<OpenItemResponse> items, bool mayApprove) =>
-        new(handover.Id, handover.Shift.ToString(), handover.Note, handover.PreparedBy.Value, handover.PreparedAt, handover.ApprovedBy?.Value, handover.ApprovedAt, mayApprove, items);
+    public static HandoverResponse Of(Handover handover, IReadOnlyList<OpenItemResponse> items, bool mayApprove, IReadOnlyDictionary<UserId, string> names) =>
+        new(
+            handover.Id,
+            handover.Shift.ToString(),
+            handover.Note,
+            handover.PreparedBy.Value,
+            names.GetValueOrDefault(handover.PreparedBy),
+            handover.PreparedAt,
+            handover.ApprovedBy?.Value,
+            handover.ApprovedBy is { } approver ? names.GetValueOrDefault(approver) : null,
+            handover.ApprovedAt,
+            mayApprove,
+            items);
 }
 
 // ---------- ApproveHandover ----------
@@ -199,7 +228,7 @@ internal static class HandoverDetail
 /// </summary>
 internal sealed record ApproveHandover(Guid HandoverId) : ICommand<Result<HandoverResponse>>;
 
-internal sealed class ApproveHandoverHandler(NotificationsDbContext db, ITenantContext tenant, ICurrentUser user, Notifier notifier, IClock clock)
+internal sealed class ApproveHandoverHandler(NotificationsDbContext db, ITenantContext tenant, ICurrentUser user, IIdentityApi identity, Notifier notifier, IClock clock)
     : ICommandHandler<ApproveHandover, Result<HandoverResponse>>
 {
     public async Task<Result<HandoverResponse>> HandleAsync(ApproveHandover request, CancellationToken cancellationToken)
@@ -236,7 +265,11 @@ internal sealed class ApproveHandoverHandler(NotificationsDbContext db, ITenantC
             handover.TenantId, handover.PropertyId, Guid.CreateVersion7(clock.UtcNow), [handover.PreparedBy], NotificationKinds.HandoverApproved, "info",
             new() { ["shift"] = handover.Shift.ToString() }, $"/handovers/{handover.Id}", cancellationToken);
         var items = await db.HandoverItems.AsNoTracking().Where(item => item.HandoverId == handover.Id).OrderBy(item => item.Kind).ThenBy(item => item.OpenedAt).ToListAsync(cancellationToken);
-        return HandoverDetail.Of(handover, [.. items.Select(item => new OpenItemResponse(item.Kind.ToString(), item.SourceId, item.RoomNumber, item.Detail, item.Amount, item.Currency, item.OpenedAt))], mayApprove: false);
+        return HandoverDetail.Of(
+            handover,
+            [.. items.Select(item => new OpenItemResponse(item.Kind.ToString(), item.SourceId, item.RoomNumber, item.Detail, item.Amount, item.Currency, item.OpenedAt))],
+            mayApprove: false,
+            await HandoverViews.NamesAsync(identity, cancellationToken));
     }
 }
 

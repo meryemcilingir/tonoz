@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, resource, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, listInHouseStays, ServiceRequestResponse } from '@hos/shared/api-client';
-import { AuthStore } from '@hos/shared/auth';
+import { AuthStore, HotelClock } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import {
   EmptyStateComponent,
@@ -16,7 +16,7 @@ import {
   MatSelect,
   MatSnackBar,
 } from '@hos/shared/ui';
-import { HotelClock, formatTime, problemCode } from '@hos/shared/util';
+import { formatTime, problemCode } from '@hos/shared/util';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { GuestRequestsStore, isActive, RequestAction, REQUESTS_CREATE } from './guest-requests.store';
 import { RequestTextComponent } from './request-text.component';

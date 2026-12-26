@@ -1,8 +1,8 @@
 import { computed, effect, inject, untracked } from '@angular/core';
 import { Api, getRoomBoard, RoomBoardEntry } from '@hos/shared/api-client';
-import { AuthStore } from '@hos/shared/auth';
+import { AuthStore, HotelClock } from '@hos/shared/auth';
 import { RealtimeConnection } from '@hos/shared/realtime';
-import { HotelClock, isoDateIn } from '@hos/shared/util';
+import { isoDateIn } from '@hos/shared/util';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withState } from '@ngrx/signals';
 import {
   attentionItems,

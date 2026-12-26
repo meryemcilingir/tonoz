@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthStore } from '@hos/shared/auth';
+import { AuthStore, HotelClock } from '@hos/shared/auth';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import { EmptyStateComponent, IconComponent, MatButton } from '@hos/shared/ui';
-import { HotelClock, isoDateIn } from '@hos/shared/util';
+import { isoDateIn } from '@hos/shared/util';
 import { FrontDeskStore } from '@hos/staff/data-access-front-desk';
 import {
   BOARD_PERMISSION,

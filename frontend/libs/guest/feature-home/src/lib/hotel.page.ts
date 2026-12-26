@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HotelClock } from '@hos/shared/auth';
 import { formatHotelTime, GuestStayStore } from '@hos/guest/data-access';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
-import { HotelClock } from '@hos/shared/util';
 
 /** Hotel information: the hotel's name, its check-in and check-out times and its local time zone. */
 @Component({

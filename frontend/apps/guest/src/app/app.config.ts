@@ -10,12 +10,11 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { guestAuthInterceptor, GuestSession } from '@hos/guest/data-access';
 import { GUEST_LANGUAGES, guestRoutes } from '@hos/guest/shell';
-import { idempotencyKeyInterceptor } from '@hos/shared/auth';
+import { hotelTimeInterceptor, idempotencyKeyInterceptor } from '@hos/shared/auth';
 import { provideTheme } from '@hos/shared/design-tokens';
 import { provideI18n } from '@hos/shared/i18n';
 import { REALTIME_OPTIONS } from '@hos/shared/realtime';
 import { provideProductIdentity } from '@hos/shared/ui';
-import { hotelTimeInterceptor } from '@hos/shared/util';
 
 export const appConfig: ApplicationConfig = {
   providers: [

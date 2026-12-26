@@ -13,11 +13,11 @@ import {
   idempotencyKeyInterceptor,
   provideAuth,
 } from '@hos/shared/auth';
+import { hotelTimeInterceptor } from '@hos/shared/auth';
 import { provideTheme } from '@hos/shared/design-tokens';
 import { provideI18n } from '@hos/shared/i18n';
 import { REALTIME_OPTIONS } from '@hos/shared/realtime';
 import { provideProductIdentity } from '@hos/shared/ui';
-import { hotelTimeInterceptor } from '@hos/shared/util';
 import { provideTenantAccent, staffShellRoutes } from '@hos/staff/shell';
 
 export const appConfig: ApplicationConfig = {

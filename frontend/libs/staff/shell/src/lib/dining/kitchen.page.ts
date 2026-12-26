@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
+import { HotelClock } from '@hos/shared/auth';
 import { OrderResponse, TicketResponse } from '@hos/shared/api-client';
 import { TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import {
@@ -9,7 +10,7 @@ import {
   MatProgressBar,
   MatSnackBar,
 } from '@hos/shared/ui';
-import { HotelClock, problemCode } from '@hos/shared/util';
+import { problemCode } from '@hos/shared/util';
 import { AllergyPanelComponent } from './allergy-panel.component';
 import { DiningOrdersStore, minutesSince, OrderAction, TicketAction } from './dining.store';
 

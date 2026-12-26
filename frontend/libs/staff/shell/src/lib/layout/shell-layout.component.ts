@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AUTH_ROUTES, AuthStore } from '@hos/shared/auth';
+import { AUTH_ROUTES, AuthStore, HotelClock } from '@hos/shared/auth';
 import { ThemeService } from '@hos/shared/design-tokens';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { RealtimeConnection } from '@hos/shared/realtime';
@@ -30,7 +30,7 @@ import {
   ThemeToggleComponent,
   LANGUAGE_LABELS,
 } from '@hos/shared/ui';
-import { HotelClock, PRODUCT_NAME, formatDate, formatTime } from '@hos/shared/util';
+import { PRODUCT_NAME, formatDate, formatTime } from '@hos/shared/util';
 import { FrontDeskStore } from '@hos/staff/data-access-front-desk';
 import { NOTIFICATIONS_PERMISSION, NotificationsStore } from '@hos/staff/data-access-notifications';
 import { BusinessDayStore, RoomBoardStore, TimelineStore } from '@hos/staff/data-access-operations';

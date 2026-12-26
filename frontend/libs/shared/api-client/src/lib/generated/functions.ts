@@ -11,6 +11,16 @@ export type { DeleteDemoSandbox$Params as DeleteDemoSandbox$Params } from './fn/
 export { deleteDemoSandbox as deleteDemoSandbox } from './fn/demo/delete-demo-sandbox';
 export type { RunDemoRlsDiagnostic$Params as RunDemoRlsDiagnostic$Params } from './fn/demo/run-demo-rls-diagnostic';
 export { runDemoRlsDiagnostic as runDemoRlsDiagnostic } from './fn/demo/run-demo-rls-diagnostic';
+export type { GetDemoSimulation$Params as GetDemoSimulation$Params } from './fn/demo/get-demo-simulation';
+export { getDemoSimulation as getDemoSimulation } from './fn/demo/get-demo-simulation';
+export type { StartDemoSimulation$Params as StartDemoSimulation$Params } from './fn/demo/start-demo-simulation';
+export { startDemoSimulation as startDemoSimulation } from './fn/demo/start-demo-simulation';
+export type { StopDemoSimulation$Params as StopDemoSimulation$Params } from './fn/demo/stop-demo-simulation';
+export { stopDemoSimulation as stopDemoSimulation } from './fn/demo/stop-demo-simulation';
+export type { SetDemoSimulationSpeed$Params as SetDemoSimulationSpeed$Params } from './fn/demo/set-demo-simulation-speed';
+export { setDemoSimulationSpeed as setDemoSimulationSpeed } from './fn/demo/set-demo-simulation-speed';
+export type { FinishDemoSimulation$Params as FinishDemoSimulation$Params } from './fn/demo/finish-demo-simulation';
+export { finishDemoSimulation as finishDemoSimulation } from './fn/demo/finish-demo-simulation';
 export type { GetRoomTypeInventory$Params as GetRoomTypeInventory$Params } from './fn/inventory/get-room-type-inventory';
 export { getRoomTypeInventory as getRoomTypeInventory } from './fn/inventory/get-room-type-inventory';
 export type { SearchAvailability$Params as SearchAvailability$Params } from './fn/availability/search-availability';

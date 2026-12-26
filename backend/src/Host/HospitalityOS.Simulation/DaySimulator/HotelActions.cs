@@ -165,7 +165,7 @@ internal static class HotelActions
                 .Select(line => (reservation, line)))];
     }
 
-    /// <summary>An arriving guest asks to check in early: reception records it, wanted 90 minutes from now (hotel time).</summary>
+    /// <summary>An arriving guest asks to check in early: reception records it, wanted about 90 minutes from now (hotel time).</summary>
     public static async Task<string> EarlyCheckInAsync(ScenarioContext context, int number, string stepKey, CancellationToken cancellationToken)
     {
         var arrivals = await ArrivalsWithRoomAsync(context, cancellationToken);
@@ -176,8 +176,12 @@ internal static class HotelActions
 
         var day = await context.GetAsync(Actors.Reception, "/api/business-day", cancellationToken);
         var zone = TimeZoneInfo.FindSystemTimeZoneById(day.Body.GetProperty("timeZoneId").GetString()!);
-        var local = TimeZoneInfo.ConvertTime(context.StartedAt, zone);
-        var wanted = new TimeOnly(Math.Min(local.Hour + 2, 13), 0);
+        // 90 minutes after the scenario's start at the hotel, on the quarter hour (latest 23:45): always ahead of the run.
+        var local = TimeZoneInfo.ConvertTime(context.StartedAt, zone).AddMinutes(90);
+        var quarter = (local.Minute + 14) / 15 * 15;
+        var wanted = local.Hour == 23 && quarter == 60 || local.Date > TimeZoneInfo.ConvertTime(context.StartedAt, zone).Date
+            ? new TimeOnly(23, 45)
+            : new TimeOnly(local.Hour, 0).AddMinutes(quarter);
         var reservation = arrivals[number - 1].Reservation;
         var created = await context.PostAsync(
             Actors.Reception,

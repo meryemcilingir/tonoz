@@ -28,7 +28,9 @@ public sealed class TranslationTests(PostgresFixture database)
     [Fact]
     public async Task AI_consent_without_AiProcessing_a_guests_request_text_is_never_sent_to_any_provider()
     {
-        var clock = new FakeClock(TestClock.Now);
+        // Starts three minutes early and never passes the run's time: the shared host turns this host's events into jobs
+        // only once they are due by its own clock.
+        var clock = new FakeClock(TestClock.Now.AddMinutes(-3));
         var provider = new ScriptedProvider();
         await using var host = await HostAsync(provider, clock);
         var (hotel, guest, stay) = await GuestInHouseAsync(host);
@@ -53,7 +55,6 @@ public sealed class TranslationTests(PostgresFixture database)
 
         // Allowed: the text reaches the provider — redacted, the e-mail never leaves the system.
         await ConsentAsync(guest, stay, granted: true);
-        clock.Advance(TimeSpan.FromMinutes(1));
         var third = await GuestRequestAsync(guest, German);
         await RunAsync(host, hotel, await JobAsync(third));
         var call = Assert.Single(provider.Calls);

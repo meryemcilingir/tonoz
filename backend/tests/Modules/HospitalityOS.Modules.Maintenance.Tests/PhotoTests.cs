@@ -250,13 +250,15 @@ public sealed class PhotoTests(PostgresFixture database)
         var completedPath = StoredPath(api, await KeyOfAsync(completed));
         var openPath = StoredPath(api, await KeyOfAsync(open));
 
-        // Eleven months later: kept.
-        clock.Advance(TimeSpan.FromDays(335));
+        // Eleven months later: kept. (Calendar months, not days: 366 days after a day in March 2027 is exactly twelve
+        // months because of 29 February 2028 — found on the DST change day run.)
+        var completedAt = clock.UtcNow;
+        clock.Advance(completedAt.AddMonths(11) - clock.UtcNow);
         Assert.True((await RunJobAsync(api, hotel, new HospitalityOS.Modules.Maintenance.Features.WorkOrders.PurgeExpiredWorkOrderPhotos())).IsSuccess);
         Assert.Equal(2L, await PhotoCountAsync());
 
         // Past twelve months: the completed work order's photo is gone (row and file), the open one's stays.
-        clock.Advance(TimeSpan.FromDays(31));
+        clock.Advance(completedAt.AddMonths(12).AddMinutes(1) - clock.UtcNow);
         Assert.True((await RunJobAsync(api, hotel, new HospitalityOS.Modules.Maintenance.Features.WorkOrders.PurgeExpiredWorkOrderPhotos())).IsSuccess);
         Assert.Equal(1L, await PhotoCountAsync());
         Assert.False(File.Exists(completedPath), "the expired photo's file survived");

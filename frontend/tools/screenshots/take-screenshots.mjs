@@ -161,6 +161,53 @@ for (const width of [1440, 360]) {
     });
   }
 }
+// v0.2 (task 3.12): the demo hotel living through a Hotel Day Simulator scenario at 60×, in the preset that shows it —
+// the kitchen, the runner and the F&B report during room service; the request queue, the housekeeper and the timeline
+// on a busy morning. Light and dark, desktop.
+const living = [
+  { preset: 'Room service', scenario: 'room-service-evening', name: 'demo-room-service', wait: 26_000 },
+  { preset: 'Guest requests', scenario: 'busy-morning', name: 'demo-guest-requests', wait: 32_000 },
+];
+for (const { preset, scenario, name, wait } of living) {
+  await screen(`${name}-light`, { width: 1440, theme: 'light' }, async (page) => {
+    await page.goto(`${BASE}/demo`);
+    await page.getByRole('button', { name: 'Start the demo' }).click();
+    await page.getByTestId('demo-expiry').waitFor({ timeout: 30_000 });
+    await page.getByRole('button', { name: preset, exact: true }).click();
+    const simulator = page.getByTestId('demo-simulator');
+    await simulator.getByRole('combobox').selectOption(scenario);
+    await simulator.getByRole('group', { name: 'Speed' }).getByRole('button', { name: '60×' }).click();
+    await simulator.getByRole('button', { name: 'Play' }).click();
+    await page.waitForTimeout(wait);
+    await simulator.getByRole('button', { name: 'Pause' }).click();
+    await page.waitForTimeout(3000);
+    await shot(page, `${name}-light`);
+    await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+    for (const frame of page.frames()) {
+      await frame.evaluate(() => (document.documentElement.dataset.theme = 'dark')).catch(() => undefined);
+    }
+    await page.waitForTimeout(500);
+    await shot(page, `${name}-dark`);
+  });
+}
+
+// v0.2 screens with seeded data: the room-service menu and the SLA and routing settings; light and dark.
+const v02Pages = [
+  { user: 'fb.manager@aurora.test', path: '/dining/menu', name: 'dining-menu' },
+  { user: 'manager@aurora.test', path: '/settings/requests', name: 'settings-requests' },
+  { user: 'manager@aurora.test', path: '/settings/rooms', name: 'settings-rooms' },
+];
+for (const { user, path, name } of v02Pages) {
+  for (const theme of ['light', 'dark']) {
+    await screen(`${name}-${theme}`, { user, width: 1440, theme }, async (page) => {
+      await page.goto(`${BASE}${path}`);
+      await page.getByRole('heading', { level: 1 }).waitFor();
+      await page.waitForTimeout(1500);
+      await shot(page, `${name}-${theme}`);
+    });
+  }
+}
+
 // The landing page at the site root (task 2.13), for the design review: light and dark (it follows the system), at 1440
 // and 360 px, the whole page. No sign-in; the video stays on its poster (preload="none").
 for (const width of [1440, 360]) {

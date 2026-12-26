@@ -183,11 +183,12 @@ query parameters (B's ids in required id parameters, counted with the body refer
 hubs (POST negotiate; the connection endpoint with a negotiated connection: the first long-polling GET and the handshake
 POST), signs in with A's real credentials and exchanges A's real guest token, and uses values validators accept (e-mail,
 phone, language, time zone, role code, and per request type the enum names carried as text). A violation from a 400
-names the rejected fields. Introducing the rule found **21 checks that had been passing for the wrong reason**: 15
+names the rejected fields. Introducing the rule found **21 checks that had been passing for the wrong reason**: 13
 answered 400 (validation or missing query parameters: availability, reservations list and create, walk-in, invitations,
 password-reset confirmation, property settings, outlets, staff and guest requests, category policies, guest consents,
-guest privacy), 2 answered 401 (sign-in and guest exchange with made-up credentials) and 4 SignalR checks answered 400
-or 405 (both hubs, called without a connection). All 21 now reach the handler; the companion test proves a 400 and a
+guest privacy), 2 answered 401 (sign-in and guest exchange with made-up credentials) and 6 SignalR checks answered 400
+or 405 (both hubs called without a connection, and a GET on negotiate, which is POST only — those two checks are gone,
+so the suite has 169 checks instead of 171). The other 19 now reach the handler; the companion test proves a 400 and a
 code-less 404 are reported.
 - **Realtime test**: a client of tenant A never receives a message published for tenant B (task 0.11,
   `RealtimeTests`; the hub endpoints are also part of the endpoint suite).

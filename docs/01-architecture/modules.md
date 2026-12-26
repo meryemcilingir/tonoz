@@ -58,6 +58,7 @@ GuestServices   → FrontDesk (active stay lookup: `IFrontDeskApi`, task 3.3), P
 Dining          → FrontDesk (in-house stay, business date), PropertySetup, Guests (query: food allergies of a reservation's guest, task 3.4, ADR-0027)
 Notifications   → Identity (recipients by permission in the property, owner 2026-12-15), PropertySetup (room numbers)
 Concierge       → Dining, GuestServices, Reservations, FrontDesk, Guests
+                  (v0.2, task 3.6: GuestServices — a request's text and the recorded translation; Guests — the AiProcessing consent)
 Automation      → GuestServices, Housekeeping, Maintenance, Notifications
 Simulation      → public command contracts of all modules (demo tenants only)
 Insights        → (none; event-fed — the manual rebuild job of phase 5 is an orchestrator, §2)

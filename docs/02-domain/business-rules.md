@@ -108,6 +108,8 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **A5** Per-stay limits (spend, tool calls/hour, messages/day) are enforced; exceeding them returns a "contact reception" response.
 - **A6** PII is redacted before leaving the system; demo tenants always use the simulated provider.
 - **A7** All proposals, confirmations, executions and rejections are persisted and visible to managers.
+- **A8** A guest's text is sent to an AI provider — any provider, the simulated one included — only when the guest's latest AiProcessing decision is "allowed" (opt-in; owner, 2026-12-24). Otherwise staff read the original and see why (task 3.6, ADR-0030).
+- **A9** Translation never blocks the guest's action: the request exists and shows its original before translation starts; a provider error or timeout leaves the original (retried, then "unavailable"). Cached translations are per tenant and property, redacted, and expire after 30 days (task 3.6, ADR-0030).
 
 ## AU — Automation
 - **AU1** Triggers are whitelisted integration events; actions are whitelisted commands; no user-supplied code.

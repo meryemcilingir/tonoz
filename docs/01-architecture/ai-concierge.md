@@ -77,6 +77,13 @@ Typing "yes" never executes a money/booking tool. Proposals expire after 10 minu
 - Translation runs asynchronously on `ServiceRequestCreated` (request is visible immediately; translation fills in within seconds) — the operation never blocks on the AI provider.
 - Cache translations by hash of (text, languages) per tenant.
 
+**Current state (task 3.6, ADR-0030):** guest-app requests are translated into the hotel's language (`en`/`tr`) by the
+property job `concierge.translation` — never inside the request or a consumer; the AiProcessing consent is checked
+before anything else (A8), the text is redacted (A6), the cache is per tenant and property and stores the redacted
+translation (A9). Staff see the translation with **Show original**; simulated translations say so. Provider: `Ai:Provider`
+(`Simulated` default, `Gemini` with `Ai:Gemini:ApiKey`); the Demo environment runs only the simulated one. Order notes,
+chat and replies translated back follow with the concierge (v0.3).
+
 ## 7. Observability for managers (A7)
 Concierge log screen: conversations (redacted view), proposals, confirmations, executions, rejections, limit hits, provider latency and token usage.
 

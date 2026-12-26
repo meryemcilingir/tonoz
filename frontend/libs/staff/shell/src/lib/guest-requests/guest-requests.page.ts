@@ -19,6 +19,7 @@ import {
 import { formatTime, problemCode } from '@hos/shared/util';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { GuestRequestsStore, isActive, RequestAction, REQUESTS_CREATE } from './guest-requests.store';
+import { RequestTextComponent } from './request-text.component';
 
 const STAFF_CATEGORIES = ['Towels', 'Amenities', 'Cleaning', 'MaintenanceIssue', 'Other'] as const;
 const PRIORITIES = ['Normal', 'High', 'Urgent'] as const;
@@ -46,6 +47,7 @@ const TICK_MS = 30_000;
     MatOption,
     MatProgressBar,
     MatSelect,
+    RequestTextComponent,
   ],
   providers: [GuestRequestsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -158,7 +160,7 @@ const TICK_MS = 30_000;
                         }
                       </div>
                       @if (request.description) {
-                        <p class="m-0 text-hos-sm">{{ request.description }}</p>
+                        <hos-request-text [request]="request" />
                       }
                       <p class="m-0 text-hos-xs text-hos-text-secondary">
                         {{ 'guestRequests.status.' + request.status | transloco }} · {{ clock(request) }}

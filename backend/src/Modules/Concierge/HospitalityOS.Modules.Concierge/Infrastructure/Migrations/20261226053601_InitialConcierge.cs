@@ -84,12 +84,14 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
                 table: "translation_jobs",
                 columns: new[] { "tenant_id", "source_type", "source_id" },
                 unique: true);
-        
+
             // Rule T2 / ADR-0012: forced RLS on every tenant-scoped table.
             migrationBuilder.EnableTenantRowLevelSecurity("translation_jobs", "concierge");
             migrationBuilder.EnableTenantRowLevelSecurity("translation_cache", "concierge");
 
             // The translation and retention jobs run per property (PropertyJob): the platform role lists these two columns only.
+            // (The module has no outbox, so the platform role gets the schema's USAGE here.)
+            migrationBuilder.Sql("GRANT USAGE ON SCHEMA concierge TO hos_platform;");
             migrationBuilder.Sql("GRANT SELECT (tenant_id, property_id) ON concierge.translation_jobs TO hos_platform;");
             migrationBuilder.Sql("GRANT SELECT (tenant_id, property_id) ON concierge.translation_cache TO hos_platform;");
 
@@ -100,6 +102,7 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropInbox("concierge");
+            migrationBuilder.Sql("REVOKE USAGE ON SCHEMA concierge FROM hos_platform;");
             migrationBuilder.DisableTenantRowLevelSecurity("translation_jobs", "concierge");
             migrationBuilder.DisableTenantRowLevelSecurity("translation_cache", "concierge");
             migrationBuilder.DropTable(

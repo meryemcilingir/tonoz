@@ -68,6 +68,7 @@ public sealed class DemoEnvironmentTests(PostgresFixture database)
     [InlineData("Demo:MaxActiveSandboxes", "51", "Demo:MaxActiveSandboxes must be")]
     [InlineData("RateLimiting:Enabled", "false", "RateLimiting:Enabled must be true")]
     [InlineData("RateLimiting:DemoSandboxesPerHour", "10", "RateLimiting:DemoSandboxesPerHour must be")]
+    [InlineData("Ai:Provider", "Gemini", "Ai:Provider must be Simulated")]
     public async Task Demo_environment_without_the_sandbox_limits_does_not_start(string key, string value, string expected)
     {
         var settings = new Dictionary<string, string> { ["Demo:Enabled"] = "true", ["RateLimiting:Enabled"] = "true", [key] = value };

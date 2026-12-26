@@ -28,8 +28,9 @@ public sealed class TranslationTests(PostgresFixture database)
     [Fact]
     public async Task AI_consent_without_AiProcessing_a_guests_request_text_is_never_sent_to_any_provider()
     {
+        var clock = new FakeClock(TestClock.Now);
         var provider = new ScriptedProvider();
-        await using var host = await HostAsync(provider);
+        await using var host = await HostAsync(provider, clock);
         var (hotel, guest, stay) = await GuestInHouseAsync(host);
 
         // No decision yet (opt-in): the text stays with GuestServices.
@@ -43,13 +44,16 @@ public sealed class TranslationTests(PostgresFixture database)
 
         // The guest withdraws after allowing: the latest decision counts — still nothing sent.
         await ConsentAsync(guest, stay, granted: true);
+        clock.Advance(TimeSpan.FromMinutes(1)); // decisions at the same instant would have no order
         await ConsentAsync(guest, stay, granted: false);
+        clock.Advance(TimeSpan.FromMinutes(1));
         var second = await GuestRequestAsync(guest, "Noch ein Kissen bitte");
         await RunAsync(host, hotel, await JobAsync(second));
         Assert.Empty(provider.Calls);
 
         // Allowed: the text reaches the provider — redacted, the e-mail never leaves the system.
         await ConsentAsync(guest, stay, granted: true);
+        clock.Advance(TimeSpan.FromMinutes(1));
         var third = await GuestRequestAsync(guest, German);
         await RunAsync(host, hotel, await JobAsync(third));
         var call = Assert.Single(provider.Calls);
@@ -72,9 +76,9 @@ public sealed class TranslationTests(PostgresFixture database)
         await ConsentAsync(guest, stay, granted: true);
 
         // The guest's request is accepted at once, whatever the provider does later.
-        var started = DateTimeOffset.UtcNow;
+        var started = System.Diagnostics.Stopwatch.StartNew();
         var request = await GuestRequestAsync(guest, German);
-        Assert.True(DateTimeOffset.UtcNow - started < TimeSpan.FromSeconds(5));
+        Assert.True(started.Elapsed < TimeSpan.FromSeconds(5));
         var job = await JobAsync(request);
 
         // Attempt 1 fails (error), attempt 2 times out (the provider hangs past 200 ms), attempt 3 fails: then "unavailable".

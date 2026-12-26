@@ -482,7 +482,9 @@ public sealed class GuestAccessTests(PostgresFixture database)
         var checkedIn = await hotel.CheckInAsync(booking, cancellationToken: Token);
         Assert.Equal(HttpStatusCode.Created, checkedIn.Status);
         var stay = checkedIn.Body.GetProperty("id").GetGuid();
-        var folio = await Eventually.UntilAsync(() => hotel.Desk.GetJsonAsync($"/api/folios?stayId={stay}", Token), response => response.Status == HttpStatusCode.OK, Token);
+        // Billing opens the folio from the check-in event: on a loaded runner that has taken more than 20 s (known-flaky list).
+        var folio = await Eventually.UntilAsync(() => hotel.Desk.GetJsonAsync($"/api/folios?stayId={stay}", Token), response => response.Status == HttpStatusCode.OK, Token, TimeSpan.FromSeconds(60));
+        Assert.True(folio.Status == HttpStatusCode.OK, $"The folio of the stay was not opened within 60 s: {folio}");
         return (hotel, stay, folio.Body.GetProperty("id").GetGuid());
     }
 

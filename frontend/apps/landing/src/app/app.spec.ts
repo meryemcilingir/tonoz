@@ -79,7 +79,7 @@ describe('Landing page', () => {
     const element = render();
 
     const images = [...element.querySelectorAll('img')];
-    expect(images.length).toBe(4);
+    expect(images.length).toBe(5);
     for (const image of images) {
       expect(image.getAttribute('alt')?.length).toBeGreaterThan(20);
     }

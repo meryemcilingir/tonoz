@@ -1,6 +1,6 @@
 # Screenshots
 
-## Polish pass (task 2.12, 2026-12-16; retaken 2026-12-18 after the rename to Tonoz, ADR-0019)
+## Polish pass (task 2.12, 2026-12-16; retaken 2026-12-18 after the rename to Tonoz, ADR-0019; retaken 2026-12-26 for v0.2)
 
 Every file here was retaken by the **Screenshots** workflow (`.github/workflows/screenshots.yml`, started by hand): the
 Docker Compose stack with today's demo seed, then `frontend/tools/screenshots/take-screenshots.mjs` (Playwright,
@@ -24,6 +24,11 @@ download the artifact "screenshots" and replace the files.
 | `demo-shell-{light,dark}.png`, `demo-shell-{light,dark}-360.png` | Demo shell: three panels side by side; on the phone one panel with tabs and the bars as scrollable rows | Visitor |
 | `isolation-playground-light.png` | Tenant Isolation Playground after "Run the query" | Visitor |
 | `night-audit-{light,dark}.png` | Night Audit after a completed run (added 2026-12-22 for the landing page; shot last, since the audit moves the hotel to the next day) | Front office manager |
+| `demo-room-service-{light,dark}.png` | v0.2: the demo hotel 26 s into *Room service evening* at 60× (paused for the shot), preset "Room service": kitchen display, runner, F&B report (added 2026-12-26; the landing page's "A living hotel, live") | Visitor |
+| `demo-guest-requests-{light,dark}.png` | v0.2: *Busy morning* at 60×, preset "Guest requests": the request queue, the housekeeper's phone, the Ops Timeline with the v0.2 events | Visitor |
+| `dining-menu-{light,dark}.png` | v0.2: Room service → Menu | F&B manager |
+| `settings-requests-{light,dark}.png` | v0.2: Settings → SLA & routing | Manager |
+| `settings-rooms-{light,dark}.png` | v0.2: Settings → Rooms & QR cards | Manager |
 | `landing-{light,dark}.png`, `landing-{light,dark}-360.png` | The landing page at the site root, the whole page (added 2026-12-23 for the design review; the theme follows the system) | Nobody (public) |
 
 What the 2.12 pass changed on these screens: load errors with a retry instead of endless skeletons, the connection-lost

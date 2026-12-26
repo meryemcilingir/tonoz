@@ -119,6 +119,22 @@ export class App {
 
   protected readonly product: readonly ProductBlock[] = [
     {
+      id: 'guest-experience',
+      title: 'A living hotel, live',
+      text:
+        'Guests order dinner, ask for towels and switch on Do not disturb from their phone, in their own language. ' +
+        'The kitchen display, the runner and housekeeping see it at once, and every delivered order lands on the bill. ' +
+        'In the demo, the Hotel Day Simulator plays such an evening through the real application at sixty times speed.',
+      shot: {
+        stem: 'demo-room-service',
+        width: 1440,
+        height: 900,
+        widths: [1440, 960, 640],
+        alt: 'The live demo during a simulated room-service evening: the kitchen display with a new order, the runner on the way to room 107 with its order, and the F&B report, side by side.',
+        maxDisplayWidth: 680,
+      },
+    },
+    {
       id: 'front-desk',
       title: 'Front desk',
       text:

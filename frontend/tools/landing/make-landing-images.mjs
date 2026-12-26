@@ -21,6 +21,8 @@ mkdirSync(out, { recursive: true });
 const images = [
   { stem: 'command-center', source: (theme) => `command-center-${theme}.png`, widths: [1440, 960, 640] },
   { stem: 'front-desk', source: (theme) => `front-desk-${theme}.png`, widths: [1440, 960, 640] },
+  // v0.2 (task 3.12): the demo hotel during a simulated room-service evening — kitchen, runner and F&B report side by side.
+  { stem: 'demo-room-service', source: (theme) => `demo-room-service-${theme}.png`, widths: [1440, 960, 640] },
   { stem: 'my-tasks', source: (theme) => `my-tasks-${theme}-360.png`, widths: [720, 360] },
   // The completed audit fills the top of the page only: the empty lower part is cropped away.
   { stem: 'night-audit', source: (theme) => `night-audit-${theme}.png`, widths: [1440, 960, 640], cropHeight: 540 },

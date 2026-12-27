@@ -136,6 +136,11 @@ Not used, on purpose: MediatR, AutoMapper, MassTransit (license changes; we keep
 5. Check `docs/05-delivery/definition-of-done.md` before declaring the task done.
 6. Summarise to the owner in Turkish: what changed, what was tested, what is open.
 
+Unattended runs (the owner says the run is unattended): do not stop to ask, except for a decision that changes the
+architecture, needs a new library or has a cost; choose the recommended option and list it under "Decisions to review"
+at the end. If a background command (a CI wait, a long build) is stopped because the machine is low on memory, do not
+stop and ask: switch to short foreground checks (one `gh pr checks` / `gh run view` per call) and keep going.
+
 ## 7. Conventions (summary)
 
 Full list: `docs/05-delivery/conventions.md`.

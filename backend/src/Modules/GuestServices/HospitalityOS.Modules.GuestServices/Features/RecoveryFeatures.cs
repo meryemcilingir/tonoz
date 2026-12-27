@@ -108,8 +108,9 @@ internal sealed class ScanRecoverySignalsHandler(
         void Add(ServiceRequest source, RecoverySignalKind kind, DateTimeOffset at, string? suffix = null) =>
             found.Add(RecoverySignal.Of(source, kind, $"{source.Id:N}:{kind}{(suffix is null ? string.Empty : ":" + suffix)}", settings.WeightOf(kind), at, now));
 
-        foreach (var row in requests)
+        for (var index = 0; index < requests.Count; index++)
         {
+            var row = requests[index];
             if (row.BreachedAt is { } breached)
             {
                 Add(row, RecoverySignalKind.SlaBreach, breached);
@@ -120,8 +121,9 @@ internal sealed class ScanRecoverySignalsHandler(
                 Add(row, RecoverySignalKind.Escalation, escalation.FiredAt, escalation.Level.ToString(CultureInfo.InvariantCulture));
             }
 
-            if (requests.Any(other => other.Id != row.Id && other.StayId == row.StayId && other.Category == row.Category
-                && other.CreatedAt < row.CreatedAt && row.CreatedAt - other.CreatedAt <= RecoverySettings.ScoreWindow))
+            // An earlier request (by time, then id: two may share an instant) of the same stay and category within 24 hours.
+            if (requests.Take(index).Any(other => other.StayId == row.StayId && other.Category == row.Category
+                && row.CreatedAt - other.CreatedAt <= RecoverySettings.ScoreWindow))
             {
                 Add(row, RecoverySignalKind.Repeat, row.CreatedAt);
             }

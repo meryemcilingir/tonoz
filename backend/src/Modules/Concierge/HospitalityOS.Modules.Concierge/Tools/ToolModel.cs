@@ -22,7 +22,17 @@ internal sealed record ToolSession(
     string StaffLanguage,
     string Currency,
     string TimeZoneId,
-    IReadOnlyList<string> RecentGuestMessages);
+    IReadOnlyList<string> RecentGuestMessages)
+{
+    /// <summary>The guest's own name, e-mail and phone (Guests): redacted from anything the provider sees (A6, task 4.3).</summary>
+    public IReadOnlyList<string> RedactionTerms { get; init; } = [];
+
+    /// <summary>The placeholders of this turn's guest message: a model's argument such as "[EMAIL_1]" is restored before it is stored.</summary>
+    public RedactedText? Redaction { get; init; }
+
+    /// <summary>A model's text argument with this turn's placeholders put back (staff read what the guest wrote).</summary>
+    public string Restore(string text) => Redaction?.Restore(text) ?? text;
+}
 
 /// <summary>
 /// A tool the provider may call (ai-concierge.md §3, A2): a name, what it is for, the JSON schema of its business arguments,

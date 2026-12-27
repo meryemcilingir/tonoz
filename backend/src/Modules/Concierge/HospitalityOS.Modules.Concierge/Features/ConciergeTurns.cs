@@ -77,7 +77,7 @@ internal sealed partial class ConciergeTurns(
             var reply = ConciergeTexts.Get(ConciergeTexts.Emergency, language, context.Settings.EmergencyNumber);
             var saved = await dispatcher.SendAsync(
                 new SaveTurn(
-                    started.Value.Id, language, new MessageDraft(MessageKind.Text, message, TextRedactor.Redact(message).Text), new MessageDraft(MessageKind.Emergency, reply, reply), [],
+                    started.Value.Id, language, new MessageDraft(MessageKind.Text, message, TextRedactor.Redact(message, context.RedactionTerms).Text), new MessageDraft(MessageKind.Emergency, reply, reply), [],
                     new EmergencyDraft(stayId, context.RoomId, context.RoomNumber, emergency.ToString())),
                 cancellationToken);
             return saved.IsFailure ? saved.Error : await ViewAsync(cancellationToken);
@@ -95,7 +95,7 @@ internal sealed partial class ConciergeTurns(
             return conversation.Error;
         }
 
-        var redacted = TextRedactor.Redact(message);
+        var redacted = TextRedactor.Redact(message, context.RedactionTerms);
         var guestDraft = new MessageDraft(MessageKind.Text, message, redacted.Text);
         if (Limit(context) is { } limit)
         {
@@ -107,7 +107,7 @@ internal sealed partial class ConciergeTurns(
 
         var session = new ToolSession(
             conversation.Value.TenantId, conversation.Value.PropertyId, stayId, context.RoomId, context.RoomNumber, conversation.Value.Id, language, context.StaffLanguage, context.Currency,
-            context.TimeZoneId, [.. context.RecentGuestTexts, message]);
+            context.TimeZoneId, [.. context.RecentGuestTexts, message]) { RedactionTerms = context.RedactionTerms, Redaction = redacted };
         var turn = await RunAsync(conversation.Value, session, context, [.. context.History, AiMessage.Guest(redacted.Text)], cancellationToken);
         var replyText = redacted.Restore(turn.Reply);
         var outcome = await dispatcher.SendAsync(

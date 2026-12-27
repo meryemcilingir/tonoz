@@ -93,7 +93,9 @@ internal sealed class ToolExecutor(ToolRegistry registry, IClock clock)
                         note = "Nothing has been done yet. The guest sees a card with these details and must tap Confirm; do not say it is done.",
                         details = JsonDocument.Parse(proposal.Value.Details).RootElement,
                     });
-                    return new ToolCallOutcome(invocation, result, false);
+
+                    // A6: the card holds the guest's own words (restored for staff); the provider sees them redacted again.
+                    return new ToolCallOutcome(invocation, TextRedactor.Redact(result, session.RedactionTerms).Text, false);
                 }
 
             default:

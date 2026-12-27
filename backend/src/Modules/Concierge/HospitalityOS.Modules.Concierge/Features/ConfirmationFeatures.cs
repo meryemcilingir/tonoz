@@ -241,7 +241,7 @@ internal sealed partial class ConciergeConfirmations(
 
     private static ToolSession SessionFor(ToolInvocation invocation, ChatContext context, string language) => new(
         invocation.TenantId, invocation.PropertyId, invocation.StayId, context.RoomId, context.RoomNumber, invocation.ConversationId, language, context.StaffLanguage,
-        context.Currency, context.TimeZoneId, context.RecentGuestTexts);
+        context.Currency, context.TimeZoneId, context.RecentGuestTexts) { RedactionTerms = context.RedactionTerms };
 
     /// <summary>A4: the module's command runs in a fresh scope whose idempotency key is the invocation's.</summary>
     private async Task<Result<ToolExecution>> RunInOwnScopeAsync(ToolInvocation invocation, ToolSession session, CancellationToken cancellationToken)

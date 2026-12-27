@@ -22,39 +22,61 @@ internal sealed record RedactedText(string Text, IReadOnlyDictionary<string, str
 
 /// <summary>
 /// Redaction before any provider sees a guest's text (A6, CLAUDE.md §5: personal data never reaches an AI provider
-/// unredacted): e-mail addresses, card-like numbers (13–19 digits), phone numbers (7–12 digits) and document numbers
-/// (one or two letters and 6–9 digits) become <c>[EMAIL_1]</c>, <c>[CARD_1]</c>, <c>[PHONE_1]</c>, <c>[ID_1]</c>. Room
-/// numbers and quantities (up to 6 digits) stay. Names cannot be found reliably without a model; the multilingual name
-/// and address redaction comes with the concierge (task 4.3). Deterministic: the same text gives the same placeholders,
-/// so the cache key of a redacted text is stable.
+/// unredacted). In this order, each kind numbered on its own:
+/// <list type="number">
+/// <item><c>[NAME_n]</c> — the guest's own name, e-mail and phone as Guests knows them (task 4.3), wherever they appear, any case.</item>
+/// <item><c>[NAME_n]</c> — a name the guest introduces: "my name is …", "ich heiße …", "benim adım …", "меня зовут …", "اسمي …" (one or two words).</item>
+/// <item><c>[IBAN_n]</c> — bank account numbers (two letters, two digits, 11–30 more characters, spaces allowed).</item>
+/// <item><c>[ADDRESS_n]</c> — street addresses in the five languages' usual forms ("12 Baker Street", "Hauptstraße 5", "Atatürk Caddesi No: 12", "улица Ленина, д. 5", "شارع الملك 12").</item>
+/// <item><c>[EMAIL_n]</c>, <c>[CARD_n]</c> (13–19 digits), <c>[PHONE_n]</c> (7–12 digits), <c>[ID_n]</c> (one or two letters and 6–9 digits).</item>
+/// </list>
+/// Room numbers and quantities (up to 6 digits) stay. Deterministic: the same text gives the same placeholders, so the
+/// cache key of a redacted text is stable. A name nobody introduces and Guests does not know is not found — names need a
+/// model; the known-name list is the reliable part ◆.
 /// </summary>
 internal static partial class TextRedactor
 {
-    public static RedactedText Redact(string text)
+    public static RedactedText Redact(string text) => Redact(text, []);
+
+    public static RedactedText Redact(string text, IReadOnlyList<string> knownTerms)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var placeholders = new Dictionary<string, string>(StringComparer.Ordinal);
-        var counters = new Dictionary<string, int>(StringComparer.Ordinal);
-        var redacted = Sensitive().Replace(text, match =>
+        ArgumentNullException.ThrowIfNull(knownTerms);
+        var state = new State();
+        var result = text;
+        foreach (var term in knownTerms.Where(term => term.Length >= 2).OrderByDescending(term => term.Length))
         {
-            var kind = KindOf(match.Value);
-            if (kind is null)
-            {
-                return match.Value;
-            }
+            var pattern = new Regex($@"(?<![\p{{L}}\p{{N}}@.]){Regex.Escape(term)}(?![\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+            result = pattern.Replace(result, match => state.Placeholder("NAME", match.Value));
+        }
 
-            var existing = placeholders.FirstOrDefault(pair => pair.Value == match.Value).Key;
+        result = Introduction().Replace(result, match => match.Groups["lead"].Value + state.Placeholder("NAME", match.Groups["name"].Value));
+        result = Iban().Replace(result, match => state.Placeholder("IBAN", match.Value));
+        result = Address().Replace(result, match => state.Placeholder("ADDRESS", match.Value));
+        result = Sensitive().Replace(result, match => KindOf(match.Value) is { } kind ? state.Placeholder(kind, match.Value) : match.Value);
+        return new RedactedText(result, state.Placeholders);
+    }
+
+    private sealed class State
+    {
+        private readonly Dictionary<string, int> _counters = new(StringComparer.Ordinal);
+
+        public Dictionary<string, string> Placeholders { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The same value gets the same placeholder (case-insensitive for names).</summary>
+        public string Placeholder(string kind, string value)
+        {
+            var existing = Placeholders.FirstOrDefault(pair => pair.Key.StartsWith($"[{kind}_", StringComparison.Ordinal) && string.Equals(pair.Value, value, StringComparison.OrdinalIgnoreCase)).Key;
             if (existing is not null)
             {
                 return existing;
             }
 
-            counters[kind] = counters.GetValueOrDefault(kind) + 1;
-            var placeholder = $"[{kind}_{counters[kind]}]";
-            placeholders[placeholder] = match.Value;
+            _counters[kind] = _counters.GetValueOrDefault(kind) + 1;
+            var placeholder = $"[{kind}_{_counters[kind]}]";
+            Placeholders[placeholder] = value;
             return placeholder;
-        });
-        return new RedactedText(redacted, placeholders);
+        }
     }
 
     private static string? KindOf(string value)
@@ -80,4 +102,24 @@ internal static partial class TextRedactor
 
     [GeneratedRegex(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|\b[A-Za-z]{1,2}\d{6,9}\b|\+?\d[\d \-().]{5,22}\d", RegexOptions.CultureInvariant)]
     private static partial Regex Sensitive();
+
+    // "my name is Anna Schmidt" — Latin names start upper case (so "I am hungry" stays); Cyrillic too; Arabic has no case.
+    [GeneratedRegex(
+        @"(?<lead>\b(?i:my name is|i am|i'm|this is|ich heiße|ich heisse|mein name ist|benim adım|adım|ismim|benim ismim)\s+)(?<name>\p{Lu}[\p{L}'\-]+(?:\s+\p{Lu}[\p{L}'\-]+)?)"
+        + @"|(?<lead>(?i:меня зовут|моё имя|мое имя)\s+)(?<name>\p{Lu}[\p{L}\-]+(?:\s+\p{Lu}[\p{L}\-]+)?)"
+        + @"|(?<lead>(?:اسمي|إسمي)\s+)(?<name>\p{L}+(?:\s+\p{L}+)?)",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex Introduction();
+
+    [GeneratedRegex(@"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b", RegexOptions.CultureInvariant)]
+    private static partial Regex Iban();
+
+    [GeneratedRegex(
+        @"\b\d{1,5}\s+(?:\p{Lu}\p{L}+\s+){1,3}(?:Street|St\.|Road|Rd\.|Avenue|Ave\.|Lane|Boulevard)"
+        + @"|\b\p{Lu}\p{L}*(?:straße|strasse|weg|allee|platz|gasse)\s+\d{1,4}[a-z]?\b"
+        + @"|\b(?:\p{Lu}\p{L}+\s+){1,3}(?:Sokak|Sokağı|Sok\.|Caddesi|Cad\.|Bulvarı|Mahallesi|Mah\.)(?:,?\s*No\s*:?\s*\d{1,4}(?:/\d{1,4})?)?"
+        + @"|(?:ул\.|улица|проспект|пр\.)\s+\p{Lu}[\p{L}\-]+,?\s*(?:д\.|дом)?\s*\d{1,4}"
+        + @"|شارع\s+\p{L}+(?:\s+\p{L}+)?(?:\s+\d{1,4})?",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex Address();
 }

@@ -266,7 +266,7 @@ internal sealed class ServiceRequestTool(IGuestServicesConcierge guestServices) 
     public Task<Result<ToolProposal>> ProposeAsync(JsonElement arguments, ToolSession session, CancellationToken cancellationToken)
     {
         var category = ToolArguments.String(arguments, "category", 32);
-        var description = ToolArguments.String(arguments, "description", MaxDescription);
+        var description = ToolArguments.String(arguments, "description", MaxDescription) is { } text ? session.Restore(text) : null;
         if (category is null || !_categories.Contains(category, StringComparer.Ordinal) || description is null)
         {
             return Task.FromResult<Result<ToolProposal>>(ToolErrors.InvalidArguments);
@@ -351,7 +351,7 @@ internal sealed class LateCheckOutTool(IGuestServicesConcierge guestServices) : 
             time = parsed.ToString("HH:mm", CultureInfo.InvariantCulture);
         }
 
-        var note = ToolArguments.String(arguments, "note", ServiceRequestTool.MaxDescription);
+        var note = ToolArguments.String(arguments, "note", ServiceRequestTool.MaxDescription) is { } text ? session.Restore(text) : null;
         return Task.FromResult<Result<ToolProposal>>(new ToolProposal(
             ToolArguments.Serialize(new { time, note }),
             ToolArguments.Serialize(new { kind = "late-check-out", time, note, room = session.RoomNumber })));

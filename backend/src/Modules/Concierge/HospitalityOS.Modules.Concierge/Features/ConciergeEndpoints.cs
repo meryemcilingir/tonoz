@@ -112,6 +112,28 @@ internal static class ConciergeEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequirePermission(Permissions.Concierge.Configure);
 
+        // A7 (task 4.6): the manager log — redacted conversations, every tool call, limits, tokens, the provider's time.
+        var log = group.MapGroup("/log");
+        log.MapGet(
+                "/conversations",
+                async (DateOnly? from, DateOnly? to, string? outcome, int? page, IDispatcher dispatcher, CancellationToken cancellationToken) =>
+                    (await dispatcher.QueryAsync(new ListConciergeConversations(from, to, outcome, page ?? 0), cancellationToken)).ToHttpResult())
+            .WithName("ListConciergeConversations")
+            .RequirePermission(Permissions.Concierge.LogsView);
+
+        log.MapGet(
+                "/conversations/{id:guid}",
+                async (Guid id, IDispatcher dispatcher, CancellationToken cancellationToken) => (await dispatcher.QueryAsync(new GetConciergeConversation(id), cancellationToken)).ToHttpResult())
+            .WithName("GetConciergeConversation")
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequirePermission(Permissions.Concierge.LogsView);
+
+        log.MapGet(
+                "/metrics",
+                async (int? days, IDispatcher dispatcher, CancellationToken cancellationToken) => (await dispatcher.QueryAsync(new GetConciergeMetrics(days ?? 7), cancellationToken)).ToHttpResult())
+            .WithName("GetConciergeMetrics")
+            .RequirePermission(Permissions.Concierge.LogsView);
+
         // A5 (task 4.3): chat orders above the daily limit, for whoever may charge a room.
         var approvals = group.MapGroup("/approvals");
         approvals.MapGet(

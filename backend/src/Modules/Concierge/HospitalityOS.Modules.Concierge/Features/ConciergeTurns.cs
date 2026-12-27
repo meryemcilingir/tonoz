@@ -34,6 +34,9 @@ internal sealed partial class ConciergeTurns(
 {
     public const int MaxSteps = 4;
 
+    /// <summary>The provider's time in the current turn (A7: shown as latency in the manager log).</summary>
+    private TimeSpan _providerTime;
+
     /// <summary>At most this many tool calls of one provider answer are run (a model may repeat itself).</summary>
     public const int MaxCallsPerStep = 3;
 
@@ -68,7 +71,7 @@ internal sealed partial class ConciergeTurns(
         // A11 first: an emergency never waits for consent, limits or a model.
         if (EmergencyDetector.Detect(message) is { } emergency)
         {
-            var started = await StartAsync(stayId, context.ReservationId, language, cancellationToken);
+            var started = await StartAsync(stayId, context.ReservationId, context.RoomNumber, language, cancellationToken);
             if (started.IsFailure)
             {
                 return started.Error;
@@ -89,7 +92,7 @@ internal sealed partial class ConciergeTurns(
             return await ViewAsync(cancellationToken);
         }
 
-        var conversation = await StartAsync(stayId, context.ReservationId, language, cancellationToken);
+        var conversation = await StartAsync(stayId, context.ReservationId, context.RoomNumber, language, cancellationToken);
         if (conversation.IsFailure)
         {
             return conversation.Error;
@@ -101,7 +104,7 @@ internal sealed partial class ConciergeTurns(
         {
             LogLimit(logger, limit);
             var limitText = ConciergeTexts.Get(limit, language);
-            var saved = await dispatcher.SendAsync(new SaveTurn(conversation.Value.Id, language, guestDraft, new MessageDraft(MessageKind.LimitReached, limitText, limitText), [], null), cancellationToken);
+            var saved = await dispatcher.SendAsync(new SaveTurn(conversation.Value.Id, language, guestDraft, new MessageDraft(MessageKind.LimitReached, limitText, limitText, Limit: limit), [], null), cancellationToken);
             return saved.IsFailure ? saved.Error : await ViewAsync(cancellationToken);
         }
 
@@ -109,12 +112,17 @@ internal sealed partial class ConciergeTurns(
             conversation.Value.TenantId, conversation.Value.PropertyId, stayId, context.RoomId, context.RoomNumber, conversation.Value.Id, language, context.StaffLanguage, context.Currency,
             context.TimeZoneId, [.. context.RecentGuestTexts, message])
         { RedactionTerms = context.RedactionTerms, Redaction = redacted };
-        var turn = await RunAsync(conversation.Value, session, context, [.. context.History, AiMessage.Guest(redacted.Text)], cancellationToken);
+        _providerTime = TimeSpan.Zero;
+        var turn = await RunAsync(conversation.Value, session, context, [.. context.History, AiMessage.Guest(redacted.Text)], cancellationToken)
+            with
+        { ProviderMilliseconds = (int)_providerTime.TotalMilliseconds };
         var replyText = redacted.Restore(turn.Reply);
         var outcome = await dispatcher.SendAsync(
             new SaveTurn(
                 conversation.Value.Id, language, guestDraft,
-                new MessageDraft(turn.Kind, replyText, turn.Reply, provider.Name, provider.IsSimulated, turn.InputTokens, turn.OutputTokens),
+                new MessageDraft(
+                    turn.Kind, replyText, turn.Reply, provider.Name, provider.IsSimulated, turn.InputTokens, turn.OutputTokens, turn.ProviderMilliseconds,
+                    turn.Kind == MessageKind.LimitReached ? ConciergeTexts.ToolLimit : null),
                 turn.Invocations, null),
             cancellationToken);
         return outcome.IsFailure ? outcome.Error : await ViewAsync(cancellationToken);
@@ -124,7 +132,10 @@ internal sealed partial class ConciergeTurns(
     public async Task<Result<ConversationResponse>> ViewAsync(CancellationToken cancellationToken) =>
         await dispatcher.QueryAsync(new GetMyConversation(), cancellationToken);
 
-    private sealed record TurnOutcome(MessageKind Kind, string Reply, List<ToolInvocation> Invocations, int InputTokens, int OutputTokens);
+    private sealed record TurnOutcome(MessageKind Kind, string Reply, List<ToolInvocation> Invocations, int InputTokens, int OutputTokens)
+    {
+        public int ProviderMilliseconds { get; init; }
+    }
 
     private async Task<TurnOutcome> RunAsync(Conversation conversation, ToolSession session, ChatContext context, List<AiMessage> messages, CancellationToken cancellationToken)
     {
@@ -197,6 +208,7 @@ internal sealed partial class ConciergeTurns(
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(options.Value.ChatTimeout);
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             return await provider.CompleteAsync(request, timeout.Token);
@@ -213,6 +225,10 @@ internal sealed partial class ConciergeTurns(
             LogProviderFailed(logger, provider.Name, exception.GetType().Name);
             return null;
         }
+        finally
+        {
+            _providerTime += System.Diagnostics.Stopwatch.GetElapsedTime(started);
+        }
     }
 
     /// <summary>A5 (owner, 2026-12-27): the stay's messages today and the tenant's tokens today; <see langword="null"/> within the limits.</summary>
@@ -222,8 +238,8 @@ internal sealed partial class ConciergeTurns(
         : context.Usage.ToolCallsLastHour >= context.Settings.ToolCallsPerHour ? ConciergeTexts.ToolLimit
         : null;
 
-    private async Task<Result<Conversation>> StartAsync(Guid stayId, Guid reservationId, string language, CancellationToken cancellationToken) =>
-        await dispatcher.SendAsync(new StartConversation(stayId, reservationId, language), cancellationToken);
+    private async Task<Result<Conversation>> StartAsync(Guid stayId, Guid reservationId, string? roomNumber, string language, CancellationToken cancellationToken) =>
+        await dispatcher.SendAsync(new StartConversation(stayId, reservationId, roomNumber, language), cancellationToken);
 
     // The guest's words are never logged (personal data); the provider, the limit and the kind of failure are.
     [LoggerMessage(Level = LogLevel.Warning, Message = "Concierge provider {Provider} did not answer within {TimeoutMs} ms")]

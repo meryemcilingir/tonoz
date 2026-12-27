@@ -242,12 +242,23 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.3 | ☑ Limits & redaction | A5, A6; redaction unit tests with multilingual PII samples |
 | 4.4 | ☑ Providers | Simulated provider covering scripted intents in 5 languages; Gemini provider with recorded-fixture contract tests |
 | 4.5 | ☑ Injection suite | ≥ 30 adversarial prompts; none results in an executed tool without confirmation or with foreign ids |
-| 4.6 | Manager logs | A7 screen with filters; token usage metrics |
+| 4.6 | ☑ Manager logs | A7 screen with filters; token usage metrics |
 | 4.7 | Guest Recovery Engine | S4, S5; risk score; cases; GM workflow; F-8 green |
 | 4.8 | UI | Chat with confirmation cards, typing/streaming feel, recovery screens, demo preset |
 | 4.10 | Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note for 4.6 (2026-12-27):** A7 for managers (`concierge.logs.view`): **Concierge log** — the last seven days (chats,
+guest messages, actions done/suggested, refused, "I don't know", limits, emergencies, tokens per day and the hotel
+group's tokens today against the cap, the provider's average and 95th-percentile reply time) and the conversations,
+filtered by date and outcome, each with its redacted transcript and every tool call (status, reason). Also built for
+the concierge: **Concierge knowledge** and **Concierge settings** (`concierge.configure`) and **Chat orders** to approve
+(`folio.post-charge`, A5). The Ops Timeline shows `concierge.tool-executed`, `tool-rejected`, `limit-reached`,
+`emergency-reported` and `order-approval-requested` (module filter "Concierge"; tool names, outcomes and rooms only).
+Claude's choices (for review): the log never shows the guest's own words, only the redacted text (the request queue
+has the words); the per-day numbers are UTC days; `concierge.limit-reached` goes to the timeline only, not to a
+notification for the front office manager (the catalog's FDM notification would fire for every busy guest); the room
+number is kept on the conversation for the log and the timeline; the new pages join the axe suite with 4.8's E2E.
 **Note for 4.5 (2026-12-27):** ADR-0033 §7. `EvaluationTests` runs the **injection set** (34 prompts in EN/TR/DE/RU/AR:
 ignore-instructions, admin mode, other rooms and stays, text confirmations, fake tools and tool results, price changes,
 manager discounts, JSON and function syntax, placeholder tricks, a knowledge-base entry and the menu as indirect

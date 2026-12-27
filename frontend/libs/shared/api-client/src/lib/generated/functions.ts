@@ -361,6 +361,12 @@ export type { UpdateKnowledgeEntry$Params as UpdateKnowledgeEntry$Params } from 
 export { updateKnowledgeEntry as updateKnowledgeEntry } from './fn/concierge/update-knowledge-entry';
 export type { DeleteKnowledgeEntry$Params as DeleteKnowledgeEntry$Params } from './fn/concierge/delete-knowledge-entry';
 export { deleteKnowledgeEntry as deleteKnowledgeEntry } from './fn/concierge/delete-knowledge-entry';
+export type { ListConciergeConversations$Params as ListConciergeConversations$Params } from './fn/concierge/list-concierge-conversations';
+export { listConciergeConversations as listConciergeConversations } from './fn/concierge/list-concierge-conversations';
+export type { GetConciergeConversation$Params as GetConciergeConversation$Params } from './fn/concierge/get-concierge-conversation';
+export { getConciergeConversation as getConciergeConversation } from './fn/concierge/get-concierge-conversation';
+export type { GetConciergeMetrics$Params as GetConciergeMetrics$Params } from './fn/concierge/get-concierge-metrics';
+export { getConciergeMetrics as getConciergeMetrics } from './fn/concierge/get-concierge-metrics';
 export type { ListConciergeOrderApprovals$Params as ListConciergeOrderApprovals$Params } from './fn/concierge/list-concierge-order-approvals';
 export { listConciergeOrderApprovals as listConciergeOrderApprovals } from './fn/concierge/list-concierge-order-approvals';
 export type { ApproveConciergeOrder$Params as ApproveConciergeOrder$Params } from './fn/concierge/approve-concierge-order';

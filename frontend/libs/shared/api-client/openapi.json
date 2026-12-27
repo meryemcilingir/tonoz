@@ -9863,6 +9863,130 @@
         }
       }
     },
+    "/api/concierge/log/conversations": {
+      "get": {
+        "tags": [
+          "Concierge"
+        ],
+        "operationId": "ListConciergeConversations",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationPageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/concierge/log/conversations/{id}": {
+      "get": {
+        "tags": [
+          "Concierge"
+        ],
+        "operationId": "GetConciergeConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationLogResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/concierge/log/metrics": {
+      "get": {
+        "tags": [
+          "Concierge"
+        ],
+        "operationId": "GetConciergeMetrics",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConciergeMetricsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/concierge/approvals": {
       "get": {
         "tags": [
@@ -10752,6 +10876,118 @@
           "Request"
         ]
       },
+      "ConciergeDayResponse": {
+        "required": [
+          "day",
+          "conversations",
+          "guestMessages",
+          "notKnown",
+          "emergencies",
+          "limitHits",
+          "proposals",
+          "executed",
+          "rejected",
+          "expired",
+          "cancelled",
+          "inputTokens",
+          "outputTokens",
+          "averageMilliseconds",
+          "p95Milliseconds"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "conversations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "guestMessages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notKnown": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "emergencies": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "limitHits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "proposals": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "executed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expired": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "averageMilliseconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "p95Milliseconds": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ConciergeMetricsResponse": {
+        "required": [
+          "days",
+          "tenantTokensToday",
+          "tenantDailyTokenCap"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConciergeDayResponse"
+            }
+          },
+          "tenantTokensToday": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tenantDailyTokenCap": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ConciergeSettingsBody": {
         "required": [
           "enabled",
@@ -10998,6 +11234,49 @@
           }
         }
       },
+      "ConversationLogResponse": {
+        "required": [
+          "summary",
+          "messages",
+          "invocations"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/ConversationSummaryResponse"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogMessageResponse"
+            }
+          },
+          "invocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogInvocationResponse"
+            }
+          }
+        }
+      },
+      "ConversationPageResponse": {
+        "required": [
+          "items",
+          "hasMore"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationSummaryResponse"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
       "ConversationResponse": {
         "required": [
           "enabled",
@@ -11032,6 +11311,74 @@
             "items": {
               "$ref": "#/components/schemas/ProposalResponse"
             }
+          }
+        }
+      },
+      "ConversationSummaryResponse": {
+        "required": [
+          "id",
+          "room",
+          "language",
+          "startedAt",
+          "lastMessageAt",
+          "messages",
+          "proposals",
+          "executed",
+          "rejected",
+          "notKnown",
+          "limitHits",
+          "emergencies"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "room": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastMessageAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "messages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "proposals": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "executed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notKnown": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "limitHits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "emergencies": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -12984,6 +13331,88 @@
           "Cancelled"
         ]
       },
+      "LogInvocationResponse": {
+        "required": [
+          "id",
+          "messageId",
+          "tool",
+          "status",
+          "failureCode",
+          "arguments",
+          "details",
+          "result",
+          "createdAt",
+          "decidedAt",
+          "executedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "failureCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "arguments": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "details": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "executedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "Login": {
         "required": [
           "email",
@@ -12996,6 +13425,61 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "LogMessageResponse": {
+        "required": [
+          "id",
+          "role",
+          "kind",
+          "text",
+          "provider",
+          "simulated",
+          "inputTokens",
+          "outputTokens",
+          "providerMilliseconds",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "provider": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "providerMilliseconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

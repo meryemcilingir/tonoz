@@ -109,6 +109,33 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('property.setup.manage')],
             loadComponent: () => import('./settings/rooms.page').then((m) => m.RoomsPage),
           },
+          // The concierge (tasks 4.3, 4.6): the manager log, its knowledge base and settings, chat orders to approve.
+          {
+            path: 'concierge/log',
+            canActivate: [permissionGuard('concierge.logs.view')],
+            loadComponent: () => import('./concierge/concierge-log.page').then((m) => m.ConciergeLogPage),
+          },
+          {
+            path: 'concierge/log/:id',
+            canActivate: [permissionGuard('concierge.logs.view')],
+            loadComponent: () =>
+              import('./concierge/concierge-conversation.page').then((m) => m.ConciergeConversationPage),
+          },
+          {
+            path: 'concierge/knowledge',
+            canActivate: [permissionGuard('concierge.configure')],
+            loadComponent: () => import('./concierge/concierge-knowledge.page').then((m) => m.ConciergeKnowledgePage),
+          },
+          {
+            path: 'concierge/settings',
+            canActivate: [permissionGuard('concierge.configure')],
+            loadComponent: () => import('./concierge/concierge-settings.page').then((m) => m.ConciergeSettingsPage),
+          },
+          {
+            path: 'concierge/approvals',
+            canActivate: [permissionGuard('folio.post-charge')],
+            loadComponent: () => import('./concierge/concierge-approvals.page').then((m) => m.ConciergeApprovalsPage),
+          },
           // Notification center and shift handover (task 3.9).
           {
             path: 'notifications',

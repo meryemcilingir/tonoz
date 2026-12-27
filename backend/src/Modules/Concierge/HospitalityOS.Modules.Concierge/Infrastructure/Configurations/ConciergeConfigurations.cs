@@ -44,6 +44,7 @@ internal sealed class ConversationConfiguration : IEntityTypeConfiguration<Conve
         builder.HasKey(conversation => conversation.Id);
         builder.Property(conversation => conversation.Id).ValueGeneratedNever();
         builder.Property(conversation => conversation.Language).HasMaxLength(8);
+        builder.Property(conversation => conversation.RoomNumber).HasMaxLength(16);
         builder.HasIndex(conversation => new { conversation.TenantId, conversation.StayId }).IsUnique();
         builder.HasIndex(conversation => new { conversation.PropertyId, conversation.LastMessageAt });
         builder.HasIndex(conversation => new { conversation.TenantId, conversation.ReservationId });
@@ -63,6 +64,7 @@ internal sealed class ChatMessageConfiguration : IEntityTypeConfiguration<ChatMe
         builder.Property(message => message.RedactedText).HasMaxLength(ChatMessage.TextMaxLength);
         builder.Property(message => message.Language).HasMaxLength(8);
         builder.Property(message => message.Provider).HasMaxLength(32);
+        builder.Property(message => message.ProviderMilliseconds).HasColumnName("provider_ms");
         builder.HasIndex(message => new { message.ConversationId, message.CreatedAt });
         builder.HasIndex(message => new { message.PropertyId, message.CreatedAt });
     }

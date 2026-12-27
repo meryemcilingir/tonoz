@@ -40,6 +40,7 @@ Providers (`Ai/`): `IAiProvider` (`TranslateAsync`, `CompleteAsync` — v0.3; Ge
 | ListConciergeOrderApprovals / ApproveConciergeOrder / DeclineConciergeOrder | Query/commands | `GET /api/concierge/approvals`, `POST …/{id}/approval` (`Idempotency-Key`), `POST …/{id}/rejection` | `folio.post-charge` ◆ | A5 | v0.3 | ☑ (4.3) |
 | PruneChats | Job | property job `concierge.chat-retention`, daily: messages and invocations older than 30 days, then empty conversations | system | A12 | v0.3 | ☑ (4.3) |
 | Guest erased | Consumer | `guests.guest-data-erased` → the conversations of its reservations, their messages and invocations deleted | system | A12 | v0.3 | ☑ (4.3) |
+| Concierge log | Queries | `GET /api/concierge/log/conversations` (from, to, outcome, page), `…/conversations/{id}`, `GET /api/concierge/log/metrics?days=7` | `concierge.logs.view` | A6, A7 | v0.3 | ☑ (4.6) |
 | ExpireProposals | Job | property job `concierge.proposal-expiry`, every minute | system | A3, A7 | v0.3 | ☑ (4.2) |
 
 ## 4. Contracts exposed (`Concierge.Contracts`)
@@ -69,6 +70,7 @@ confirmation. The concierge's Reception and LateCheckOut requests notify the fro
 
 ## 5. Events
 - Published: `concierge.emergency-reported` (A11; Notifications → `stays.check-in`, critical), `concierge.order-approval-requested` (A5; Notifications → `folio.post-charge`). Outbox since 4.1.
+- Published since 4.6 (A7, Ops Timeline): `concierge.tool-executed`, `concierge.tool-rejected`, `concierge.limit-reached`.
 - Consumed: `guests.guest-data-erased` (A12, since 4.3).
 - Consumed: `guestservices.service-request-created` → translation job (inbox: once).
 

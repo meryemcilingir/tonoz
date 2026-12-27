@@ -28,17 +28,21 @@ internal sealed class Conversation
     /// <summary>The language the guest last wrote in (the guest app's language).</summary>
     public string Language { get; private set; }
 
+    /// <summary>The stay's room number when the chat started (the manager log and the timeline; task 4.6).</summary>
+    public string? RoomNumber { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset LastMessageAt { get; private set; }
 
-    public static Conversation Start(TenantId tenantId, PropertyId propertyId, Guid stayId, Guid reservationId, string language, DateTimeOffset now) => new()
+    public static Conversation Start(TenantId tenantId, PropertyId propertyId, Guid stayId, Guid reservationId, string? roomNumber, string language, DateTimeOffset now) => new()
     {
         Id = Guid.CreateVersion7(now),
         TenantId = tenantId,
         PropertyId = propertyId,
         StayId = stayId,
         ReservationId = reservationId,
+        RoomNumber = roomNumber,
         Language = language,
         CreatedAt = now,
         LastMessageAt = now,
@@ -122,7 +126,12 @@ internal sealed class ChatMessage
 
     public int OutputTokens { get; private set; }
 
+    /// <summary>How long the provider took for this reply, all steps together (A7, task 4.6); 0 for fixed texts.</summary>
+    public int ProviderMilliseconds { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
+
+    public void Timed(int milliseconds) => ProviderMilliseconds = milliseconds;
 
     public static ChatMessage FromGuest(Conversation conversation, string text, string redacted, string language, DateTimeOffset now) =>
         Create(conversation, MessageRole.Guest, MessageKind.Text, text, redacted, language, null, false, 0, 0, now);

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using HospitalityOS.Modules.Billing.Contracts.IntegrationEvents;
+using HospitalityOS.Modules.Concierge.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Dining.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.GuestServices.Contracts.IntegrationEvents;
@@ -155,6 +156,20 @@ internal static class TimelinePayload
             nameof(OrderCancelled.Currency), nameof(OrderCancelled.RoomNumber), nameof(OrderCancelled.AfterCharge),
         ],
         [typeof(StockLow)] = [nameof(StockLow.StockItemId), nameof(StockLow.Quantity), nameof(StockLow.Threshold)],
+
+        // v0.3 (task 4.6): the concierge — tool names, outcomes, codes, kinds and rooms; never a guest's words.
+        [typeof(ToolExecuted)] = [nameof(ToolExecuted.InvocationId), nameof(ToolExecuted.StayId), nameof(ToolExecuted.RoomNumber), nameof(ToolExecuted.Tool), nameof(ToolExecuted.Outcome)],
+        [typeof(ToolRejected)] = [nameof(ToolRejected.StayId), nameof(ToolRejected.RoomNumber), nameof(ToolRejected.Tool), nameof(ToolRejected.Code)],
+        [typeof(LimitReached)] = [nameof(LimitReached.StayId), nameof(LimitReached.RoomNumber), nameof(LimitReached.Limit)],
+        [typeof(EmergencyReported)] =
+        [
+            nameof(EmergencyReported.StayId), nameof(EmergencyReported.RoomId), nameof(EmergencyReported.RoomNumber), nameof(EmergencyReported.Kind), nameof(EmergencyReported.Language),
+        ],
+        [typeof(OrderApprovalRequested)] =
+        [
+            nameof(OrderApprovalRequested.InvocationId), nameof(OrderApprovalRequested.StayId), nameof(OrderApprovalRequested.RoomNumber), nameof(OrderApprovalRequested.Total),
+            nameof(OrderApprovalRequested.Currency),
+        ],
     };
 
     /// <summary>Fields deliberately left out of the timeline: guest identifiers and staff free text.</summary>

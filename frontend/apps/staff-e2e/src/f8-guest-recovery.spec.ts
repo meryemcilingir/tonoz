@@ -68,7 +68,7 @@ test('F-8 a repeated complaint past its SLA opens one recovery case; the GM logs
   await page.getByTestId('recovery-credit').click();
   await expect(page.locator('[data-kind="Credit"]')).toHaveAttribute('data-status', 'Granted');
   // The "Saved." message fades in and out; check the page once it is gone.
-  await expect(page.locator('.mdc-snackbar__label')).toBeHidden({ timeout: 10_000 });
+  await expect(page.locator('.mdc-snackbar__label')).toHaveCount(0, { timeout: 15_000 });
   await expectNoSeriousA11yViolations(page, testInfo, 'Guest recovery case');
 
   // Resolved.

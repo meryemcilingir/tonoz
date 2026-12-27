@@ -144,9 +144,15 @@ internal sealed class ScanRecoverySignalsHandler(
             }
         }
 
-        // Each signal once: the unique key decides, also when two scans run at the same moment.
+        // Each signal once. Signals already stored are skipped with one query (the scan runs every minute for every property, in
+        // the same loop as the other one-minute jobs); the unique key decides between two scans at the same moment.
+        var stays = requests.Select(row => row.StayId!.Value).Distinct().ToList();
+        var known = (await db.RecoverySignals.AsNoTracking()
+            .Where(row => stays.Contains(row.StayId))
+            .Select(row => row.Key)
+            .ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
         var fresh = new List<RecoverySignal>();
-        foreach (var signal in found)
+        foreach (var signal in found.Where(signal => !known.Contains(signal.Key)))
         {
             var inserted = await db.Database.ExecuteSqlAsync(
                 $"""
@@ -160,6 +166,11 @@ internal sealed class ScanRecoverySignalsHandler(
             {
                 fresh.Add(signal);
             }
+        }
+
+        if (fresh.Count == 0)
+        {
+            return Result.Success();
         }
 
         var rooms = (await setup.GetRoomsAsync(propertyId, cancellationToken)).ToDictionary(room => room.Id.Value, room => room.Number);

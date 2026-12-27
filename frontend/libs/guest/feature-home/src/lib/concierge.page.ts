@@ -116,6 +116,7 @@ interface CardLine {
             class="flex flex-col gap-2"
             [class.items-end]="turn.message.role === 'Guest'"
             [attr.data-kind]="turn.message.kind"
+            [attr.data-role]="turn.message.role"
           >
             @if (turn.message.kind === 'Emergency') {
               <div

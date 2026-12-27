@@ -55,7 +55,7 @@ test('F-9 concierge order: opt-in, server-priced card, confirm, kitchen display,
   // "yes" in the chat is only a message (A3).
   await guest.getByTestId('concierge-input').fill('yes');
   await guest.getByTestId('concierge-send').click();
-  await expect(guest.locator('[data-kind]').last()).toContainText('tap Confirm');
+  await expect(guest.locator('[data-role="Assistant"]').last()).toContainText('tap Confirm', { timeout: 20_000 });
   await expect(page.locator(`[data-ticket-room="${room.number}"]`)).toHaveCount(0);
 
   // Only the tap on Confirm sends it: live on the kitchen display, the reply with the total and the accept time.

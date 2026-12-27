@@ -61,9 +61,10 @@ test('F-9 concierge order: opt-in, server-priced card, confirm, kitchen display,
   // Only the tap on Confirm sends it: live on the kitchen display, the reply with the total and the accept time.
   await card.getByTestId('concierge-confirm').click();
   await expect(card).toHaveAttribute('data-status', 'Executed', { timeout: 20_000 });
-  await expect(page.locator('[data-column="new"]').locator(`[data-ticket-room="${room.number}"]`)).toBeVisible({
-    timeout: 15_000,
-  });
+  // One ticket per station: the sandwich in the kitchen, the colas at the bar.
+  const tickets = page.locator('[data-column="new"]').locator(`[data-ticket-room="${room.number}"]`);
+  await expect(tickets.filter({ hasText: 'Club sandwich' })).toBeVisible({ timeout: 15_000 });
+  await expect(tickets.filter({ hasText: 'Cola' })).toBeVisible();
   await expect(guest.getByTestId('concierge-messages')).toContainText('21.50 EUR');
   await expect(guest.getByTestId('concierge-messages')).toContainText('within 15 minutes');
 

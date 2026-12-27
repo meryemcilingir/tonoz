@@ -24,6 +24,8 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
             DiningB.OutletId.ToString(), DiningB.SectionId.ToString(), DiningB.StockItemId.ToString(), DiningB.MenuItemId.ToString(), DiningB.OrderId.ToString(), DiningB.TicketId.ToString(),
             "Seeded outlet of tenant B", "Seeded dish of tenant B", "Seeded stock of tenant B", "Seeded allergy of tenant B",
             LateChargeB.ToString(), "Seeded late charge of tenant B", PhotoB.ToString(), HandoverB.ToString(), "Seeded handover of tenant B",
+            ConciergeB.KnowledgeEntryId.ToString(), ConciergeB.ConversationId.ToString(), ConciergeB.InvocationId.ToString(),
+            "Seeded knowledge of tenant B", "Seeded answer of tenant B", "Seeded summary of tenant B",
         ];
 
     public static async Task<IsolationSeed> CreateAsync(PostgresFixture database, CancellationToken cancellationToken)
@@ -65,6 +67,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         var lateChargeB = await database.SeedLateChargeAsync(hotelB, stayB, folioB.FolioId, cancellationToken);
         var photoB = await database.SeedWorkOrderPhotoAsync(hotelB, maintenanceB.WorkOrderId, cancellationToken);
         var handoverB = await database.SeedHandoverAsync(hotelB, userB.UserId, cancellationToken);
+        var conciergeB = await database.SeedConciergeAsync(hotelB, stayB, reservationB.Id, cancellationToken);
         return new IsolationSeed(a, userA, b, userB, hotelB, ratesB, reservationB, stayB, folioB, nightAuditB, cleaningTaskB, maintenanceB, notificationB)
         {
             GuestSecretA = guestSecretA,
@@ -75,6 +78,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
             LateChargeB = lateChargeB,
             PhotoB = photoB,
             HandoverB = handoverB,
+            ConciergeB = conciergeB,
         };
     }
 
@@ -95,6 +99,9 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
 
     /// <summary>B's shift handover (task 3.9): reading or approving it with its id must find nothing for A.</summary>
     public Guid HandoverB { get; init; }
+
+    /// <summary>B's knowledge entry, conversation and pending proposal (tasks 4.1–4.3).</summary>
+    public SeededConcierge ConciergeB { get; init; } = new(Guid.Empty, Guid.Empty, Guid.Empty);
 
     /// <summary>B's outlet, menu, stock, order and kitchen ticket (task 3.4).</summary>
     public SeededDining DiningB { get; init; } = new(Guid.Empty, Guid.Empty, Guid.Empty, Guid.Empty, Guid.Empty, Guid.Empty);
@@ -145,6 +152,8 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         ("ID", "LATE-CHARGES") => LateChargeB.ToString(),
         ("PHOTOID", _) => PhotoB.ToString(),
         ("ID", "HANDOVERS") => HandoverB.ToString(),
+        ("ID", "KNOWLEDGE") => ConciergeB.KnowledgeEntryId.ToString(),
+        ("ID", "TOOL-INVOCATIONS") or ("ID", "APPROVALS") => ConciergeB.InvocationId.ToString(),
 
         // Platform resource across tenants: A has no platform permission, so any id must be refused with 403.
         ("ID", "OUTBOX-MESSAGES") => B.TenantId.ToString(),

@@ -107,7 +107,8 @@ internal sealed class LoadChatContextHandler(
         var zone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId ?? "UTC");
         var local = TimeZoneInfo.ConvertTime(now, zone);
         var midnight = local.Date;
-        return new DateTimeOffset(midnight, zone.GetUtcOffset(midnight));
+        // Npgsql writes timestamptz parameters only as UTC.
+        return new DateTimeOffset(midnight, zone.GetUtcOffset(midnight)).ToUniversalTime();
     }
 }
 

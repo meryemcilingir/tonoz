@@ -90,7 +90,7 @@ internal sealed class MenuTool(IDiningGuestOrders dining) : IReadOnlyConciergeTo
         var words = Words(query);
         var matching = words.Count == 0
             ? items
-            : items.Where(item => words.Any(word => Contains(item.Name, word) || Contains(item.Section, word) || Contains(item.Description, word))).ToList();
+            : items.Where(item => words.Any(word => Matches(item.Name, word) || Matches(item.Section, word) || Matches(item.Description, word))).ToList();
         var shown = (matching.Count > 0 ? matching : items).Take(MaxItems).ToList();
         var json = ToolArguments.Serialize(new
         {
@@ -116,7 +116,9 @@ internal sealed class MenuTool(IDiningGuestOrders dining) : IReadOnlyConciergeTo
             ? []
             : [.. query.Split([' ', ',', '.', '?', '!', ';', ':', '-'], StringSplitOptions.RemoveEmptyEntries).Select(word => word.ToLower(CultureInfo.InvariantCulture)).Where(word => word.Length >= 3)];
 
-    private static bool Contains(string text, string word) => text.Contains(word, StringComparison.OrdinalIgnoreCase);
+    /// <summary>A word of the query and a word of the text share their start ("colas" ~ "Cola", "sandwich" ~ "Sandwiches").</summary>
+    private static bool Matches(string text, string word) =>
+        Words(text).Any(candidate => candidate.StartsWith(word, StringComparison.Ordinal) || word.StartsWith(candidate, StringComparison.Ordinal));
 }
 
 /// <summary>The guest's own bill: balance and the latest lines (Billing).</summary>

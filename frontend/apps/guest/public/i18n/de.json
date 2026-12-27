@@ -48,7 +48,9 @@
     "openRequests": "Offen: {{ count }}",
     "roomService": "Zimmerservice",
     "openOrders": "Bestellungen unterwegs: {{ count }}",
-    "bill": "Meine Rechnung"
+    "bill": "Meine Rechnung",
+    "concierge": "Den Concierge fragen",
+    "conciergeHint": "Fragen, Zimmerservice, Wünsche – in Ihrer Sprache"
   },
   "hotel": {
     "title": "Hotelinformationen",
@@ -201,6 +203,75 @@
       "Charge": "Belastung",
       "Payment": "Zahlung",
       "Reversal": "Korrektur"
+    }
+  },
+  "concierge": {
+    "title": "Digitaler Concierge",
+    "simulated": "Simulierte KI – kein externes Modell",
+    "loadFailed": "Der Chat kann gerade nicht angezeigt werden.",
+    "off": "Der Chat ist gerade nicht verfügbar. Die Rezeption hilft Ihnen gern.",
+    "writeToReception": "Stattdessen an die Rezeption schreiben",
+    "hint": "Fragen Sie nach Frühstück, WLAN oder Parken, bestellen Sie Zimmerservice oder bitten Sie um Handtücher – ich zeige Ihnen alles, bevor etwas passiert.",
+    "label": "Ihre Nachricht",
+    "placeholder": "Nachricht schreiben…",
+    "send": "Senden",
+    "typing": "Der Concierge schreibt…",
+    "call": "{{ number }} anrufen",
+    "confirm": "Bestätigen",
+    "notNow": "Jetzt nicht",
+    "validUntil": "Gültig bis {{ time }}",
+    "roles": {
+      "Guest": "Sie",
+      "Assistant": "Ihr Concierge"
+    },
+    "consent": {
+      "title": "Mit unserem digitalen Concierge chatten",
+      "what": "Um Ihnen zu antworten, werden Ihre Nachrichten von einem KI-Dienst verarbeitet.",
+      "removed": "Ihr Name, Ihre Kontaktdaten und Kartennummern werden vorher entfernt.",
+      "confirm": "Nichts wird bestellt oder an das Team geschickt, bevor Sie auf Bestätigen tippen.",
+      "withdraw": "Sie können es sich jederzeit unter Datenschutz anders überlegen.",
+      "allow": "Erlauben",
+      "noThanks": "Nein, danke",
+      "declined": "Kein Problem. Sie können stattdessen an die Rezeption schreiben."
+    },
+    "cards": {
+      "room-service-order": {
+        "title": "Zimmerservice-Bestellung",
+        "total": "Summe",
+        "room": "Wird auf Zimmer {{ room }} gebucht",
+        "allergens": "Enthält Allergene, die Sie uns genannt haben: {{ list }}. Bitte sagen Sie es dem Personal."
+      },
+      "service-request": {
+        "title": "Wunsch an das Team"
+      },
+      "privacy": {
+        "title": "Ihr Zimmerschild"
+      },
+      "late-check-out": {
+        "title": "Anfrage später Check-out",
+        "until": "Bis {{ time }}",
+        "any": "So spät wie möglich",
+        "decides": "Die Rezeption entscheidet und gibt Ihnen Bescheid."
+      },
+      "handover": {
+        "title": "An die Rezeption weitergeben",
+        "text": "Die Rezeption liest Ihre letzten Nachrichten und meldet sich bei Ihnen."
+      }
+    },
+    "status": {
+      "Executed": "Erledigt",
+      "Confirmed": "Wird ausgeführt…",
+      "AwaitingReception": "Wartet auf die Freigabe der Rezeption",
+      "Cancelled": "Nicht ausgeführt",
+      "Expired": "Abgelaufen – fragen Sie erneut, wenn Sie es noch möchten",
+      "Failed": "Das hat nicht geklappt – bitte wenden Sie sich an die Rezeption",
+      "Rejected": "Nicht möglich"
+    },
+    "problems": {
+      "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut oder schreiben Sie an die Rezeption.",
+      "expired": "Dieser Vorschlag ist abgelaufen. Bitte fragen Sie erneut.",
+      "closed": "Dieser Vorschlag wurde bereits beantwortet.",
+      "off": "Der Chat ist gerade nicht verfügbar."
     }
   }
 }

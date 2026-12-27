@@ -217,6 +217,21 @@ for (const viewport of A11Y_VIEWPORTS) {
         await check('Runner');
       });
 
+      test('concierge screens (v0.3) have no serious accessibility violations', async ({ page }, testInfo) => {
+        test.setTimeout(120_000);
+        await page.goto('/login');
+        await signIn(page, manager);
+        for (const [path, heading] of [
+          ['/concierge/log', 'Concierge log'],
+          ['/concierge/knowledge', 'Concierge knowledge'],
+          ['/concierge/settings', 'Concierge settings'],
+          ['/concierge/approvals', 'Chat orders to approve'],
+        ] as const) {
+          await openPage(page, path, heading);
+          await expectNoSeriousA11yViolations(page, testInfo, `${heading} (${theme}, ${viewport.name})`);
+        }
+      });
+
       // The navigation is a drawer only on narrow screens.
       if (viewport.size.width < 1024) {
         test('the mobile navigation drawer has no serious accessibility violations', async ({ page }, testInfo) => {

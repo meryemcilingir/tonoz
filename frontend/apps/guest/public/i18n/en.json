@@ -48,7 +48,9 @@
     "openRequests": "Open: {{ count }}",
     "roomService": "Room service",
     "openOrders": "{{ count }} order(s) on the way",
-    "bill": "My bill"
+    "bill": "My bill",
+    "concierge": "Ask the concierge",
+    "conciergeHint": "Questions, room service, requests — in your language"
   },
   "hotel": {
     "title": "Hotel information",
@@ -201,6 +203,75 @@
       "Charge": "Charge",
       "Payment": "Payment",
       "Reversal": "Correction"
+    }
+  },
+  "concierge": {
+    "title": "Concierge",
+    "simulated": "Simulated AI — no external model",
+    "loadFailed": "The chat cannot be shown right now.",
+    "off": "The chat is not available right now. Reception is happy to help.",
+    "writeToReception": "Write to reception instead",
+    "hint": "Ask about breakfast, Wi-Fi or parking, order room service, or ask for towels — I'll show you everything before anything happens.",
+    "label": "Your message",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "typing": "The concierge is writing…",
+    "call": "Call {{ number }}",
+    "confirm": "Confirm",
+    "notNow": "Not now",
+    "validUntil": "Valid until {{ time }}",
+    "roles": {
+      "Guest": "You",
+      "Assistant": "Concierge"
+    },
+    "consent": {
+      "title": "Chat with our digital concierge",
+      "what": "To answer you, your messages are processed by an AI service.",
+      "removed": "Your name, contact details and card numbers are removed before anything is sent.",
+      "confirm": "Nothing is ordered or sent to the team until you tap Confirm.",
+      "withdraw": "You can change your mind at any time under Privacy.",
+      "allow": "Allow",
+      "noThanks": "No thanks",
+      "declined": "No problem. You can write to reception instead."
+    },
+    "cards": {
+      "room-service-order": {
+        "title": "Room-service order",
+        "total": "Total",
+        "room": "Charged to room {{ room }}",
+        "allergens": "Contains allergens you told us about: {{ list }}. Please tell staff."
+      },
+      "service-request": {
+        "title": "Request to the team"
+      },
+      "privacy": {
+        "title": "Your room sign"
+      },
+      "late-check-out": {
+        "title": "Late check-out request",
+        "until": "Until {{ time }}",
+        "any": "As late as possible",
+        "decides": "Reception decides and will let you know."
+      },
+      "handover": {
+        "title": "Pass to reception",
+        "text": "Reception will read your last messages and get back to you."
+      }
+    },
+    "status": {
+      "Executed": "Done",
+      "Confirmed": "Being carried out…",
+      "AwaitingReception": "Waiting for reception's approval",
+      "Cancelled": "Not carried out",
+      "Expired": "Expired — ask again if you still want it",
+      "Failed": "This did not work — please contact reception",
+      "Rejected": "Not possible"
+    },
+    "problems": {
+      "failed": "Something went wrong. Please try again or write to reception.",
+      "expired": "This suggestion has expired. Please ask again.",
+      "closed": "This suggestion was already answered.",
+      "off": "The chat is not available right now."
     }
   }
 }

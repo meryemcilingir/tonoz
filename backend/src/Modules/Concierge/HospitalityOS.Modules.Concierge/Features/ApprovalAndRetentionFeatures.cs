@@ -83,7 +83,7 @@ internal sealed class ApproveChatOrderHandler(ConciergeDbContext db, ITenantCont
 /// <summary>Reception declines (A5): nothing is ordered; the guest reads it in the chat.</summary>
 internal sealed record DeclineChatOrder(Guid InvocationId) : ICommand<Result>;
 
-internal sealed class DeclineChatOrderHandler(ConciergeDbContext db, ITenantContext tenant, IClock clock) : ICommandHandler<DeclineChatOrder, Result>
+internal sealed class DeclineChatOrderHandler(ConciergeDbContext db, ITenantContext tenant, HospitalityOS.BuildingBlocks.Realtime.IRealtimeNotifier notifier, IClock clock) : ICommandHandler<DeclineChatOrder, Result>
 {
     public async Task<Result> HandleAsync(DeclineChatOrder request, CancellationToken cancellationToken)
     {
@@ -112,6 +112,7 @@ internal sealed class DeclineChatOrderHandler(ConciergeDbContext db, ITenantCont
             return ConciergeErrors.ProposalClosed;
         }
 
+        await notifier.NotifyStayAsync(invocation.StayId, new HospitalityOS.BuildingBlocks.Realtime.RealtimeMessage(Contracts.ConciergeMessageTypes.ChatChanged, new { }), cancellationToken);
         return Result.Success();
     }
 }

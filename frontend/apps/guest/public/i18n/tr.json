@@ -48,7 +48,9 @@
     "openRequests": "Açık talepler: {{ count }}",
     "roomService": "Oda servisi",
     "openOrders": "Devam eden sipariş: {{ count }}",
-    "bill": "Hesabım"
+    "bill": "Hesabım",
+    "concierge": "Konsiyerje sorun",
+    "conciergeHint": "Sorular, oda servisi, istekler — kendi dilinizde"
   },
   "hotel": {
     "title": "Otel bilgileri",
@@ -201,6 +203,75 @@
       "Charge": "Harcama",
       "Payment": "Ödeme",
       "Reversal": "Düzeltme"
+    }
+  },
+  "concierge": {
+    "title": "Konsiyerj",
+    "simulated": "Simüle yapay zekâ — harici model yok",
+    "loadFailed": "Sohbet şu anda gösterilemiyor.",
+    "off": "Sohbet şu anda kullanılamıyor. Resepsiyon size memnuniyetle yardımcı olur.",
+    "writeToReception": "Bunun yerine resepsiyona yazın",
+    "hint": "Kahvaltı, Wi-Fi ya da otopark hakkında sorun, oda servisi sipariş edin ya da havlu isteyin — herhangi bir işlem yapmadan önce size her şeyi gösteririm.",
+    "label": "Mesajınız",
+    "placeholder": "Bir mesaj yazın…",
+    "send": "Gönder",
+    "typing": "Konsiyerj yazıyor…",
+    "call": "{{ number }} numarasını arayın",
+    "confirm": "Onayla",
+    "notNow": "Şimdi değil",
+    "validUntil": "{{ time }} saatine kadar geçerli",
+    "roles": {
+      "Guest": "Siz",
+      "Assistant": "Konsiyerj"
+    },
+    "consent": {
+      "title": "Dijital konsiyerjimizle sohbet edin",
+      "what": "Size yanıt verebilmek için mesajlarınız bir yapay zekâ hizmeti tarafından işlenir.",
+      "removed": "Adınız, iletişim bilgileriniz ve kart numaralarınız gönderilmeden önce çıkarılır.",
+      "confirm": "Siz Onayla'ya dokunana kadar hiçbir sipariş verilmez, ekibe hiçbir şey gönderilmez.",
+      "withdraw": "Fikrinizi istediğiniz zaman Gizlilik bölümünden değiştirebilirsiniz.",
+      "allow": "İzin ver",
+      "noThanks": "Hayır, teşekkürler",
+      "declined": "Sorun değil. Bunun yerine resepsiyona yazabilirsiniz."
+    },
+    "cards": {
+      "room-service-order": {
+        "title": "Oda servisi siparişi",
+        "total": "Toplam",
+        "room": "Oda {{ room }} hesabına yansıtılır",
+        "allergens": "Bildirdiğiniz alerjenleri içerir: {{ list }}. Lütfen personele söyleyin."
+      },
+      "service-request": {
+        "title": "Ekibe istek"
+      },
+      "privacy": {
+        "title": "Oda tabelanız"
+      },
+      "late-check-out": {
+        "title": "Geç çıkış isteği",
+        "until": "{{ time }} saatine kadar",
+        "any": "Olabildiğince geç",
+        "decides": "Resepsiyon karar verip size bildirecek."
+      },
+      "handover": {
+        "title": "Resepsiyona aktar",
+        "text": "Resepsiyon son mesajlarınızı okuyup size dönecek."
+      }
+    },
+    "status": {
+      "Executed": "Tamamlandı",
+      "Confirmed": "Yapılıyor…",
+      "AwaitingReception": "Resepsiyon onayı bekleniyor",
+      "Cancelled": "Yapılmadı",
+      "Expired": "Süresi doldu — hâlâ istiyorsanız tekrar sorun",
+      "Failed": "Bu işlem gerçekleşmedi — lütfen resepsiyonla iletişime geçin",
+      "Rejected": "Mümkün değil"
+    },
+    "problems": {
+      "failed": "Bir sorun oluştu. Lütfen tekrar deneyin ya da resepsiyona yazın.",
+      "expired": "Bu önerinin süresi doldu. Lütfen tekrar sorun.",
+      "closed": "Bu öneri zaten yanıtlandı.",
+      "off": "Sohbet şu anda kullanılamıyor."
     }
   }
 }

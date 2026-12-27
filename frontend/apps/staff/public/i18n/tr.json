@@ -1117,7 +1117,8 @@
       "oooConflict": "Arızalı oda çakışması",
       "guestRequests": "Misafir talepleri",
       "roomService": "Oda servisi",
-      "shiftHandover": "Vardiya devri"
+      "shiftHandover": "Vardiya devri",
+      "aiConcierge": "Yapay zekâ konsiyerj"
     },
     "hints": {
       "checkOut": "Ayrılan bir misafirin çıkışını yapın.",
@@ -1141,7 +1142,10 @@
       "handoverApprove": "Onaylayın — bir kez, asla kendi devrinizi değil",
       "notifications": "Kime ne bildirildi, canlı",
       "housekeepingSupervisor": "Görev atayın ve odaları kontrol edin",
-      "menu": "Yemekleri menüden kaldırın, stok ve kayıpları yönetin"
+      "menu": "Yemekleri menüden kaldırın, stok ve kayıpları yönetin",
+      "conciergeKitchen": "Sohbet siparişi buraya yalnızca misafir Onayla'ya dokunduktan sonra gelir",
+      "conciergeReception": "Havlular ve konsiyerjin aktarması istek olarak gelir",
+      "conciergeLog": "Yapay zekânın gördükleri ve yaptıkları, kişisel veriler çıkarılmış"
     },
     "resetsIn": "Bu demo oteli {{hours}} sa {{minutes}} dk sonra sıfırlanacak.",
     "expired": "Bu demo oteli sıfırlandı.",
@@ -1249,6 +1253,10 @@
         "broken-ac": {
           "name": "Bozuk klima",
           "hint": "Bir onarım talebi hizmet süresini aşıp üst kademeye iletiliyor; misafir yeniden şikâyet ediyor; teknisyen onarıyor."
+        },
+        "concierge-at-work": {
+          "name": "Konsiyerj iş başında",
+          "hint": "Misafirler yapay zekâ konsiyerjiyle sohbet eder: otel bilgilerinden yanıtlar, yalnızca Onayla'ya dokunduktan sonra yapılan bir oda servisi siparişi ve havlu isteği, resepsiyona aktarma, izin kartı."
         }
       },
       "steps": {
@@ -1315,6 +1323,26 @@
           "ac-fixed-2": "Her şey yolunda: ikinci iş emri kapatıldı.",
           "handover": "Resepsiyon olayı vardiya devrine not ediyor.",
           "handover-approved": "Ön büro müdürü devri onaylıyor."
+        },
+        "concierge-at-work": {
+          "consent-1": "Bir misafir konsiyerj sohbeti için yapay zekâ desteğine izin verir.",
+          "ask-breakfast": "Kahvaltının ne zaman olduğunu sorar; konsiyerj otel bilgilerinden yanıtlar.",
+          "chat-order": "Sohbetten akşam yemeği sipariş eder; konsiyerj otelin fiyatlarını ve odayı bir kartta gösterir.",
+          "confirm-order": "Siparişi mutfağa yalnızca misafirin Onayla'ya dokunması gönderir.",
+          "accept": "Mutfak sohbet siparişini kabul eder.",
+          "consent-2": "İkinci bir misafir yapay zekâ desteğine izin verir.",
+          "chat-towels": "Konsiyerjden Türkçe havlu ister.",
+          "confirm-towels": "Onaylar; istek kat hizmetlerine gider.",
+          "cook": "Mutfak pişirir.",
+          "towels-start": "Kat görevlisi havluları götürür.",
+          "towels-done": "Havlular teslim edildi; misafir isteğin tamamlandığını görür.",
+          "ask-unknown": "Otel bilgilerinde olmayan bir şey sorar; konsiyerj bunu söyler ve resepsiyonu önerir.",
+          "handover": "Soruyu resepsiyona aktarır; ön büroya bildirim gider.",
+          "ready": "Sohbet siparişi hazır.",
+          "pickup": "Servis görevlisi alır.",
+          "deliver": "Teslim edildi: odaya misafirin onayladığı fiyat yansıtılır.",
+          "no-consent": "Yapay zekâ desteğine izin vermemiş bir misafir konsiyerje yazar: izin kartı görünür ve hiçbir yapay zekâya bir şey gönderilmez.",
+          "dnd": "İlk misafir konsiyerjden rahatsız edilmemek ister ve onaylar."
         }
       }
     },

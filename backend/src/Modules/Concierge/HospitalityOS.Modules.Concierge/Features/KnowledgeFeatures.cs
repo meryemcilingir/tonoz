@@ -37,7 +37,8 @@ internal sealed record KnowledgeHit(Guid Id, string Language, string Title, stri
 /// <summary>
 /// A10, ADR-0033 §2: full-text search in the current property's active entries, one language after the other (the
 /// guest's, the property's, English) until one has matches. The question's words are reduced to lexemes with the language's
-/// configuration and matched with OR (a question has more words than an entry needs to share) ◆, ranked, top three.
+/// configuration and matched with OR (a question has more words than an entry needs to share), each stem also as a prefix
+/// without its last letter (inflected forms) ◆, ranked, top three.
 /// </summary>
 internal sealed record SearchKnowledge(string Query, IReadOnlyList<string> Languages) : IQuery<Result<IReadOnlyList<KnowledgeHit>>>
 {
@@ -62,11 +63,16 @@ internal sealed class SearchKnowledgeHandler(ConciergeDbContext db, ITenantConte
                 continue;
             }
 
-            // Lexemes of the question in the entry language's configuration, OR-ed; quote_literal keeps every lexeme a literal.
+            // Lexemes of the question in the entry language's configuration, OR-ed, each also as a prefix without its last letter:
+            // stemmers of agglutinative languages cut a word and its inflected form differently ("kahvaltı" / "kahvaltıda").
+            // quote_literal keeps every lexeme a literal.
             var hits = await db.Database.SqlQuery<KnowledgeHit>($"""
-                WITH q AS (
+                WITH lexemes AS (SELECT lexeme FROM unnest(to_tsvector(CAST({configuration} AS regconfig), {request.Query}))),
+                q AS (
                     SELECT to_tsquery('simple', nullif(array_to_string(array(
-                        SELECT quote_literal(lexeme) FROM unnest(to_tsvector(CAST({configuration} AS regconfig), {request.Query}))), ' | '), '')) AS query)
+                        SELECT quote_literal(lexeme) FROM lexemes
+                        UNION ALL
+                        SELECT quote_literal(left(lexeme, -1)) || ':*' FROM lexemes WHERE length(lexeme) >= 5), ' | '), '')) AS query)
                 SELECT e.id AS "Id", e.language AS "Language", e.title AS "Title", e.body AS "Body"
                 FROM concierge.knowledge_entries e, q
                 WHERE e.tenant_id = {tenantId} AND e.property_id = {propertyId.Value} AND e.language = {language} AND e.is_active

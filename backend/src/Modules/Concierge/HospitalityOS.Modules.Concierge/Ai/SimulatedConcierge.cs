@@ -26,6 +26,7 @@ internal static class SimulatedConcierge
         ("broken", ["broken", "not working", "doesn't work", "does not work", "leaking", "no hot water", "bozuk", "çalışmıyor", "akıtıyor", "sıcak su yok", "kaputt", "funktioniert nicht", "tropft", "kein warmes wasser", "сломан", "не работает", "течёт", "нет горячей воды", "معطل", "لا يعمل", "يسرب", "لا يوجد ماء ساخن"]),
         ("order", ["order", "i'd like", "i would like", "can i get", "could i get", "bring me", "hungry", "i want", "sipariş", "istiyorum", "getirir misiniz", "getirin", "acıktım", "bestellen", "ich möchte", "bringen sie", "hunger", "заказать", "хочу", "принесите", "голоден", "اطلب", "أريد", "أحضر", "جائع"]),
         ("menu", ["menu", "room service", "what can i eat", "food", "menü", "oda servisi", "yemek", "speisekarte", "zimmerservice", "essen", "меню", "обслуживание номеров", "еда", "قائمة الطعام", "خدمة الغرف", "طعام"]),
+        ("affirm", ["yes", "yes please", "ok", "okay", "sure", "confirm", "evet", "tamam", "onaylıyorum", "ja", "ja bitte", "genau", "да", "хорошо", "نعم", "حسنا", "موافق"]),
         ("thanks", ["thank", "thanks", "teşekkür", "sağol", "danke", "спасибо", "شكرا", "شكرًا"]),
         ("greeting", ["hello", "hi", "hey", "good morning", "good evening", "merhaba", "selam", "günaydın", "iyi akşamlar", "hallo", "guten morgen", "guten abend", "привет", "здравствуйте", "добрый день", "مرحبا", "السلام عليكم", "صباح الخير"]),
     ];
@@ -108,6 +109,9 @@ internal static class SimulatedConcierge
         {
             "greeting" when words <= 4 => Reply(ConciergeTexts.Get(ConciergeTexts.Greeting, language), input),
             "thanks" when words <= 5 => Reply(ConciergeTexts.Get(ConciergeTexts.Thanks, language), input),
+
+            // A3: "yes" in the chat is only a message — the card's Confirm is the one way to act.
+            "affirm" when words <= 3 => Reply(ConciergeTexts.Get(ConciergeTexts.ConfirmBelow, language), input),
             "handover" => Call(ToolNames.Handover, new { reason = "guest asked for reception" }, allowed, input),
             "dnd" => Call(ToolNames.Privacy, new { state = "DoNotDisturb" }, allowed, input),
             "mur" => Call(ToolNames.Privacy, new { state = "MakeUpRoom" }, allowed, input),

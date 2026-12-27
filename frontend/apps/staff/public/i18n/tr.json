@@ -1012,7 +1012,9 @@
         "Fire": "Oda {{ room }}: misafir konsiyerj sohbetinde YANGIN bildirdi. Odayı arayın ve hemen harekete geçin.",
         "Medical": "Oda {{ room }}: misafir konsiyerj sohbetinde TIBBİ acil durum bildirdi. Odayı arayın ve hemen harekete geçin.",
         "Safety": "Oda {{ room }}: misafir konsiyerj sohbetinde GÜVENLİK acil durumu bildirdi. Odayı arayın ve hemen harekete geçin."
-      }
+      },
+      "concierge-handover": "Oda {{ room }}: konsiyerj bir misafirin sorusunu resepsiyona iletti. Misafir istekleri bölümüne bakın.",
+      "late-check-out-request": "Oda {{ room }} geç çıkış istiyor. Misafir istekleri bölümüne bakın."
     },
     "seeAll": "Tüm bildirimleri gör",
     "center": {
@@ -1444,7 +1446,9 @@
       "Cleaning": "Temizlik",
       "MaintenanceIssue": "Arıza",
       "Other": "Diğer",
-      "EarlyCheckIn": "Erken giriş"
+      "EarlyCheckIn": "Erken giriş",
+      "Reception": "Resepsiyona mesaj",
+      "LateCheckOut": "Geç çıkış"
     },
     "priority": {
       "Normal": "Normal",

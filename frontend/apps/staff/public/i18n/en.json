@@ -1012,7 +1012,9 @@
         "Fire": "Room {{ room }}: the guest reported a FIRE in the concierge chat. Call the room and act now.",
         "Medical": "Room {{ room }}: the guest reported a MEDICAL emergency in the concierge chat. Call the room and act now.",
         "Safety": "Room {{ room }}: the guest reported a SAFETY emergency in the concierge chat. Call the room and act now."
-      }
+      },
+      "concierge-handover": "Room {{ room }}: the concierge passed a guest's question to reception. See Guest requests.",
+      "late-check-out-request": "Room {{ room }} asks for a late check-out. See Guest requests."
     },
     "seeAll": "See all notifications",
     "center": {
@@ -1444,7 +1446,9 @@
       "Cleaning": "Cleaning",
       "MaintenanceIssue": "Something broken",
       "Other": "Other",
-      "EarlyCheckIn": "Early check-in"
+      "EarlyCheckIn": "Early check-in",
+      "Reception": "Message for reception",
+      "LateCheckOut": "Late check-out"
     },
     "priority": {
       "Normal": "Normal",

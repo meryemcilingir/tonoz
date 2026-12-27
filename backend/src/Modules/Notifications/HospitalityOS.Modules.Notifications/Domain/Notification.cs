@@ -47,6 +47,12 @@ internal static class NotificationKinds
 
     /// <summary>A11 (task 4.1): a guest wrote emergency words in the concierge chat — urgent, to the front desk.</summary>
     public const string GuestEmergency = "guest-emergency";
+
+    /// <summary>Task 4.2: a guest confirmed "pass to reception" in the concierge chat (a Reception request with the guest's words).</summary>
+    public const string ConciergeHandover = "concierge-handover";
+
+    /// <summary>Task 4.2: a guest asked for a late check-out in the concierge chat; reception decides.</summary>
+    public const string LateCheckOutRequest = "late-check-out-request";
 }
 
 /// <summary>

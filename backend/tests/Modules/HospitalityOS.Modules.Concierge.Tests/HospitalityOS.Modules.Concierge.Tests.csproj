@@ -18,6 +18,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Gemini answers in the shape of real generateContent responses (task 4.4): the adapter's contract test reads them. -->
+    <None Include="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\HospitalityOS.IntegrationTests.Shared\HospitalityOS.IntegrationTests.Shared.csproj" />
   </ItemGroup>
 

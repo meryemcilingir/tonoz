@@ -1,0 +1,4 @@
+{
+  "candidates": [ { "content": { "role": "model" }, "finishReason": "MAX_TOKENS", "index": 0 } ],
+  "usageMetadata": { "promptTokenCount": 900, "totalTokenCount": 900 }
+}

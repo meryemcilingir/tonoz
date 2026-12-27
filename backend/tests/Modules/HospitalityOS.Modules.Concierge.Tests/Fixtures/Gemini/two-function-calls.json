@@ -1,0 +1,23 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          { "text": "I'll prepare that order for you." },
+          {
+            "functionCall": {
+              "name": "place_room_service_order",
+              "args": { "items": [ { "menu_item_id": "0193f0c0-0000-7000-8000-000000000001", "quantity": 1 }, { "menu_item_id": "0193f0c0-0000-7000-8000-000000000002", "quantity": 2 } ] }
+            }
+          },
+          { "functionCall": { "name": "set_privacy_status", "args": { "state": "DoNotDisturb" } } }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": { "promptTokenCount": 1310, "candidatesTokenCount": 64, "totalTokenCount": 1374 },
+  "modelVersion": "gemini-2.5-flash"
+}

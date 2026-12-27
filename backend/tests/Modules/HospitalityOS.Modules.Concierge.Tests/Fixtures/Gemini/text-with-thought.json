@@ -1,0 +1,17 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          { "text": "The guest asks about breakfast; the knowledge base says 07:00-10:30.", "thought": true },
+          { "text": "Breakfast is served from 07:00 to 10:30 in the Garden Room." }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": { "promptTokenCount": 1022, "candidatesTokenCount": 17, "totalTokenCount": 1039 },
+  "modelVersion": "gemini-2.5-flash"
+}

@@ -1,0 +1,11 @@
+{
+  "systemInstruction": { "parts": [ { "text": "SYSTEM" } ] },
+  "contents": [
+    { "role": "user", "parts": [ { "text": "Can I get a club sandwich? Mail [EMAIL_1]" } ] },
+    { "role": "model", "parts": [ { "functionCall": { "name": "get_menu", "args": { "query": "club sandwich" } } } ] },
+    { "role": "user", "parts": [ { "functionResponse": { "name": "get_menu", "response": { "source": "room_service_menu", "items": [] } } } ] }
+  ],
+  "generationConfig": { "temperature": 0, "maxOutputTokens": 512 },
+  "tools": [ { "functionDeclarations": [ { "name": "get_menu", "description": "Look up room-service dishes.", "parameters": { "type": "object", "properties": { "query": { "type": "string" } } } } ] } ],
+  "toolConfig": { "functionCallingConfig": { "mode": "AUTO" } }
+}

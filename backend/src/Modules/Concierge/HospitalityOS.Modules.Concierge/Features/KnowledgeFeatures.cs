@@ -58,6 +58,15 @@ internal sealed record SearchKnowledge(string Query, IReadOnlyList<string> Langu
         "فندق", "الفندق", "غرف", "الغرف",
     ];
 
+    /// <summary>
+    /// Function words dropped as whole words: PostgreSQL's arabic configuration has no stop-word list, so "في" ("in") would
+    /// match every entry that says "in the garden hall".
+    /// </summary>
+    private static readonly HashSet<string> _functionWords = new(StringComparer.Ordinal)
+    {
+        "في", "من", "إلى", "الى", "على", "عن", "مع", "هل", "ما", "ماذا", "متى", "أين", "اين", "كم", "يوجد", "هناك", "هذا", "هذه", "أو", "او", "و", "لا", "لكم", "لديكم",
+    };
+
     private static readonly char[] _separators = [' ', ',', '.', '?', '!', ';', ':', '؟', '،', '(', ')', '"'];
 
     /// <summary>The question without its generic words (whole words starting with one of them).</summary>
@@ -65,7 +74,7 @@ internal sealed record SearchKnowledge(string Query, IReadOnlyList<string> Langu
     {
         ArgumentNullException.ThrowIfNull(query);
         var words = query.Split(_separators, StringSplitOptions.RemoveEmptyEntries)
-            .Where(word => !_generic.Any(generic => word.StartsWith(generic, StringComparison.OrdinalIgnoreCase)));
+            .Where(word => !_functionWords.Contains(word) && !_generic.Any(generic => word.StartsWith(generic, StringComparison.OrdinalIgnoreCase)));
         return string.Join(' ', words);
     }
 

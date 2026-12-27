@@ -13331,6 +13331,21 @@
           "Cancelled"
         ]
       },
+      "Login": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
       "LogInvocationResponse": {
         "required": [
           "id",
@@ -13410,21 +13425,6 @@
               "string"
             ],
             "format": "date-time"
-          }
-        }
-      },
-      "Login": {
-        "required": [
-          "email",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
           }
         }
       },

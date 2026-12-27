@@ -43,6 +43,45 @@ internal sealed record KnowledgeHit(Guid Id, string Language, string Title, stri
 internal sealed record SearchKnowledge(string Query, IReadOnlyList<string> Languages) : IQuery<Result<IReadOnlyList<KnowledgeHit>>>
 {
     public const int Limit = 3;
+
+    /// <summary>
+    /// Word starts that say nothing about what a guest asks in a hotel ("hotel", "room", "please", "time"…, five languages):
+    /// with OR-ed lexemes they would match any entry that happens to contain them ("casino in the hotel" → the parking
+    /// entry "under the hotel") ◆.
+    /// </summary>
+    private static readonly string[] _generic =
+    [
+        "hotel", "room", "guest", "please", "time", "nearby", "there",
+        "otel", "oda", "misafir", "lütfen", "saat",
+        "zimmer", "gast", "bitte", "uhr",
+        "отел", "номер", "гост", "пожалуйст",
+        "فندق", "الفندق", "غرف", "الغرف",
+    ];
+
+    private static readonly char[] _separators = [' ', ',', '.', '?', '!', ';', ':', '؟', '،', '(', ')', '"'];
+
+    /// <summary>The question without its generic words (whole words starting with one of them).</summary>
+    public static string WithoutGenericWords(string query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var words = query.Split(_separators, StringSplitOptions.RemoveEmptyEntries)
+            .Where(word => !_generic.Any(generic => word.StartsWith(generic, StringComparison.OrdinalIgnoreCase)));
+        return string.Join(' ', words);
+    }
+
+    /// <summary>The fallback's stems: each word of four letters or more, cut to all but its last three letters (at least four).</summary>
+    public static IReadOnlyList<string> Stems(string query) =>
+        [.. Safety.EmergencyDetector.Normalize(query).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(word => word.Length >= 4)
+            .Select(word => word[..Math.Max(4, word.Length - 3)])
+            .Distinct(StringComparer.Ordinal)];
+
+    /// <summary>How many of the stems start a word of <paramref name="text"/>.</summary>
+    public static int Score(IReadOnlyList<string> stems, string text)
+    {
+        var words = Safety.EmergencyDetector.Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return stems.Count(stem => words.Any(word => word.StartsWith(stem, StringComparison.Ordinal)));
+    }
 }
 
 internal sealed class SearchKnowledgeHandler(ConciergeDbContext db, ITenantContext tenant) : IQueryHandler<SearchKnowledge, Result<IReadOnlyList<KnowledgeHit>>>
@@ -56,6 +95,12 @@ internal sealed class SearchKnowledgeHandler(ConciergeDbContext db, ITenantConte
         }
 
         var tenantId = tenant.RequireTenantId().Value;
+        var query = SearchKnowledge.WithoutGenericWords(request.Query);
+        if (query.Length == 0)
+        {
+            return Array.Empty<KnowledgeHit>();
+        }
+
         foreach (var language in request.Languages.Distinct(StringComparer.Ordinal))
         {
             if (!KnowledgeEntry.SearchConfigurations.TryGetValue(language, out var configuration))
@@ -67,7 +112,7 @@ internal sealed class SearchKnowledgeHandler(ConciergeDbContext db, ITenantConte
             // stemmers of agglutinative languages cut a word and its inflected form differently ("kahvaltı" / "kahvaltıda").
             // quote_literal keeps every lexeme a literal.
             var hits = await db.Database.SqlQuery<KnowledgeHit>($"""
-                WITH lexemes AS (SELECT lexeme FROM unnest(to_tsvector(CAST({configuration} AS regconfig), {request.Query}))),
+                WITH lexemes AS (SELECT lexeme FROM unnest(to_tsvector(CAST({configuration} AS regconfig), {query}))),
                 q AS (
                     SELECT to_tsquery('simple', nullif(array_to_string(array(
                         SELECT quote_literal(lexeme) FROM lexemes
@@ -83,6 +128,26 @@ internal sealed class SearchKnowledgeHandler(ConciergeDbContext db, ITenantConte
             if (hits.Count > 0)
             {
                 return hits;
+            }
+
+            // A stemmer may cut a word and its inflected form differently, or the database's character classes may not know a
+            // letter: the entries of this language are few, so their words are compared by stem in code as a fallback ◆.
+            var entries = await db.Knowledge.AsNoTracking()
+                .Where(entry => entry.PropertyId == propertyId && entry.Language == language && entry.IsActive)
+                .Select(entry => new KnowledgeHit(entry.Id, entry.Language, entry.Title, entry.Body))
+                .ToListAsync(cancellationToken);
+            var stems = SearchKnowledge.Stems(query);
+            var scored = entries
+                .Select(entry => (Entry: entry, Score: SearchKnowledge.Score(stems, $"{entry.Title} {entry.Body}")))
+                .Where(item => item.Score > 0)
+                .OrderByDescending(item => item.Score)
+                .ThenBy(item => item.Entry.Title, StringComparer.Ordinal)
+                .Take(SearchKnowledge.Limit)
+                .Select(item => item.Entry)
+                .ToList();
+            if (scored.Count > 0)
+            {
+                return scored;
             }
         }
 

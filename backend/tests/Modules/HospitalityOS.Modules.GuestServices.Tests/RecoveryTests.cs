@@ -4,7 +4,6 @@ using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.IntegrationTests;
 using HospitalityOS.Modules.GuestServices.Features;
-using HospitalityOS.Testing.Time;
 using Microsoft.Extensions.DependencyInjection;
 using static HospitalityOS.Modules.GuestServices.Tests.GuestServicesTestKit;
 
@@ -13,14 +12,15 @@ namespace HospitalityOS.Modules.GuestServices.Tests;
 /// <summary>
 /// Task 4.7 — the Guest Recovery Engine (S4, S5; owner 2026-12-27): signals from the stay's requests, a weighted score,
 /// exactly one open case per stay, the GM workflow and compensation as a money operation (B6 limit, GM approval above it).
-/// The host runs on its own clock, started behind the run's time so the shared host consumes its events.
+/// Time-driven signals run on a host with its own clock (from the run's time, no outbox); the credit test runs on the
+/// shared host, whose outbox reaches Notifications and Billing.
 /// </summary>
 public sealed class RecoveryTests(PostgresFixture database)
 {
     [Fact]
     public async Task S4_S5_a_repeat_complaint_and_an_sla_breach_open_one_case_with_its_signals_and_the_managers_are_told()
     {
-        var clock = ClockAt(TestClock.Now.AddHours(-3));
+        var clock = ClockAtRunTime();
         await using var api = await ClockedApiAsync(database, clock);
         var (hotel, guest, stay) = await GuestAsync(api);
 
@@ -47,12 +47,8 @@ public sealed class RecoveryTests(PostgresFixture database)
         Assert.Single(await CasesAsync(hotel.Manager));
         Assert.Equal(signals, await SignalCountAsync(stay));
 
-        // The GM and the front office manager hear of it (shared host: outbox → Notifications).
-        var told = await Eventually.UntilAsync(
-            () => SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM notifications.notifications WHERE tenant_id = @t AND kind = 'recovery-case-opened'", Token, ("t", hotel.Hotel.Tenant.TenantId.Value)),
-            count => count > 0,
-            Token);
-        Assert.True(told > 0);
+        // The managers are told through one event (Notifications: recovery.cases.manage), however often the scan runs.
+        Assert.Single(await database.EventsAsync("guestservices", "guestservices.recovery-case-opened", hotel.Hotel.Tenant.TenantId, Token));
 
         // Housekeeping does not see recovery cases.
         using var housekeeper = await database.SignInAsync(hotel.Hotel.Tenant, "HK", Token, api: hotel.Api);
@@ -63,13 +59,11 @@ public sealed class RecoveryTests(PostgresFixture database)
     [Fact]
     public async Task S5_two_scans_at_the_same_moment_open_exactly_one_case()
     {
-        var clock = ClockAt(TestClock.Now.AddHours(-3));
+        var clock = ClockAtRunTime();
         await using var api = await ClockedApiAsync(database, clock);
         var (hotel, guest, stay) = await GuestAsync(api);
         await GuestRequestAsync(guest, "Towels", "Towels please, unacceptable wait.");
         await GuestRequestAsync(guest, "Towels", "Still no towels — terrible.");
-        clock.Advance(TimeSpan.FromMinutes(21));
-        await SweepAsync(api, hotel.Hotel.Tenant);
 
         await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => ScanAsync(api, hotel)));
 
@@ -80,7 +74,7 @@ public sealed class RecoveryTests(PostgresFixture database)
     [Fact]
     public async Task S4_the_threshold_weights_and_unresolved_window_are_the_propertys_and_a_low_score_opens_nothing()
     {
-        var clock = ClockAt(TestClock.Now.AddHours(-3));
+        var clock = ClockAtRunTime();
         await using var api = await ClockedApiAsync(database, clock);
         var (hotel, guest, _) = await GuestAsync(api);
         var settings = await hotel.Manager.GetJsonAsync("/api/recovery/settings", Token);
@@ -109,15 +103,20 @@ public sealed class RecoveryTests(PostgresFixture database)
     [Fact]
     public async Task S5_B6_a_credit_within_the_limit_reaches_the_folio_above_it_waits_for_the_gm_and_the_case_is_resolved_once()
     {
-        var clock = ClockAt(TestClock.Now.AddHours(-3));
-        await using var api = await ClockedApiAsync(database, clock);
+        // The shared host: a repeat with unhappy words twice (30 + 25 + 25) opens the case without waiting for an SLA.
+        var api = database.Api;
         var (hotel, guest, stay) = await GuestAsync(api);
-        await GuestRequestAsync(guest, "MaintenanceIssue", "The shower is broken.");
-        clock.Advance(TimeSpan.FromMinutes(31));
-        await SweepAsync(api, hotel.Hotel.Tenant);
-        await GuestRequestAsync(guest, "MaintenanceIssue", "Shower still broken, horrible.");
+        await GuestRequestAsync(guest, "MaintenanceIssue", "The shower is broken, horrible.");
+        await GuestRequestAsync(guest, "MaintenanceIssue", "Shower still broken, unacceptable.");
         await ScanAsync(api, hotel);
         var caseId = Assert.Single(await CasesAsync(hotel.Manager)).GetProperty("id").GetGuid();
+
+        // The GM and the front office manager are told (outbox → Notifications).
+        var told = await Eventually.UntilAsync(
+            () => SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM notifications.notifications WHERE tenant_id = @t AND kind = 'recovery-case-opened'", Token, ("t", hotel.Hotel.Tenant.TenantId.Value)),
+            count => count > 0,
+            Token);
+        Assert.True(told > 0);
         using var frontOffice = await database.SignInAsync(hotel.Hotel.Tenant, "FDM", Token, api: hotel.Api);
         using var receptionist = await database.SignInAsync(hotel.Hotel.Tenant, "REC", Token, api: hotel.Api);
 

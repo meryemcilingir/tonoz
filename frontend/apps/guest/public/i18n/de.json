@@ -202,7 +202,8 @@
     "types": {
       "Charge": "Belastung",
       "Payment": "Zahlung",
-      "Reversal": "Korrektur"
+      "Reversal": "Korrektur",
+      "Allowance": "Kulanzgutschrift"
     }
   },
   "concierge": {

@@ -60,6 +60,10 @@ internal sealed class Folio
     public FolioEntry PostCharge(Money amount, string description, ChargeCategory category, string? sourceType, string? sourceId, DateOnly businessDate, UserId? by, DateTimeOffset now) =>
         Apply(FolioEntry.Charge(this, Checked(amount), description, category, sourceType, sourceId, businessDate, by, now));
 
+    /// <summary>A goodwill credit (task 4.7): once per source (B3), lowers the balance.</summary>
+    public FolioEntry PostAllowance(Money amount, string description, ChargeCategory category, string sourceType, string sourceId, DateOnly businessDate, DateTimeOffset now) =>
+        Apply(FolioEntry.Allowance(this, Checked(amount), description, category, sourceType, sourceId, businessDate, now));
+
     public FolioEntry RecordPayment(Money amount, PaymentMethod method, string? reference, DateOnly businessDate, UserId? by, DateTimeOffset now) =>
         Apply(FolioEntry.Payment(this, Checked(amount), method, reference, businessDate, by, now));
 

@@ -202,7 +202,8 @@
     "types": {
       "Charge": "Harcama",
       "Payment": "Ödeme",
-      "Reversal": "Düzeltme"
+      "Reversal": "Düzeltme",
+      "Allowance": "İyi niyet indirimi"
     }
   },
   "concierge": {

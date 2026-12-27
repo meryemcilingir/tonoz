@@ -165,6 +165,12 @@ internal static class TimelinePayload
         [
             nameof(EmergencyReported.StayId), nameof(EmergencyReported.RoomId), nameof(EmergencyReported.RoomNumber), nameof(EmergencyReported.Kind), nameof(EmergencyReported.Language),
         ],
+        [typeof(RecoveryCaseOpened)] =
+        [
+            nameof(RecoveryCaseOpened.CaseId), nameof(RecoveryCaseOpened.StayId), nameof(RecoveryCaseOpened.RoomId), nameof(RecoveryCaseOpened.RoomNumber),
+            nameof(RecoveryCaseOpened.RiskScore), nameof(RecoveryCaseOpened.Signals),
+        ],
+        [typeof(RecoveryCaseResolved)] = [nameof(RecoveryCaseResolved.CaseId), nameof(RecoveryCaseResolved.StayId), nameof(RecoveryCaseResolved.RoomNumber), nameof(RecoveryCaseResolved.Actions)],
         [typeof(OrderApprovalRequested)] =
         [
             nameof(OrderApprovalRequested.InvocationId), nameof(OrderApprovalRequested.StayId), nameof(OrderApprovalRequested.RoomNumber), nameof(OrderApprovalRequested.Total),

@@ -152,6 +152,12 @@ public static class Permissions
     public static class Recovery
     {
         public const string CasesManage = "recovery.cases.manage";
+
+        /// <summary>A recovery credit on the guest's folio (task 4.7, owner 2026-12-27): money, up to the B6 limit (GM, FDM).</summary>
+        public const string Compensate = "recovery.compensate";
+
+        /// <summary>Approves a recovery credit above the property's limit (GM only, owner 2026-12-27).</summary>
+        public const string ApproveCompensation = "recovery.compensation.approve";
     }
 
     public static class Menu

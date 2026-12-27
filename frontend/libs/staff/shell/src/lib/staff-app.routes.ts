@@ -136,6 +136,22 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('folio.post-charge')],
             loadComponent: () => import('./concierge/concierge-approvals.page').then((m) => m.ConciergeApprovalsPage),
           },
+          // Guest recovery (task 4.7): cases by risk, one case, the scoring settings.
+          {
+            path: 'recovery',
+            canActivate: [permissionGuard('recovery.cases.manage')],
+            loadComponent: () => import('./recovery/recovery-cases.page').then((m) => m.RecoveryCasesPage),
+          },
+          {
+            path: 'recovery/settings',
+            canActivate: [permissionGuard('sla.policies.manage')],
+            loadComponent: () => import('./recovery/recovery-settings.page').then((m) => m.RecoverySettingsPage),
+          },
+          {
+            path: 'recovery/:id',
+            canActivate: [permissionGuard('recovery.cases.manage')],
+            loadComponent: () => import('./recovery/recovery-case.page').then((m) => m.RecoveryCasePage),
+          },
           // Notification center and shift handover (task 3.9).
           {
             path: 'notifications',

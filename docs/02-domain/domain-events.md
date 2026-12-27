@@ -120,8 +120,10 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `guestservices.request-escalated` | requestId, level, department, category, roomId?, notifyPermission (task 3.3: whom Notifications tells, instead of roles) | Notifications | v0.2 | ● | ● |
 | `guestservices.room-privacy-changed` | roomId, state (`None`/`DoNotDisturb`/`MakeUpRoom`), stayId? | Housekeeping (defer/resume, MUR priority or task), Insights (board) | v0.2 | ● | ● |
 | `guestservices.welfare-check-due` | roomId, doNotDisturbSince (H4, once per DND period, task 3.3) | Notifications (`hk.tasks.assign`) | v0.2 | ● | ● |
-| `guestservices.recovery-case-opened` | caseId, stayId, riskScore, signals | Notifications (GM/FDM), Insights | v0.3 | ● | ● |
-| `guestservices.recovery-case-resolved` | caseId, resolution | Insights | v0.3 | — | ● |
+| `guestservices.recovery-case-opened` | caseId, stayId, roomId?, roomNumber?, riskScore, signals (kinds) | Notifications (`recovery.cases.manage`), Insights | v0.3 (4.7) | ● | ● |
+| `guestservices.recovery-case-resolved` | caseId, stayId, roomNumber?, actions (count; the resolution text stays in GuestServices) | Insights | v0.3 (4.7) | — | ● |
+| `guestservices.recovery-compensation-granted` | actionId, caseId, stayId, amount, currency, description | Billing (allowance on the open folio, else a late credit; once per action) | v0.3 (4.7) | — | — |
+| `guestservices.recovery-compensation-requested` | actionId, caseId, roomNumber?, amount, currency | Notifications (`recovery.compensation.approve`) | v0.3 (4.7) | ● | — |
 
 | `guestservices.request-translated` | requestId, status (`Translated`/`NotAllowed`/`Unavailable`), text, language, simulated — the guest's words, never logged | Maintenance (work order copy, task 4.10) | v0.3 (4.10) | — | — |
 

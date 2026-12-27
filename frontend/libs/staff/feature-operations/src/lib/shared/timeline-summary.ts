@@ -99,6 +99,8 @@ const NO_ROOM_VARIANTS = new Set([
   'concierge.limit-reached',
   'concierge.emergency-reported',
   'concierge.order-approval-requested',
+  'guestservices.recovery-case-opened',
+  'guestservices.recovery-case-resolved',
 ]);
 
 const ICONS: Readonly<Record<string, IconName>> = {
@@ -134,6 +136,8 @@ const ICONS: Readonly<Record<string, IconName>> = {
   'guestservices.request-escalated': 'priority_high',
   'guestservices.room-privacy-changed': 'do_not_disturb_on',
   'guestservices.welfare-check-due': 'health_and_safety',
+  'guestservices.recovery-case-opened': 'crisis_alert',
+  'guestservices.recovery-case-resolved': 'task_alt',
   'dining.order-placed': 'restaurant_menu',
   'dining.order-status-changed': 'skillet',
   'dining.order-delivered': 'room_service',
@@ -172,6 +176,7 @@ export function isCritical(entry: TimelineEntryResponse): boolean {
     entry.type === 'guestservices.request-escalated' ||
     entry.type === 'guestservices.welfare-check-due' ||
     entry.type === 'concierge.emergency-reported' ||
+    entry.type === 'guestservices.recovery-case-opened' ||
     (entry.type === 'maintenance.room-operational-status-changed' && entry.summaryArgs?.['state'] === 'OutOfOrder')
   );
 }

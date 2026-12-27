@@ -144,6 +144,13 @@ export const NAVIGATION: readonly NavSection[] = [
     label: 'nav.sections.concierge',
     items: [
       {
+        path: '/recovery',
+        label: 'nav.recovery',
+        icon: 'crisis_alert',
+        permission: 'recovery.cases.manage',
+        requiresProperty: true,
+      },
+      {
         path: '/concierge/approvals',
         label: 'nav.conciergeApprovals',
         icon: 'pending_actions',
@@ -169,6 +176,13 @@ export const NAVIGATION: readonly NavSection[] = [
         label: 'nav.conciergeSettings',
         icon: 'smart_toy',
         permission: 'concierge.configure',
+        requiresProperty: true,
+      },
+      {
+        path: '/recovery/settings',
+        label: 'nav.recoverySettings',
+        icon: 'tune',
+        permission: 'sla.policies.manage',
         requiresProperty: true,
       },
     ],

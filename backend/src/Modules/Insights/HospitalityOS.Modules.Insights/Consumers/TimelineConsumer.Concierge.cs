@@ -1,6 +1,7 @@
 using System.Globalization;
 using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.Modules.Concierge.Contracts.IntegrationEvents;
+using HospitalityOS.Modules.GuestServices.Contracts.IntegrationEvents;
 
 namespace HospitalityOS.Modules.Insights.Consumers;
 
@@ -14,8 +15,25 @@ internal sealed partial class TimelineConsumer :
     IIntegrationEventHandler<ToolRejected>,
     IIntegrationEventHandler<LimitReached>,
     IIntegrationEventHandler<EmergencyReported>,
-    IIntegrationEventHandler<OrderApprovalRequested>
+    IIntegrationEventHandler<OrderApprovalRequested>,
+    IIntegrationEventHandler<RecoveryCaseOpened>,
+    IIntegrationEventHandler<RecoveryCaseResolved>
 {
+    // Task 4.7 (S5): recovery cases opened and resolved, by room and score.
+    public Task HandleAsync(RecoveryCaseOpened integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return Recorder.RecordAsync(
+            integrationEvent, context, integrationEvent.RoomId, WithRoom(integrationEvent.RoomNumber, new() { ["score"] = integrationEvent.RiskScore.ToString(CultureInfo.InvariantCulture) }), cancellationToken);
+    }
+
+    public Task HandleAsync(RecoveryCaseResolved integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return Recorder.RecordAsync(
+            integrationEvent, context, null, WithRoom(integrationEvent.RoomNumber, new() { ["count"] = integrationEvent.Actions.ToString(CultureInfo.InvariantCulture) }), cancellationToken);
+    }
+
     public Task HandleAsync(ToolExecuted integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);

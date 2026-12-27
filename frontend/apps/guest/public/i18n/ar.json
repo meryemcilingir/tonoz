@@ -202,7 +202,8 @@
     "types": {
       "Charge": "رسوم",
       "Payment": "دفعة",
-      "Reversal": "تصحيح"
+      "Reversal": "تصحيح",
+      "Allowance": "تعويض حسن النية"
     }
   },
   "concierge": {

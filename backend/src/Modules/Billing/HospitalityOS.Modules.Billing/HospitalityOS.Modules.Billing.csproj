@@ -15,6 +15,8 @@
     <!-- Integration events consumed from FrontDesk (contracts only; no synchronous call). -->
     <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
     <ProjectReference Include="..\..\Dining\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
+    <!-- Events only (task 4.7: recovery credits); no synchronous use of GuestServices. -->
+    <ProjectReference Include="..\..\GuestServices\HospitalityOS.Modules.GuestServices.Contracts\HospitalityOS.Modules.GuestServices.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

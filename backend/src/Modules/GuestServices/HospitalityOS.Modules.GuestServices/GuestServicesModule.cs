@@ -34,6 +34,7 @@ public static class GuestServicesModule
         services.AddScoped<RequestCompletion>();
         services.AddScoped<RequestProgress>();
         services.AddScoped<PrivacyChanges>();
+        services.AddScoped<RecoveryViews>();
         services.AddScoped<Contracts.IGuestServicesApi, Api.GuestServicesApi>();
         services.AddScoped<Contracts.IGuestServicesOpenWork, Api.GuestServicesOpenWork>();
         return services
@@ -41,7 +42,8 @@ public static class GuestServicesModule
             .AddModuleMessaging(GuestServicesDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(GuestServicesModule).Assembly)
             .AddRequestHandlers(typeof(GuestServicesModule).Assembly)
             .AddPropertyJob<EscalateOverdueRequests>(EscalateOverdueRequests.JobName, GuestServicesDbContext.Schema, "service_requests", EscalateOverdueRequests.Interval)
-            .AddPropertyJob<SignalWelfareChecks>(SignalWelfareChecks.JobName, GuestServicesDbContext.Schema, "room_privacy", SignalWelfareChecks.Interval);
+            .AddPropertyJob<SignalWelfareChecks>(SignalWelfareChecks.JobName, GuestServicesDbContext.Schema, "room_privacy", SignalWelfareChecks.Interval)
+            .AddPropertyJob<ScanRecoverySignals>(ScanRecoverySignals.JobName, GuestServicesDbContext.Schema, "service_requests", ScanRecoverySignals.Interval);
     }
 
     /// <summary>Maps <c>/api/guest-services</c> (staff) and <c>/api/guest/requests</c>, <c>/api/guest/privacy</c> (the guest app).</summary>
@@ -49,6 +51,7 @@ public static class GuestServicesModule
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         GuestServicesEndpoints.MapStaff(endpoints);
+        RecoveryEndpoints.Map(endpoints);
         GuestServicesEndpoints.MapGuest(endpoints);
         return endpoints;
     }

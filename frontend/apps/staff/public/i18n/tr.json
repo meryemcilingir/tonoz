@@ -98,7 +98,9 @@
     "conciergeApprovals": "Sohbet siparişleri",
     "conciergeLog": "Konsiyerj kaydı",
     "conciergeKnowledge": "Konsiyerj bilgileri",
-    "conciergeSettings": "Konsiyerj ayarları"
+    "conciergeSettings": "Konsiyerj ayarları",
+    "recovery": "Misafir kurtarma",
+    "recoverySettings": "Kurtarma ayarları"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -413,7 +415,11 @@
       "request-escalated": "Oda {{ room }} talebi {{ level }}. kademeye iletildi ({{ department }})",
       "request-escalated-no-room": "Talep ({{ requestCategory }}) {{ level }}. kademeye iletildi ({{ department }})",
       "room-privacy-changed": "Oda {{ room }}: {{ privacy }}",
-      "welfare-check-due": "Oda {{ room }} şu tarihten beri Rahatsız etmeyin gösteriyor: {{ since }}. Lütfen misafiri kontrol edin"
+      "welfare-check-due": "Oda {{ room }} şu tarihten beri Rahatsız etmeyin gösteriyor: {{ since }}. Lütfen misafiri kontrol edin",
+      "recovery-case-opened": "Oda {{ room }}: misafir kurtarma vakası açıldı (risk {{ score }})",
+      "recovery-case-opened-no-room": "Misafir kurtarma vakası açıldı (risk {{ score }})",
+      "recovery-case-resolved": "Oda {{ room }}: misafir kurtarma vakası çözüldü ({{ count }} adım)",
+      "recovery-case-resolved-no-room": "Misafir kurtarma vakası çözüldü ({{ count }} adım)"
     },
     "dining": {
       "order-placed": "Oda {{ room }} için oda servisi siparişi: {{ amount }} ({{ channel }})",
@@ -618,7 +624,8 @@
         "Cash": "Nakit ödeme",
         "BankTransfer": "Havale",
         "Other": "Ödeme"
-      }
+      },
+      "allowance": "{{ description }}"
     },
     "errors": {
       "general": "İşlem yapılamadı. Lütfen tekrar deneyin.",
@@ -1066,7 +1073,9 @@
       },
       "concierge-handover": "Oda {{ room }}: konsiyerj bir misafirin sorusunu resepsiyona iletti. Misafir istekleri bölümüne bakın.",
       "late-check-out-request": "Oda {{ room }} geç çıkış istiyor. Misafir istekleri bölümüne bakın.",
-      "concierge-order-approval": "Oda {{ room }}: konsiyerj sohbetinden gelen oda servisi siparişi ({{ amount }} {{ currency }}) bugünkü sohbet sınırının üzerinde ve onayınızı bekliyor."
+      "concierge-order-approval": "Oda {{ room }}: konsiyerj sohbetinden gelen oda servisi siparişi ({{ amount }} {{ currency }}) bugünkü sohbet sınırının üzerinde ve onayınızı bekliyor.",
+      "recovery-case-opened": "Oda {{ room }}: misafirin konaklaması risk altında (risk {{ score }}). Ne olduğuna bakın ve çıkıştan önce harekete geçin.",
+      "recovery-credit-approval": "Oda {{ room }}: {{ amount }} {{ currency }} tutarındaki iyi niyet indirimi düzeltme limitinin üstünde ve onayınızı bekliyor."
     },
     "seeAll": "Tüm bildirimleri gör",
     "center": {
@@ -1964,6 +1973,72 @@
       "approved": "Onaylandı — sipariş mutfakta.",
       "declined": "Reddedildi. Misafire bildirildi.",
       "failed": "İşlem yapılamadı. Lütfen sayfayı yenileyip tekrar deneyin."
+    }
+  },
+  "recovery": {
+    "title": "Misafir kurtarma",
+    "subtitle": "Deneyimi risk altındaki konaklamalar: tekrarlanan veya yükseltilen talepler, kaçırılan yanıt süreleri, memnuniyetsiz ifadeler. Çıkıştan önce harekete geçin.",
+    "show": "Göster",
+    "open": "Açık",
+    "resolved": "Çözüldü",
+    "loadFailed": "Misafir kurtarma yüklenemedi.",
+    "emptyOpen": "Şu anda ilgi bekleyen misafir yok.",
+    "emptyResolved": "Henüz çözülmüş vaka yok.",
+    "score": "Risk puanı {{ score }}",
+    "back": "← Tüm vakalar",
+    "caseTitle": "Oda {{ room }}",
+    "openedAt": "Açılış {{ time }}",
+    "why": "Bu konaklama neden",
+    "actions": "Yapılanlar",
+    "noActions": "Henüz kayıt yok.",
+    "record": "Bir adım kaydet",
+    "text": "Ne söylendi veya yapıldı",
+    "addNote": "Not ekle",
+    "addGesture": "Jest ekle",
+    "amount": "Folyo indirimi",
+    "amountHint": "Düzeltme limitinizin üstündeyse genel müdüre gider.",
+    "addCredit": "Folyoya indirim yap",
+    "resolve": "Vakayı çöz",
+    "resolution": "Çözüm",
+    "resolveAction": "Çöz",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "saved": "Kaydedildi.",
+    "approved": "İndirim onaylandı.",
+    "rejected": "İndirim reddedildi.",
+    "resolvedDone": "Vaka çözüldü.",
+    "changed": "Bu vakayı başka biri değiştirdi. Yeniden yüklendi.",
+    "failed": "Bu işlem olmadı. Lütfen tekrar deneyin.",
+    "status": {
+      "Open": "Açık",
+      "Resolved": "Çözüldü"
+    },
+    "kind": {
+      "Note": "Not",
+      "Gesture": "Jest",
+      "Credit": "Folyo indirimi"
+    },
+    "credit": {
+      "Granted": "Uygulandı",
+      "PendingApproval": "Genel müdür onayı bekliyor",
+      "Rejected": "Reddedildi"
+    },
+    "signals": {
+      "SlaBreach": "Kaçırılan yanıt süresi",
+      "Escalation": "Yükseltildi",
+      "Repeat": "Tekrarlanan talep",
+      "Unresolved": "Çok uzun bekledi",
+      "Reopen": "Yeniden açıldı",
+      "NegativeWords": "Memnuniyetsiz ifade"
+    },
+    "settings": {
+      "title": "Kurtarma ayarları",
+      "subtitle": "Bir konaklama ne zaman risk altında sayılır: her sinyal ağırlığını ekler; eşiğe ulaşınca yöneticiler için vaka açılır.",
+      "unresolvedHours": "Talebin çözülmemiş sayılacağı saat",
+      "threshold": "Risk eşiği",
+      "thresholdHint": "Son 24 saatin sinyalleri bu puana ulaşınca vaka açılır.",
+      "weights": "Sinyal ağırlıkları",
+      "saved": "Kurtarma ayarları kaydedildi."
     }
   }
 }

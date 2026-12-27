@@ -202,7 +202,8 @@
     "types": {
       "Charge": "Charge",
       "Payment": "Payment",
-      "Reversal": "Correction"
+      "Reversal": "Correction",
+      "Allowance": "Goodwill credit"
     }
   },
   "concierge": {

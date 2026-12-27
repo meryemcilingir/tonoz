@@ -44,6 +44,35 @@ internal static class ConciergeEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .RequireGuestCapability(GuestCapabilities.ConciergeChat);
+
+        // A3/A4 (task 4.2): only this tap executes a proposal — Idempotency-Key required (E5).
+        chat.MapPost(
+                "/tool-invocations/{id:guid}/confirmation",
+                async (Guid id, ConciergeConfirmations confirmations, HttpContext http, CancellationToken cancellationToken) =>
+                {
+                    NoStore(http);
+                    return (await confirmations.ConfirmAsync(id, cancellationToken)).ToHttpResult();
+                })
+            .WithName("ConfirmConciergeProposal")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .RequireGuestCapability(GuestCapabilities.ConciergeChat);
+
+        chat.MapPost(
+                "/tool-invocations/{id:guid}/cancellation",
+                async (Guid id, ConciergeConfirmations confirmations, HttpContext http, CancellationToken cancellationToken) =>
+                {
+                    NoStore(http);
+                    return (await confirmations.CancelAsync(id, cancellationToken)).ToHttpResult();
+                })
+            .WithName("CancelConciergeProposal")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .RequireGuestCapability(GuestCapabilities.ConciergeChat);
     }
 
     public static void MapStaff(IEndpointRouteBuilder endpoints)

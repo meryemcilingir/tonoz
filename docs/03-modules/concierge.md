@@ -35,7 +35,9 @@ Providers (`Ai/`): `IAiProvider` (`TranslateAsync`, `CompleteAsync` — v0.3), `
 | SendConciergeMessage | Orchestration (`ConciergeTurns`, not one transaction) | `POST /api/guest/concierge/messages` | `guest.concierge.chat` | A1–A3, A5, A6, A8, A10, A11, A13 | v0.3 | ☑ (4.1) |
 | Knowledge entries | CRUD | `GET/POST /api/concierge/knowledge`, `PUT/DELETE /api/concierge/knowledge/{id}` | `concierge.configure` | A10 | v0.3 | ☑ (4.1) |
 | Settings | Query/command | `GET/PUT /api/concierge/settings` | `concierge.configure` | A2, A5, A11 | v0.3 | ☑ (4.1) |
-| Confirm/cancel a proposal | Command | — | `guest.concierge.chat` | A3, A4 | v0.3 | ☐ (4.2) |
+| ConfirmConciergeProposal | Orchestration (`ConciergeConfirmations`) | `POST /api/guest/concierge/tool-invocations/{id}/confirmation` (`Idempotency-Key`) | `guest.concierge.chat` | A1, A3, A4 | v0.3 | ☑ (4.2) |
+| CancelConciergeProposal | Command | `POST /api/guest/concierge/tool-invocations/{id}/cancellation` | `guest.concierge.chat` | A3 | v0.3 | ☑ (4.2) |
+| ExpireProposals | Job | property job `concierge.proposal-expiry`, every minute | system | A3, A7 | v0.3 | ☑ (4.2) |
 
 ## 4. Contracts exposed (`Concierge.Contracts`)
 - `TranslationSources` (source names); integration event `concierge.emergency-reported`. No synchronous API.
@@ -50,6 +52,17 @@ shows the opt-in card (A13); limits (A5); redaction (A6); up to four provider ro
 `ToolExecutor` — allowlist (A2), strict arguments, the session's stay and room (A1), read-only tools at once, side effects
 as proposals (A3); A10: a hotel question the knowledge base cannot answer, or a reply with numbers no tool gave ◆, becomes
 "I don't know" with a handover proposal. Each database step is its own unit of work; none is open while the provider thinks.
+
+**Confirmation (task 4.2, `ConciergeConfirmations`):** (1) `ConfirmProposal` — `Idempotency-Key`, only the session's
+stay's proposal (another stay: 404), within its 10 minutes (`concierge.proposal_expired`), not cancelled
+(`concierge.proposal_closed`); Proposed → Confirmed (row version: two taps at once both continue); (2) the tool runs in a
+scope of its own whose idempotency key is `concierge:{conversation}:{invocation}` (A4) — Dining's `PlaceStayOrder`,
+GuestServices' `CreateStayRequest`/`SetStayPrivacy` are idempotent commands, so a second tap or a retry replays instead of
+acting again (`idempotency.request_in_progress` while the other tap runs); (3) `RecordExecution` — Executed/Failed once,
+and the outcome as an assistant message (order total and the outlet's accept time, "request sent", "reception has your
+message"…). A stay that left in between gets "Failed" and nothing done. "Yes" in the chat is a message, never a
+confirmation. The concierge's Reception and LateCheckOut requests notify the front desk (`concierge-handover`,
+`late-check-out-request`).
 
 ## 5. Events
 - Published: `concierge.emergency-reported` (A11; Notifications → `stays.check-in`, critical). Outbox since 4.1.
@@ -79,6 +92,14 @@ tool the property switched off is never offered and its call is rejected, anothe
 another tenant's knowledge base is never searched. `ChatUnitTests`: emergency words in five languages and everyday
 questions that must not alarm; the simulated provider's intents in five languages and its order from the menu's ids and
 quantities; the handover summary.
+
+Confirmation (task 4.2, `ConfirmationTests`): **A3/A4** "yes" orders nothing; four taps at once with their own keys and a
+replayed key → exactly one order (channel `Concierge`, 21.50 EUR), one outcome message, the idempotency record under
+`concierge:{conversation}:{invocation}`; an expired proposal (422 `concierge.proposal_expired`), a cancelled one
+(`concierge.proposal_closed`), the neighbour's confirm or cancel (404) and a confirm without `Idempotency-Key` (400)
+never act; towels, Do not disturb, late check-out at 13:00 and the handover change nothing until confirmed, then create
+exactly the requests (channel `Concierge`, routed to housekeeping or the front office) and the DND, and reception is
+notified of the handover and the late check-out.
 
 ## 9. Open issues / decisions
 ADR-0030 ◆ items for review; Q12 (paid provider) stays open.

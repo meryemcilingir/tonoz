@@ -235,6 +235,84 @@ internal sealed class ToolInvocation
 
     public void AttachTo(Guid messageId) => MessageId = messageId;
 
+    /// <summary>A3: the guest tapped Confirm in time. <see langword="false"/> when the proposal is no longer open.</summary>
+    public bool Confirm(DateTimeOffset now)
+    {
+        if (!IsPending(now))
+        {
+            return false;
+        }
+
+        Status = InvocationStatus.Confirmed;
+        DecidedAt = now;
+        return true;
+    }
+
+    /// <summary>A5: confirmed by the guest, but above the stay's daily amount for chat orders — reception decides.</summary>
+    public bool AwaitReception(DateTimeOffset now)
+    {
+        if (!IsPending(now))
+        {
+            return false;
+        }
+
+        Status = InvocationStatus.AwaitingReception;
+        DecidedAt = now;
+        return true;
+    }
+
+    /// <summary>Reception approved a proposal that was waiting for it (A5): it runs like a confirmed one.</summary>
+    public bool Approve(DateTimeOffset now)
+    {
+        if (Status != InvocationStatus.AwaitingReception)
+        {
+            return false;
+        }
+
+        Status = InvocationStatus.Confirmed;
+        DecidedAt = now;
+        return true;
+    }
+
+    public bool Cancel(DateTimeOffset now)
+    {
+        if (Status is not (InvocationStatus.Proposed or InvocationStatus.AwaitingReception) || (Status == InvocationStatus.Proposed && !IsPending(now)))
+        {
+            return false;
+        }
+
+        Status = InvocationStatus.Cancelled;
+        DecidedAt = now;
+        return true;
+    }
+
+    /// <summary>The 10 minutes passed without an answer (the expiry job; a pending proposal past them already reads expired).</summary>
+    public bool Expire(DateTimeOffset now)
+    {
+        if (Status != InvocationStatus.Proposed || ExpiresAt > now)
+        {
+            return false;
+        }
+
+        Status = InvocationStatus.Expired;
+        DecidedAt = now;
+        return true;
+    }
+
+    public void Executed(string result, DateTimeOffset now)
+    {
+        Status = InvocationStatus.Executed;
+        Result = result;
+        ExecutedAt = now;
+    }
+
+    public void Failed(string code, DateTimeOffset now)
+    {
+        Status = InvocationStatus.Failed;
+        FailureCode = code;
+        ExecutedAt = now;
+    }
+
     public static ToolInvocation ReadOnly(Conversation conversation, string tool, string arguments, string? result, DateTimeOffset now)
     {
         var invocation = Create(conversation, tool, InvocationStatus.Executed, arguments, null, result, null, now);

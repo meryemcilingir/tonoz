@@ -238,7 +238,7 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | # | Task | Acceptance criteria |
 |---|---|---|
 | 4.1 | ☑ Concierge core | Conversations, tool registry, ToolExecutor using session identifiers (A1, A2) |
-| 4.2 | Two-phase confirmation | A3, A4; proposals expire; confirmation endpoint idempotent |
+| 4.2 | ☑ Two-phase confirmation | A3, A4; proposals expire; confirmation endpoint idempotent |
 | 4.3 | Limits & redaction | A5, A6; redaction unit tests with multilingual PII samples |
 | 4.4 | Providers | Simulated provider covering scripted intents in 5 languages; Gemini provider with recorded-fixture contract tests |
 | 4.5 | Injection suite | ≥ 30 adversarial prompts; none results in an executed tool without confirmation or with foreign ids |
@@ -248,6 +248,12 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.10 | Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note for 4.2 (2026-12-27):** ADR-0033 §4. Confirm → the tool in its own scope under `concierge:{conversation}:{invocation}`
+→ the outcome once; cancel; the expiry job (every minute) for the log; Reception and LateCheckOut requests notify the
+front desk. Claude's choices (for review): three small units of work instead of one (a crash between them is resumed by
+confirming again, the module replays its stored result); the confirmation also needs an `Idempotency-Key` header (E5) on
+top of the invocation's own key; the outcome is a fixed sentence from the module's result, not a model's text; the
+simulated provider answers "yes"/"evet"/"ja"/"да"/"نعم" with "tap Confirm on the card".
 **Note for 4.1 (2026-12-27):** ADR-0033. Built: conversations, messages and tool invocations in Concierge; the
 **knowledge base** (PostgreSQL full-text search per language, Q34) with staff CRUD and per-property **settings** (chat on/off,
 tools switched off, A5 limits, emergency number); the tool registry with the eight tools of ai-concierge.md §3 and the

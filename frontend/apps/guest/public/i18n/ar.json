@@ -105,7 +105,9 @@
       "Cleaning": "تنظيف",
       "MaintenanceIssue": "شيء ما معطّل",
       "Other": "أمر آخر",
-      "EarlyCheckIn": "تسجيل وصول مبكر"
+      "EarlyCheckIn": "تسجيل وصول مبكر",
+      "Reception": "رسالة إلى الاستقبال",
+      "LateCheckOut": "تسجيل خروج متأخر"
     },
     "describe": "يُرجى الوصف",
     "details": "تفاصيل (اختياري)",

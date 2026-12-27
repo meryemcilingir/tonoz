@@ -1,6 +1,8 @@
 using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.Modules.Concierge.Contracts.IntegrationEvents;
+using HospitalityOS.Modules.GuestServices.Contracts;
+using HospitalityOS.Modules.GuestServices.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Notifications.Domain;
 using HospitalityOS.Modules.Notifications.Features;
 
@@ -25,5 +27,32 @@ internal sealed class GuestEmergencyConsumer(Notifier notifier) : IIntegrationEv
             new() { ["room"] = room, ["kind"] = integrationEvent.Kind },
             "/front-desk",
             cancellationToken);
+    }
+}
+
+/// <summary>
+/// Task 4.2 (ADR-0033 §5): the concierge's handover and late check-out requests — the front desk (<c>stays.check-in</c>) is
+/// told at once; the request itself (with the guest's words) is in the Guest requests queue.
+/// </summary>
+internal sealed class ConciergeRequestConsumer(Notifier notifier) : IIntegrationEventHandler<ServiceRequestCreated>
+{
+    public async Task HandleAsync(ServiceRequestCreated integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        var kind = integrationEvent.Category switch
+        {
+            ConciergeCategories.Reception => NotificationKinds.ConciergeHandover,
+            ConciergeCategories.LateCheckOut => NotificationKinds.LateCheckOutRequest,
+            _ => null,
+        };
+        if (kind is null || integrationEvent.Channel != "Concierge" || context.PropertyId is not { } propertyId)
+        {
+            return;
+        }
+
+        var room = await notifier.RoomNumberAsync(propertyId, integrationEvent.RoomId, cancellationToken);
+        await notifier.ToPermissionAsync(
+            context, Permissions.Stays.CheckIn, kind, kind == NotificationKinds.ConciergeHandover ? "warning" : "info", new() { ["room"] = room }, "/guest-requests", cancellationToken);
     }
 }

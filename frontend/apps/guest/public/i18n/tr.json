@@ -105,7 +105,9 @@
       "Cleaning": "Temizlik",
       "MaintenanceIssue": "Arızalı bir şey var",
       "Other": "Başka bir konu",
-      "EarlyCheckIn": "Erken giriş"
+      "EarlyCheckIn": "Erken giriş",
+      "Reception": "Resepsiyona mesaj",
+      "LateCheckOut": "Geç çıkış"
     },
     "describe": "Lütfen açıklayın",
     "details": "Ayrıntılar (isteğe bağlı)",

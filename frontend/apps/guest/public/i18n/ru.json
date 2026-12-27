@@ -105,7 +105,9 @@
       "Cleaning": "Уборка",
       "MaintenanceIssue": "Что-то сломалось",
       "Other": "Другое",
-      "EarlyCheckIn": "Ранний заезд"
+      "EarlyCheckIn": "Ранний заезд",
+      "Reception": "Сообщение на ресепшен",
+      "LateCheckOut": "Поздний выезд"
     },
     "describe": "Пожалуйста, опишите",
     "details": "Подробности (необязательно)",

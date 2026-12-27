@@ -105,7 +105,9 @@
       "Cleaning": "Reinigung",
       "MaintenanceIssue": "Etwas ist defekt",
       "Other": "Etwas anderes",
-      "EarlyCheckIn": "Früher Check-in"
+      "EarlyCheckIn": "Früher Check-in",
+      "Reception": "Nachricht an die Rezeption",
+      "LateCheckOut": "Später Check-out"
     },
     "describe": "Bitte beschreiben Sie es",
     "details": "Einzelheiten (optional)",

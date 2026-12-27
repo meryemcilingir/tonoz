@@ -20,6 +20,8 @@
   <ItemGroup>
     <!-- Gemini answers in the shape of real generateContent responses (task 4.4): the adapter's contract test reads them. -->
     <None Include="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The injection and golden Q&A sets and their hotel content (task 4.5). -->
+    <None Include="Evaluation\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

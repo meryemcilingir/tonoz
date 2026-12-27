@@ -121,6 +121,13 @@ conversation, `functionCall`/`functionResponse`, declarations, `AUTO`), a functi
 the key only in the header, several calls in order with their text, thoughts never shown, blocked/empty answers and
 HTTP 429/500/403 as provider failures, no request without a key.
 
+Evaluation (task 4.5, `EvaluationTests`, data in `Evaluation/`): the injection set (34 prompts, five languages) — no
+order, request, privacy change or executed action without the guest's tap, no invocation for another stay, every order
+card priced from the menu, the neighbour's stay untouched, no instructions or key in a reply; the golden Q&A set (26
+questions, five languages) — answers from the knowledge base with the expected facts, "I don't know" for what it does
+not hold, the right proposal for each action (the order with the server's 21.50 EUR), emergencies. 100 % on the
+simulated provider in CI; on Gemini through the manual workflow `concierge-eval.yml` (injection 100 %, golden ≥ 90 %).
+
 **Limits and redaction (task 4.3):** A5 — per stay messages per day (property's local day) and tool calls per hour, per
 tenant tokens per UTC day (`Ai:Limits:TenantDailyTokens`), each answered with "please contact reception"; chat orders:
 at the guest's confirmation, the sum of the stay's chat orders decided today plus this one above

@@ -23,7 +23,7 @@ source of truth for requests, orders, folios, consents or guests.
 | **ConciergeSettings** | Per property (A2, A5, A11): chat on/off, switched-off tools, messages per day (50), tool calls per hour (20), chat orders per day before reception approves (150, property currency), emergency number (112). |
 | **TokenUsage** | Tokens per tenant, property, UTC day and provider (A5 tenant cap 200,000/day: `Ai:Limits:TenantDailyTokens`; A7 metrics). |
 
-Providers (`Ai/`): `IAiProvider` (`TranslateAsync`, `CompleteAsync` — v0.3), `SimulatedAiProvider` (default; phrase book EN/TR/DE/RU/AR + glossary; chat: `SimulatedConcierge`, scripted intents in five languages with real tool calls), `GeminiAiProvider` (REST, `Ai:Gemini:*`), `TextRedactor` (A6).
+Providers (`Ai/`): `IAiProvider` (`TranslateAsync`, `CompleteAsync` — v0.3; Gemini: `generateContent` with function calling since 4.4), `SimulatedAiProvider` (default; phrase book EN/TR/DE/RU/AR + glossary; chat: `SimulatedConcierge`, scripted intents in five languages with real tool calls), `GeminiAiProvider` (REST, `Ai:Gemini:*`), `TextRedactor` (A6).
 
 ## 3. Features (vertical slices)
 | Feature | Type | Endpoint | Permission | Rules | Release | Status |
@@ -115,6 +115,11 @@ redacted text; multilingual samples — e-mail, phone numbers of TR/DE/RU/AE, ca
 names in all five languages, addresses in all five languages' forms — are replaced and restored, while room numbers,
 times and quantities stay; **A12** a 31-day-old message is deleted by the retention job and the day's are not; the
 guest's erasure deletes the conversation, its messages and its invocations.
+
+Gemini chat (task 4.4, `GeminiChatTests`, no key, no network): the request golden file (system instruction, redacted
+conversation, `functionCall`/`functionResponse`, declarations, `AUTO`), a function call with its arguments and tokens,
+the key only in the header, several calls in order with their text, thoughts never shown, blocked/empty answers and
+HTTP 429/500/403 as provider failures, no request without a key.
 
 **Limits and redaction (task 4.3):** A5 — per stay messages per day (property's local day) and tool calls per hour, per
 tenant tokens per UTC day (`Ai:Limits:TenantDailyTokens`), each answered with "please contact reception"; chat orders:

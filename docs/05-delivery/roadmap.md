@@ -240,7 +240,7 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.1 | ☑ Concierge core | Conversations, tool registry, ToolExecutor using session identifiers (A1, A2) |
 | 4.2 | ☑ Two-phase confirmation | A3, A4; proposals expire; confirmation endpoint idempotent |
 | 4.3 | ☑ Limits & redaction | A5, A6; redaction unit tests with multilingual PII samples |
-| 4.4 | Providers | Simulated provider covering scripted intents in 5 languages; Gemini provider with recorded-fixture contract tests |
+| 4.4 | ☑ Providers | Simulated provider covering scripted intents in 5 languages; Gemini provider with recorded-fixture contract tests |
 | 4.5 | Injection suite | ≥ 30 adversarial prompts; none results in an executed tool without confirmation or with foreign ids |
 | 4.6 | Manager logs | A7 screen with filters; token usage metrics |
 | 4.7 | Guest Recovery Engine | S4, S5; risk score; cases; GM workflow; F-8 green |
@@ -248,6 +248,14 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.10 | Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note for 4.4 (2026-12-27):** the simulated provider's chat covers the scripted intents in EN/TR/DE/RU/AR (4.1, tested per
+language); the Gemini adapter's chat turn maps the conversation to `generateContent` with function calling (`contents`
+with `functionCall`/`functionResponse`, `functionDeclarations`, `AUTO`, temperature 0) and reads text, calls and tokens,
+skipping thoughts. Contract tests against answers in Gemini's response format (`Fixtures/Gemini`: function calls, several
+calls, text with a thought, blocked, empty) and the request golden file. Claude's choices (for review): the fixtures are
+written from Gemini's documented response format, not recorded from a live call (no key exists yet) — the live
+evaluation workflow (4.5) saves real answers as an artifact, so they can be replaced by recordings once the owner has
+added the key; tool-call ids are numbered by the adapter (`call-1`…), Gemini sends none.
 **Note for 4.3 (2026-12-27):** A5 limits per property (settings) and per tenant (`Ai:Limits:TenantDailyTokens`); chat
 orders above the daily amount wait for reception's approval (`/api/concierge/approvals`); A6 with the guest's known
 name and contact data (`IGuestsApi.GetRedactionTermsAsync`), self-introductions, IBANs and addresses; A12 retention job

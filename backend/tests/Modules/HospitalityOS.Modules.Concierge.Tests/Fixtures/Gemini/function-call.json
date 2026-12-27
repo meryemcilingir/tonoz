@@ -1,0 +1,28 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "functionCall": {
+              "name": "get_menu",
+              "args": { "query": "club sandwich cola" }
+            },
+            "thoughtSignature": "CiQB0e2Kb3x5ZWNvcmRlZC1zaWduYXR1cmU="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 912,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 1003,
+    "thoughtsTokenCount": 73
+  },
+  "modelVersion": "gemini-2.5-flash",
+  "responseId": "fixture-function-call"
+}

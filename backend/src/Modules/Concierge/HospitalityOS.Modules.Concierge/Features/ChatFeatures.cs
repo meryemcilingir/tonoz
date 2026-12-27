@@ -36,7 +36,8 @@ internal sealed record ChatContext(
     string Currency,
     string TimeZoneId,
     string StaffLanguage,
-    ChatUsage Usage);
+    ChatUsage Usage,
+    IReadOnlyList<string> RedactionTerms);
 
 internal sealed record LoadChatContext(Guid StayId) : IQuery<Result<ChatContext>>
 {
@@ -98,7 +99,8 @@ internal sealed class LoadChatContextHandler(
         var tokens = await db.TokenUsage.AsNoTracking().Where(row => row.Day == today).SumAsync(row => (long?)(row.InputTokens + row.OutputTokens), cancellationToken) ?? 0;
         return new ChatContext(
             request.StayId, stay.ReservationId, stay.RoomId, room, consent, settings, conversation, history, recent,
-            property?.Currency ?? "EUR", property?.TimeZoneId ?? "UTC", property?.DefaultLanguage ?? "en", usage with { TenantTokensToday = tokens });
+            property?.Currency ?? "EUR", property?.TimeZoneId ?? "UTC", property?.DefaultLanguage ?? "en", usage with { TenantTokensToday = tokens },
+            (await guests.GetRedactionTermsAsync(request.StayId, cancellationToken)).Terms);
     }
 
     /// <summary>Midnight of the property's local day containing <paramref name="now"/>, as an instant.</summary>

@@ -1014,7 +1014,8 @@
         "Safety": "Room {{ room }}: the guest reported a SAFETY emergency in the concierge chat. Call the room and act now."
       },
       "concierge-handover": "Room {{ room }}: the concierge passed a guest's question to reception. See Guest requests.",
-      "late-check-out-request": "Room {{ room }} asks for a late check-out. See Guest requests."
+      "late-check-out-request": "Room {{ room }} asks for a late check-out. See Guest requests.",
+      "concierge-order-approval": "Room {{ room }}: a room-service order from the concierge chat ({{ amount }} {{ currency }}) is above today's chat limit and needs your approval."
     },
     "seeAll": "See all notifications",
     "center": {

@@ -239,7 +239,7 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 |---|---|---|
 | 4.1 | ☑ Concierge core | Conversations, tool registry, ToolExecutor using session identifiers (A1, A2) |
 | 4.2 | ☑ Two-phase confirmation | A3, A4; proposals expire; confirmation endpoint idempotent |
-| 4.3 | Limits & redaction | A5, A6; redaction unit tests with multilingual PII samples |
+| 4.3 | ☑ Limits & redaction | A5, A6; redaction unit tests with multilingual PII samples |
 | 4.4 | Providers | Simulated provider covering scripted intents in 5 languages; Gemini provider with recorded-fixture contract tests |
 | 4.5 | Injection suite | ≥ 30 adversarial prompts; none results in an executed tool without confirmation or with foreign ids |
 | 4.6 | Manager logs | A7 screen with filters; token usage metrics |
@@ -248,6 +248,14 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.10 | Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note for 4.3 (2026-12-27):** A5 limits per property (settings) and per tenant (`Ai:Limits:TenantDailyTokens`); chat
+orders above the daily amount wait for reception's approval (`/api/concierge/approvals`); A6 with the guest's known
+name and contact data (`IGuestsApi.GetRedactionTermsAsync`), self-introductions, IBANs and addresses; A12 retention job
+and erasure consumer. Claude's choices (for review): reception approves with the existing `folio.post-charge` (whoever
+may charge a room) instead of a new permission; the daily sum counts chat orders *decided* today (executed, confirmed or
+waiting) plus the new one; the token day is the UTC day; a proposal waiting for reception is kept past 30 days until
+decided; addresses and self-introduced names are found by patterns — a name nobody introduces and Guests does not know
+is not found (names need a model); "Adresim …"-style capitalised lead words may be redacted with the address.
 **Note for 4.2 (2026-12-27):** ADR-0033 §4. Confirm → the tool in its own scope under `concierge:{conversation}:{invocation}`
 → the outcome once; cancel; the expiry job (every minute) for the log; Reception and LateCheckOut requests notify the
 front desk. Claude's choices (for review): three small units of work instead of one (a crash between them is resumed by

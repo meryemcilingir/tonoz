@@ -112,6 +112,30 @@ internal static class ConciergeEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequirePermission(Permissions.Concierge.Configure);
 
+        // A5 (task 4.3): chat orders above the daily limit, for whoever may charge a room.
+        var approvals = group.MapGroup("/approvals");
+        approvals.MapGet(
+                string.Empty,
+                async (IDispatcher dispatcher, CancellationToken cancellationToken) => (await dispatcher.QueryAsync(new ListOrderApprovals(), cancellationToken)).ToHttpResult())
+            .WithName("ListConciergeOrderApprovals")
+            .RequirePermission(Permissions.Folio.PostCharge);
+
+        approvals.MapPost(
+                "/{id:guid}/approval",
+                async (Guid id, ConciergeConfirmations confirmations, CancellationToken cancellationToken) => (await confirmations.ApproveAsync(id, cancellationToken)).ToHttpResult())
+            .WithName("ApproveConciergeOrder")
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .RequirePermission(Permissions.Folio.PostCharge);
+
+        approvals.MapPost(
+                "/{id:guid}/rejection",
+                async (Guid id, IDispatcher dispatcher, CancellationToken cancellationToken) => (await dispatcher.SendAsync(new DeclineChatOrder(id), cancellationToken)).ToHttpResult())
+            .WithName("DeclineConciergeOrder")
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .RequirePermission(Permissions.Folio.PostCharge);
+
         group.MapGet(
                 "/settings",
                 async (IDispatcher dispatcher, CancellationToken cancellationToken) => (await dispatcher.QueryAsync(new GetConciergeSettings(), cancellationToken)).ToHttpResult())

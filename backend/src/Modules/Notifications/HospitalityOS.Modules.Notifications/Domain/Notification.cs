@@ -53,6 +53,9 @@ internal static class NotificationKinds
 
     /// <summary>Task 4.2: a guest asked for a late check-out in the concierge chat; reception decides.</summary>
     public const string LateCheckOutRequest = "late-check-out-request";
+
+    /// <summary>Task 4.3 (A5): a chat order above the stay's daily limit waits for reception's approval.</summary>
+    public const string ConciergeOrderApproval = "concierge-order-approval";
 }
 
 /// <summary>

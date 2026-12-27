@@ -2,15 +2,18 @@ using System.Globalization;
 using System.Text.Json;
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Idempotency;
+using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Observability;
 using HospitalityOS.BuildingBlocks.Results;
 using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.Concierge.Ai;
+using HospitalityOS.Modules.Concierge.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Concierge.Domain;
 using HospitalityOS.Modules.Concierge.Infrastructure;
 using HospitalityOS.Modules.Concierge.Tools;
+using HospitalityOS.Modules.PropertySetup.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -30,7 +33,8 @@ internal sealed record ConfirmOutcome(Guid InvocationId, string Status);
 /// <summary>Step 1 — the guest's tap on Confirm (<c>Idempotency-Key</c>; rule E5 lists "confirm tool invocation").</summary>
 internal sealed record ConfirmProposal(Guid InvocationId) : ICommand<Result<ConfirmOutcome>>, IIdempotentCommand;
 
-internal sealed class ConfirmProposalHandler(ConciergeDbContext db, ICurrentGuest guest, IClock clock) : ICommandHandler<ConfirmProposal, Result<ConfirmOutcome>>
+internal sealed class ConfirmProposalHandler(
+    ConciergeDbContext db, ICurrentGuest guest, IPropertySetupApi setup, IIntegrationEventPublisher publisher, IClock clock) : ICommandHandler<ConfirmProposal, Result<ConfirmOutcome>>
 {
     public async Task<Result<ConfirmOutcome>> HandleAsync(ConfirmProposal request, CancellationToken cancellationToken)
     {
@@ -61,10 +65,30 @@ internal sealed class ConfirmProposalHandler(ConciergeDbContext db, ICurrentGues
                 return ConciergeErrors.ProposalClosed;
         }
 
-        invocation.Confirm(now);
+        // A5 (owner, 2026-12-27): the stay's chat orders today, this one included, above the property's limit → reception decides.
+        var approval = invocation.Tool == ToolNames.RoomService && await AboveDailyLimitAsync(invocation, now, cancellationToken);
+        if (approval)
+        {
+            invocation.AwaitReception(now);
+            var conversation = await db.Conversations.SingleAsync(row => row.Id == invocation.ConversationId, cancellationToken);
+            var text = ConciergeTexts.Get(ConciergeTexts.OrderToReception, conversation.Language);
+            db.Messages.Add(ChatMessage.FromAssistant(conversation, MessageKind.Text, text, text, conversation.Language, null, false, 0, 0, now));
+        }
+        else
+        {
+            invocation.Confirm(now);
+        }
+
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            if (approval)
+            {
+                using var details = JsonDocument.Parse(invocation.Details!);
+                var room = details.RootElement.TryGetProperty("room", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+                var currency = details.RootElement.GetProperty("currency").GetString()!;
+                await publisher.PublishAsync(new OrderApprovalRequested(invocation.Id, invocation.StayId, room, RoomServiceTool.TotalOf(invocation), currency), cancellationToken);
+            }
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -73,6 +97,19 @@ internal sealed class ConfirmProposalHandler(ConciergeDbContext db, ICurrentGues
         }
 
         return new ConfirmOutcome(invocation.Id, invocation.Status.ToString());
+    }
+
+    private async Task<bool> AboveDailyLimitAsync(ToolInvocation invocation, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var settings = await db.Settings.AsNoTracking().SingleOrDefaultAsync(row => row.PropertyId == invocation.PropertyId, cancellationToken)
+            ?? ConciergeSettings.Defaults(invocation.TenantId, invocation.PropertyId);
+        var zone = (await setup.GetSettingsAsync(invocation.PropertyId, cancellationToken))?.TimeZoneId;
+        var dayStart = LoadChatContextHandler.LocalDayStart(now, zone);
+        var earlier = await db.Invocations.AsNoTracking()
+            .Where(row => row.ConversationId == invocation.ConversationId && row.Id != invocation.Id && row.Tool == ToolNames.RoomService && row.DecidedAt >= dayStart
+                && (row.Status == InvocationStatus.Executed || row.Status == InvocationStatus.Confirmed || row.Status == InvocationStatus.AwaitingReception))
+            .ToListAsync(cancellationToken);
+        return earlier.Sum(RoomServiceTool.TotalOf) + RoomServiceTool.TotalOf(invocation) > settings.ChatOrderDailyLimit;
     }
 }
 
@@ -199,6 +236,19 @@ internal sealed partial class ConciergeConfirmations(
         return await dispatcher.QueryAsync(new GetMyConversation(), cancellationToken);
     }
 
+    /// <summary>Reception's approval of a chat order above the daily limit (A5): then steps 2 and 3 as after a guest's confirmation.</summary>
+    public async Task<Result> ApproveAsync(Guid invocationId, CancellationToken cancellationToken)
+    {
+        var approved = await dispatcher.SendAsync(new ApproveChatOrder(invocationId), cancellationToken);
+        if (approved.IsFailure)
+        {
+            return approved.Error;
+        }
+
+        await ExecuteAsync(invocationId, approved.Value, cancellationToken);
+        return Result.Success();
+    }
+
     public async Task<Result<ConversationResponse>> CancelAsync(Guid invocationId, CancellationToken cancellationToken)
     {
         var cancelled = await dispatcher.SendAsync(new CancelProposal(invocationId), cancellationToken);
@@ -241,7 +291,8 @@ internal sealed partial class ConciergeConfirmations(
 
     private static ToolSession SessionFor(ToolInvocation invocation, ChatContext context, string language) => new(
         invocation.TenantId, invocation.PropertyId, invocation.StayId, context.RoomId, context.RoomNumber, invocation.ConversationId, language, context.StaffLanguage,
-        context.Currency, context.TimeZoneId, context.RecentGuestTexts);
+        context.Currency, context.TimeZoneId, context.RecentGuestTexts)
+    { RedactionTerms = context.RedactionTerms };
 
     /// <summary>A4: the module's command runs in a fresh scope whose idempotency key is the invocation's.</summary>
     private async Task<Result<ToolExecution>> RunInOwnScopeAsync(ToolInvocation invocation, ToolSession session, CancellationToken cancellationToken)

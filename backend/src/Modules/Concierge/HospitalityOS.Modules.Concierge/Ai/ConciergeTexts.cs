@@ -32,6 +32,7 @@ internal static class ConciergeTexts
     public const string HandoverSent = nameof(HandoverSent);
     public const string ActionFailed = nameof(ActionFailed);
     public const string OrderToReception = nameof(OrderToReception);
+    public const string OrderDeclined = nameof(OrderDeclined);
 
     private static readonly Dictionary<string, Dictionary<string, string>> _texts = new(StringComparer.Ordinal)
     {
@@ -167,6 +168,12 @@ internal static class ConciergeTexts
             "Ihre Bestellung liegt über dem heutigen Chat-Limit, daher bestätigt die Rezeption sie zuerst mit Ihnen. Bis dahin wird nichts berechnet.",
             "Ваш заказ превышает сегодняшний лимит чата, поэтому ресепшен сначала подтвердит его с вами. До этого ничего не списывается.",
             "طلبك يتجاوز حد المحادثة لهذا اليوم، لذا سيؤكده الاستقبال معك أولًا. لن يُحتسب أي مبلغ قبل ذلك."),
+        [OrderDeclined] = Texts(
+            "Reception could not accept this order from the chat. Nothing was charged — please call reception.",
+            "Resepsiyon bu siparişi sohbet üzerinden kabul edemedi. Hiçbir ücret yansıtılmadı; lütfen resepsiyonu arayın.",
+            "Die Rezeption konnte diese Bestellung aus dem Chat nicht annehmen. Es wurde nichts berechnet – bitte rufen Sie die Rezeption an.",
+            "Ресепшен не смог принять этот заказ из чата. Ничего не списано — пожалуйста, позвоните на ресепшен.",
+            "لم يتمكن الاستقبال من قبول هذا الطلب عبر المحادثة. لم يُحتسب أي مبلغ — يُرجى الاتصال بالاستقبال."),
     };
 
     /// <summary>The text in <paramref name="language"/> (English when the language is not one of the five), formatted invariantly.</summary>

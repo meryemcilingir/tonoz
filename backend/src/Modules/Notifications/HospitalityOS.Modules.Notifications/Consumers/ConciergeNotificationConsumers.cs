@@ -1,3 +1,4 @@
+using System.Globalization;
 using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.Modules.Concierge.Contracts.IntegrationEvents;
@@ -54,5 +55,31 @@ internal sealed class ConciergeRequestConsumer(Notifier notifier) : IIntegration
         var room = await notifier.RoomNumberAsync(propertyId, integrationEvent.RoomId, cancellationToken);
         await notifier.ToPermissionAsync(
             context, Permissions.Stays.CheckIn, kind, kind == NotificationKinds.ConciergeHandover ? "warning" : "info", new() { ["room"] = room }, "/guest-requests", cancellationToken);
+    }
+}
+
+/// <summary>
+/// Task 4.3 (A5, owner 2026-12-27): a chat order above the stay's daily limit — whoever may charge a room
+/// (<c>folio.post-charge</c>) approves or declines it on the concierge approvals page.
+/// </summary>
+internal sealed class ConciergeOrderApprovalConsumer(Notifier notifier) : IIntegrationEventHandler<OrderApprovalRequested>
+{
+    public Task HandleAsync(OrderApprovalRequested integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        return notifier.ToPermissionAsync(
+            context,
+            Permissions.Folio.PostCharge,
+            NotificationKinds.ConciergeOrderApproval,
+            "warning",
+            new()
+            {
+                ["room"] = integrationEvent.RoomNumber ?? string.Empty,
+                ["amount"] = integrationEvent.Total.ToString("0.00", CultureInfo.InvariantCulture),
+                ["currency"] = integrationEvent.Currency,
+            },
+            "/concierge/approvals",
+            cancellationToken);
     }
 }

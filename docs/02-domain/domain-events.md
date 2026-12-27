@@ -139,6 +139,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `concierge.tool-rejected` | conversationId, tool, reason | Insights | v0.3 | — | ● |
 | `concierge.limit-reached` | stayId, limit | Notifications (FDM), Insights | v0.3 | ● | ● |
 | `concierge.emergency-reported` | stayId, roomId, roomNumber, kind (`Fire`/`Medical`/`Safety`), language — never the guest's words (A11) | Notifications (`stays.check-in`, critical) | v0.3 (4.1) | — | — |
+| `concierge.order-approval-requested` | invocationId, stayId, roomNumber, total, currency (A5) | Notifications (`folio.post-charge`) | v0.3 (4.3) | — | — |
 | `concierge.translation-completed` | targetType, targetId, language | GuestServices (fill translation) | v0.2 | — | — |
 
 ### Automation

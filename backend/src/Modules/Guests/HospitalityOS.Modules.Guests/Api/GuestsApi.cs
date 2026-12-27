@@ -63,6 +63,27 @@ internal sealed class GuestsApi(GuestsDbContext db, ITenantContext tenant, ICloc
         return latest is { Granted: true };
     }
 
+    public async Task<GuestRedactionTerms> GetRedactionTermsAsync(Guid stayId, CancellationToken cancellationToken)
+    {
+        var guestId = await db.History.AsNoTracking().Where(entry => entry.StayId == stayId).Select(entry => (Guid?)entry.GuestId).FirstOrDefaultAsync(cancellationToken);
+        var profile = guestId is null ? null : await db.Profiles.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == guestId && candidate.ErasedAt == null, cancellationToken);
+        if (profile is null)
+        {
+            return GuestRedactionTerms.None;
+        }
+
+        // Each name part on its own ("Anna-Lena" as typed and both halves), at least two letters; the longest first.
+        var terms = new[] { profile.FirstName, profile.LastName }
+            .SelectMany(name => name.Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries).Append(name))
+            .Concat(new[] { profile.Email, profile.Phone }.OfType<string>())
+            .Select(term => term.Trim())
+            .Where(term => term.Length >= 2)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(term => term.Length)
+            .ToList();
+        return new GuestRedactionTerms(terms);
+    }
+
     public async Task<FoodNeeds> GetFoodNeedsAsync(Guid reservationId, CancellationToken cancellationToken)
     {
         // The booking links its booker in the same transaction (ADR-0025): known at once, no event to wait for.

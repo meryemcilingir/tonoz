@@ -57,7 +57,8 @@ public static class ConciergeModule
             .AddRequestHandlers(typeof(ConciergeModule).Assembly)
             .AddPropertyJob<TranslatePendingTexts>(TranslatePendingTexts.JobName, ConciergeDbContext.Schema, "translation_jobs", TranslatePendingTexts.Interval)
             .AddPropertyJob<PruneTranslations>(PruneTranslations.JobName, ConciergeDbContext.Schema, "translation_cache")
-            .AddPropertyJob<ExpireProposals>(ExpireProposals.JobName, ConciergeDbContext.Schema, "tool_invocations", ExpireProposals.Interval);
+            .AddPropertyJob<ExpireProposals>(ExpireProposals.JobName, ConciergeDbContext.Schema, "tool_invocations", ExpireProposals.Interval)
+            .AddPropertyJob<PruneChats>(PruneChats.JobName, ConciergeDbContext.Schema, "messages");
     }
 
     /// <summary>Maps <c>/api/guest/concierge</c> (the guest's chat) and <c>/api/concierge</c> (knowledge base and settings).</summary>

@@ -33,6 +33,7 @@ export const NOTIFICATION_ICON: Readonly<Record<string, IconName>> = {
   'guest-emergency': 'emergency_home',
   'concierge-handover': 'support_agent',
   'late-check-out-request': 'more_time',
+  'concierge-order-approval': 'pending_actions',
 };
 
 /** Colour = meaning: critical red, warning amber; information stays neutral. */

@@ -28,6 +28,13 @@ public interface IGuestsApi
     Task<bool> AllowsAiProcessingAsync(Guid stayId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// The personal data of the guest of <paramref name="stayId"/> that the Concierge must <b>remove</b> before an AI provider
+    /// sees the guest's words (A6, task 4.3): first and last name, e-mail and phone. Never shown, logged or sent; an unknown
+    /// or erased guest has none.
+    /// </summary>
+    Task<GuestRedactionTerms> GetRedactionTermsAsync(Guid stayId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// The food-tagged allergies and dietary needs of the booker of <paramref name="reservationId"/> — the guest of the stay
     /// (task 3.4: snapshotted onto a
     /// room-service order for the kitchen ticket, matched against menu allergens for the guest's warning). An unknown or erased
@@ -42,6 +49,14 @@ public interface IGuestsApi
 /// is a code recognised from the text of an uncoded record — a hint, never a statement that anything is safe.
 /// </summary>
 public sealed record FoodAllergy(string? Allergen, string Text, string? HintCode);
+
+/// <summary>Values to redact (A6): never logged — <see cref="ToString"/> shows only how many there are.</summary>
+public sealed record GuestRedactionTerms(IReadOnlyList<string> Terms)
+{
+    public static readonly GuestRedactionTerms None = new([]);
+
+    public override string ToString() => $"GuestRedactionTerms {{ Count = {Terms.Count} }}";
+}
 
 /// <summary>The food-related needs of a stay's guest: food-tagged allergies and dietary needs. Health data: never logged.</summary>
 public sealed record FoodNeeds(IReadOnlyList<FoodAllergy> Allergies, IReadOnlyList<string> Dietary)

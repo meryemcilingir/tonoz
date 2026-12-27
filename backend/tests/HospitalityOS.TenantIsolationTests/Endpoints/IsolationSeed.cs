@@ -154,6 +154,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         ("ID", "HANDOVERS") => HandoverB.ToString(),
         ("ID", "KNOWLEDGE") => ConciergeB.KnowledgeEntryId.ToString(),
         ("ID", "TOOL-INVOCATIONS") or ("ID", "APPROVALS") => ConciergeB.InvocationId.ToString(),
+        ("ID", "CONVERSATIONS") => ConciergeB.ConversationId.ToString(),
 
         // Platform resource across tenants: A has no platform permission, so any id must be refused with 403.
         ("ID", "OUTBOX-MESSAGES") => B.TenantId.ToString(),

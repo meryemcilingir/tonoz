@@ -75,7 +75,13 @@ export const LOG_OUTCOMES = ['Emergency', 'NotKnown', 'LimitReached', 'Rejected'
               </div>
             }
           </dl>
-          <div class="overflow-x-auto">
+          <!-- Scrolls sideways on a phone: focusable so a keyboard can scroll it too. -->
+          <div
+            class="overflow-x-auto"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="'concierge.log.daysCaption' | transloco"
+          >
             <table class="w-full border-collapse text-hos-sm" data-testid="concierge-days">
               <caption class="sr-only">
                 {{

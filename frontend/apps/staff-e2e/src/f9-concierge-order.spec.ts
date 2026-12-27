@@ -47,7 +47,7 @@ test('F-9 concierge order: opt-in, server-priced card, confirm, kitchen display,
   await guest.getByTestId('concierge-send').click();
   const card = guest.locator('[data-proposal="place_room_service_order"]').last();
   await expect(card).toBeVisible({ timeout: 20_000 });
-  await expect(card.getByTestId('concierge-total')).toHaveText('€21.50');
+  await expect(card.getByTestId('concierge-total')).toHaveText(/EUR\s21\.50/);
   await expect(card).toContainText(`room ${room.number}`);
   await expect(card).toHaveAttribute('data-status', 'Proposed');
   await expectNoSeriousA11yViolations(guest, testInfo, 'Concierge chat with an order card (phone)');

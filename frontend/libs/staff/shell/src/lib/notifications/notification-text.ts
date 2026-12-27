@@ -12,11 +12,18 @@ export function notificationTone(item: NotificationResponse): string {
   return NOTIFICATION_TONE[item.severity] ?? 'text-hos-text-secondary';
 }
 
-/** Conflicts read differently for out of order, out of service and lost inventory. */
+/** Conflicts read differently for out of order, out of service and lost inventory; a guest emergency by its kind. */
 export function notificationTextKey(item: NotificationResponse): string {
-  return item.kind === 'conflict'
-    ? `notifications.kind.conflict.${item.parameters['reason'] ?? 'other'}`
-    : `notifications.kind.${item.kind}`;
+  if (item.kind === 'conflict') {
+    return `notifications.kind.conflict.${item.parameters['reason'] ?? 'other'}`;
+  }
+
+  if (item.kind === 'guest-emergency') {
+    const kind = item.parameters['kind'];
+    return `notifications.kind.guest-emergency.${kind === 'Fire' || kind === 'Medical' ? kind : 'Safety'}`;
+  }
+
+  return `notifications.kind.${item.kind}`;
 }
 
 /** Parameters for the text: dates in the user's language, a handover's shift by its translated name. */

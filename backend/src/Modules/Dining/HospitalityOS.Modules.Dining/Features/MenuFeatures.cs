@@ -78,8 +78,7 @@ internal static class TextRules
 /// <summary>The property's active outlets and their menus in the guest's language, and the guest's allergens to warn about.</summary>
 internal sealed record GetMyMenu(string? Language) : IQuery<Result<GuestMenuResponse>>;
 
-internal sealed class GetMyMenuHandler(DiningDbContext db, ITenantContext tenant, ICurrentGuest guest, IGuestsApi guests, FrontDesk.Contracts.IFrontDeskApi frontDesk)
-    : IQueryHandler<GetMyMenu, Result<GuestMenuResponse>>
+internal sealed class GetMyMenuHandler(ITenantContext tenant, ICurrentGuest guest, GuestMenus menus) : IQueryHandler<GetMyMenu, Result<GuestMenuResponse>>
 {
     public async Task<Result<GuestMenuResponse>> HandleAsync(GetMyMenu request, CancellationToken cancellationToken)
     {
@@ -89,13 +88,21 @@ internal sealed class GetMyMenuHandler(DiningDbContext db, ITenantContext tenant
             return DiningErrors.StayNotInHouse;
         }
 
+        return await menus.ForStayAsync(propertyId, stayId, request.Language, cancellationToken);
+    }
+}
+
+/// <summary>The guest's view of the menus (task 3.4; also the concierge's <c>get_menu</c>, task 4.1): items in the guest's language, sold-out items unavailable, the guest's allergens.</summary>
+internal sealed class GuestMenus(DiningDbContext db, IGuestsApi guests, FrontDesk.Contracts.IFrontDeskApi frontDesk)
+{
+    public async Task<GuestMenuResponse> ForStayAsync(PropertyId propertyId, Guid stayId, string? language, CancellationToken cancellationToken)
+    {
         var outlets = await db.Outlets.AsNoTracking().Where(outlet => outlet.PropertyId == propertyId && outlet.IsActive).OrderBy(outlet => outlet.Code).ToListAsync(cancellationToken);
         var outletIds = outlets.Select(outlet => outlet.Id).ToList();
         var sections = await db.Sections.AsNoTracking().Where(section => outletIds.Contains(section.OutletId)).OrderBy(section => section.SortOrder).ToListAsync(cancellationToken);
         var items = await db.Items.AsNoTracking().Where(item => outletIds.Contains(item.OutletId)).OrderBy(item => item.SortOrder).ToListAsync(cancellationToken);
         var soldOut = await db.Stock.AsNoTracking().Where(stock => stock.PropertyId == propertyId && stock.QuantityOnHand <= 0).Select(stock => stock.Id).ToListAsync(cancellationToken);
 
-        var language = request.Language;
         var response = outlets.Select(outlet => new GuestOutletResponse(
             outlet.Id,
             LocalizedText.Resolve(outlet.Name, language),

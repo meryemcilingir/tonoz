@@ -295,6 +295,8 @@ public sealed class TranslationTests(PostgresFixture database)
 
         public bool IsSimulated => false;
 
+        public Task<AiTurnResult> CompleteAsync(AiTurnRequest request, CancellationToken cancellationToken) => throw new AiProviderException("Translation tests only.");
+
         public async Task<string> TranslateAsync(string text, string sourceLanguage, string targetLanguage, CancellationToken cancellationToken)
         {
             _calls.Enqueue(new Call(text, sourceLanguage, targetLanguage));

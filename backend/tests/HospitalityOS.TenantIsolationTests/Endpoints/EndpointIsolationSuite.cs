@@ -467,6 +467,15 @@ internal static class EndpointIsolationSuite
         [("PrivacyBody", "State")] = "None",
         [("ConsentBody", "Type")] = "Marketing",
         [("PrepareHandover", "Shift")] = "Morning",
+
+        // Concierge (task 4.1): a guest language, real tool names only (none switched off), limits in range, a phone number.
+        [("KnowledgeEntryBody", "Language")] = "en",
+        [("ConciergeSettingsBody", "DisabledTools")] = new JsonArray(),
+        [("ConciergeSettingsBody", "MessagesPerDay")] = 50,
+        [("ConciergeSettingsBody", "ToolCallsPerHour")] = 20,
+        [("ConciergeSettingsBody", "ChatOrderDailyLimit")] = 150,
+        [("ConciergeSettingsBody", "EmergencyNumber")] = "112",
+        [("ChatMessageBody", "Language")] = "en",
     };
 
     private static (JsonNode? Value, bool IsForeign) BuildValue(Type declaredType, string name, IsolationSeed seed, int depth, string owner)

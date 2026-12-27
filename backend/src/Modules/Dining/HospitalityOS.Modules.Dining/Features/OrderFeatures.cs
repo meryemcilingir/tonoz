@@ -135,19 +135,8 @@ internal sealed class PlaceMyOrderValidator : AbstractValidator<PlaceMyOrder>
     }
 }
 
-internal sealed class PlaceMyOrderHandler(
-    DiningDbContext db,
-    ITenantContext tenant,
-    ICurrentGuest guest,
-    IFrontDeskApi frontDesk,
-    IPropertySetupApi setup,
-    IGuestsApi guests,
-    StockLedger stock,
-    DiningDates dates,
-    OrderViews views,
-    OrderHints hints,
-    IIntegrationEventPublisher publisher,
-    IClock clock) : ICommandHandler<PlaceMyOrder, Result<GuestOrderResponse>>
+internal sealed class PlaceMyOrderHandler(ITenantContext tenant, ICurrentGuest guest, OrderPlacement placement, OrderViews views)
+    : ICommandHandler<PlaceMyOrder, Result<GuestOrderResponse>>
 {
     public async Task<Result<GuestOrderResponse>> HandleAsync(PlaceMyOrder request, CancellationToken cancellationToken)
     {
@@ -157,26 +146,51 @@ internal sealed class PlaceMyOrderHandler(
             return DiningErrors.StayNotInHouse;
         }
 
+        var placed = await placement.PlaceAsync(propertyId, stayId, request.OutletId, request.Lines, request.Notes, request.Language, OrderChannel.GuestApp, cancellationToken);
+        return placed.IsFailure ? placed.Error : (await views.ForGuestAsync([placed.Value], cancellationToken))[0];
+    }
+}
+
+/// <summary>
+/// Places a room-service order for an in-house stay (task 3.4; shared by the guest app and, since task 4.2, the concierge):
+/// D2 (every item available on the outlet, stock reserved atomically), D5 (prices from the menu), the allergy snapshot
+/// (ADR-0027 §2) and <c>order-placed</c>, in the caller's unit of work. D1 is the caller's idempotent command.
+/// </summary>
+internal sealed class OrderPlacement(
+    DiningDbContext db,
+    ITenantContext tenant,
+    IFrontDeskApi frontDesk,
+    IPropertySetupApi setup,
+    IGuestsApi guests,
+    StockLedger stock,
+    DiningDates dates,
+    OrderHints hints,
+    IIntegrationEventPublisher publisher,
+    IClock clock)
+{
+    public async Task<Result<Order>> PlaceAsync(
+        PropertyId propertyId, Guid stayId, Guid outletId, IReadOnlyList<OrderLineRequest> lines, string? notes, string? requestedLanguage, OrderChannel channel, CancellationToken cancellationToken)
+    {
         // B5: in house now (the capability check asked before this unit of work; asked again here for the room).
         if (await frontDesk.GetInHouseStayAsync(stayId, cancellationToken) is not { } stay)
         {
             return DiningErrors.StayNotInHouse;
         }
 
-        var outlet = await db.Outlets.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == request.OutletId && candidate.PropertyId == propertyId && candidate.IsActive, cancellationToken);
+        var outlet = await db.Outlets.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == outletId && candidate.PropertyId == propertyId && candidate.IsActive, cancellationToken);
         if (outlet is null)
         {
             return DiningErrors.OutletNotFound;
         }
 
-        var wanted = request.Lines.Select(line => line.MenuItemId).Distinct().ToList();
+        var wanted = lines.Select(line => line.MenuItemId).Distinct().ToList();
         var items = await db.Items.AsNoTracking().Where(item => wanted.Contains(item.Id) && item.OutletId == outlet.Id).ToDictionaryAsync(item => item.Id, cancellationToken);
         if (items.Count != wanted.Count || items.Values.Any(item => !item.IsAvailable))
         {
             return DiningErrors.ItemUnavailable;
         }
 
-        var reserve = request.Lines
+        var reserve = lines
             .Where(line => items[line.MenuItemId].StockItemId is not null)
             .GroupBy(line => items[line.MenuItemId].StockItemId!.Value)
             .ToDictionary(group => group.Key, group => group.Sum(line => line.Quantity));
@@ -187,23 +201,23 @@ internal sealed class PlaceMyOrderHandler(
         }
 
         var currency = (await setup.GetSettingsAsync(propertyId, cancellationToken))?.Currency ?? items.Values.First().Price.Currency;
-        var total = request.Lines.Aggregate(Money.Zero(currency), (sum, line) => sum + items[line.MenuItemId].Price.Multiply(line.Quantity));
-        var language = string.IsNullOrWhiteSpace(request.Language) ? LocalizedText.FallbackLanguage : request.Language;
+        var total = lines.Aggregate(Money.Zero(currency), (sum, line) => sum + items[line.MenuItemId].Price.Multiply(line.Quantity));
+        var language = string.IsNullOrWhiteSpace(requestedLanguage) ? LocalizedText.FallbackLanguage : requestedLanguage;
         var room = (await setup.GetRoomsAsync(propertyId, cancellationToken)).FirstOrDefault(candidate => candidate.Id.Value == stay.RoomId)?.Number;
         var now = clock.UtcNow;
         var order = Order.Place(
-            tenant.RequireTenantId(), propertyId, outlet.Id, stayId, stay.RoomId, room, stay.ReservationId, OrderChannel.GuestApp, total,
-            await dates.TodayAsync(propertyId, cancellationToken), language, request.Notes, AllergySnapshots.From(await guests.GetFoodNeedsAsync(stay.ReservationId, cancellationToken)),
+            tenant.RequireTenantId(), propertyId, outlet.Id, stayId, stay.RoomId, room, stay.ReservationId, channel, total,
+            await dates.TodayAsync(propertyId, cancellationToken), language, notes, AllergySnapshots.From(await guests.GetFoodNeedsAsync(stay.ReservationId, cancellationToken)),
             null, now);
         db.Orders.Add(order);
         var number = 0;
-        foreach (var line in request.Lines)
+        foreach (var line in lines)
         {
             var item = items[line.MenuItemId];
             db.Lines.Add(OrderLine.Create(order.TenantId, order.Id, ++number, item, LocalizedText.Resolve(item.Name, language), line.Quantity, line.Notes, now));
         }
 
-        foreach (var station in request.Lines.Select(line => items[line.MenuItemId].Station).Distinct())
+        foreach (var station in lines.Select(line => items[line.MenuItemId].Station).Distinct())
         {
             db.Tickets.Add(KitchenTicket.Open(order.TenantId, propertyId, order.Id, station, now));
         }
@@ -216,7 +230,7 @@ internal sealed class PlaceMyOrderHandler(
         }
 
         await hints.ChangedAsync(order, cancellationToken);
-        return (await views.ForGuestAsync([order], cancellationToken))[0];
+        return order;
     }
 }
 

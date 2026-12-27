@@ -19,7 +19,7 @@ internal sealed class ServiceRequestCreatedConsumer(ConciergeDbContext db, ICloc
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         ArgumentNullException.ThrowIfNull(context);
-        if (context.PropertyId is not { } propertyId || integrationEvent.Channel != "GuestApp" || string.IsNullOrWhiteSpace(integrationEvent.Language)
+        if (context.PropertyId is not { } propertyId || integrationEvent.Channel is not ("GuestApp" or "Concierge") || string.IsNullOrWhiteSpace(integrationEvent.Language)
             || await db.Jobs.AnyAsync(job => job.SourceType == TranslationSources.ServiceRequest && job.SourceId == integrationEvent.RequestId, cancellationToken))
         {
             return;

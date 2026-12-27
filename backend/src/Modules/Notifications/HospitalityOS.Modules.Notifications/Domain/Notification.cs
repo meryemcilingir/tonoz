@@ -44,6 +44,9 @@ internal static class NotificationKinds
 
     /// <summary>Task 3.9: the author's handover was approved.</summary>
     public const string HandoverApproved = "handover-approved";
+
+    /// <summary>A11 (task 4.1): a guest wrote emergency words in the concierge chat — urgent, to the front desk.</summary>
+    public const string GuestEmergency = "guest-emergency";
 }
 
 /// <summary>

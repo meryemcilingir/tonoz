@@ -7,7 +7,8 @@ namespace HospitalityOS.Modules.Concierge.Ai;
 /// The default provider (Q21): deterministic, local, free. Translation from a small phrase book of the typical guest
 /// requests in the five guest-app languages (EN, TR, DE, RU, AR), then word by word from a glossary; words it does not
 /// know stay as written. Screens label its output "simulated translation" — it is not a model and never claims to be.
-/// Placeholders of the redaction (<c>[EMAIL_1]</c>) are words it does not know, so they survive.
+/// Placeholders of the redaction (<c>[EMAIL_1]</c>) are words it does not know, so they survive. The concierge's turns
+/// (v0.3) come from scripted intents with real tool calls.
 /// </summary>
 internal sealed class SimulatedAiProvider : IAiProvider
 {
@@ -67,6 +68,13 @@ internal sealed class SimulatedAiProvider : IAiProvider
 
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(token => TranslateWord(token, sourceLanguage, targetLanguage));
         return Task.FromResult(string.Join(' ', words));
+    }
+
+    /// <summary>Scripted intents in five languages with real tool calls (<see cref="SimulatedConcierge"/>).</summary>
+    public Task<AiTurnResult> CompleteAsync(AiTurnRequest request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(SimulatedConcierge.Complete(request));
     }
 
     private static string TranslateWord(string token, string source, string target)

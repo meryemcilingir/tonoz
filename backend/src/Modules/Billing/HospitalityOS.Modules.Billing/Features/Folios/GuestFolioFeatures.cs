@@ -30,13 +30,29 @@ internal sealed record GetMyFolio : IQuery<Result<GuestFolioResponse>>;
 
 internal sealed class GetMyFolioHandler(BillingDbContext db, ICurrentGuest guest) : IQueryHandler<GetMyFolio, Result<GuestFolioResponse>>
 {
-    public async Task<Result<GuestFolioResponse>> HandleAsync(GetMyFolio request, CancellationToken cancellationToken)
-    {
-        if (guest.StayId is not { } stayId)
-        {
-            return BillingErrors.StayNotInHouse;
-        }
+    public async Task<Result<GuestFolioResponse>> HandleAsync(GetMyFolio request, CancellationToken cancellationToken) =>
+        guest.StayId is { } stayId ? await GuestFolios.LoadAsync(db, stayId, cancellationToken) : BillingErrors.StayNotInHouse;
+}
 
+/// <summary>
+/// The concierge's <c>get_my_folio_summary</c> (task 4.1, ADR-0033): the same bill for the stay the orchestrator passes from
+/// the guest's session (A1). Reached only through <see cref="Contracts.IGuestFolioSummaries"/>.
+/// </summary>
+internal sealed record GetStayFolio(Guid StayId) : IQuery<Result<GuestFolioResponse>>;
+
+internal sealed class GetStayFolioHandler(BillingDbContext db) : IQueryHandler<GetStayFolio, Result<GuestFolioResponse>>
+{
+    public async Task<Result<GuestFolioResponse>> HandleAsync(GetStayFolio request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await GuestFolios.LoadAsync(db, request.StayId, cancellationToken);
+    }
+}
+
+internal static class GuestFolios
+{
+    public static async Task<Result<GuestFolioResponse>> LoadAsync(BillingDbContext db, Guid stayId, CancellationToken cancellationToken)
+    {
         var folio = await db.Folios.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.StayId == stayId, cancellationToken);
         if (folio is null)
         {

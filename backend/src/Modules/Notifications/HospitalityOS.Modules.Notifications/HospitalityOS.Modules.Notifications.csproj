@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\GuestServices\HospitalityOS.Modules.GuestServices.Contracts\HospitalityOS.Modules.GuestServices.Contracts.csproj" />
     <ProjectReference Include="..\..\Dining\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
     <ProjectReference Include="..\..\Billing\HospitalityOS.Modules.Billing.Contracts\HospitalityOS.Modules.Billing.Contracts.csproj" />
+    <ProjectReference Include="..\..\Concierge\HospitalityOS.Modules.Concierge.Contracts\HospitalityOS.Modules.Concierge.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

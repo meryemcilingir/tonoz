@@ -28,6 +28,9 @@ internal static class GuestServicesErrors
 
     public static readonly Error Concurrent = Error.Conflict("guest-services.request_changed", "The request was changed by someone else. Reload and try again.");
 
+    /// <summary>S7 for the concierge (task 4.2): the stay's request limit is reached; the chat says "please contact reception".</summary>
+    public static readonly Error TooManyRequests = Error.BusinessRule(TooManyRequestsCode, "Too many requests at once. Please try again later or contact reception.");
+
     /// <summary>Answered as 429 with <c>Retry-After</c> (there is no error category for it); the guest app shows its own text.</summary>
     public const string TooManyRequestsCode = "guest-services.too_many_requests";
 }

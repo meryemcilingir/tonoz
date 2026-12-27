@@ -24,7 +24,7 @@ internal sealed record RedactedText(string Text, IReadOnlyDictionary<string, str
 /// Redaction before any provider sees a guest's text (A6, CLAUDE.md §5: personal data never reaches an AI provider
 /// unredacted). In this order, each kind numbered on its own:
 /// <list type="number">
-/// <item><c>[NAME_n]</c> — the guest's own name, e-mail and phone as Guests knows them (task 4.3), wherever they appear, any case.</item>
+/// <item><c>[NAME_n]</c>, <c>[EMAIL_n]</c>, <c>[PHONE_n]</c> — the guest's own name, e-mail and phone as Guests knows them (task 4.3), wherever they appear, any case.</item>
 /// <item><c>[NAME_n]</c> — a name the guest introduces: "my name is …", "ich heiße …", "benim adım …", "меня зовут …", "اسمي …" (one or two words).</item>
 /// <item><c>[IBAN_n]</c> — bank account numbers (two letters, two digits, 11–30 more characters, spaces allowed).</item>
 /// <item><c>[ADDRESS_n]</c> — street addresses in the five languages' usual forms ("12 Baker Street", "Hauptstraße 5", "Atatürk Caddesi No: 12", "улица Ленина, д. 5", "شارع الملك 12").</item>
@@ -47,7 +47,8 @@ internal static partial class TextRedactor
         foreach (var term in knownTerms.Where(term => term.Length >= 2).OrderByDescending(term => term.Length))
         {
             var pattern = new Regex($@"(?<![\p{{L}}\p{{N}}@.]){Regex.Escape(term)}(?![\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
-            result = pattern.Replace(result, match => state.Placeholder("NAME", match.Value));
+            var kind = term.Contains('@', StringComparison.Ordinal) ? "EMAIL" : term.Count(char.IsAsciiDigit) >= 7 ? "PHONE" : "NAME";
+            result = pattern.Replace(result, match => state.Placeholder(kind, match.Value));
         }
 
         result = Introduction().Replace(result, match => match.Groups["lead"].Value + state.Placeholder("NAME", match.Groups["name"].Value));

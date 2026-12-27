@@ -37,6 +37,9 @@ Providers (`Ai/`): `IAiProvider` (`TranslateAsync`, `CompleteAsync` — v0.3), `
 | Settings | Query/command | `GET/PUT /api/concierge/settings` | `concierge.configure` | A2, A5, A11 | v0.3 | ☑ (4.1) |
 | ConfirmConciergeProposal | Orchestration (`ConciergeConfirmations`) | `POST /api/guest/concierge/tool-invocations/{id}/confirmation` (`Idempotency-Key`) | `guest.concierge.chat` | A1, A3, A4 | v0.3 | ☑ (4.2) |
 | CancelConciergeProposal | Command | `POST /api/guest/concierge/tool-invocations/{id}/cancellation` | `guest.concierge.chat` | A3 | v0.3 | ☑ (4.2) |
+| ListConciergeOrderApprovals / ApproveConciergeOrder / DeclineConciergeOrder | Query/commands | `GET /api/concierge/approvals`, `POST …/{id}/approval` (`Idempotency-Key`), `POST …/{id}/rejection` | `folio.post-charge` ◆ | A5 | v0.3 | ☑ (4.3) |
+| PruneChats | Job | property job `concierge.chat-retention`, daily: messages and invocations older than 30 days, then empty conversations | system | A12 | v0.3 | ☑ (4.3) |
+| Guest erased | Consumer | `guests.guest-data-erased` → the conversations of its reservations, their messages and invocations deleted | system | A12 | v0.3 | ☑ (4.3) |
 | ExpireProposals | Job | property job `concierge.proposal-expiry`, every minute | system | A3, A7 | v0.3 | ☑ (4.2) |
 
 ## 4. Contracts exposed (`Concierge.Contracts`)
@@ -65,7 +68,8 @@ confirmation. The concierge's Reception and LateCheckOut requests notify the fro
 `late-check-out-request`).
 
 ## 5. Events
-- Published: `concierge.emergency-reported` (A11; Notifications → `stays.check-in`, critical). Outbox since 4.1.
+- Published: `concierge.emergency-reported` (A11; Notifications → `stays.check-in`, critical), `concierge.order-approval-requested` (A5; Notifications → `folio.post-charge`). Outbox since 4.1.
+- Consumed: `guests.guest-data-erased` (A12, since 4.3).
 - Consumed: `guestservices.service-request-created` → translation job (inbox: once).
 
 ## 6. Realtime
@@ -100,6 +104,26 @@ replayed key → exactly one order (channel `Concierge`, 21.50 EUR), one outcome
 never act; towels, Do not disturb, late check-out at 13:00 and the handover change nothing until confirmed, then create
 exactly the requests (channel `Concierge`, routed to housekeeping or the front office) and the DND, and reception is
 notified of the handover and the late check-out.
+
+Limits, redaction, retention (task 4.3, `LimitTests`, `RedactionTests`): **A5** a third message with a limit of two, a
+second tool call with a limit of one and a tenant token cap of one answer "contact reception" without asking the
+provider; a chat order of 21.50 EUR with a limit of 20 waits for reception (nothing ordered, the guest told, reception
+notified and listed), a housekeeper cannot approve (403), reception's approval orders it once, the next order of the day
+waits too and is declined (nothing ordered, the guest told); **A6** the booker's name in any case, e-mail, phone and
+IBAN never reach the provider (placeholders do), the card and the request keep the guest's words, the log keeps the
+redacted text; multilingual samples — e-mail, phone numbers of TR/DE/RU/AE, card, passport, TR and DE IBAN, self-introduced
+names in all five languages, addresses in all five languages' forms — are replaced and restored, while room numbers,
+times and quantities stay; **A12** a 31-day-old message is deleted by the retention job and the day's are not; the
+guest's erasure deletes the conversation, its messages and its invocations.
+
+**Limits and redaction (task 4.3):** A5 — per stay messages per day (property's local day) and tool calls per hour, per
+tenant tokens per UTC day (`Ai:Limits:TenantDailyTokens`), each answered with "please contact reception"; chat orders:
+at the guest's confirmation, the sum of the stay's chat orders decided today plus this one above
+`ChatOrderDailyLimit` → `AwaitingReception`, `concierge.order-approval-requested`, reception approves (the order runs
+under the invocation's key, A4) or declines. A6 — the guest's own first and last name, e-mail and phone
+(`IGuestsApi.GetRedactionTermsAsync`, new), self-introductions, IBANs and street addresses join e-mail, card, phone and
+document numbers; a model's text argument is restored with the turn's placeholders before it is stored, and a proposal's
+card is redacted again before the provider sees it.
 
 ## 9. Open issues / decisions
 ADR-0030 ◆ items for review; Q12 (paid provider) stays open.

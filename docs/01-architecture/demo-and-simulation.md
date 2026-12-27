@@ -121,7 +121,7 @@ A **deterministic scenario engine** that runs real application commands — not 
 | Scope | Demo tenants only (T6); refused elsewhere |
 | Bonus | The same scenarios run in CI as end-to-end smoke tests and generate data for automation dry-runs and KPI screens |
 
-Scenarios (v0.2): "Busy morning" (departures, cleaning rush, early check-in), "Room service evening", "Broken AC" (repeat complaint → SLA breach → recovery signal; recovery in v0.3).
+Scenarios (v0.2): "Busy morning" (departures, cleaning rush, early check-in), "Room service evening", "Broken AC" (repeat complaint → SLA breach → recovery signal; recovery in v0.3). v0.3 (task 4.8): "Concierge at work" — guests allow AI assistance, ask about breakfast, order "a {dish} and two colas" and ask for towels in Turkish (each only after their tap on Confirm), ask about a casino and pass it to reception, a guest without consent sees the opt-in card, Do not disturb through the chat; with the preset "AI concierge" (kitchen display, guest requests, concierge log).
 
 **Current state (task 3.11, ADR-0032):** the simulator lives in `HospitalityOS.Simulation/DaySimulator` and is registered
 only where demo sandboxes exist (Development, Testing, Demo; never Production or a process mode).

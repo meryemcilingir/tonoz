@@ -46,6 +46,17 @@ import { RoomPrivacyCard } from './room-privacy-card';
           </p>
         </section>
         <a
+          routerLink="/concierge"
+          class="flex min-h-hos-touch items-center justify-between rounded-hos-lg border border-hos-tenant-accent bg-hos-surface px-5 py-3 text-hos-base font-semibold text-hos-text-primary no-underline hover:bg-hos-surface-hover"
+          data-testid="guest-concierge-link"
+        >
+          <span class="flex flex-col">
+            {{ 'home.concierge' | transloco }}
+            <span class="text-hos-sm font-normal text-hos-text-secondary">{{ 'home.conciergeHint' | transloco }}</span>
+          </span>
+          <span aria-hidden="true" class="rtl:rotate-180">›</span>
+        </a>
+        <a
           routerLink="/requests"
           class="flex min-h-hos-touch items-center justify-between rounded-hos-lg border border-hos-tenant-accent bg-hos-surface px-5 py-3 text-hos-base font-semibold text-hos-text-primary no-underline hover:bg-hos-surface-hover"
           data-testid="guest-requests-link"

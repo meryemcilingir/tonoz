@@ -1,3 +1,4 @@
+using static HospitalityOS.Simulation.DaySimulator.ConciergeActions;
 using static HospitalityOS.Simulation.DaySimulator.HotelActions;
 
 namespace HospitalityOS.Simulation.DaySimulator;
@@ -16,8 +17,9 @@ public static class ScenarioCatalog
     public const string BusyMorning = "busy-morning";
     public const string RoomServiceEvening = "room-service-evening";
     public const string BrokenAc = "broken-ac";
+    public const string ConciergeAtWork = "concierge-at-work";
 
-    public static IReadOnlyList<Scenario> All { get; } = [BuildBusyMorning(), BuildRoomServiceEvening(), BuildBrokenAc()];
+    public static IReadOnlyList<Scenario> All { get; } = [BuildBusyMorning(), BuildRoomServiceEvening(), BuildBrokenAc(), BuildConciergeAtWork()];
 
     public static Scenario? Find(string? key) => All.FirstOrDefault(scenario => string.Equals(scenario.Key, key, StringComparison.Ordinal));
 
@@ -120,6 +122,46 @@ public static class ScenarioCatalog
             At(95, "ac-fixed-2", Actors.Technician, "All good: the second work order is closed.", (c, t) => TechnicianAsync(c, g1, "complete", t)),
             At(110, "handover", Actors.Reception, "Reception notes the incident in the handover.", (c, t) => PrepareHandoverAsync(c, "Evening", "Air conditioning repaired after a repeat complaint; follow up with the guest.", "ac/handover", t)),
             At(120, "handover-approved", Actors.FrontOfficeManager, "The front office manager approves it.", (c, t) => ApproveHandoverAsync(c, "ac/handover-approved", t)),
+        ]);
+    }
+
+    /// <summary>
+    /// The AI concierge (task 4.8, ADR-0033): guests allow AI processing, ask about the hotel, order room service and ask
+    /// for towels in the chat — each carried out only after the guest's tap on Confirm —, one asks something the hotel's
+    /// information does not answer and is passed to reception, one without consent sees the opt-in card and nothing is sent.
+    /// </summary>
+    private static Scenario BuildConciergeAtWork()
+    {
+        var g1 = Actors.Guest(1);
+        var g2 = Actors.Guest(2);
+        var g3 = Actors.Guest(3);
+        return new Scenario(ConciergeAtWork, [
+            At(0, "consent-1", g1, "A guest allows AI assistance for the concierge chat.", (c, t) => GuestConsentAsync(c, g1, true, t)),
+            At(1, "ask-breakfast", g1, "They ask when breakfast is served; the concierge answers from the hotel's information.", (c, t) => ChatAsync(c, g1, "When is breakfast served?", "en", t)),
+            At(4, "chat-order", g1, "They order dinner in the chat; the concierge shows the hotel's prices and the room on a card.", (c, t) => ChatOrderAsync(c, g1, t)),
+            At(5, "confirm-order", g1, "Only the guest's tap on Confirm sends the order to the kitchen.", (c, t) => ConfirmAsync(c, g1, "place_room_service_order", "chat-order", "ca/confirm-order", t)),
+            At(8, "accept", Actors.Kitchen, "The kitchen accepts the chat order.", (c, t) => KitchenAsync(c, "chat-order", "accept", t)),
+            At(10, "consent-2", g2, "A second guest allows AI assistance.", (c, t) => GuestConsentAsync(c, g2, true, t)),
+            At(11, "chat-towels", g2, "They ask the concierge for towels in Turkish.", async (c, t) =>
+            {
+                await NoteGuestRoomAsync(c, g2, "towels-room", t);
+                return await ChatAsync(c, g2, "İki havlu daha lütfen", "tr", t);
+            }),
+            At(12, "confirm-towels", g2, "They confirm; the request goes to housekeeping.", (c, t) => ConfirmAsync(c, g2, "create_service_request", null, "ca/confirm-towels", t)),
+            At(14, "cook", Actors.Kitchen, "The kitchen cooks.", (c, t) => KitchenAsync(c, "chat-order", "start", t)),
+            At(18, "towels-start", Actors.Housekeeper, "The housekeeper takes the towels up.", (c, t) => CleanAsync(c, "towels-room", "Request", complete: false, t)),
+            At(22, "towels-done", Actors.Housekeeper, "Towels delivered; the guest sees the request done.", (c, t) => CleanAsync(c, "towels-room", "Request", complete: true, t)),
+            At(24, "ask-unknown", g2, "They ask about something the hotel's information does not cover; the concierge says so and offers reception.", (c, t) => ChatAsync(c, g2, "Is there a casino in the hotel?", "en", t)),
+            At(25, "handover", g2, "They pass the question to reception; the front desk is notified.", (c, t) => ConfirmAsync(c, g2, "handover_to_reception", null, "ca/handover", t)),
+            At(28, "ready", Actors.Kitchen, "The chat order is ready.", (c, t) => KitchenAsync(c, "chat-order", "ready", t)),
+            At(30, "pickup", Actors.Runner, "The runner picks it up.", (c, t) => RunnerAsync(c, "chat-order", "pickup", t)),
+            At(36, "deliver", Actors.Runner, "Delivered: the room is charged with the price the guest confirmed.", (c, t) => RunnerAsync(c, "chat-order", "deliver", t)),
+            At(40, "no-consent", g3, "A guest who has not allowed AI assistance writes to the concierge: the opt-in card appears and nothing is sent to any AI.", (c, t) => ChatAsync(c, g3, "Can I have a late check-out?", "en", t)),
+            At(42, "dnd", g1, "The first guest asks the concierge not to be disturbed and confirms.", async (c, t) =>
+            {
+                var asked = await ChatAsync(c, g1, "Please do not disturb us now.", "en", t);
+                return $"{asked}, {await ConfirmAsync(c, g1, "set_privacy_status", null, "ca/dnd", t)}";
+            }),
         ]);
     }
 }

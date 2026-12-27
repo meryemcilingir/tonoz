@@ -331,9 +331,32 @@ VALUES
   ('0193c000-0000-7000-8000-00000000d308', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d104', '{"en":"Turkish tea","tr":"Çay","de":"Türkischer Tee","ru":"Турецкий чай","ar":"شاي تركي"}', '{}', 3, 'EUR', '{}', true,
    NULL, 'Bar', 8),
   ('0193c000-0000-7000-8000-00000000d309', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d104', '{"en":"Glass of red wine","tr":"Kadeh kırmızı şarap","de":"Glas Rotwein","ru":"Бокал красного вина","ar":"كأس نبيذ أحمر"}', '{}', 9, 'EUR', '{Sulphites}', true,
-   '0193c000-0000-7000-8000-00000000d204', 'Bar', 9)
+   '0193c000-0000-7000-8000-00000000d204', 'Bar', 9),
+  ('0193c000-0000-7000-8000-00000000d310', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-00000000d001', '0193c000-0000-7000-8000-00000000d104', '{"en":"Cola","tr":"Kola","de":"Cola","ru":"Кола","ar":"كولا"}', '{"en":"Chilled, 330 ml","tr":"Soğuk, 330 ml","de":"Gekühlt, 330 ml","ru":"Охлаждённая, 330 мл","ar":"مثلجة، 330 مل"}', 3.5, 'EUR', '{}', true,
+   NULL, 'Bar', 10)
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, price_amount = EXCLUDED.price_amount,
   allergens = EXCLUDED.allergens, stock_item_id = EXCLUDED.stock_item_id, station = EXCLUDED.station, sort_order = EXCLUDED.sort_order;
+
+-- The concierge's knowledge base (task 4.8, ADR-0033 §2): what the AI concierge may tell guests, per language. Fictional.
+INSERT INTO concierge.knowledge_entries (id, tenant_id, property_id, language, title, body, is_active, created_at, updated_at)
+VALUES
+  ('0193c000-0000-7000-8000-00000000c001', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'en', 'Breakfast', 'Breakfast is served from 07:00 to 10:30 in the Courtyard Restaurant on the ground floor. Room service breakfast can be ordered from 07:00.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c002', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'en', 'Wi-Fi', 'The Wi-Fi network is Aurora-Guest. No password is needed; accept the terms on the welcome page.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c003', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'en', 'Check-out', 'Check-out is until 12:00. Ask the concierge or reception for a late check-out; reception confirms it.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c004', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'en', 'Parking', 'Guest parking is in the garage behind the hotel, 18 EUR per night, charged to the room.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c005', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'en', 'Spa and fitness', 'The spa and the fitness room on floor -1 are open daily from 07:00 to 22:00. Towels are provided.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c006', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'en', 'Airport transfer', 'Reception books a taxi to the airport; the ride takes about 45 minutes. Please book at least two hours ahead.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c011', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'tr', 'Kahvaltı', 'Kahvaltı 07:00–10:30 arasında zemin kattaki Avlu Restoran''da servis edilir. Oda servisi kahvaltısı 07:00''den itibaren sipariş edilebilir.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c012', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'tr', 'Wi-Fi ve internet', 'Wi-Fi ağı Aurora-Guest. Şifre gerekmez; karşılama sayfasındaki koşulları onaylayın.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c013', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'tr', 'Çıkış', 'Çıkış saati 12:00''dir. Geç çıkış için konsiyerje ya da resepsiyona sorun; resepsiyon onaylar.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c014', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'tr', 'Otopark', 'Misafir otoparkı otelin arkasındaki garajdadır; gecelik 18 EUR, oda hesabına yansıtılır.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c021', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'de', 'Frühstück', 'Das Frühstück wird von 07:00 bis 10:30 Uhr im Hofrestaurant im Erdgeschoss serviert. Frühstück aufs Zimmer ab 07:00 Uhr.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c022', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'de', 'WLAN', 'Das WLAN heißt Aurora-Guest. Ein Passwort ist nicht nötig; bestätigen Sie die Bedingungen auf der Startseite.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c031', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'ru', 'Завтрак', 'Завтрак подаётся с 07:00 до 10:30 в ресторане «Дворик» на первом этаже. Завтрак в номер можно заказать с 07:00.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c032', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'ru', 'Wi-Fi', 'Сеть Wi-Fi — Aurora-Guest. Пароль не нужен; примите условия на приветственной странице.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c041', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'ar', 'الإفطار', 'يُقدَّم الإفطار من 07:00 إلى 10:30 في مطعم الفناء بالطابق الأرضي. يمكن طلب الإفطار إلى الغرفة من 07:00.', true, now(), now()),
+  ('0193c000-0000-7000-8000-00000000c042', '0193c000-0000-7000-8000-000000000001', '0193c000-0000-7000-8000-000000000011', 'ar', 'الواي فاي', 'شبكة الواي فاي هي Aurora-Guest. لا حاجة لكلمة مرور؛ وافق على الشروط في صفحة الترحيب.', true, now(), now())
+ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, body = EXCLUDED.body, is_active = EXCLUDED.is_active;
 
 -- =====================================================================================================================
 -- Harbor City Hotel (task 2.9): the second demo hotel, its own tenant. Same structure as above, smaller; the demo seed
@@ -512,7 +535,18 @@ VALUES
   ('0193c000-0000-7000-8002-00000000d307', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d104', '{"en":"English breakfast tea","de":"English Breakfast Tee"}', '{}', 3.5, 'GBP', '{Milk}', true,
    NULL, 'Bar', 7),
   ('0193c000-0000-7000-8002-00000000d308', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d104', '{"en":"Craft lager","de":"Craft-Lagerbier"}', '{}', 6, 'GBP', '{Gluten}', true,
-   '0193c000-0000-7000-8002-00000000d204', 'Bar', 8)
+   '0193c000-0000-7000-8002-00000000d204', 'Bar', 8),
+  ('0193c000-0000-7000-8002-00000000d309', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-00000000d001', '0193c000-0000-7000-8002-00000000d104', '{"en":"Cola","de":"Cola"}', '{"en":"Chilled, 330 ml","de":"Gekühlt, 330 ml"}', 3, 'GBP', '{}', true,
+   NULL, 'Bar', 9)
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, price_amount = EXCLUDED.price_amount,
   allergens = EXCLUDED.allergens, stock_item_id = EXCLUDED.stock_item_id, station = EXCLUDED.station, sort_order = EXCLUDED.sort_order;
+
+INSERT INTO concierge.knowledge_entries (id, tenant_id, property_id, language, title, body, is_active, created_at, updated_at)
+VALUES
+  ('0193c000-0000-7000-8002-00000000c001', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'en', 'Breakfast', 'Breakfast is served from 06:30 to 10:00 in the Harbour Room. Room service breakfast from 06:30.', true, now(), now()),
+  ('0193c000-0000-7000-8002-00000000c002', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'en', 'Wi-Fi', 'The Wi-Fi network is Harbor-Guest; the password is on the card in your room.', true, now(), now()),
+  ('0193c000-0000-7000-8002-00000000c003', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'en', 'Check-out', 'Check-out is until 11:00. Reception can offer a late check-out when the room is not needed.', true, now(), now()),
+  ('0193c000-0000-7000-8002-00000000c004', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'en', 'Parking', 'The hotel has no car park; the public garage on Quay Street offers guests 15 GBP per day.', true, now(), now()),
+  ('0193c000-0000-7000-8002-00000000c021', '0193c000-0000-7000-8002-000000000001', '0193c000-0000-7000-8002-000000000011', 'de', 'Frühstück', 'Frühstück gibt es von 06:30 bis 10:00 Uhr im Harbour Room, aufs Zimmer ab 06:30 Uhr.', true, now(), now())
+ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, body = EXCLUDED.body, is_active = EXCLUDED.is_active;
 COMMIT;

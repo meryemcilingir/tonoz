@@ -1117,7 +1117,8 @@
       "oooConflict": "Out-of-order conflict",
       "guestRequests": "Guest requests",
       "roomService": "Room service",
-      "shiftHandover": "Shift handover"
+      "shiftHandover": "Shift handover",
+      "aiConcierge": "AI concierge"
     },
     "hints": {
       "checkOut": "Check out a departing guest.",
@@ -1141,7 +1142,10 @@
       "handoverApprove": "Approve it — once, never your own",
       "notifications": "Who was told what, live",
       "housekeepingSupervisor": "Assign tasks and inspect rooms",
-      "menu": "Take dishes off the menu, manage stock and losses"
+      "menu": "Take dishes off the menu, manage stock and losses",
+      "conciergeKitchen": "The chat order arrives here only after the guest taps Confirm",
+      "conciergeReception": "Towels and the concierge's handover arrive as requests",
+      "conciergeLog": "What the AI saw and did, personal data removed"
     },
     "resetsIn": "This demo hotel resets in {{hours}} h {{minutes}} min.",
     "expired": "This demo hotel has been reset.",
@@ -1249,6 +1253,10 @@
         "broken-ac": {
           "name": "Broken AC",
           "hint": "A repair request runs past its SLA and escalates; the guest complains again; the technician fixes it."
+        },
+        "concierge-at-work": {
+          "name": "Concierge at work",
+          "hint": "Guests chat with the AI concierge: answers from the hotel's information, a room-service order and towels carried out only after their tap on Confirm, a handover to reception, the opt-in card."
         }
       },
       "steps": {
@@ -1315,6 +1323,26 @@
           "ac-fixed-2": "All good: the second work order is closed.",
           "handover": "Reception notes the incident in the handover.",
           "handover-approved": "The front office manager approves it."
+        },
+        "concierge-at-work": {
+          "consent-1": "A guest allows AI assistance for the concierge chat.",
+          "ask-breakfast": "They ask when breakfast is served; the concierge answers from the hotel's information.",
+          "chat-order": "They order dinner in the chat; the concierge shows the hotel's prices and the room on a card.",
+          "confirm-order": "Only the guest's tap on Confirm sends the order to the kitchen.",
+          "accept": "The kitchen accepts the chat order.",
+          "consent-2": "A second guest allows AI assistance.",
+          "chat-towels": "They ask the concierge for towels in Turkish.",
+          "confirm-towels": "They confirm; the request goes to housekeeping.",
+          "cook": "The kitchen cooks.",
+          "towels-start": "The housekeeper takes the towels up.",
+          "towels-done": "Towels delivered; the guest sees the request done.",
+          "ask-unknown": "They ask about something the hotel's information does not cover; the concierge says so and offers reception.",
+          "handover": "They pass the question to reception; the front desk is notified.",
+          "ready": "The chat order is ready.",
+          "pickup": "The runner picks it up.",
+          "deliver": "Delivered: the room is charged with the price the guest confirmed.",
+          "no-consent": "A guest who has not allowed AI assistance writes to the concierge: the opt-in card appears and nothing is sent to any AI.",
+          "dnd": "The first guest asks the concierge not to be disturbed and confirms."
         }
       }
     },

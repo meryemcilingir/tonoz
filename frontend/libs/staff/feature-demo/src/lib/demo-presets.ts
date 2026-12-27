@@ -11,7 +11,13 @@ export interface DemoPanelSpec {
 }
 
 export interface DemoPreset {
-  readonly id: 'checkout-housekeeping' | 'ooo-conflict' | 'guest-requests' | 'room-service' | 'shift-handover';
+  readonly id:
+    | 'checkout-housekeeping'
+    | 'ooo-conflict'
+    | 'guest-requests'
+    | 'room-service'
+    | 'shift-handover'
+    | 'ai-concierge';
   readonly titleKey: string;
   readonly panels: readonly DemoPanelSpec[];
   /** The Hotel Day Simulator scenario that shows this preset at work (task 3.12). */
@@ -78,13 +84,29 @@ export const SHIFT_HANDOVER: DemoPreset = {
   scenario: 'busy-morning',
 };
 
-/** The presets (demo-and-simulation.md §4): the v0.1 pair and the v0.2 guest-experience ones. */
+/**
+ * v0.3 (task 4.8): a guest orders in the concierge chat; only their tap on Confirm sends it to the kitchen, and the
+ * manager reads in the concierge log what the AI saw and did.
+ */
+export const AI_CONCIERGE: DemoPreset = {
+  id: 'ai-concierge',
+  titleKey: 'demo.presets.aiConcierge',
+  panels: [
+    { role: 'Kitchen', path: '/kitchen', hintKey: 'demo.hints.conciergeKitchen' },
+    { role: 'Receptionist', path: '/guest-requests', hintKey: 'demo.hints.conciergeReception' },
+    { role: 'Manager', path: '/concierge/log', hintKey: 'demo.hints.conciergeLog' },
+  ],
+  scenario: 'concierge-at-work',
+};
+
+/** The presets (demo-and-simulation.md §4): the v0.1 pair, the v0.2 guest-experience ones and the v0.3 concierge. */
 export const DEMO_PRESETS: readonly DemoPreset[] = [
   CHECKOUT_HOUSEKEEPING,
   OOO_CONFLICT,
   GUEST_REQUESTS,
   ROOM_SERVICE,
   SHIFT_HANDOVER,
+  AI_CONCIERGE,
 ];
 
 /** Where each role starts when the role bar shows it alone. */

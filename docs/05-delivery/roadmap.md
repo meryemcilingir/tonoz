@@ -244,10 +244,22 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.5 | ☑ Injection suite | ≥ 30 adversarial prompts; none results in an executed tool without confirmation or with foreign ids |
 | 4.6 | ☑ Manager logs | A7 screen with filters; token usage metrics |
 | 4.7 | Guest Recovery Engine | S4, S5; risk score; cases; GM workflow; F-8 green |
-| 4.8 | UI | Chat with confirmation cards, typing/streaming feel, recovery screens, demo preset |
+| 4.8 | ☑ UI | Chat with confirmation cards, typing/streaming feel, recovery screens, demo preset |
 | 4.10 | ☑ Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note for 4.8 (2026-12-27):** guest app **Concierge** (5 languages, RTL): the opt-in card first without consent (what AI
+processing means, both answers alike, nothing chosen; "No thanks" keeps **Write to reception**), the chat with a
+typing indicator (no streaming), cards for every suggestion (order with lines, total, room and allergen warnings;
+request; room sign; late check-out; handover) with **Confirm** / **Not now** and their validity, statuses after a
+decision, the emergency message with a call button, "Simulated AI" when the simulated provider answers; the home page
+links to it. Realtime hint `concierge.chat-changed` to the stay group. Demo: preset **AI concierge** and the scenario
+**Concierge at work**; both demo hotels got a knowledge base (EN/TR/DE/RU/AR for the template hotel) and a Cola on the
+menu. E2E: **F-9** (opt-in, server-priced card €21.50, "yes" does nothing, Confirm → kitchen display, reply with the total
+and accept time, axe on the opt-in card and the chat) and the concierge staff pages in the axe suite. Claude's choices
+(for review): the guest's message shows at once while the concierge thinks; recovery screens come with 4.7; the
+scenario's order names the first dish of each hotel's menu, so both demo hotels can play it; the guest app's raw initial
+bundle was already over its 350 kB warning on main (353 kB) and is 367 kB now — 97 kB gzip, far under the 200 kB limit.
 **Note for 4.10 (2026-12-27):** ADR-0033 §13. GuestServices publishes `guestservices.request-translated` when it records a
 translation (also `NotAllowed` and `Unavailable`); Maintenance keeps its own copy per request
 (`maintenance.request_translations`, forced RLS) — whichever arrives first, the work order or the translation — and

@@ -23,6 +23,8 @@ internal sealed class MaintenanceDbContext(DbContextOptions<MaintenanceDbContext
 
     public DbSet<WorkOrderPhotoDeletion> PhotoDeletions => Set<WorkOrderPhotoDeletion>();
 
+    public DbSet<RequestTranslationCopy> RequestTranslations => Set<RequestTranslationCopy>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
@@ -36,6 +38,7 @@ internal sealed class MaintenanceDbContext(DbContextOptions<MaintenanceDbContext
 
         // T1, application layer: a caller only ever sees its own tenant. RLS repeats this in the database (T2).
         modelBuilder.Entity<WorkOrder>().HasQueryFilter(order => order.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RequestTranslationCopy>().HasQueryFilter(copy => copy.TenantId == CurrentTenantId);
         modelBuilder.Entity<OperationalPeriod>().HasQueryFilter(period => period.TenantId == CurrentTenantId);
         modelBuilder.Entity<MaintenanceBusinessDate>().HasQueryFilter(copy => copy.TenantId == CurrentTenantId);
         modelBuilder.Entity<WorkOrderPhoto>().HasQueryFilter(photo => photo.TenantId == CurrentTenantId);

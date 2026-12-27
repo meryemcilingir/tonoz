@@ -123,6 +123,8 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `guestservices.recovery-case-opened` | caseId, stayId, riskScore, signals | Notifications (GM/FDM), Insights | v0.3 | ● | ● |
 | `guestservices.recovery-case-resolved` | caseId, resolution | Insights | v0.3 | — | ● |
 
+| `guestservices.request-translated` | requestId, status (`Translated`/`NotAllowed`/`Unavailable`), text, language, simulated — the guest's words, never logged | Maintenance (work order copy, task 4.10) | v0.3 (4.10) | — | — |
+
 ### Dining
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|

@@ -103,3 +103,16 @@ public sealed record WelfareCheckDue(Guid RoomId, DateOnly DoNotDisturbSince) : 
 
     public static int SchemaVersion => 1;
 }
+
+/// <summary>
+/// <c>guestservices.request-translated</c> v1 (task 4.10, owner 2026-12-26): how a guest's request text was translated for
+/// staff — <c>Status</c> <c>Translated</c> (with the text in <c>Language</c>), <c>NotAllowed</c> (no AiProcessing consent, A8;
+/// no text) or <c>Unavailable</c>. Consumers: Maintenance (its own copy for the work order of the request — no synchronous
+/// dependency). Carries the guest's words like <c>service-request-routed</c>'s description: never logged.
+/// </summary>
+public sealed record RequestTranslated(Guid RequestId, string Status, string? Text, string? Language, bool Simulated) : IIntegrationEvent
+{
+    public static string EventType => "guestservices.request-translated";
+
+    public static int SchemaVersion => 1;
+}

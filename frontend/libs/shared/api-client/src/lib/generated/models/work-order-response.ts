@@ -4,6 +4,7 @@
 import { WorkOrderCategory } from '../models/work-order-category';
 import { WorkOrderPriority } from '../models/work-order-priority';
 import { WorkOrderStatus } from '../models/work-order-status';
+import { WorkOrderTranslationResponse } from '../models/work-order-translation-response';
 export interface WorkOrderResponse {
   assigneeId: (string | null);
   category: WorkOrderCategory;
@@ -19,4 +20,5 @@ export interface WorkOrderResponse {
   roomNumber: (string | null);
   startedAt: (string | null);
   status: WorkOrderStatus;
+  translation?: (null | WorkOrderTranslationResponse);
 }

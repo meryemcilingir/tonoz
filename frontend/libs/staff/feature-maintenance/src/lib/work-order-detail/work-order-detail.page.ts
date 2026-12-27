@@ -43,6 +43,7 @@ import {
 } from '@hos/staff/data-access-maintenance';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { maintenanceErrorKey } from '../shared/maintenance-errors';
+import { WorkOrderTextComponent } from '../shared/work-order-text.component';
 import { DeletePhotoDialog, type DeletePhotoData } from './delete-photo.dialog';
 
 /**
@@ -54,6 +55,7 @@ import { DeletePhotoDialog, type DeletePhotoData } from './delete-photo.dialog';
   imports: [
     TranslocoPipe,
     IconComponent,
+    WorkOrderTextComponent,
     MatButton,
     MatProgressBar,
     EmptyStateComponent,
@@ -99,7 +101,7 @@ import { DeletePhotoDialog, type DeletePhotoData } from './delete-photo.dialog';
             {{ 'maintenance.priority.' + o.priority | transloco }}
           </span>
         </header>
-        <p class="m-0 text-hos-md">{{ o.description }}</p>
+        <hos-work-order-text [order]="o" />
         <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-hos-sm">
           <dt class="text-hos-text-secondary">{{ 'maintenance.detail.status' | transloco }}</dt>
           <dd class="m-0 font-medium">{{ 'maintenance.status.' + o.status | transloco }}</dd>

@@ -5,6 +5,8 @@ import { Sandbox, sandboxSession, signInToSandbox } from './support/sandbox';
 /** The guest's words and the simulated provider's English for them (its phrase book, ADR-0030). */
 const RUSSIAN = 'Кондиционер не работает.';
 const ENGLISH = 'The air conditioning is not working.';
+/** A work order shows the guest's words in the hotel's language once Maintenance has the translation (task 4.10). */
+const EITHER = new RegExp(`${escape(RUSSIAN)}|${escape(ENGLISH)}`);
 
 /**
  * F-7 Request with SLA and escalation (apps-pages-and-flows.md §4, task 3.13): a Russian guest who allowed AI processing
@@ -89,7 +91,9 @@ test('F-7 a Russian guest reports a broken AC: translated for maintenance, escal
   // The supervisor sends the technician.
   await page.goto('/maintenance/work-orders');
   await page.getByRole('button', { name: 'All open' }).click();
-  const order = page.locator('[data-work-order]').filter({ hasText: RUSSIAN });
+  const order = page.locator('[data-work-order]').filter({ hasText: EITHER });
+  // Task 4.10: the work order shows the technician the translation, not the Russian.
+  await expect(order).toContainText(ENGLISH, { timeout: 15_000 });
   await order.getByRole('combobox', { name: 'Technician' }).click();
   await page.getByRole('option', { name: technician.session.user.displayName }).click();
   await expect(order).toHaveAttribute('data-status', 'Assigned', { timeout: 15_000 });
@@ -99,11 +103,11 @@ test('F-7 a Russian guest reports a broken AC: translated for maintenance, escal
   const technicianPage = await phone.newPage();
   await signInToSandbox(technicianPage, technician);
   await technicianPage.goto('/maintenance/work-orders');
-  const assigned = technicianPage.locator('[data-work-order]').filter({ hasText: RUSSIAN });
+  const assigned = technicianPage.locator('[data-work-order]').filter({ hasText: EITHER });
   await tap(assigned, 'Start work');
   await expect(assigned).toHaveAttribute('data-status', 'InProgress', { timeout: 15_000 });
   await tap(assigned, 'Work is done');
-  await expect(technicianPage.locator('[data-work-order]').filter({ hasText: RUSSIAN })).toHaveCount(0, {
+  await expect(technicianPage.locator('[data-work-order]').filter({ hasText: EITHER })).toHaveCount(0, {
     timeout: 15_000,
   });
 
@@ -157,4 +161,8 @@ async function guestPhone(browser: Browser, link: string): Promise<Page> {
   await guest.goto(link);
   await expect(guest.getByTestId('guest-room')).toBeVisible();
   return guest;
+}
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

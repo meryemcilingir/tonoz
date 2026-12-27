@@ -245,9 +245,18 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.6 | ☑ Manager logs | A7 screen with filters; token usage metrics |
 | 4.7 | Guest Recovery Engine | S4, S5; risk score; cases; GM workflow; F-8 green |
 | 4.8 | UI | Chat with confirmation cards, typing/streaming feel, recovery screens, demo preset |
-| 4.10 | Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
+| 4.10 | ☑ Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note for 4.10 (2026-12-27):** ADR-0033 §13. GuestServices publishes `guestservices.request-translated` when it records a
+translation (also `NotAllowed` and `Unavailable`); Maintenance keeps its own copy per request
+(`maintenance.request_translations`, forced RLS) — whichever arrives first, the work order or the translation — and
+work orders opened from a guest request show the technician the translation with **Show original** (A8: without consent
+the original only, with the reason). No new synchronous dependency. Tested: a German "air conditioning" request with
+consent shows the translation on the work order; after the guest withdrew consent the next one shows `NotAllowed`, no
+text, and the provider was asked once. Claude's choices (for review): the event carries the translated text (like
+`service-request-routed` carries the description); the copy lives as long as the work order — erasing a guest's words
+across modules is task 6.3; the work-order card shows the translation without the toggle (the card is one link).
 **Note for 4.6 (2026-12-27):** A7 for managers (`concierge.logs.view`): **Concierge log** — the last seven days (chats,
 guest messages, actions done/suggested, refused, "I don't know", limits, emergencies, tokens per day and the hotel
 group's tokens today against the cap, the provider's average and 95th-percentile reply time) and the conversations,

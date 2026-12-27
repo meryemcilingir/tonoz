@@ -80,3 +80,9 @@ Sync dependencies: `PropertySetup.Contracts` (rooms, settings). Consumes FrontDe
 - ~~Assignees are not checked against Identity~~ — checked since task 2.4 (owner, 2026-12-15).
 - ~~Task 2.7 reminders~~ — done: `openPeriodId` on completion and `room-out-of-service-prolonged` (Notifications to `rooms.set-ooo` holders).
 - Housekeeping does not consume `room-operational-status-changed` yet (no effect defined in v0.1).
+
+## Task 4.10 — translation on work orders (2026-12-27)
+A work order opened from a guest request shows the guest's words in the hotel's language (`translation` on the work
+order: `Translated` with text and language, `NotAllowed` — the guest did not allow AI processing, A8 —, `Unavailable`),
+the original one tap away. Maintenance keeps its own copy (`request_translations`, key tenant + request, forced RLS) from
+`guestservices.request-translated`; no synchronous dependency on GuestServices or the Concierge.

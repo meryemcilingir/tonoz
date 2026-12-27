@@ -68,7 +68,7 @@ internal sealed partial class ConciergeTurns(
         // A11 first: an emergency never waits for consent, limits or a model.
         if (EmergencyDetector.Detect(message) is { } emergency)
         {
-            var started = await StartAsync(stayId, language, cancellationToken);
+            var started = await StartAsync(stayId, context.ReservationId, language, cancellationToken);
             if (started.IsFailure)
             {
                 return started.Error;
@@ -89,7 +89,7 @@ internal sealed partial class ConciergeTurns(
             return await ViewAsync(cancellationToken);
         }
 
-        var conversation = await StartAsync(stayId, language, cancellationToken);
+        var conversation = await StartAsync(stayId, context.ReservationId, language, cancellationToken);
         if (conversation.IsFailure)
         {
             return conversation.Error;
@@ -221,8 +221,8 @@ internal sealed partial class ConciergeTurns(
         : context.Usage.ToolCallsLastHour >= context.Settings.ToolCallsPerHour ? ConciergeTexts.ToolLimit
         : null;
 
-    private async Task<Result<Conversation>> StartAsync(Guid stayId, string language, CancellationToken cancellationToken) =>
-        await dispatcher.SendAsync(new StartConversation(stayId, language), cancellationToken);
+    private async Task<Result<Conversation>> StartAsync(Guid stayId, Guid reservationId, string language, CancellationToken cancellationToken) =>
+        await dispatcher.SendAsync(new StartConversation(stayId, reservationId, language), cancellationToken);
 
     // The guest's words are never logged (personal data); the provider, the limit and the kind of failure are.
     [LoggerMessage(Level = LogLevel.Warning, Message = "Concierge provider {Provider} did not answer within {TimeoutMs} ms")]

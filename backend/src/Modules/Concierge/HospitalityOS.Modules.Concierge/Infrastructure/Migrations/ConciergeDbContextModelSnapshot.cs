@@ -183,6 +183,10 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("property_id");
 
+                    b.Property<Guid>("ReservationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reservation_id");
+
                     b.Property<Guid>("StayId")
                         .HasColumnType("uuid")
                         .HasColumnName("stay_id");
@@ -196,6 +200,9 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
 
                     b.HasIndex("PropertyId", "LastMessageAt")
                         .HasDatabaseName("ix_conversations_property_id_last_message_at");
+
+                    b.HasIndex("TenantId", "ReservationId")
+                        .HasDatabaseName("ix_conversations_tenant_id_reservation_id");
 
                     b.HasIndex("TenantId", "StayId")
                         .IsUnique()

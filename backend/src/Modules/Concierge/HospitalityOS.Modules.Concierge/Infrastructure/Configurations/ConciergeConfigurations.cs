@@ -46,6 +46,7 @@ internal sealed class ConversationConfiguration : IEntityTypeConfiguration<Conve
         builder.Property(conversation => conversation.Language).HasMaxLength(8);
         builder.HasIndex(conversation => new { conversation.TenantId, conversation.StayId }).IsUnique();
         builder.HasIndex(conversation => new { conversation.PropertyId, conversation.LastMessageAt });
+        builder.HasIndex(conversation => new { conversation.TenantId, conversation.ReservationId });
     }
 }
 

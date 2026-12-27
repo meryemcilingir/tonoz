@@ -25,6 +25,7 @@ internal sealed record ChatUsage(int GuestMessagesToday, int ToolCallsLastHour, 
 /// <summary>Everything a turn needs, read in one unit of work before the provider is asked (none is held open while it thinks).</summary>
 internal sealed record ChatContext(
     Guid StayId,
+    Guid ReservationId,
     Guid RoomId,
     string? RoomNumber,
     bool Consent,
@@ -96,7 +97,7 @@ internal sealed class LoadChatContextHandler(
         var today = DateOnly.FromDateTime(now.UtcDateTime);
         var tokens = await db.TokenUsage.AsNoTracking().Where(row => row.Day == today).SumAsync(row => (long?)(row.InputTokens + row.OutputTokens), cancellationToken) ?? 0;
         return new ChatContext(
-            request.StayId, stay.RoomId, room, consent, settings, conversation, history, recent,
+            request.StayId, stay.ReservationId, stay.RoomId, room, consent, settings, conversation, history, recent,
             property?.Currency ?? "EUR", property?.TimeZoneId ?? "UTC", property?.DefaultLanguage ?? "en", usage with { TenantTokensToday = tokens });
     }
 
@@ -113,7 +114,7 @@ internal sealed class LoadChatContextHandler(
 // ---------- StartConversation ----------
 
 /// <summary>The stay's conversation, created on its first message; two first messages at once share one (unique per stay).</summary>
-internal sealed record StartConversation(Guid StayId, string Language) : ICommand<Result<Conversation>>;
+internal sealed record StartConversation(Guid StayId, Guid ReservationId, string Language) : ICommand<Result<Conversation>>;
 
 internal sealed class StartConversationHandler(ConciergeDbContext db, ITenantContext tenant, IClock clock) : ICommandHandler<StartConversation, Result<Conversation>>
 {
@@ -125,11 +126,11 @@ internal sealed class StartConversationHandler(ConciergeDbContext db, ITenantCon
             return TenancyErrors.PropertyContextMissing;
         }
 
-        var fresh = Conversation.Start(tenant.RequireTenantId(), propertyId, request.StayId, request.Language, clock.UtcNow);
+        var fresh = Conversation.Start(tenant.RequireTenantId(), propertyId, request.StayId, request.ReservationId, request.Language, clock.UtcNow);
         await db.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO concierge.conversations (id, tenant_id, property_id, stay_id, language, created_at, last_message_at)
-            VALUES ({fresh.Id}, {fresh.TenantId.Value}, {propertyId.Value}, {request.StayId}, {request.Language}, {fresh.CreatedAt}, {fresh.LastMessageAt})
+            INSERT INTO concierge.conversations (id, tenant_id, property_id, stay_id, reservation_id, language, created_at, last_message_at)
+            VALUES ({fresh.Id}, {fresh.TenantId.Value}, {propertyId.Value}, {request.StayId}, {request.ReservationId}, {request.Language}, {fresh.CreatedAt}, {fresh.LastMessageAt})
             ON CONFLICT (tenant_id, stay_id) DO NOTHING
             """,
             cancellationToken);

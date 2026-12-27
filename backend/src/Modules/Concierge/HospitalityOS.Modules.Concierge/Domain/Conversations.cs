@@ -22,6 +22,9 @@ internal sealed class Conversation
     /// <summary>From the guest's session (A1), never from a message.</summary>
     public Guid StayId { get; private set; }
 
+    /// <summary>The stay's reservation: the guest's erasure (A12, <c>guests.guest-data-erased</c>) names reservations.</summary>
+    public Guid ReservationId { get; private set; }
+
     /// <summary>The language the guest last wrote in (the guest app's language).</summary>
     public string Language { get; private set; }
 
@@ -29,12 +32,13 @@ internal sealed class Conversation
 
     public DateTimeOffset LastMessageAt { get; private set; }
 
-    public static Conversation Start(TenantId tenantId, PropertyId propertyId, Guid stayId, string language, DateTimeOffset now) => new()
+    public static Conversation Start(TenantId tenantId, PropertyId propertyId, Guid stayId, Guid reservationId, string language, DateTimeOffset now) => new()
     {
         Id = Guid.CreateVersion7(now),
         TenantId = tenantId,
         PropertyId = propertyId,
         StayId = stayId,
+        ReservationId = reservationId,
         Language = language,
         CreatedAt = now,
         LastMessageAt = now,

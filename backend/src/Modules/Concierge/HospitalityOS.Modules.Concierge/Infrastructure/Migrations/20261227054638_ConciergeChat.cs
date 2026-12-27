@@ -23,6 +23,7 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
                     tenant_id = table.Column<Guid>(type: "uuid", nullable: false),
                     property_id = table.Column<Guid>(type: "uuid", nullable: false),
                     stay_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    reservation_id = table.Column<Guid>(type: "uuid", nullable: false),
                     language = table.Column<string>(type: "character varying(8)", maxLength: 8, nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     last_message_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
@@ -151,6 +152,12 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
                 schema: "concierge",
                 table: "conversations",
                 columns: new[] { "property_id", "last_message_at" });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_conversations_tenant_id_reservation_id",
+                schema: "concierge",
+                table: "conversations",
+                columns: new[] { "tenant_id", "reservation_id" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_conversations_tenant_id_stay_id",

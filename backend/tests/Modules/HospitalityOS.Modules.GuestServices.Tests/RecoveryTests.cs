@@ -50,9 +50,6 @@ public sealed class RecoveryTests(PostgresFixture database)
         // The managers are told through one event (Notifications: recovery.cases.manage), however often the scan runs.
         Assert.Single(await database.EventsAsync("guestservices", "guestservices.recovery-case-opened", hotel.Hotel.Tenant.TenantId, Token));
 
-        // Housekeeping does not see recovery cases.
-        using var housekeeper = await database.SignInAsync(hotel.Hotel.Tenant, "HK", Token, api: hotel.Api);
-        Assert.Equal(HttpStatusCode.Forbidden, (await housekeeper.GetJsonAsync("/api/recovery/cases", Token)).Status);
         hotel.Desk.Dispose();
     }
 
@@ -62,8 +59,9 @@ public sealed class RecoveryTests(PostgresFixture database)
         var clock = ClockAtRunTime();
         await using var api = await ClockedApiAsync(database, clock);
         var (hotel, guest, stay) = await GuestAsync(api);
-        await GuestRequestAsync(guest, "Towels", "Towels please, unacceptable wait.");
-        await GuestRequestAsync(guest, "Towels", "Still no towels — terrible.");
+        // A repeat with unhappy words twice: 30 + 25 + 25.
+        Assert.Equal(HttpStatusCode.Created, (await GuestRequestAsync(guest, "MaintenanceIssue", "The kettle is broken, unacceptable.")).Status);
+        Assert.Equal(HttpStatusCode.Created, (await GuestRequestAsync(guest, "MaintenanceIssue", "Still no kettle — terrible.")).Status);
 
         await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => ScanAsync(api, hotel)));
 
@@ -124,7 +122,8 @@ public sealed class RecoveryTests(PostgresFixture database)
         var gesture = await frontOffice.PostJsonAsync($"/api/recovery/cases/{caseId}/actions", new { kind = "Gesture", text = "Complimentary dessert sent to the room." }, Token);
         Assert.True(gesture.Status == HttpStatusCode.OK, gesture.ToString());
 
-        // A receptionist may not credit the folio (sensitive permission).
+        // A receptionist neither sees recovery cases nor may credit the folio (sensitive permission).
+        Assert.Equal(HttpStatusCode.Forbidden, (await receptionist.GetJsonAsync("/api/recovery/cases", Token)).Status);
         Assert.Equal(HttpStatusCode.Forbidden, (await receptionist.PostJsonAsync($"/api/recovery/cases/{caseId}/credits", new { amount = 20m, text = "Sorry" }, Token)).Status);
 
         // Within the property's limit (100): granted, Billing posts an allowance on the open folio.

@@ -11,7 +11,8 @@ internal sealed record RedactedText(string Text, IReadOnlyDictionary<string, str
     {
         ArgumentNullException.ThrowIfNull(translated);
         var result = new StringBuilder(translated);
-        foreach (var (placeholder, original) in Placeholders)
+        // Later placeholders may hold earlier ones (an address around a name): the last first.
+        foreach (var (placeholder, original) in Placeholders.Reverse())
         {
             result.Replace(placeholder, original);
         }
@@ -46,7 +47,8 @@ internal static partial class TextRedactor
         var result = text;
         foreach (var term in knownTerms.Where(term => term.Length >= 2).OrderByDescending(term => term.Length))
         {
-            var pattern = new Regex($@"(?<![\p{{L}}\p{{N}}@.]){Regex.Escape(term)}(?![\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+            // Whole words only, never a part of an e-mail address ("grace" in "grace.h@example.org").
+            var pattern = new Regex($@"(?<![\p{{L}}\p{{N}}@.]){Regex.Escape(term)}(?![\p{{L}}\p{{N}}@]|\.[\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
             var kind = term.Contains('@', StringComparison.Ordinal) ? "EMAIL" : term.Count(char.IsAsciiDigit) >= 7 ? "PHONE" : "NAME";
             result = pattern.Replace(result, match => state.Placeholder(kind, match.Value));
         }
@@ -64,10 +66,10 @@ internal static partial class TextRedactor
 
         public Dictionary<string, string> Placeholders { get; } = new(StringComparer.Ordinal);
 
-        /// <summary>The same value gets the same placeholder (case-insensitive for names).</summary>
+        /// <summary>The same value gets the same placeholder; another spelling ("AYŞE", "Ayşe") its own, so it comes back as written.</summary>
         public string Placeholder(string kind, string value)
         {
-            var existing = Placeholders.FirstOrDefault(pair => pair.Key.StartsWith($"[{kind}_", StringComparison.Ordinal) && string.Equals(pair.Value, value, StringComparison.OrdinalIgnoreCase)).Key;
+            var existing = Placeholders.FirstOrDefault(pair => pair.Key.StartsWith($"[{kind}_", StringComparison.Ordinal) && string.Equals(pair.Value, value, StringComparison.Ordinal)).Key;
             if (existing is not null)
             {
                 return existing;

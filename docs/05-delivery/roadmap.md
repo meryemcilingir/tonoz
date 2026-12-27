@@ -248,6 +248,12 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.10 | ☑ Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note for 4.9 (2026-12-27):** prepared without a tag (the owner reviews first): landing card "Giving an LLM authority
+without trusting it" (ADR-0033, article draft `docs/articles/giving-an-llm-authority-without-trusting-it.md`), "What's
+next" shows v0.4 as Automation (KPIs and price suggestions moved to the tentative v0.5, not shown on the landing),
+CHANGELOG under Unreleased. Open for the owner: review the article, record the v0.3 video/GIFs, move the CHANGELOG to
+`[0.3.0]`, change the landing's "current release" line and tag.
+
 **Note for 4.7 (2026-12-27):** Guest Recovery Engine in GuestServices (ADR-0034): a scan every minute finds each
 signal of a stay once (SLA breach, each escalation level, a repeat of the same category within 24 h, open past the
 window — default 2 h, a reopen, unhappy words in EN/TR/DE/RU/AR); the score is the sum of the last 24 hours' weights;

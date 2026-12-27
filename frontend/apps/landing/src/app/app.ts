@@ -95,10 +95,8 @@ export class App {
     },
     {
       version: 'v0.4',
-      title: 'Automation and insights',
-      text:
-        'rules with a dry run against the last 30 days, a KPI dashboard (occupancy, ADR, RevPAR, response times) and ' +
-        'price suggestions that give their reasons.',
+      title: 'Automation',
+      text: 'rules such as “repeat request → high priority and notify” with a dry run against the last 30 days.',
     },
     {
       version: 'v1.0',
@@ -222,6 +220,20 @@ export class App {
         'A change at the front desk reaches the room board and the housekeeper’s phone within a second, and a screen ' +
         'that lost its connection catches up on what it missed.',
       links: [{ label: 'Real-time design and resync', href: repo('docs/01-architecture/realtime.md') }],
+    },
+    {
+      title: 'Giving an LLM authority without trusting it',
+      text:
+        'The AI concierge may only propose: every order or request is a card with the server’s prices and the ' +
+        'guest’s own room, carried out only by a tap. Answers come from the hotel’s own facts, personal data is ' +
+        'replaced before any call, and 34 injection attempts must fail on every push.',
+      links: [
+        {
+          label: 'ADR-0033: the grounded, confirmed concierge',
+          href: repo('docs/adr/0033-ai-concierge-grounded-confirmed-limited.md'),
+        },
+        { label: 'The article (draft)', href: repo('docs/articles/giving-an-llm-authority-without-trusting-it.md') },
+      ],
     },
     {
       title: 'Shuffled end-to-end tests, zero retries',

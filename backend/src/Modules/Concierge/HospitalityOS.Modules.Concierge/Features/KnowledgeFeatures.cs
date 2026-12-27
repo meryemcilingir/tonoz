@@ -26,6 +26,8 @@ internal static class ConciergeErrors
 
     public static readonly Error ProposalClosed = Error.BusinessRule("concierge.proposal_closed", "This suggestion was already answered.");
 
+    public static readonly Error ConversationNotFound = Error.NotFound("concierge.conversation_not_found", "The conversation was not found.");
+
     public static readonly Error ChatOff = Error.BusinessRule("concierge.chat_off", "The hotel's chat is not available right now.");
 }
 

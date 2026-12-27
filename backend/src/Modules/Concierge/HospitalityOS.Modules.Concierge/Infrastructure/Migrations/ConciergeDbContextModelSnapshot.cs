@@ -67,6 +67,10 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("provider");
 
+                    b.Property<int>("ProviderMilliseconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("provider_ms");
+
                     b.Property<string>("RedactedText")
                         .IsRequired()
                         .HasMaxLength(2000)
@@ -186,6 +190,11 @@ namespace HospitalityOS.Modules.Concierge.Infrastructure.Migrations
                     b.Property<Guid>("ReservationId")
                         .HasColumnType("uuid")
                         .HasColumnName("reservation_id");
+
+                    b.Property<string>("RoomNumber")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("room_number");
 
                     b.Property<Guid>("StayId")
                         .HasColumnType("uuid")

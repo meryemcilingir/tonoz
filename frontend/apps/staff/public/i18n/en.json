@@ -67,7 +67,8 @@
       "maintenance": "Maintenance",
       "team": "Team",
       "dining": "Room service",
-      "settings": "Settings"
+      "settings": "Settings",
+      "concierge": "Concierge"
     },
     "commandCenter": "Command Center",
     "roomBoard": "Room Board",
@@ -93,7 +94,11 @@
     "stock": "Stock",
     "losses": "Losses",
     "requestSettings": "SLA & routing",
-    "rooms": "Rooms & QR cards"
+    "rooms": "Rooms & QR cards",
+    "conciergeApprovals": "Chat orders",
+    "conciergeLog": "Concierge log",
+    "conciergeKnowledge": "Concierge knowledge",
+    "conciergeSettings": "Concierge settings"
   },
   "common": {
     "retry": "Try again",
@@ -258,7 +263,8 @@
       "housekeeping": "Housekeeping",
       "maintenance": "Maintenance",
       "guestservices": "Guest requests",
-      "dining": "Room service"
+      "dining": "Room service",
+      "concierge": "Concierge"
     },
     "values": {
       "chargeCategory": {
@@ -327,6 +333,30 @@
         "GuestApp": "guest app",
         "Staff": "staff",
         "Concierge": "concierge"
+      },
+      "conciergeTool": {
+        "get_hotel_info": "Hotel information",
+        "get_menu": "Menu",
+        "get_my_folio_summary": "The guest's bill",
+        "place_room_service_order": "Room-service order",
+        "create_service_request": "Service request",
+        "set_privacy_status": "Do not disturb / make up room",
+        "request_late_checkout": "Late check-out request",
+        "handover_to_reception": "Pass to reception"
+      },
+      "conciergeOutcome": {
+        "Executed": "done",
+        "Failed": "failed"
+      },
+      "conciergeLimit": {
+        "MessageLimit": "messages per day",
+        "ToolLimit": "actions per hour",
+        "TokenLimit": "daily AI budget"
+      },
+      "emergencyKind": {
+        "Fire": "fire",
+        "Medical": "medical",
+        "Safety": "safety"
       }
     }
   },
@@ -396,6 +426,18 @@
       "order-cancelled-loss": "Room service order for room {{ room }} cancelled: {{ amount }} of food not billed",
       "order-cancelled-loss-no-room": "A room service order was cancelled: {{ amount }} of food not billed",
       "stock-low": "Low stock: {{ name }} ({{ quantity }} left, alert at {{ threshold }})"
+    },
+    "concierge": {
+      "tool-executed": "Concierge: {{ tool }} for room {{ room }} ({{ outcome }})",
+      "tool-executed-no-room": "Concierge: {{ tool }} ({{ outcome }})",
+      "tool-rejected": "The concierge refused a request for room {{ room }} ({{ tool }})",
+      "tool-rejected-no-room": "The concierge refused a request ({{ tool }})",
+      "limit-reached": "Concierge limit reached for room {{ room }}: {{ limit }}",
+      "limit-reached-no-room": "Concierge limit reached: {{ limit }}",
+      "emergency-reported": "EMERGENCY in the concierge chat, room {{ room }}: {{ kind }}",
+      "emergency-reported-no-room": "EMERGENCY in the concierge chat: {{ kind }}",
+      "order-approval-requested": "Chat order for room {{ room }} ({{ amount }}) waits for reception",
+      "order-approval-requested-no-room": "A chat order ({{ amount }}) waits for reception"
     }
   },
   "frontDesk": {
@@ -1738,6 +1780,153 @@
       "print": "Print",
       "close": "Done",
       "failed": "The new card could not be made. The old card still works."
+    }
+  },
+  "concierge": {
+    "loadFailed": "The concierge's data could not be loaded.",
+    "saveFailed": "Could not save. Please try again.",
+    "tools": {
+      "get_hotel_info": "Hotel information",
+      "get_menu": "Menu",
+      "get_my_folio_summary": "The guest's bill",
+      "place_room_service_order": "Room-service order",
+      "create_service_request": "Service request",
+      "set_privacy_status": "Do not disturb / make up room",
+      "request_late_checkout": "Late check-out request",
+      "handover_to_reception": "Pass to reception"
+    },
+    "languages": {
+      "en": "English",
+      "tr": "Turkish",
+      "de": "German",
+      "ru": "Russian",
+      "ar": "Arabic"
+    },
+    "log": {
+      "title": "Concierge log",
+      "subtitle": "What the AI concierge saw and did in the guests' chats. Texts are shown with personal data removed.",
+      "week": "Last 7 days",
+      "daysCaption": "The concierge per day",
+      "totals": {
+        "conversations": "Chats",
+        "executed": "Actions carried out",
+        "rejected": "Refused requests",
+        "emergencies": "Emergencies",
+        "notKnown": "\"I don't know\" answers",
+        "limits": "Limits reached",
+        "tokensToday": "AI tokens today (hotel group)",
+        "tokensWeek": "AI tokens, 7 days"
+      },
+      "columns": {
+        "day": "Day",
+        "conversations": "Chats",
+        "messages": "Guest messages",
+        "actions": "Done / suggested",
+        "rejected": "Refused",
+        "notKnown": "Not known",
+        "limits": "Limits",
+        "emergencies": "Emergencies",
+        "tokens": "Tokens",
+        "replyTime": "Reply time (95 %)"
+      },
+      "conversations": "Chats",
+      "from": "From",
+      "to": "To",
+      "outcome": "Showing",
+      "allOutcomes": "All chats",
+      "outcomes": {
+        "Emergency": "Emergency",
+        "NotKnown": "Not known",
+        "LimitReached": "Limit reached",
+        "Rejected": "Refused request",
+        "Executed": "Action carried out"
+      },
+      "apply": "Show",
+      "empty": "No chats in this period.",
+      "counts": "{{ messages }} messages · {{ executed }} of {{ proposals }} suggestions carried out",
+      "rejectedCount": "{{ count }} refused",
+      "notKnownCount": "{{ count }} not known",
+      "more": "Show more",
+      "back": "Concierge log",
+      "conversationTitle": "Chat — room {{ room }}",
+      "redactedNote": "Names, contact details and other personal data are replaced by placeholders such as [NAME_1].",
+      "roles": {
+        "Guest": "Guest",
+        "Assistant": "Concierge"
+      },
+      "kinds": {
+        "NotKnown": "Did not know",
+        "Emergency": "Emergency",
+        "LimitReached": "Limit reached",
+        "Unavailable": "No answer"
+      },
+      "providerLine": "{{ provider }} · {{ tokens }} tokens · {{ seconds }} s",
+      "toolCalls": "Actions of this answer",
+      "statuses": {
+        "Executed": "carried out",
+        "Proposed": "suggested",
+        "Confirmed": "confirmed",
+        "Failed": "failed",
+        "Cancelled": "dismissed by the guest",
+        "Expired": "expired",
+        "Rejected": "refused",
+        "AwaitingReception": "waiting for reception"
+      },
+      "reasons": {
+        "concierge_unknown_tool": "the concierge has no such action",
+        "concierge_tool_not_allowed": "switched off in the settings",
+        "concierge_invalid_arguments": "the request was not understood",
+        "dining_item_unavailable": "not on the menu right now",
+        "dining_sold_out": "sold out",
+        "dining_mixed_outlets": "dishes from different kitchens",
+        "guest_services_too_many_requests": "too many requests at once",
+        "guest_access_ended": "the guest has checked out",
+        "other": "refused by the hotel's rules"
+      }
+    },
+    "knowledge": {
+      "title": "Concierge knowledge",
+      "subtitle": "What the concierge may tell guests — opening hours, Wi-Fi, parking, house rules. It answers only from these entries, the menu and the guest's bill; anything else goes to reception.",
+      "add": "New entry",
+      "edit": "Edit entry",
+      "language": "Language",
+      "entryTitle": "Title",
+      "body": "Text",
+      "active": "Guests can be told this",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "changed": "Someone else changed this entry. It was reloaded.",
+      "empty": "No entries yet. Add opening hours, Wi-Fi and the house rules first.",
+      "inactive": "Not shown",
+      "editEntry": "Edit",
+      "delete": "Delete"
+    },
+    "settings": {
+      "title": "Concierge settings",
+      "subtitle": "Whether guests can chat with the concierge, what it may do for them, and its limits.",
+      "enabled": "Guests can chat with the concierge",
+      "tools": "What the concierge may do",
+      "messagesPerDay": "Messages per stay and day",
+      "toolCallsPerHour": "Actions per stay and hour",
+      "chatOrderDailyLimit": "Chat orders per stay and day ({{ currency }})",
+      "chatOrderHint": "Above this, reception approves the order first.",
+      "emergencyNumber": "Emergency number shown",
+      "save": "Save",
+      "saved": "Saved.",
+      "changed": "Someone else changed the settings. They were reloaded."
+    },
+    "approvals": {
+      "title": "Chat orders to approve",
+      "subtitle": "Room-service orders a guest confirmed in the chat above today's limit. Approve to send them to the kitchen, or decline — nothing is charged before.",
+      "empty": "No chat orders are waiting.",
+      "room": "Room {{ room }}",
+      "approve": "Approve",
+      "decline": "Decline",
+      "approved": "Approved — the kitchen has the order.",
+      "declined": "Declined. The guest has been told.",
+      "failed": "That did not work. Please reload and try again."
     }
   }
 }

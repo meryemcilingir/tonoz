@@ -28,6 +28,7 @@ export const TIMELINE_MODULES = [
   'maintenance',
   'guestservices',
   'dining',
+  'concierge',
 ] as const;
 
 export interface TimelineFilter {

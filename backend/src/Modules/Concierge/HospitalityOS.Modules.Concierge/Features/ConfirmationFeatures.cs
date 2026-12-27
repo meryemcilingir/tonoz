@@ -166,7 +166,7 @@ internal sealed class GetConfirmedInvocationHandler(ConciergeDbContext db) : IQu
 /// <summary>Step 3 — the outcome, once: only a still confirmed invocation is closed; the guest reads the outcome in the chat.</summary>
 internal sealed record RecordExecution(Guid InvocationId, string? Result, string? FailureCode, string Reply) : ICommand<Result>;
 
-internal sealed class RecordExecutionHandler(ConciergeDbContext db, IClock clock) : ICommandHandler<RecordExecution, Result>
+internal sealed class RecordExecutionHandler(ConciergeDbContext db, IIntegrationEventPublisher publisher, IClock clock) : ICommandHandler<RecordExecution, Result>
 {
     public async Task<Result> HandleAsync(RecordExecution request, CancellationToken cancellationToken)
     {
@@ -193,6 +193,7 @@ internal sealed class RecordExecutionHandler(ConciergeDbContext db, IClock clock
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            await publisher.PublishAsync(new ToolExecuted(invocation.Id, invocation.StayId, conversation.RoomNumber, invocation.Tool, invocation.Status.ToString()), cancellationToken);
         }
         catch (DbUpdateConcurrencyException)
         {

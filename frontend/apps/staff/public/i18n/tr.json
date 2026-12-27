@@ -67,7 +67,8 @@
       "maintenance": "Teknik servis",
       "team": "Ekip",
       "dining": "Oda servisi",
-      "settings": "Ayarlar"
+      "settings": "Ayarlar",
+      "concierge": "Konsiyerj"
     },
     "commandCenter": "Komuta Merkezi",
     "roomBoard": "Oda Panosu",
@@ -93,7 +94,11 @@
     "stock": "Stok",
     "losses": "Kayıplar",
     "requestSettings": "Hizmet süresi ve yönlendirme",
-    "rooms": "Odalar ve QR kartları"
+    "rooms": "Odalar ve QR kartları",
+    "conciergeApprovals": "Sohbet siparişleri",
+    "conciergeLog": "Konsiyerj kaydı",
+    "conciergeKnowledge": "Konsiyerj bilgileri",
+    "conciergeSettings": "Konsiyerj ayarları"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -258,7 +263,8 @@
       "housekeeping": "Kat hizmetleri",
       "maintenance": "Teknik servis",
       "guestservices": "Misafir talepleri",
-      "dining": "Oda servisi"
+      "dining": "Oda servisi",
+      "concierge": "Konsiyerj"
     },
     "values": {
       "chargeCategory": {
@@ -327,6 +333,30 @@
         "GuestApp": "misafir uygulaması",
         "Staff": "personel",
         "Concierge": "konsiyerj"
+      },
+      "conciergeTool": {
+        "get_hotel_info": "Otel bilgileri",
+        "get_menu": "Menü",
+        "get_my_folio_summary": "Misafirin hesabı",
+        "place_room_service_order": "Oda servisi siparişi",
+        "create_service_request": "Hizmet isteği",
+        "set_privacy_status": "Rahatsız etmeyin / oda temizliği",
+        "request_late_checkout": "Geç çıkış isteği",
+        "handover_to_reception": "Resepsiyona aktarma"
+      },
+      "conciergeOutcome": {
+        "Executed": "yapıldı",
+        "Failed": "başarısız"
+      },
+      "conciergeLimit": {
+        "MessageLimit": "günlük mesaj",
+        "ToolLimit": "saatlik işlem",
+        "TokenLimit": "günlük yapay zekâ bütçesi"
+      },
+      "emergencyKind": {
+        "Fire": "yangın",
+        "Medical": "tıbbi",
+        "Safety": "güvenlik"
       }
     }
   },
@@ -396,6 +426,18 @@
       "order-cancelled-loss": "Oda {{ room }} için oda servisi siparişi iptal edildi: {{ amount }} tutarında yiyecek faturalanmadı",
       "order-cancelled-loss-no-room": "Bir oda servisi siparişi iptal edildi: {{ amount }} tutarında yiyecek faturalanmadı",
       "stock-low": "Stok azaldı: {{ name }} ({{ quantity }} kaldı, uyarı eşiği {{ threshold }})"
+    },
+    "concierge": {
+      "tool-executed": "Konsiyerj: oda {{ room }} için {{ tool }} ({{ outcome }})",
+      "tool-executed-no-room": "Konsiyerj: {{ tool }} ({{ outcome }})",
+      "tool-rejected": "Konsiyerj oda {{ room }} için bir isteği reddetti ({{ tool }})",
+      "tool-rejected-no-room": "Konsiyerj bir isteği reddetti ({{ tool }})",
+      "limit-reached": "Oda {{ room }} konsiyerj sınırına ulaştı: {{ limit }}",
+      "limit-reached-no-room": "Konsiyerj sınırına ulaşıldı: {{ limit }}",
+      "emergency-reported": "Konsiyerj sohbetinde ACİL DURUM, oda {{ room }}: {{ kind }}",
+      "emergency-reported-no-room": "Konsiyerj sohbetinde ACİL DURUM: {{ kind }}",
+      "order-approval-requested": "Oda {{ room }} sohbet siparişi ({{ amount }}) resepsiyonu bekliyor",
+      "order-approval-requested-no-room": "Bir sohbet siparişi ({{ amount }}) resepsiyonu bekliyor"
     }
   },
   "frontDesk": {
@@ -1738,6 +1780,153 @@
       "print": "Yazdır",
       "close": "Tamam",
       "failed": "Yeni kart oluşturulamadı. Eski kart çalışmaya devam ediyor."
+    }
+  },
+  "concierge": {
+    "loadFailed": "Konsiyerj verileri yüklenemedi.",
+    "saveFailed": "Kaydedilemedi. Lütfen tekrar deneyin.",
+    "tools": {
+      "get_hotel_info": "Otel bilgileri",
+      "get_menu": "Menü",
+      "get_my_folio_summary": "Misafirin hesabı",
+      "place_room_service_order": "Oda servisi siparişi",
+      "create_service_request": "Hizmet isteği",
+      "set_privacy_status": "Rahatsız etmeyin / oda temizliği",
+      "request_late_checkout": "Geç çıkış isteği",
+      "handover_to_reception": "Resepsiyona aktarma"
+    },
+    "languages": {
+      "en": "İngilizce",
+      "tr": "Türkçe",
+      "de": "Almanca",
+      "ru": "Rusça",
+      "ar": "Arapça"
+    },
+    "log": {
+      "title": "Konsiyerj kaydı",
+      "subtitle": "Yapay zekâ konsiyerjinin misafir sohbetlerinde gördükleri ve yaptıkları. Metinler kişisel veriler çıkarılmış olarak gösterilir.",
+      "week": "Son 7 gün",
+      "daysCaption": "Günlere göre konsiyerj",
+      "totals": {
+        "conversations": "Sohbetler",
+        "executed": "Yapılan işlemler",
+        "rejected": "Reddedilen istekler",
+        "emergencies": "Acil durumlar",
+        "notKnown": "\"Bilmiyorum\" yanıtları",
+        "limits": "Ulaşılan sınırlar",
+        "tokensToday": "Bugünkü yapay zekâ token'ları (otel grubu)",
+        "tokensWeek": "Yapay zekâ token'ları, 7 gün"
+      },
+      "columns": {
+        "day": "Gün",
+        "conversations": "Sohbetler",
+        "messages": "Misafir mesajları",
+        "actions": "Yapılan / önerilen",
+        "rejected": "Reddedilen",
+        "notKnown": "Bilinmeyen",
+        "limits": "Sınırlar",
+        "emergencies": "Acil",
+        "tokens": "Token",
+        "replyTime": "Yanıt süresi (%95)"
+      },
+      "conversations": "Sohbetler",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "outcome": "Gösterilen",
+      "allOutcomes": "Tüm sohbetler",
+      "outcomes": {
+        "Emergency": "Acil durum",
+        "NotKnown": "Bilinmeyen",
+        "LimitReached": "Sınıra ulaşıldı",
+        "Rejected": "Reddedilen istek",
+        "Executed": "Yapılan işlem"
+      },
+      "apply": "Göster",
+      "empty": "Bu dönemde sohbet yok.",
+      "counts": "{{ messages }} mesaj · {{ proposals }} öneriden {{ executed }} tanesi yapıldı",
+      "rejectedCount": "{{ count }} reddedildi",
+      "notKnownCount": "{{ count }} bilinmeyen",
+      "more": "Daha fazla göster",
+      "back": "Konsiyerj kaydı",
+      "conversationTitle": "Sohbet — oda {{ room }}",
+      "redactedNote": "İsimler, iletişim bilgileri ve diğer kişisel veriler [NAME_1] gibi yer tutucularla değiştirilmiştir.",
+      "roles": {
+        "Guest": "Misafir",
+        "Assistant": "Konsiyerj"
+      },
+      "kinds": {
+        "NotKnown": "Bilmiyordu",
+        "Emergency": "Acil durum",
+        "LimitReached": "Sınıra ulaşıldı",
+        "Unavailable": "Yanıt yok"
+      },
+      "providerLine": "{{ provider }} · {{ tokens }} token · {{ seconds }} sn",
+      "toolCalls": "Bu yanıtın işlemleri",
+      "statuses": {
+        "Executed": "yapıldı",
+        "Proposed": "önerildi",
+        "Confirmed": "onaylandı",
+        "Failed": "başarısız",
+        "Cancelled": "misafir vazgeçti",
+        "Expired": "süresi doldu",
+        "Rejected": "reddedildi",
+        "AwaitingReception": "resepsiyonu bekliyor"
+      },
+      "reasons": {
+        "concierge_unknown_tool": "konsiyerjin böyle bir işlemi yok",
+        "concierge_tool_not_allowed": "ayarlarda kapalı",
+        "concierge_invalid_arguments": "istek anlaşılamadı",
+        "dining_item_unavailable": "şu an menüde yok",
+        "dining_sold_out": "tükendi",
+        "dining_mixed_outlets": "farklı mutfaklardan yemekler",
+        "guest_services_too_many_requests": "aynı anda çok fazla istek",
+        "guest_access_ended": "misafir çıkış yaptı",
+        "other": "otel kuralları gereği reddedildi"
+      }
+    },
+    "knowledge": {
+      "title": "Konsiyerj bilgileri",
+      "subtitle": "Konsiyerjin misafirlere anlatabileceği bilgiler — çalışma saatleri, Wi-Fi, otopark, otel kuralları. Yalnızca bu kayıtlardan, menüden ve misafirin hesabından yanıt verir; diğer her şey resepsiyona gider.",
+      "add": "Yeni kayıt",
+      "edit": "Kaydı düzenle",
+      "language": "Dil",
+      "entryTitle": "Başlık",
+      "body": "Metin",
+      "active": "Misafirlere söylenebilir",
+      "save": "Kaydet",
+      "cancel": "Vazgeç",
+      "saved": "Kaydedildi.",
+      "deleted": "Silindi.",
+      "changed": "Bu kaydı başka biri değiştirdi. Yeniden yüklendi.",
+      "empty": "Henüz kayıt yok. Önce çalışma saatlerini, Wi-Fi'yi ve otel kurallarını ekleyin.",
+      "inactive": "Gösterilmiyor",
+      "editEntry": "Düzenle",
+      "delete": "Sil"
+    },
+    "settings": {
+      "title": "Konsiyerj ayarları",
+      "subtitle": "Misafirlerin konsiyerjle sohbet edip edemeyeceği, konsiyerjin onlar için neler yapabileceği ve sınırları.",
+      "enabled": "Misafirler konsiyerjle sohbet edebilir",
+      "tools": "Konsiyerjin yapabilecekleri",
+      "messagesPerDay": "Konaklama başına günlük mesaj",
+      "toolCallsPerHour": "Konaklama başına saatlik işlem",
+      "chatOrderDailyLimit": "Konaklama başına günlük sohbet siparişi ({{ currency }})",
+      "chatOrderHint": "Bunun üzerindeki siparişleri önce resepsiyon onaylar.",
+      "emergencyNumber": "Gösterilen acil durum numarası",
+      "save": "Kaydet",
+      "saved": "Kaydedildi.",
+      "changed": "Ayarları başka biri değiştirdi. Yeniden yüklendi."
+    },
+    "approvals": {
+      "title": "Onay bekleyen sohbet siparişleri",
+      "subtitle": "Misafirin sohbette onayladığı, bugünkü sınırın üzerindeki oda servisi siparişleri. Onaylarsanız mutfağa gider; reddederseniz hiçbir ücret yansıtılmaz.",
+      "empty": "Bekleyen sohbet siparişi yok.",
+      "room": "Oda {{ room }}",
+      "approve": "Onayla",
+      "decline": "Reddet",
+      "approved": "Onaylandı — sipariş mutfakta.",
+      "declined": "Reddedildi. Misafire bildirildi.",
+      "failed": "İşlem yapılamadı. Lütfen sayfayı yenileyip tekrar deneyin."
     }
   }
 }

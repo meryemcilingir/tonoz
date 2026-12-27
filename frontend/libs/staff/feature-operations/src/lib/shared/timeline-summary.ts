@@ -42,8 +42,12 @@ export function summaryParams(
     channel: entry.module === 'dining' ? 'opsTimeline.values.orderChannel' : 'guestRequests.channel',
     privacy: 'board.privacy',
     status: 'opsTimeline.values.orderStatus',
-    kind: 'opsTimeline.values.lateChargeKind',
-    outcome: 'opsTimeline.values.lateChargeOutcome',
+    kind: entry.module === 'concierge' ? 'opsTimeline.values.emergencyKind' : 'opsTimeline.values.lateChargeKind',
+    outcome:
+      entry.module === 'concierge' ? 'opsTimeline.values.conciergeOutcome' : 'opsTimeline.values.lateChargeOutcome',
+    // v0.3 (task 4.6): the concierge's actions and limits in the hotel's words.
+    tool: 'opsTimeline.values.conciergeTool',
+    limit: 'opsTimeline.values.conciergeLimit',
   };
   for (const [key, prefix] of Object.entries(enumKey)) {
     const value = args[key];
@@ -90,6 +94,11 @@ const NO_ROOM_VARIANTS = new Set([
   'dining.order-placed',
   'dining.order-delivered',
   'dining.order-cancelled',
+  'concierge.tool-executed',
+  'concierge.tool-rejected',
+  'concierge.limit-reached',
+  'concierge.emergency-reported',
+  'concierge.order-approval-requested',
 ]);
 
 const ICONS: Readonly<Record<string, IconName>> = {
@@ -130,6 +139,11 @@ const ICONS: Readonly<Record<string, IconName>> = {
   'dining.order-delivered': 'room_service',
   'dining.order-cancelled': 'cancel',
   'dining.stock-low': 'inventory_2',
+  'concierge.tool-executed': 'smart_toy',
+  'concierge.tool-rejected': 'block',
+  'concierge.limit-reached': 'speed',
+  'concierge.emergency-reported': 'emergency_home',
+  'concierge.order-approval-requested': 'pending_actions',
 };
 
 const STATE_ICONS: Readonly<Record<string, IconName>> = {
@@ -157,6 +171,7 @@ export function isCritical(entry: TimelineEntryResponse): boolean {
     entry.type === 'guestservices.sla-breached' ||
     entry.type === 'guestservices.request-escalated' ||
     entry.type === 'guestservices.welfare-check-due' ||
+    entry.type === 'concierge.emergency-reported' ||
     (entry.type === 'maintenance.room-operational-status-changed' && entry.summaryArgs?.['state'] === 'OutOfOrder')
   );
 }

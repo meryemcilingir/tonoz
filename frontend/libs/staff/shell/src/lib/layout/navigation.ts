@@ -141,6 +141,39 @@ export const NAVIGATION: readonly NavSection[] = [
     ],
   },
   {
+    label: 'nav.sections.concierge',
+    items: [
+      {
+        path: '/concierge/approvals',
+        label: 'nav.conciergeApprovals',
+        icon: 'pending_actions',
+        permission: 'folio.post-charge',
+        requiresProperty: true,
+      },
+      {
+        path: '/concierge/log',
+        label: 'nav.conciergeLog',
+        icon: 'forum',
+        permission: 'concierge.logs.view',
+        requiresProperty: true,
+      },
+      {
+        path: '/concierge/knowledge',
+        label: 'nav.conciergeKnowledge',
+        icon: 'menu_book',
+        permission: 'concierge.configure',
+        requiresProperty: true,
+      },
+      {
+        path: '/concierge/settings',
+        label: 'nav.conciergeSettings',
+        icon: 'smart_toy',
+        permission: 'concierge.configure',
+        requiresProperty: true,
+      },
+    ],
+  },
+  {
     label: 'nav.sections.housekeeping',
     items: [
       {

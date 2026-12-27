@@ -117,7 +117,7 @@ internal sealed class LoadChatContextHandler(
 // ---------- StartConversation ----------
 
 /// <summary>The stay's conversation, created on its first message; two first messages at once share one (unique per stay).</summary>
-internal sealed record StartConversation(Guid StayId, Guid ReservationId, string Language) : ICommand<Result<Conversation>>;
+internal sealed record StartConversation(Guid StayId, Guid ReservationId, string? RoomNumber, string Language) : ICommand<Result<Conversation>>;
 
 internal sealed class StartConversationHandler(ConciergeDbContext db, ITenantContext tenant, IClock clock) : ICommandHandler<StartConversation, Result<Conversation>>
 {
@@ -129,11 +129,11 @@ internal sealed class StartConversationHandler(ConciergeDbContext db, ITenantCon
             return TenancyErrors.PropertyContextMissing;
         }
 
-        var fresh = Conversation.Start(tenant.RequireTenantId(), propertyId, request.StayId, request.ReservationId, request.Language, clock.UtcNow);
+        var fresh = Conversation.Start(tenant.RequireTenantId(), propertyId, request.StayId, request.ReservationId, request.RoomNumber, request.Language, clock.UtcNow);
         await db.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO concierge.conversations (id, tenant_id, property_id, stay_id, reservation_id, language, created_at, last_message_at)
-            VALUES ({fresh.Id}, {fresh.TenantId.Value}, {propertyId.Value}, {request.StayId}, {request.ReservationId}, {request.Language}, {fresh.CreatedAt}, {fresh.LastMessageAt})
+            INSERT INTO concierge.conversations (id, tenant_id, property_id, stay_id, reservation_id, room_number, language, created_at, last_message_at)
+            VALUES ({fresh.Id}, {fresh.TenantId.Value}, {propertyId.Value}, {request.StayId}, {request.ReservationId}, {request.RoomNumber}, {request.Language}, {fresh.CreatedAt}, {fresh.LastMessageAt})
             ON CONFLICT (tenant_id, stay_id) DO NOTHING
             """,
             cancellationToken);
@@ -144,7 +144,8 @@ internal sealed class StartConversationHandler(ConciergeDbContext db, ITenantCon
 // ---------- SaveTurn ----------
 
 /// <summary>A message to store: what the guest wrote or was shown, and the redacted version (A6) for the provider and the log.</summary>
-internal sealed record MessageDraft(MessageKind Kind, string Text, string Redacted, string? Provider = null, bool Simulated = false, int InputTokens = 0, int OutputTokens = 0);
+internal sealed record MessageDraft(
+    MessageKind Kind, string Text, string Redacted, string? Provider = null, bool Simulated = false, int InputTokens = 0, int OutputTokens = 0, int ProviderMilliseconds = 0, string? Limit = null);
 
 /// <summary>
 /// Stores one turn in one unit of work (A7): the guest's message, the reply, every tool call with its outcome, the tokens
@@ -173,6 +174,7 @@ internal sealed class SaveTurnHandler(ConciergeDbContext db, IIntegrationEventPu
         var reply = ChatMessage.FromAssistant(
             conversation, request.Reply.Kind, request.Reply.Text, request.Reply.Redacted, request.Language, request.Reply.Provider, request.Reply.Simulated,
             request.Reply.InputTokens, request.Reply.OutputTokens, now.AddTicks(1));
+        reply.Timed(request.Reply.ProviderMilliseconds);
         db.Messages.AddRange(guest, reply);
         foreach (var invocation in request.Invocations)
         {
@@ -199,6 +201,17 @@ internal sealed class SaveTurnHandler(ConciergeDbContext db, IIntegrationEventPu
         if (request.Emergency is { } emergency)
         {
             await publisher.PublishAsync(new EmergencyReported(emergency.StayId, emergency.RoomId, emergency.RoomNumber, emergency.Kind, request.Language), cancellationToken);
+        }
+
+        // A7 on the Ops Timeline (task 4.6): refused tool calls and limits — tool names, codes and the room, never the guest's words.
+        foreach (var rejected in request.Invocations.Where(invocation => invocation.Status == InvocationStatus.Rejected))
+        {
+            await publisher.PublishAsync(new ToolRejected(conversation.StayId, conversation.RoomNumber, rejected.Tool, rejected.FailureCode ?? "unknown"), cancellationToken);
+        }
+
+        if (request.Reply.Limit is { } limit)
+        {
+            await publisher.PublishAsync(new LimitReached(conversation.StayId, conversation.RoomNumber, limit), cancellationToken);
         }
 
         return reply.Id;

@@ -181,6 +181,10 @@ export type { PlaceMyOrder$Params as PlaceMyOrder$Params } from './fn/guest/plac
 export { placeMyOrder as placeMyOrder } from './fn/guest/place-my-order';
 export type { CancelMyOrder$Params as CancelMyOrder$Params } from './fn/guest/cancel-my-order';
 export { cancelMyOrder as cancelMyOrder } from './fn/guest/cancel-my-order';
+export type { GetMyConversation$Params as GetMyConversation$Params } from './fn/guest/get-my-conversation';
+export { getMyConversation as getMyConversation } from './fn/guest/get-my-conversation';
+export type { SendConciergeMessage$Params as SendConciergeMessage$Params } from './fn/guest/send-concierge-message';
+export { sendConciergeMessage as sendConciergeMessage } from './fn/guest/send-concierge-message';
 export type { StartNightAudit$Params as StartNightAudit$Params } from './fn/night-audit/start-night-audit';
 export { startNightAudit as startNightAudit } from './fn/night-audit/start-night-audit';
 export type { ResumeNightAudit$Params as ResumeNightAudit$Params } from './fn/night-audit/resume-night-audit';
@@ -345,3 +349,15 @@ export type { CompleteKitchenTicket$Params as CompleteKitchenTicket$Params } fro
 export { completeKitchenTicket as completeKitchenTicket } from './fn/dining/complete-kitchen-ticket';
 export type { ListDiningLosses$Params as ListDiningLosses$Params } from './fn/dining/list-dining-losses';
 export { listDiningLosses as listDiningLosses } from './fn/dining/list-dining-losses';
+export type { ListKnowledgeEntries$Params as ListKnowledgeEntries$Params } from './fn/concierge/list-knowledge-entries';
+export { listKnowledgeEntries as listKnowledgeEntries } from './fn/concierge/list-knowledge-entries';
+export type { CreateKnowledgeEntry$Params as CreateKnowledgeEntry$Params } from './fn/concierge/create-knowledge-entry';
+export { createKnowledgeEntry as createKnowledgeEntry } from './fn/concierge/create-knowledge-entry';
+export type { UpdateKnowledgeEntry$Params as UpdateKnowledgeEntry$Params } from './fn/concierge/update-knowledge-entry';
+export { updateKnowledgeEntry as updateKnowledgeEntry } from './fn/concierge/update-knowledge-entry';
+export type { DeleteKnowledgeEntry$Params as DeleteKnowledgeEntry$Params } from './fn/concierge/delete-knowledge-entry';
+export { deleteKnowledgeEntry as deleteKnowledgeEntry } from './fn/concierge/delete-knowledge-entry';
+export type { GetConciergeSettings$Params as GetConciergeSettings$Params } from './fn/concierge/get-concierge-settings';
+export { getConciergeSettings as getConciergeSettings } from './fn/concierge/get-concierge-settings';
+export type { SetConciergeSettings$Params as SetConciergeSettings$Params } from './fn/concierge/set-concierge-settings';
+export { setConciergeSettings as setConciergeSettings } from './fn/concierge/set-concierge-settings';

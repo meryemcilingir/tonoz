@@ -248,6 +248,20 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.10 | Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Note — v0.3 decisions (owner, 2026-12-27, ADR-0033):** public demo on the simulated provider, Gemini only locally or
+with the owner's key (Q12); knowledge base with PostgreSQL full-text search per language (Q34); A10 (answers only from
+the knowledge base, menu and folio; no match → "I don't know" and handover); **every side-effect tool needs the
+confirmation step** (A3 amended); handover = a Reception request with a conversation summary plus a notification, no
+live staff chat; opt-in card without consent (A13); CI: injection and golden Q&A sets on the simulated provider at 100 %,
+Gemini fixtures in CI, live Gemini evaluation as a manual workflow (90 % golden, 100 % injection, key as a GitHub secret
+the owner adds); limits per property (A5: 50 messages/day, 20 tool calls/hour, chat orders above 150/day to reception,
+200k tokens/day per tenant); no streaming; emergency bypass in five languages (A11); transcripts 30 days, in GDPR
+erasure (A12); a demo preset and a simulator scenario use the concierge. **Recovery (4.7) is built last**: S4 window 2 h
+by default, risk score from SLA breaches, escalations, repeated requests and negative keywords (weights and threshold
+configurable), compensation as a folio credit is a money operation (sensitive permission, B6 limit, GM approval above
+it). 4.10: event-based copy in Maintenance. The week estimates are not binding; no scope cuts. Order of work: 4.1–4.6,
+4.10, 4.8, 4.7, 4.9 (no tag before the owner's review).
+
 ## Phase 5 — Automation → v0.4 (weeks 32–38)
 
 | # | Task | Acceptance criteria |

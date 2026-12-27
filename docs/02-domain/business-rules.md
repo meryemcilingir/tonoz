@@ -85,8 +85,8 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **S1** Every request receives an SLA policy at creation; `DueAt` is computed in property local time. **Task 3.3 (owner, 2026-12-25):** the clock runs in real elapsed minutes — `DueAt` = creation + the policy's minutes as an instant, shown in the property's local time; the business date, time zone and daylight saving never move it (an early check-in is due at the wanted local time on the arrival date). Working hours that pause it: open-questions Q24.
 - **S2** The SLA clock stops when the executing entity completes; reopening restarts it with a new due time and increments `ReopenCount`.
 - **S3** Each escalation level fires at most once per request. Enforced by the key (tenant, request, level) of `request_escalations`; also across reopens. Level 1 at the breach → the department's supervisors; level 2 at due + the policy's level-2 minutes → front office management.
-- **S4** Recovery signals: SLA breach; ≥ 2 requests of the same category for the same stay within 24 h; a request unresolved for more than N hours; reopen; (later) negative sentiment.
-- **S5** When a stay's risk score exceeds the property threshold, exactly one active RecoveryCase exists for that stay; new signals update its score.
+- **S4** Recovery signals: SLA breach; escalation; ≥ 2 requests of the same category for the same stay within 24 h; a request unresolved for more than N hours (default **2 hours**, per property); reopen; negative keywords in a guest's text. Each signal has a weight; weights and the threshold are configurable per property with defaults (owner, 2026-12-27; task 4.7).
+- **S5** When a stay's risk score exceeds the property threshold, exactly one active RecoveryCase exists for that stay; new signals update its score. A compensation posted to the folio as a credit is a money operation: a sensitive permission, the B6 limit applies, above it the GM approves (owner, 2026-12-27).
 - **S6** Requests are routed by category → department mapping (property-configurable); unknown categories go to the front desk.
 - **S7** (task 3.3, owner 2026-12-25) A stay's guest app may create at most 5 requests in 15 minutes and have 10 open; counted and inserted under a lock on the stay's gate row, so concurrent requests cannot both pass. Staff requests are not limited. The guest sees a localised message (429 `guest-services.too_many_requests`, `Retry-After`).
 
@@ -107,13 +107,17 @@ Single source of truth for behaviour. Other docs and test names reference these 
 ## A — AI concierge
 - **A1** Tenant, property, stay, room and user identifiers come from the authenticated session, never from model output.
 - **A2** Tools are a per-property allowlist; each tool maps to one public command/query and runs the same validation and authorization as the UI.
-- **A3** Tools that spend money or change bookings require explicit UI confirmation; proposals expire after 10 minutes.
+- **A3** Every tool with a side effect — room-service order, service request, privacy (DND/MUR), late check-out request, handover to reception — requires explicit UI confirmation on a card showing the server-computed details; read-only tools (knowledge base, menu, folio summary) do not. Typing "yes" never confirms. Proposals expire after 10 minutes (owner, 2026-12-27, ADR-0033; first written "tools that spend money or change bookings").
 - **A4** Each tool execution uses idempotency key `concierge:{conversationId}:{toolInvocationId}`.
-- **A5** Per-stay limits (spend, tool calls/hour, messages/day) are enforced; exceeding them returns a "contact reception" response.
+- **A5** Limits, configurable per property (owner, 2026-12-27, ADR-0033): per stay 50 messages per day and 20 tool calls per hour; room-service orders placed through the chat above 150 in the property currency per day go to reception for approval instead of the kitchen; a tenant's daily token cap is 200,000. Exceeding a limit returns a "contact reception" response and is logged (A7).
 - **A6** PII is redacted before leaving the system; demo tenants always use the simulated provider.
 - **A7** All proposals, confirmations, executions and rejections are persisted and visible to managers.
 - **A8** A guest's text is sent to an AI provider — any provider, the simulated one included — only when the guest's latest AiProcessing decision is "allowed" (opt-in; owner, 2026-12-24). Otherwise staff read the original and see why (task 3.6, ADR-0030).
 - **A9** Translation never blocks the guest's action: the request exists and shows its original before translation starts; a provider error or timeout leaves the original (retried, then "unavailable"). Cached translations are per tenant and property, redacted, and expire after 30 days (task 3.6, ADR-0030).
+- **A10** The concierge answers only from the knowledge base, the menu and the guest's own folio (the read-only tools); without a match it says it does not know and offers a handover to reception (a Reception request with a conversation summary, front office notified) (owner, 2026-12-27, ADR-0033).
+- **A11** Emergency words (fire, medical, safety) in EN, TR, DE, RU and AR bypass the AI — no provider call, with or without consent: the chat shows the property's emergency number and reception, and an urgent staff notification is sent (owner, 2026-12-27).
+- **A12** Chat transcripts are kept 30 days and are part of a guest's GDPR erasure; PII is redacted before any provider call (A6) (owner, 2026-12-27).
+- **A13** Without the guest's AiProcessing consent the chat shows an opt-in card (what it means, nothing pre-selected); "No thanks" keeps the "write to reception" option. No dark patterns (owner, 2026-12-27).
 
 ## AU — Automation
 - **AU1** Triggers are whitelisted integration events; actions are whitelisted commands; no user-supplied code.

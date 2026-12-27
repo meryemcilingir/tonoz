@@ -1,6 +1,6 @@
 # AI Concierge and Translation
 
-Rules: A1–A7 in `docs/02-domain/business-rules.md`. Decision: ADR-0009.
+Rules: A1–A13 in `docs/02-domain/business-rules.md`. Decisions: ADR-0009, ADR-0030 (translation), ADR-0033 (v0.3 concierge).
 
 ## 1. Goals
 
@@ -29,16 +29,19 @@ Provider is chosen per tenant via feature flag + `AiPolicy`. Everything else (to
 
 ## 3. Tool model
 
+Owner, 2026-12-27 (ADR-0033): **every tool with a side effect needs the confirmation step; read-only tools do not.**
+
 | Tool | Maps to | Side effect | Confirmation |
 |---|---|---|---|
-| `get_hotel_info` | Tenant knowledge base (FAQ entries) | No | No |
-| `get_menu` | `IDiningApi.GetMenu` | No | No |
-| `place_room_service_order` | `IDiningApi.PlaceOrder` | Money | **Yes** |
-| `create_service_request` | `IGuestServicesApi.CreateRequest` | Operational | No (low risk), shown in chat |
-| `set_privacy_status` | `IGuestServicesApi.SetPrivacy` | Operational | No |
-| `get_my_folio_summary` | `IBillingApi` via FrontDesk stay | No | No |
+| `get_hotel_info` | Concierge knowledge base (full-text search per language) | No | No |
+| `get_menu` | Dining contract: the guest's menu | No | No |
+| `get_my_folio_summary` | Billing contract: the stay's folio summary | No | No |
+| `place_room_service_order` | Dining contract: place an order for the session's stay | Money | **Yes** (above the A5 daily amount: to reception for approval) |
+| `create_service_request` | GuestServices contract: create a guest request | Operational | **Yes** |
+| `set_privacy_status` | GuestServices contract: DND/MUR for the session's room | Operational | **Yes** |
+| `request_late_checkout` | GuestServices contract: request (category `LateCheckOut`) | Creates a request for staff approval — the AI never grants it | **Yes** |
+| `handover_to_reception` | GuestServices contract: request (category `Reception`) with a conversation summary | Operational | **Yes** |
 | `check_service_availability` (spa, restaurant table) | Future module | No | No |
-| `request_late_checkout` | `IGuestServicesApi.CreateRequest(category: LateCheckout)` | Creates a request for staff approval — the AI never grants it | No |
 
 Each tool:
 - Has a JSON schema with **only business arguments** (item ids, quantities, notes). Never tenant, property, stay, room or user ids (A1).
@@ -48,6 +51,9 @@ Each tool:
 
 ```
 Guest message
+  → emergency words? → bypass (A11): emergency number + reception, urgent staff notification, no provider call
+  → no AiProcessing consent? → opt-in card (A13), nothing sent
+  → limits (A5) → redaction (A6)
   → provider returns tool call (place_room_service_order, args)
   → ToolInvocation saved as Proposed; server validates args & prices (dry validation)
   → UI renders a confirmation card: items, total, "charged to room 214"  [Confirm] [Cancel]
@@ -55,7 +61,8 @@ Guest message
   → ToolInvocation Confirmed → command executed → Executed/Failed
   → result fed back to the provider for a natural-language reply
 ```
-Typing "yes" never executes a money/booking tool. Proposals expire after 10 minutes.
+Typing "yes" never executes a tool with a side effect. Proposals expire after 10 minutes. No streaming in v0.3: the full
+answer arrives at once behind a typing indicator.
 
 ## 5. Safety layers
 

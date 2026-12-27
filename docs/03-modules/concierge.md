@@ -4,9 +4,11 @@ Status: In progress (v0.2: translation; v0.3: the concierge) · Schema: `concier
 
 ## 1. Purpose
 The AI provider abstraction (ai-concierge.md §2) and everything around it: consent check, redaction, cache, timeouts. In
-v0.2 (task 3.6, ADR-0030) it translates the texts guests write in the guest app into the hotel's language. It owns no
-business data: it reads the text from GuestServices and records the outcome there. Not the source of truth for requests,
-consents or guests.
+v0.2 (task 3.6, ADR-0030) it translates the texts guests write in the guest app into the hotel's language. In v0.3
+(ADR-0033) it runs the guest's **chat with the concierge**: the hotel's knowledge base, tools that read the menu and the
+bill, and side effects (orders, requests, privacy, late check-out, handover) only as proposals the guest confirms. It
+owns no business data: every action is a public contract of the owning module (an orchestrator, modules.md §2). Not the
+source of truth for requests, orders, folios, consents or guests.
 
 ## 2. Aggregates and key entities
 | Entity | Notes |
@@ -14,7 +16,14 @@ consents or guests.
 | **TranslationJob** | One guest text to translate (`source_type` `service-request`, `source_id`), unique per source. `Pending → Done` (translated, not allowed, or unavailable after three attempts: retries after 30 s and 60 s) or `Skipped` (no text, same language). Attempts and the next attempt time; never the text. |
 | **TranslationCacheEntry** | Per tenant and property, key SHA-256(source language, target language, redacted text); the **redacted** translation, the provider, simulated or not. Deleted after 30 days. |
 
-Providers (`Ai/`): `IAiProvider` (`TranslateAsync`), `SimulatedAiProvider` (default; phrase book EN/TR/DE/RU/AR + glossary), `GeminiAiProvider` (REST, `Ai:Gemini:*`), `TextRedactor` (A6).
+| **Conversation** | One per stay (unique tenant + stay), from the guest's session (A1); language, last message. |
+| **ChatMessage** | Guest or assistant; kind `Text`, `NotKnown` (A10), `Emergency` (A11), `LimitReached` (A5), `Unavailable`; the text as written/shown and the **redacted** text (A6) — the provider's history and the manager log use only that; provider, simulated, tokens. 30 days (A12). |
+| **ToolInvocation** | Every tool call (A7): tool, checked arguments (jsonb), the server-computed card (`details`), status `Executed` (read-only) · `Proposed` → `Confirmed` → `Executed`/`Failed` · `Cancelled` · `Expired` (10 min) · `Rejected` (unknown, switched off, invalid, refused by the module) · `AwaitingReception` (A5); the stay; idempotency key `concierge:{conversation}:{invocation}` (A4). |
+| **KnowledgeEntry** | Hotel content per property and language (title, body, active); stored `search_vector` (generated, the language's text search configuration, GIN index; ADR-0033 §2). |
+| **ConciergeSettings** | Per property (A2, A5, A11): chat on/off, switched-off tools, messages per day (50), tool calls per hour (20), chat orders per day before reception approves (150, property currency), emergency number (112). |
+| **TokenUsage** | Tokens per tenant, property, UTC day and provider (A5 tenant cap 200,000/day: `Ai:Limits:TenantDailyTokens`; A7 metrics). |
+
+Providers (`Ai/`): `IAiProvider` (`TranslateAsync`, `CompleteAsync` — v0.3), `SimulatedAiProvider` (default; phrase book EN/TR/DE/RU/AR + glossary; chat: `SimulatedConcierge`, scripted intents in five languages with real tool calls), `GeminiAiProvider` (REST, `Ai:Gemini:*`), `TextRedactor` (A6).
 
 ## 3. Features (vertical slices)
 | Feature | Type | Endpoint | Permission | Rules | Release | Status |
@@ -22,25 +31,54 @@ Providers (`Ai/`): `IAiProvider` (`TranslateAsync`), `SimulatedAiProvider` (defa
 | Queue a guest text | Consumer | `guestservices.service-request-created` (guest app, with a language) | system | — | v0.2 | ☑ (3.6) |
 | TranslatePendingTexts | Job | property job `concierge.translation`, every 5 s, 10 per run | system | A6, A8, A9 | v0.2 | ☑ (3.6) |
 | PruneTranslations | Job | property job `concierge.translation-retention`, daily: cache and finished jobs older than 30 days | system | A9 | v0.2 | ☑ (3.6) |
-| Conversations, tools, confirmations | — | — | — | A1–A7 | v0.3 | ☐ |
+| GetMyConversation | Query | `GET /api/guest/concierge` | `guest.concierge.chat` | A13 | v0.3 | ☑ (4.1) |
+| SendConciergeMessage | Orchestration (`ConciergeTurns`, not one transaction) | `POST /api/guest/concierge/messages` | `guest.concierge.chat` | A1–A3, A5, A6, A8, A10, A11, A13 | v0.3 | ☑ (4.1) |
+| Knowledge entries | CRUD | `GET/POST /api/concierge/knowledge`, `PUT/DELETE /api/concierge/knowledge/{id}` | `concierge.configure` | A10 | v0.3 | ☑ (4.1) |
+| Settings | Query/command | `GET/PUT /api/concierge/settings` | `concierge.configure` | A2, A5, A11 | v0.3 | ☑ (4.1) |
+| Confirm/cancel a proposal | Command | — | `guest.concierge.chat` | A3, A4 | v0.3 | ☐ (4.2) |
 
 ## 4. Contracts exposed (`Concierge.Contracts`)
-- `TranslationSources` (source names). No synchronous API in v0.2.
+- `TranslationSources` (source names); integration event `concierge.emergency-reported`. No synchronous API.
 
-Uses: `IGuestServicesApi.GetGuestTextAsync` / `RecordTranslationAsync` (orchestrator command, idempotent), `IGuestsApi.AllowsAiProcessingAsync`.
+Uses: `IGuestServicesApi.GetGuestTextAsync` / `RecordTranslationAsync` (orchestrator command, idempotent), `IGuestsApi.AllowsAiProcessingAsync`;
+v0.3: `IDiningGuestOrders` (menu, quote; order after confirmation), `IGuestServicesConcierge` (request, privacy after
+confirmation), `IGuestFolioSummaries`, `IFrontDeskApi.GetInHouseStayAsync`, `IPropertySetupApi` (currency, time zone, room number).
+
+**Turn (task 4.1, `ConciergeTurns`):** emergency words (A11, `EmergencyDetector`, five languages) → no provider, the
+emergency number and reception, `concierge.emergency-reported`; no AiProcessing consent → nothing stored or sent, the app
+shows the opt-in card (A13); limits (A5); redaction (A6); up to four provider rounds, three calls each, through
+`ToolExecutor` — allowlist (A2), strict arguments, the session's stay and room (A1), read-only tools at once, side effects
+as proposals (A3); A10: a hotel question the knowledge base cannot answer, or a reply with numbers no tool gave ◆, becomes
+"I don't know" with a handover proposal. Each database step is its own unit of work; none is open while the provider thinks.
 
 ## 5. Events
-- Published: none.
+- Published: `concierge.emergency-reported` (A11; Notifications → `stays.check-in`, critical). Outbox since 4.1.
 - Consumed: `guestservices.service-request-created` → translation job (inbox: once).
 
 ## 6. Realtime
 None of its own: recording a translation in GuestServices sends its `guestservices.requests-changed` hint.
 
 ## 7. Data
-`translation_jobs` (unique tenant + source), `translation_cache` (unique tenant + property + key): forced RLS, EF Core filters; `hos_platform` reads only `tenant_id, property_id` of both (property jobs). Inbox `concierge.inbox_messages`.
+`translation_jobs` (unique tenant + source), `translation_cache` (unique tenant + property + key), `conversations` (unique
+tenant + stay), `messages`, `tool_invocations`, `knowledge_entries` (generated `search_vector` + GIN), `settings` (key
+property), `token_usage` (unique tenant + property + day + provider): forced RLS, EF Core filters; `hos_platform` reads only
+`tenant_id, property_id` of the translation tables, `messages` and `tool_invocations` (property jobs). Inbox and, since
+4.1, outbox.
 
 ## 8. Tests
 `HospitalityOS.Modules.Concierge.Tests`: **A8** a guest without AiProcessing (none given, or withdrawn) — a recording provider is never called, `NotAllowed` is recorded and staff read the original; with consent the provider gets the redacted text (no e-mail) and staff the restored one; **provider error / timeout** (200 ms) — the request is accepted at once, staff see the original while pending, three failed attempts (fake clock) end in `Unavailable`, a further run calls nothing; **cache** — the same text and language twice: one provider call, the same translation, the cache holds no e-mail; **T1/T2** — the same text in another tenant: the provider is asked again and A's translation is never served; the real composition translates a German phrase with the simulated provider (`simulated: true`) and staff requests are not queued. Unit tests: redaction (and its restore), the simulated provider, the Gemini adapter against a fake handler (URL, key header, body, errors, blocked and empty answers, no key → no request). `DemoEnvironmentTests`: the Demo environment refuses `Ai:Provider=Gemini`.
+
+Chat (task 4.1, `ChatTests`, real PostgreSQL, a recording provider): **A8/A13** without consent nothing is stored and no
+provider is asked, after "Allow" the question is answered; **A11** emergency words bypass the provider also without
+consent, the front desk gets a critical notification with the kind and room but not the guest's words (Turkish too);
+**A10** answers from the knowledge base in the guest's language (Turkish stem, English fallback), a casino question gets
+"I don't know" and a handover proposal and no request; **A3** "a club sandwich and two colas" is a proposal with the
+server's total (21.50 EUR), the guest's room and ten minutes, and no order; **A1/A2** a scripted model's unknown tool,
+invalid JSON, another room, another stay and its own price change nothing (the server's price and the session's stay), a
+tool the property switched off is never offered and its call is rejected, another tenant's dish is rejected; **T1/T2**
+another tenant's knowledge base is never searched. `ChatUnitTests`: emergency words in five languages and everyday
+questions that must not alarm; the simulated provider's intents in five languages and its order from the menu's ids and
+quantities; the handover summary.
 
 ## 9. Open issues / decisions
 ADR-0030 ◆ items for review; Q12 (paid provider) stays open.

@@ -3,7 +3,9 @@
   <!-- Concierge module internals (task 3.6, ADR-0030): the AI provider abstraction (simulated by default, Gemini behind
        configuration), redaction, the per-property translation cache and the translation of guest requests. Everything is
        internal except ConciergeModule. Sync dependencies (modules.md §3): GuestServices (the request's text, the recorded
-       translation) and Guests (the AiProcessing consent). -->
+       translation; v0.3: requests and privacy for the guest — orchestrator commands), Guests (the AiProcessing consent),
+       Dining (menu, quote, order), Billing (the guest's folio summary), FrontDesk (in-house stay) and PropertySetup
+       (currency, time zone, room number). -->
 
   <ItemGroup>
     <!-- Design-time only (`dotnet ef migrations add`); not shipped. -->
@@ -15,6 +17,10 @@
     <ProjectReference Include="..\HospitalityOS.Modules.Concierge.Contracts\HospitalityOS.Modules.Concierge.Contracts.csproj" />
     <ProjectReference Include="..\..\GuestServices\HospitalityOS.Modules.GuestServices.Contracts\HospitalityOS.Modules.GuestServices.Contracts.csproj" />
     <ProjectReference Include="..\..\Guests\HospitalityOS.Modules.Guests.Contracts\HospitalityOS.Modules.Guests.Contracts.csproj" />
+    <ProjectReference Include="..\..\Dining\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
+    <ProjectReference Include="..\..\Billing\HospitalityOS.Modules.Billing.Contracts\HospitalityOS.Modules.Billing.Contracts.csproj" />
+    <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
+    <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

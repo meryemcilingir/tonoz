@@ -1007,7 +1007,12 @@
       "dining-loss": "Room {{ room }}: an order prepared for a departed guest was not billed ({{ amount }} {{ currency }})",
       "late-charge": "Room {{ room }}: an amount reached the bill after check-out ({{ amount }} {{ currency }}). See late charges.",
       "handover-posted": "The {{ shift }} handover is ready for approval ({{ count }} open items).",
-      "handover-approved": "Your {{ shift }} handover was approved."
+      "handover-approved": "Your {{ shift }} handover was approved.",
+      "guest-emergency": {
+        "Fire": "Room {{ room }}: the guest reported a FIRE in the concierge chat. Call the room and act now.",
+        "Medical": "Room {{ room }}: the guest reported a MEDICAL emergency in the concierge chat. Call the room and act now.",
+        "Safety": "Room {{ room }}: the guest reported a SAFETY emergency in the concierge chat. Call the room and act now."
+      }
     },
     "seeAll": "See all notifications",
     "center": {

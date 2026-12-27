@@ -28,6 +28,9 @@ public static class DiningModule
         services.AddScoped<StockLedger>();
         services.AddScoped<OrderEnding>();
         services.AddScoped<OrderViews>();
+        services.AddScoped<OrderPlacement>();
+        services.AddScoped<GuestMenus>();
+        services.AddScoped<Contracts.IDiningGuestOrders, Api.DiningGuestOrders>();
         services.AddScoped<DiningDates>();
         services.AddScoped<Contracts.IDiningOpenWork, Api.DiningOpenWork>();
         return services

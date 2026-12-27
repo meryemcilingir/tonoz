@@ -68,7 +68,7 @@ to the housekeeping supervisors once per DND period. Check-out (and a room move,
 
 ## 4. Contracts exposed (`GuestServices.Contracts`)
 - Integration events (below), `RequestDepartments`, `RequestCategoryCodes`, `RoomPrivacyStates`, realtime message types.
-- No synchronous API yet (Concierge and Automation call it later).
+- `IGuestServicesConcierge` for the Concierge (task 4.1, ADR-0033): `CreateRequestAsync(stay, category, description, language)` — channel `Concierge`, counted with the guest app under S7 (`GuestRequestGate`), new categories `Reception` (the concierge's handover) and `LateCheckOut` (reception decides), both to the front office (15 and 60 minutes); `SetPrivacyAsync(stay, state)`. Orchestrator commands after the guest's confirmation, each its own unit of work under the concierge's idempotency key. Concierge requests are translated like the guest app's.
 - Uses: `IFrontDeskApi` (in-house stay by id or room, business date — new in 3.3), `IPropertySetupApi`,
   `IReservationsApi.GetArrivalAsync` (status, arrival date, each line's room; no booker data — owner 2026-12-25, ADR-0026).
 

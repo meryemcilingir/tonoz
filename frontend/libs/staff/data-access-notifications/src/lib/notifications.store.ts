@@ -30,6 +30,7 @@ export const NOTIFICATION_ICON: Readonly<Record<string, IconName>> = {
   'late-charge': 'receipt_long',
   'handover-posted': 'swap_horiz',
   'handover-approved': 'task_alt',
+  'guest-emergency': 'emergency_home',
 };
 
 /** Colour = meaning: critical red, warning amber; information stays neutral. */

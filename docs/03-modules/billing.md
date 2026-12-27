@@ -34,6 +34,7 @@ Business date of manual postings: Billing's local copy of FrontDesk's business d
 ## 4. Contracts exposed (`Billing.Contracts`)
 - `IBillingApi.CloseFolioForCheckOutAsync(property, stay)` (task 1.11): the Billing part of the atomic check-out (ADR-0016) — balance must be 0 (`billing.balance_not_zero`), the folio closes and `billing.folio-closed` is published; a folio that was not opened yet is opened empty and closed. Runs in FrontDesk's unit of work.
 - `CloseFolioForCheckOutAsync` takes the folio's row lock first (B7, ADR-0028), like every automatic posting.
+- `IGuestFolioSummaries.GetAsync(stay)` (task 4.1, ADR-0033): the guest's own bill for the concierge's read-only tool — balance, totals and the five newest lines; its own read-only unit of work (`GetStayFolio`, the same data as `GET /api/guest/folio`).
 - `BillingMessageTypes` (realtime): `billing.folio-changed`, `billing.late-charges-changed`.
 - Integration events (below).
 

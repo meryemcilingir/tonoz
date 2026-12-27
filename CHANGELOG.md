@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- AI concierge, first part (task 4.1, ADR-0033): guests chat with the hotel's digital concierge. It answers only from the hotel's own **knowledge base** (new, per property and language, searched with PostgreSQL full-text search; managed by owners and general managers) and from the menu and the guest's bill; when nothing answers a question it says so and offers to pass it to reception. Anything that would change something — a room-service order, a request, Do not disturb, a late check-out, a handover — only becomes a card with the hotel's own prices and the guest's room, valid for ten minutes. Without the guest's consent to AI processing nothing is stored or sent to any AI. Emergency words (fire, medical, safety) in English, Turkish, German, Russian and Arabic skip the AI entirely: the guest sees the emergency number and reception, and the front desk gets an urgent notification. Limits per hotel: 50 messages a day per stay, 20 actions an hour, a daily AI budget per hotel group. The simulated provider plays the concierge in all five languages.
+
 ## [0.2.0] — 2026-12-26
 
 ### Added

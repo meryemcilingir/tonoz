@@ -117,7 +117,7 @@ internal sealed class RequestViews(IPropertySetupApi setup, IReservationsApi res
                 : [.. arrival.Lines.Where(line => line.RoomId is not null).Select(line => rooms.GetValueOrDefault(line.RoomId!.Value.Value)).OfType<string>()];
         }
 
-        var ids = requests.Where(request => request.Channel == RequestChannel.GuestApp && request.Description != null).Select(request => request.Id).ToList();
+        var ids = requests.Where(request => request.Channel is RequestChannel.GuestApp or RequestChannel.Concierge && request.Description != null).Select(request => request.Id).ToList();
         var translations = ids.Count == 0
             ? new Dictionary<Guid, RequestTranslationRecord>()
             : await db.Translations.AsNoTracking().Where(row => ids.Contains(row.RequestId)).ToDictionaryAsync(row => row.RequestId, cancellationToken);
@@ -303,12 +303,11 @@ internal sealed class CreateMyRequestValidator : AbstractValidator<CreateMyReque
 }
 
 internal sealed class CreateMyRequestHandler(
-    GuestServicesDbContext db,
     ITenantContext tenant,
     ICurrentGuest guest,
     IFrontDeskApi frontDesk,
     RequestIntake intake,
-    IClock clock) : ICommandHandler<CreateMyRequest, Result<GuestRequestOutcome>>
+    GuestRequestGate gate) : ICommandHandler<CreateMyRequest, Result<GuestRequestOutcome>>
 {
     public async Task<Result<GuestRequestOutcome>> HandleAsync(CreateMyRequest request, CancellationToken cancellationToken)
     {
@@ -324,7 +323,7 @@ internal sealed class CreateMyRequestHandler(
             return GuestServicesErrors.StayNotInHouse;
         }
 
-        if (await LimitAsync(tenant.RequireTenantId(), propertyId, stayId, cancellationToken) is { } wait)
+        if (await gate.LimitAsync(tenant.RequireTenantId(), propertyId, stayId, cancellationToken) is { } wait)
         {
             return new GuestRequestOutcome(null, wait);
         }
@@ -334,9 +333,17 @@ internal sealed class CreateMyRequestHandler(
             stayId, stay.RoomId, null, [], null, null, cancellationToken);
         return new GuestRequestOutcome(RequestViews.ForGuest(created), null);
     }
+}
 
+/// <summary>
+/// S7 (owner, 2026-12-25): a stay's guest app and concierge together may create <see cref="CreateMyRequest.PerWindow"/>
+/// requests in <see cref="CreateMyRequest.Window"/> and have <see cref="CreateMyRequest.MaxOpen"/> open; counted under a lock
+/// on the stay's gate row for the rest of the caller's unit of work.
+/// </summary>
+internal sealed class GuestRequestGate(GuestServicesDbContext db, IClock clock)
+{
     /// <summary>Locks the stay's gate row for the rest of the unit of work, then counts; <see langword="null"/> when within the limit.</summary>
-    private async Task<TimeSpan?> LimitAsync(TenantId tenantId, PropertyId propertyId, Guid stayId, CancellationToken cancellationToken)
+    public async Task<TimeSpan?> LimitAsync(TenantId tenantId, PropertyId propertyId, Guid stayId, CancellationToken cancellationToken)
     {
         await db.Database.ExecuteSqlAsync(
             $"INSERT INTO guestservices.stay_request_gates (tenant_id, property_id, stay_id) VALUES ({tenantId.Value}, {propertyId.Value}, {stayId}) ON CONFLICT DO NOTHING",
@@ -347,7 +354,7 @@ internal sealed class CreateMyRequestHandler(
 
         var now = clock.UtcNow;
         var since = now - CreateMyRequest.Window;
-        var mine = db.Requests.AsNoTracking().Where(row => row.StayId == stayId && row.Channel == RequestChannel.GuestApp);
+        var mine = db.Requests.AsNoTracking().Where(row => row.StayId == stayId && (row.Channel == RequestChannel.GuestApp || row.Channel == RequestChannel.Concierge));
         var open = await mine.CountAsync(row => row.Status == RequestStatus.Open || row.Status == RequestStatus.Routed || row.Status == RequestStatus.InProgress, cancellationToken);
         if (open >= CreateMyRequest.MaxOpen)
         {

@@ -17,7 +17,7 @@ internal sealed class GuestServicesApi(GuestServicesDbContext db, IPropertySetup
     public async Task<GuestRequestText?> GetGuestTextAsync(Guid requestId, CancellationToken cancellationToken)
     {
         var request = await db.Requests.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Id == requestId, cancellationToken);
-        if (request is not { Channel: RequestChannel.GuestApp, StayId: { } stayId, Language: { Length: > 0 } language } || string.IsNullOrWhiteSpace(request.Description))
+        if (request is not { Channel: RequestChannel.GuestApp or RequestChannel.Concierge, StayId: { } stayId, Language: { Length: > 0 } language } || string.IsNullOrWhiteSpace(request.Description))
         {
             return null;
         }

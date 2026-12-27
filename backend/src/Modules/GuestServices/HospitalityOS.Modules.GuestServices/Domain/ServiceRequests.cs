@@ -16,6 +16,12 @@ internal enum RequestCategory
 
     /// <summary>An arriving reservation wants its room early (task 3.3): routed to Housekeeping, due at the wanted time.</summary>
     EarlyCheckIn,
+
+    /// <summary>The concierge's handover to a person (task 4.2, ADR-0033 §5): the front office, with a conversation summary.</summary>
+    Reception,
+
+    /// <summary>A guest asks to leave later (task 4.2): the front office decides — the concierge never grants it.</summary>
+    LateCheckOut,
 }
 
 /// <summary>The department that carries a request out (S6).</summary>
@@ -30,6 +36,9 @@ internal enum RequestChannel
 {
     GuestApp,
     Staff,
+
+    /// <summary>Confirmed by the guest in the concierge chat (task 4.2); limited like the guest app (S7).</summary>
+    Concierge,
 }
 
 /// <summary>
@@ -76,6 +85,8 @@ internal static class RequestCatalog
         RequestCategory.Cleaning => 45,
         RequestCategory.MaintenanceIssue => 30,
         RequestCategory.EarlyCheckIn => 60,
+        RequestCategory.Reception => 15,
+        RequestCategory.LateCheckOut => 60,
         _ => 30,
     };
 

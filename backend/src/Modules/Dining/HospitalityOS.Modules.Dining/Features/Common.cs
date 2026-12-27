@@ -29,6 +29,9 @@ internal static class DiningErrors
     public static readonly Error ItemUnavailable = Error.BusinessRule("dining.item_unavailable", "An item of the order is not available right now.");
 
     /// <summary>D2: not enough stock left (another order took the last portion).</summary>
+    /// <summary>The concierge's order names dishes of more than one outlet (one order is cooked and delivered by one outlet).</summary>
+    public static readonly Error MixedOutlets = Error.BusinessRule("dining.mixed_outlets", "These dishes come from different kitchens; order them separately.");
+
     public static readonly Error SoldOut = Error.BusinessRule("dining.sold_out", "An item of the order has just sold out.");
 
     /// <summary>D4: the step does not follow from the order's (or ticket's) current state.</summary>

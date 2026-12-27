@@ -59,8 +59,11 @@ GuestServices   → FrontDesk (active stay lookup: `IFrontDeskApi`, task 3.3), P
 Dining          → FrontDesk (in-house stay, business date), PropertySetup, Guests (query: food allergies of a reservation's guest, task 3.4, ADR-0027)
 Notifications   → Identity (recipients by permission in the property, owner 2026-12-15), PropertySetup (room numbers);
                   the open-items rebuild only (a maintenance orchestrator, §2): GuestServices, Dining, Billing, Maintenance (`I…OpenWork`)
-Concierge       → Dining, GuestServices, Reservations, FrontDesk, Guests
-                  (v0.2, task 3.6: GuestServices — a request's text and the recorded translation; Guests — the AiProcessing consent)
+Concierge       → Dining, GuestServices, FrontDesk, Guests, Billing, PropertySetup
+                  (v0.2, task 3.6: GuestServices — a request's text and the recorded translation; Guests — the AiProcessing consent;
+                  v0.3, ADR-0033: Dining `IDiningGuestOrders` — menu and quote (queries), order (orchestrator command);
+                  GuestServices `IGuestServicesConcierge` — request and privacy (orchestrator commands); Billing
+                  `IGuestFolioSummaries` and FrontDesk, PropertySetup — queries. Reservations is not used.)
 Automation      → GuestServices, Housekeeping, Maintenance, Notifications
 Simulation      → public command contracts of all modules (demo tenants only); since 3.11 (ADR-0032) Identity
                   (`IDemoActorSessions`) and Platform (`IDemoSandboxAccess`); every scenario step goes through the HTTP endpoints

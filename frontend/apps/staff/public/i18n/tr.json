@@ -1007,7 +1007,12 @@
       "dining-loss": "Oda {{ room }}: ayrılan misafir için hazırlanan sipariş faturalanmadı ({{ amount }} {{ currency }})",
       "late-charge": "Oda {{ room }}: çıkıştan sonra hesaba bir tutar geldi ({{ amount }} {{ currency }}). Geç gelen ücretlere bakın.",
       "handover-posted": "Vardiya devri onay bekliyor: {{ shift }} (açık iş: {{ count }}).",
-      "handover-approved": "Devrettiğiniz vardiya onaylandı: {{ shift }}."
+      "handover-approved": "Devrettiğiniz vardiya onaylandı: {{ shift }}.",
+      "guest-emergency": {
+        "Fire": "Oda {{ room }}: misafir konsiyerj sohbetinde YANGIN bildirdi. Odayı arayın ve hemen harekete geçin.",
+        "Medical": "Oda {{ room }}: misafir konsiyerj sohbetinde TIBBİ acil durum bildirdi. Odayı arayın ve hemen harekete geçin.",
+        "Safety": "Oda {{ room }}: misafir konsiyerj sohbetinde GÜVENLİK acil durumu bildirdi. Odayı arayın ve hemen harekete geçin."
+      }
     },
     "seeAll": "Tüm bildirimleri gör",
     "center": {

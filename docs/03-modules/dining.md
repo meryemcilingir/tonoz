@@ -50,7 +50,7 @@ Permissions (owner, 2026-12-25, matrix note 8): the kitchen's steps need `orders
 
 ## 4. Contracts exposed (`Dining.Contracts`)
 - Integration events (below), realtime message types `dining.orders-changed`, `dining.menu-changed`.
-- Queries: none yet (`IDiningApi` for the concierge follows with 4.x).
+- `IDiningGuestOrders` for the Concierge (task 4.1, ADR-0033): `GetMenuAsync(stay, language)` and `QuoteAsync(stay, lines, language)` (queries: server prices, one outlet — `dining.mixed_outlets` otherwise —, room, the guest's coded allergens as warnings) and `PlaceAsync(stay, lines, notes, language)` — the orchestrator command after the guest's confirmation: D1 under the concierge's idempotency key, then the guest app's placement (`OrderPlacement`, shared) on the channel `Concierge`. Each call is its own unit of work.
 
 Sync dependencies (modules.md §3): FrontDesk (in-house stay, business date), PropertySetup (currency, rooms, time zone),
 **Guests** (`IGuestsApi.GetFoodNeedsAsync(reservationId)` — food-tagged allergies and dietary needs, ADR-0027).

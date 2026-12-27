@@ -19,6 +19,10 @@ internal sealed class GeminiAiProvider(HttpClient http, IOptions<AiOptions> opti
 
     public bool IsSimulated => false;
 
+    /// <summary>The chat turn with Gemini's function calling arrives with task 4.4; until then a Gemini tenant's chat is "unavailable".</summary>
+    public Task<AiTurnResult> CompleteAsync(AiTurnRequest request, CancellationToken cancellationToken) =>
+        throw new AiProviderException("The Gemini chat turn is not available yet.");
+
     public async Task<string> TranslateAsync(string text, string sourceLanguage, string targetLanguage, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(text);

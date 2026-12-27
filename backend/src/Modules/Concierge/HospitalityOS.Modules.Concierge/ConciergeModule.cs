@@ -5,6 +5,8 @@ using HospitalityOS.BuildingBlocks.Infrastructure.Scheduling;
 using HospitalityOS.Modules.Concierge.Ai;
 using HospitalityOS.Modules.Concierge.Features;
 using HospitalityOS.Modules.Concierge.Infrastructure;
+using HospitalityOS.Modules.Concierge.Tools;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -13,7 +15,8 @@ namespace HospitalityOS.Modules.Concierge;
 
 /// <summary>
 /// Composition entry point of the Concierge module (schema `concierge`, docs/03-modules/concierge.md). v0.2 (task 3.6,
-/// ADR-0030): translation of guest requests through the AI provider abstraction. The only public type of the module project.
+/// ADR-0030): translation of guest requests through the AI provider abstraction; v0.3 (ADR-0033): the guest's chat with
+/// the concierge — knowledge base, tools, confirmations, limits. The only public type of the module project.
 /// </summary>
 public static class ConciergeModule
 {
@@ -36,11 +39,31 @@ public static class ConciergeModule
         services.AddScoped<IAiProvider>(provider => provider.GetRequiredService<IOptions<AiOptions>>().Value.Provider == AiProviderKind.Gemini
             ? provider.GetRequiredService<GeminiAiProvider>()
             : provider.GetRequiredService<SimulatedAiProvider>());
+        services.AddScoped<IConciergeTool, HotelInfoTool>();
+        services.AddScoped<IConciergeTool, MenuTool>();
+        services.AddScoped<IConciergeTool, FolioTool>();
+        services.AddScoped<IConciergeTool, RoomServiceTool>();
+        services.AddScoped<IConciergeTool, ServiceRequestTool>();
+        services.AddScoped<IConciergeTool, PrivacyTool>();
+        services.AddScoped<IConciergeTool, LateCheckOutTool>();
+        services.AddScoped<IConciergeTool, HandoverTool>();
+        services.AddScoped<ToolRegistry>();
+        services.AddScoped<ToolExecutor>();
+        services.AddScoped<ConciergeTurns>();
         return services
             .AddModuleDbContext<ConciergeDbContext>(ConciergeDbContext.Schema)
-            .AddModuleMessaging(ConciergeDbContext.Schema, hasOutbox: false, consumerAssembly: typeof(ConciergeModule).Assembly)
+            .AddModuleMessaging(ConciergeDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(ConciergeModule).Assembly)
             .AddRequestHandlers(typeof(ConciergeModule).Assembly)
             .AddPropertyJob<TranslatePendingTexts>(TranslatePendingTexts.JobName, ConciergeDbContext.Schema, "translation_jobs", TranslatePendingTexts.Interval)
             .AddPropertyJob<PruneTranslations>(PruneTranslations.JobName, ConciergeDbContext.Schema, "translation_cache");
+    }
+
+    /// <summary>Maps <c>/api/guest/concierge</c> (the guest's chat) and <c>/api/concierge</c> (knowledge base and settings).</summary>
+    public static IEndpointRouteBuilder MapConciergeEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        ArgumentNullException.ThrowIfNull(endpoints);
+        ConciergeEndpoints.MapGuest(endpoints);
+        ConciergeEndpoints.MapStaff(endpoints);
+        return endpoints;
     }
 }

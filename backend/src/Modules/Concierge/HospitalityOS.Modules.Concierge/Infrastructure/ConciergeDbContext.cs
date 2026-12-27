@@ -15,6 +15,18 @@ internal sealed class ConciergeDbContext(DbContextOptions<ConciergeDbContext> op
 
     public DbSet<TranslationCacheEntry> Cache => Set<TranslationCacheEntry>();
 
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
+    public DbSet<ChatMessage> Messages => Set<ChatMessage>();
+
+    public DbSet<ToolInvocation> Invocations => Set<ToolInvocation>();
+
+    public DbSet<KnowledgeEntry> Knowledge => Set<KnowledgeEntry>();
+
+    public DbSet<ConciergeSettings> Settings => Set<ConciergeSettings>();
+
+    public DbSet<TokenUsage> TokenUsage => Set<TokenUsage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -23,5 +35,11 @@ internal sealed class ConciergeDbContext(DbContextOptions<ConciergeDbContext> op
         // T1, application layer: a caller only ever sees its own tenant. RLS repeats this in the database (T2).
         modelBuilder.Entity<TranslationJob>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
         modelBuilder.Entity<TranslationCacheEntry>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Conversation>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ChatMessage>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ToolInvocation>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<KnowledgeEntry>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ConciergeSettings>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<TokenUsage>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
     }
 }

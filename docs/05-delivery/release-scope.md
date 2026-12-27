@@ -57,41 +57,41 @@ The goal: a reviewer sees a real PMS core with live cross-department updates, pr
 
 **Signature features added**: Secure AI Concierge, Guest Recovery Engine.
 
-## v0.4 — "Automation & Insights" (target: week 37–38)
+## v0.4 — "Automation" (target: week 37–38)
 
 **In**
 - Automation: DSL, form-based builder, templates, execution engine with loop/rate protection, versioning, dry-run, explainability links.
-- Insights: KPI dashboard (Occupancy, ADR, RevPAR, pickup, F&B revenue, SLA metrics), reports, full Ops Timeline (filters, 90-day payload retention).
-- Revenue: rule-based price suggestions with reasons (occupancy thresholds, days to arrival, weekends, events calendar).
+- Insights: full Ops Timeline (filters, 90-day payload retention). KPI dashboard, reports and price suggestions moved to v0.5 (owner, 2026-12-27).
 - Housekeeping: full smart sequencing (H5).
 - Platform: feature flags UI; CSV import/export (rooms, rates, guests).
 - Playwright: F-10.
 
 **Signature features added**: Automation Builder + Dry-run, full Ops Timeline.
 
-## Commercial track (proposed 2026-12-26 — owner to decide)
+## Commercial track (accepted as a plan 2026-12-27 — tentative until a pilot hotel and a company exist)
 
-Tasks, sizes, dependencies, decisions and pilot needs: roadmap.md, section "Commercial track". If accepted, v0.4 becomes
-"Automation" (KPIs and price suggestions move to v0.5) and two releases are added before v1.0.
+Tasks, sizes, dependencies, decisions and pilot needs: roadmap.md, section "Commercial track". v0.4 is
+"Automation" (KPIs and price suggestions moved to v0.5) and two releases are added before v1.0.
 
-### v0.5 — "Insights & Revenue" (proposed)
+### v0.5 — "Insights & Revenue" (tentative)
 **In**
-- Insights from v0.4: KPI dashboard and reports (5.6), rule-based price suggestions (5.7).
+- Insights from v0.4: KPI dashboard (Occupancy, ADR, RevPAR, pickup, F&B revenue, SLA metrics) and reports (5.6), rule-based price suggestions with reasons (5.7).
 - Rates: rate plan kinds (BAR, non-refundable, breakfast included), seasons and day-of-week prices, restrictions (min/max
   stay, closed to arrival/departure, stop-sell), rule-based dynamic pricing (occupancy thresholds, lead time,
-  floor/ceiling), rate calendar UI.
+  floor/ceiling; suggestion only unless the property opts in to automatic apply, Q25), rate calendar UI.
 - An ARI model (availability, rates, restrictions as versioned events) ready for a channel manager; mock channel only.
 
-### v0.6 — "Payments & Accounting" (proposed)
+### v0.6 — "Payments & Accounting" (tentative)
 **In**
-- Payments behind a provider abstraction, simulated by default, a Turkish provider's **sandbox** (iyzico or PayTR, Q26):
+- Payments in a new Payments module (plain `HttpClient`, Q27) behind a provider abstraction, simulated by default, a Turkish provider's **sandbox** (iyzico or PayTR, Q26):
   hosted payment page and tokens only (PCI DSS SAQ-A — card data never in our system); pre-authorisation at check-in,
   capture at check-out, refunds; optional "pay now" in the guest app; prepayment for non-refundable bookings;
   reconciliation. Charge to room stays the default.
 - Accounting: departments and revenue codes, daily revenue by department, payments by method, tax report (VAT,
   accommodation tax), city ledger (accounts receivable), CSV/Excel export and an import format for Logo and Mikro.
 
-**Not in**: real money (needs a company and a merchant agreement, Q33), physical card terminals.
+**Not in**: real money (needs a company and a merchant agreement, Q33), physical card terminals. Nothing is described
+as "compliant" (tax, KBS, TGA, e-invoice) without review by an accountant or lawyer (Q30).
 
 ## v1.0 — "SaaS Ready" (target: week 46–50)
 
@@ -101,7 +101,7 @@ Tasks, sizes, dependencies, decisions and pilot needs: roadmap.md, section "Comm
 - GDPR/KVKK tools: data export, erasure/anonymisation, retention policies, consent reporting.
 - Backup/restore runbook and drill; per-tenant export.
 - Compliance & integration adapters with mocks: KBS, e-invoice (e-Fatura/e-Arşiv), channel manager, payment gateway interface.
-  *If the commercial track is accepted:* the **Turkey compliance package** instead — TGA (Circular 2026/1), KBS,
+  Replaced (owner, 2026-12-27) by the **Turkey compliance package** — TGA (Circular 2026/1), KBS,
   e-Invoice/e-Archive through a licensed integrator, Channex for OTAs; real connections only with a pilot hotel.
 - Comprehensive night audit (configurable steps, reports, re-open rules).
 - Offline queue for housekeeping/maintenance.
@@ -109,4 +109,4 @@ Tasks, sizes, dependencies, decisions and pilot needs: roadmap.md, section "Comm
 - Security hardening pass (ASVS L1 checklist), load test report.
 
 ## After 1.0 (not committed)
-Real channel manager integration, real payment gateway (both planned in the commercial track if accepted), spa/restaurant table booking, group bookings & allotments, city ledger (C3.4 if accepted), native apps, ML-based pricing, visual automation editor, horizontal scaling with Redis backplane.
+Real channel manager integration, real payment gateway (both planned in the commercial track), spa/restaurant table booking, group bookings & allotments, city ledger (C3.4), native apps, ML-based pricing, visual automation editor, horizontal scaling with Redis backplane.

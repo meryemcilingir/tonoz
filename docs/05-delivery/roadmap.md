@@ -11,14 +11,15 @@ Status legend: ☐ todo · ◐ in progress · ☑ done. Update this file as work
 | 2 | Live Operations & Demo | 11–16 | **v0.1 release** |
 | 3 | Guest Experience | 17–25 | **v0.2 release** |
 | 4 | Secure AI & Recovery | 26–31 | **v0.3 release** |
-| 5 | Automation & Insights | 32–38 | **v0.4 release** |
-| C1 | Insights & Revenue *(proposed, commercial track)* | +9 | **v0.5 release** |
-| C2–C3 | Payments & Accounting *(proposed, commercial track)* | +16 | **v0.6 release** |
+| 5 | Automation | 32–38 | **v0.4 release** |
+| C1 | Insights & Revenue *(commercial track, tentative)* | +9 | **v0.5 release** |
+| C2–C3 | Payments & Accounting *(commercial track, tentative)* | +16 | **v0.6 release** |
 | 6 + C4 | SaaS Readiness + Turkey compliance | 39–50, +8 | **v1.0 release** |
 
-**Commercial track (proposed 2026-12-26, owner to decide):** rates & revenue, payments, accounting and the Turkey
-compliance package (section "Commercial track" below). If accepted, v0.4 keeps automation and 5.8–5.9, while 5.6 (KPIs)
-and 5.7 (price suggestions) move to v0.5 with the rates work; the track adds about 32 weeks of the capacity above.
+**Commercial track (accepted as a plan by the owner, 2026-12-27 — tentative until a pilot hotel and a company exist):** rates & revenue, payments, accounting and
+the Turkey compliance package (section "Commercial track" below). v0.4 keeps automation and 5.8–5.9; 5.6 (KPIs) and 5.7
+(price suggestions) move to v0.5 with the rates work; 6.5 is replaced by the Turkey package (C4). The week estimates
+are not binding.
 
 ---
 
@@ -247,7 +248,7 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.10 | Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
-## Phase 5 — Automation & Insights → v0.4 (weeks 32–38)
+## Phase 5 — Automation → v0.4 (weeks 32–38)
 
 | # | Task | Acceptance criteria |
 |---|---|---|
@@ -256,21 +257,26 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 5.3 | Builder UI + templates | Form builder offering only valid fields/operators; 6 templates |
 | 5.4 | Dry-run | AU5 on timeline payloads; report with chart and samples |
 | 5.5 | Explainability | "Created by automation" links on tasks/requests/notifications |
-| 5.6 | KPIs & reports | DailyKpi from night audit; dashboard; reports; numbers verified against hand-calculated fixtures |
-| 5.7 | Price suggestions | Rule-based suggestions with reasons; never auto-applied |
+| 5.6 | KPIs & reports *(moved to v0.5, owner 2026-12-27)* | DailyKpi from night audit; dashboard; reports; numbers verified against hand-calculated fixtures |
+| 5.7 | Price suggestions *(moved to v0.5, owner 2026-12-27)* | Rule-based suggestions with reasons; never auto-applied by 5.7 itself (automatic apply is C1.4's per-property opt-in, Q25) |
 | 5.8 | Smart HK sequencing | H5 full; deterministic scoring tests |
 | 5.9 | Feature flags, CSV | Flags UI; CSV import with validation report; export |
 | 5.10 | Release v0.4 | F-10 green; article on automation safety |
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 
-## Commercial track (proposed 2026-12-26 — owner to decide)
+## Commercial track (accepted as a plan 2026-12-27 — tentative until a pilot hotel and a company exist)
 
 From the owner's brief: what a hotel needs to sell rooms and get paid, in the order the dependencies allow. Sizes:
 **S** ≈ ½ week, **M** ≈ 1 week, **L** ≈ 2 weeks of the capacity above. Each task follows the usual rules: ADR before a
 new module, library or provider; business rules with IDs and Testcontainers tests for money, inventory and
 concurrency; adapters behind interfaces with a simulated implementation as the default (like the AI provider). Columns
 **Decision** and **Pilot** say what needs the owner and what can only be proven in a real hotel. Open questions Q25–Q33.
+
+**Owner decisions (2026-12-27):** the track is accepted as a plan, v0.4 is split (5.6/5.7 to v0.5) and 6.5 is replaced by
+the Turkey package. Q25 (pricing suggests by default, automatic apply is a per-property opt-in inside floor/ceiling),
+Q27 (separate Payments module, plain `HttpClient`) and Q30 (nothing is called "compliant" without review by an
+accountant/lawyer) are decided; Q26, Q28, Q29, Q31–Q33 stay open.
 
 **Where it fits:** v0.3 (AI concierge) and v0.4 (automation) stay as planned. **v0.5 Insights & Revenue** pairs the KPI
 work (5.6, occupancy, pickup) with rates, because dynamic pricing needs occupancy. **v0.6 Payments & Accounting**
@@ -285,7 +291,7 @@ contracts and a pilot hotel for anything beyond sandboxes.
 | C1.1 | Rate plan kinds | M | Reservations (1.x) | BAR as the base plan; **non-refundable** (prepayment and cancellation policy snapshot on the booking); **breakfast included** (meal plan; package component posted to F&B revenue, not rooms) | — | real plan names and policies |
 | C1.2 | Seasons & day-of-week prices | M | C1.1 | Season calendar + weekday grid generate `DailyRate`; bulk edit; derived plans follow BAR | — | — |
 | C1.3 | Restrictions | L | C1.1 | Min/max stay (arrival-based), closed to arrival, closed to departure, stop-sell per date × room type × plan; enforced in booking and modification (new rule IDs, concurrency tests) | — | — |
-| C1.4 | Rule-based dynamic pricing | L | C1.2, 5.6, 5.7 | Occupancy thresholds and lead time adjust BAR within floor/ceiling; dry run; every change audited with its reason | auto-apply or suggest only (Q25) | revenue results |
+| C1.4 | Rule-based dynamic pricing | L | C1.2, 5.6, 5.7 | Occupancy thresholds and lead time adjust BAR within floor/ceiling; dry run; every change audited with its reason. **Suggestion only by default**; automatic apply is an explicit opt-in per property, always inside floor/ceiling (Q25) | decided (Q25) | revenue results |
 | C1.5 | ARI model for a channel manager | M | C1.1–C1.3 | Availability, rates and restrictions changes as versioned events (outbox); mapping of room types/plans to channel codes; a mock channel consumer passes contract tests (ready for Channex, C4.4) | — | — |
 | C1.6 | UI | L | C1.1–C1.4 | Rate calendar grid, restriction editor, pricing rules with dry-run chart; 360 px, axe, dark mode | — | usability with a revenue manager |
 
@@ -296,7 +302,7 @@ its iframe) and tokens — PCI DSS **SAQ-A** scope: no card field in our apps, n
 
 | # | Task | Size | Depends on | Acceptance criteria | Decision | Pilot |
 |---|---|---|---|---|---|---|
-| C2.1 | ADR + provider abstraction | M | Billing | Module boundary (new Payments module or part of Billing), `IPaymentProvider` (hosted session, token, pre-auth, capture, void, refund, webhook); simulated provider as default; SAQ-A boundary written down | provider (Q26), module, SDK or plain HTTP (Q27) | — |
+| C2.1 | ADR + provider abstraction | M | Billing | New **Payments** module (own schema, Contracts, events to Billing), plain `HttpClient` with a typed client (Q27), `IPaymentProvider` (hosted session, token, pre-auth, capture, void, refund, webhook); simulated provider as default; SAQ-A boundary written down | provider (Q26); module and client decided (Q27) | — |
 | C2.2 | Hosted page, tokens, webhooks | L | C2.1 | Payment session per folio; webhook signature checked, idempotent (inbox); CSP allows only the provider's page; break test: no card field or PAN anywhere | — | real 3-D Secure flows |
 | C2.3 | Pre-authorisation at check-in, capture at check-out | L | C2.2 | Pre-auth amount rule per property; capture of the folio balance at check-out (partial, top-up); release on no capture; expiry handled; money rules with Testcontainers tests | pre-auth support of the chosen provider | card holds at a real desk |
 | C2.4 | Refunds | M | C2.2 | Full/partial refund tied to an append-only reversal entry; above-limit approval (B6) | — | — |
@@ -333,7 +339,7 @@ Until there is a company and a merchant agreement: **sandbox only**, the simulat
 | 6.2 | Custom roles & admin app | Clone/edit roles without escalation (tested); platform admin app; impersonation with reason + MFA, fully audited. **B6 approval flow** (owner, 2026-12-13): a receptionist's reversal above the limit is created as "pending approval" and an FDM/GM approves it — replaces the plain 403 of v0.1 (`folio.reverse-above-limit`, task 1.10) |
 | 6.3 | Privacy tools | Export, erasure/anonymisation across modules (`guests.guest-data-erased`), retention jobs; **must also cover the booker snapshot on reservations** (`reservations.reservations.booker_*`, task 1.5 — personal data stored outside the Guests module, see `03-modules/reservations.md` §7) (owner, 2026-12-13); **and the Ops Timeline** (`insights.timeline_entries`, task 2.6 — payload allow-list without guest ids or free text, `data-and-persistence.md` §9) (owner, 2026-12-14) |
 | 6.4 | Backup/restore | Runbook + successful restore drill documented |
-| 6.5 | Adapters | KBS, e-invoice, channel manager, payment interfaces with mocks and contract tests — *if the commercial track is accepted, replaced by C2 and C4* |
+| 6.5 | ~~Adapters~~ | *Replaced by the Turkey compliance package (C4) and Payments (C2), owner 2026-12-27* |
 | 6.6 | Night audit (full) | Configurable steps, reports, re-open rules |
 | 6.7 | Offline floor staff | Offline queue with idempotent replay for HK/maintenance |
 | 6.8 | Multi-currency & split folio | Exchange-rate snapshot per entry; routing rules |

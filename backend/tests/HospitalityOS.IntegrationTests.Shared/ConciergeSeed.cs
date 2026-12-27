@@ -44,3 +44,39 @@ public static class ConciergeSeed
         return seeded;
     }
 }
+
+/// <summary>A recovery case of a stay with a credit waiting for approval (task 4.7): for routes that take their ids.</summary>
+public sealed record SeededRecovery(Guid CaseId, Guid ActionId);
+
+public static class RecoverySeed
+{
+    public static async Task<SeededRecovery> SeedRecoveryAsync(this PostgresFixture database, SeededHotel hotel, Guid stayId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(hotel);
+        var seeded = new SeededRecovery(Guid.CreateVersion7(), Guid.CreateVersion7());
+        await using var connection = new NpgsqlConnection(database.AppConnectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await HotelSeed.ExecuteAsync(connection, transaction, "SELECT set_config('app.tenant_id', @tenant_id::text, true)", cancellationToken, ("tenant_id", hotel.Tenant.TenantId.Value));
+        await HotelSeed.ExecuteAsync(
+            connection,
+            transaction,
+            """
+            INSERT INTO guestservices.recovery_cases (id, tenant_id, property_id, stay_id, room_id, status, score, opened_at, last_signal_at)
+            VALUES (@case, @tenant_id, @property_id, @stay, NULL, 'Open', 90, @now, @now);
+            INSERT INTO guestservices.recovery_actions (id, tenant_id, property_id, case_id, kind, text, amount, currency, status, created_by, created_at)
+            VALUES (@action, @tenant_id, @property_id, @case, 'Credit', 'Seeded credit of tenant B', 500, @currency, 'PendingApproval', @tenant_id, @now);
+            """,
+            cancellationToken,
+            ("case", seeded.CaseId),
+            ("action", seeded.ActionId),
+            ("stay", stayId),
+            ("currency", hotel.Currency),
+            ("now", TestClock.Now),
+            ("tenant_id", hotel.Tenant.TenantId.Value),
+            ("property_id", hotel.Tenant.PropertyId.Value));
+        await transaction.CommitAsync(cancellationToken);
+        return seeded;
+    }
+}

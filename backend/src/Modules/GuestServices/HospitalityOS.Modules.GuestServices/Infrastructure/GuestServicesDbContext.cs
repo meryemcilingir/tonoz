@@ -25,6 +25,14 @@ internal sealed class GuestServicesDbContext(DbContextOptions<GuestServicesDbCon
 
     public DbSet<RequestTranslationRecord> Translations => Set<RequestTranslationRecord>();
 
+    public DbSet<RecoverySettings> RecoverySettings => Set<RecoverySettings>();
+
+    public DbSet<RecoverySignal> RecoverySignals => Set<RecoverySignal>();
+
+    public DbSet<RecoveryCase> RecoveryCases => Set<RecoveryCase>();
+
+    public DbSet<RecoveryAction> RecoveryActions => Set<RecoveryAction>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -32,6 +40,10 @@ internal sealed class GuestServicesDbContext(DbContextOptions<GuestServicesDbCon
 
         // T1, application layer: a caller only ever sees its own tenant. RLS repeats this in the database (T2).
         modelBuilder.Entity<ServiceRequest>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RecoverySettings>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RecoverySignal>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RecoveryCase>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
+        modelBuilder.Entity<RecoveryAction>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
         modelBuilder.Entity<RequestEscalation>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
         modelBuilder.Entity<SlaPolicy>().HasQueryFilter(row => row.TenantId == CurrentTenantId);
         modelBuilder.Entity<CategoryRoute>().HasQueryFilter(row => row.TenantId == CurrentTenantId);

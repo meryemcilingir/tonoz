@@ -81,6 +81,8 @@ public static class PermissionClassification
         [Permissions.Requests.Manage] = PermissionClass.Operational,
         [Permissions.Sla.View] = PermissionClass.Operational,
         [Permissions.Recovery.CasesManage] = PermissionClass.Operational,
+        [Permissions.Recovery.Compensate] = PermissionClass.Sensitive,
+        [Permissions.Recovery.ApproveCompensation] = PermissionClass.Sensitive,
         [Permissions.Menu.Manage] = PermissionClass.Operational,
         [Permissions.Stock.Manage] = PermissionClass.Operational,
         [Permissions.Orders.View] = PermissionClass.Operational,

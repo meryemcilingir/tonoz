@@ -83,3 +83,44 @@ internal sealed class ConciergeOrderApprovalConsumer(Notifier notifier) : IInteg
             cancellationToken);
     }
 }
+
+/// <summary>Task 4.7 (S5): a recovery case opened — the GM and the front office manager (<c>recovery.cases.manage</c>), as a warning.</summary>
+internal sealed class RecoveryCaseOpenedConsumer(Notifier notifier) : IIntegrationEventHandler<RecoveryCaseOpened>
+{
+    public Task HandleAsync(RecoveryCaseOpened integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        return notifier.ToPermissionAsync(
+            context,
+            Permissions.Recovery.CasesManage,
+            NotificationKinds.RecoveryCaseOpened,
+            "warning",
+            new() { ["room"] = integrationEvent.RoomNumber ?? string.Empty, ["score"] = integrationEvent.RiskScore.ToString(CultureInfo.InvariantCulture) },
+            $"/recovery/{integrationEvent.CaseId}",
+            cancellationToken);
+    }
+}
+
+/// <summary>Task 4.7: a recovery credit above the limit — whoever may approve it (<c>recovery.compensation.approve</c>: the GM).</summary>
+internal sealed class RecoveryCreditApprovalConsumer(Notifier notifier) : IIntegrationEventHandler<RecoveryCompensationRequested>
+{
+    public Task HandleAsync(RecoveryCompensationRequested integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        return notifier.ToPermissionAsync(
+            context,
+            Permissions.Recovery.ApproveCompensation,
+            NotificationKinds.RecoveryCreditApproval,
+            "warning",
+            new()
+            {
+                ["room"] = integrationEvent.RoomNumber ?? string.Empty,
+                ["amount"] = integrationEvent.Amount.ToString("0.00", CultureInfo.InvariantCulture),
+                ["currency"] = integrationEvent.Currency,
+            },
+            $"/recovery/{integrationEvent.CaseId}",
+            cancellationToken);
+    }
+}

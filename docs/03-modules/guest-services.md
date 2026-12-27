@@ -65,6 +65,13 @@ to the housekeeping supervisors once per DND period. Check-out (and a room move,
 | `SetCategoryPolicy` | Command | `PUT /api/guest-services/category-policies` `{ category, department, targetMinutes, level2AfterMinutes }` | `sla.policies.manage` | S1, S6 | v0.2 | Done (3.3) |
 | `EscalateOverdueRequests` | Property job (30 s) | — | — | S1, S3 | v0.2 | Done (3.3) |
 | `SignalWelfareChecks` | Property job (5 min) | — | — | H4 | v0.2 | Done (3.3) |
+| `ScanRecoverySignals` | Property job (1 min) | — | — | S4, S5 | v0.3 | Done (4.7) |
+| `ListRecoveryCases` / `GetRecoveryCase` | Query | `GET /api/recovery/cases?status=Open\|Resolved`, `GET …/cases/{id}` | `recovery.cases.manage` | S5 | v0.3 | Done (4.7) |
+| `RecordRecoveryAction` | Command | `POST /api/recovery/cases/{id}/actions` `{ kind: Note\|Gesture, text }` | `recovery.cases.manage` | — | v0.3 | Done (4.7) |
+| `GrantRecoveryCredit` | Command | `POST /api/recovery/cases/{id}/credits` `{ amount, text }` | `recovery.compensate` | S5, B6 | v0.3 | Done (4.7) |
+| `DecideRecoveryCredit` | Command | `POST /api/recovery/credits/{id}/approval` · `/rejection` | `recovery.compensation.approve` | S5 | v0.3 | Done (4.7) |
+| `ResolveRecoveryCase` | Command | `POST /api/recovery/cases/{id}/resolution` `{ resolution, version }` | `recovery.cases.manage` | S5 | v0.3 | Done (4.7) |
+| `GetRecoverySettings` / `SetRecoverySettings` | Query/command | `GET`/`PUT /api/recovery/settings` | `recovery.cases.manage` / `sla.policies.manage` | S4 | v0.3 | Done (4.7) |
 
 ## 4. Contracts exposed (`GuestServices.Contracts`)
 - Integration events (below), `RequestDepartments`, `RequestCategoryCodes`, `RoomPrivacyStates`, realtime message types.
@@ -74,8 +81,9 @@ to the housekeeping supervisors once per DND period. Check-out (and a room move,
 
 ## 5. Events
 - Published: `service-request-created`, `service-request-routed`, `service-request-completed`, `service-request-cancelled`,
-  `service-request-reopened`, `sla-breached`, `request-escalated`, `room-privacy-changed`, `welfare-check-due`
-  (domain-events.md).
+  `service-request-reopened`, `sla-breached`, `request-escalated`, `room-privacy-changed`, `welfare-check-due`,
+  `request-translated`, `recovery-case-opened`, `recovery-case-resolved`, `recovery-compensation-granted`,
+  `recovery-compensation-requested` (domain-events.md).
 - Consumed: `housekeeping.cleaning-task-created` / `maintenance.work-order-created` (link the routed entity),
   `housekeeping.cleaning-task-completed` / `maintenance.work-order-completed` (complete, S2),
   `housekeeping.room-cleanliness-changed` with `readyForArrival` and `frontdesk.stay-checked-in` (complete an early
@@ -91,7 +99,9 @@ group (`…:d:guestservices`, holders of `requests.manage`) and to the stay grou
 
 ## 7. Data
 Tables `service_requests`, `request_escalations` (PK = S3), `sla_policies` (check: 5–1440 minutes), `category_routes`,
-`stay_request_gates`, `room_privacy`; outbox and inbox. Forced RLS on every table. `hos_platform` may read only
+`stay_request_gates`, `room_privacy`, `request_translations`; recovery (4.7, ADR-0034): `recovery_settings` (jsonb
+weights), `recovery_signals` (unique `(tenant_id, key)`), `recovery_cases` (partial unique `(tenant_id, stay_id) WHERE
+status = 'Open'`, S5), `recovery_actions` (amount `numeric(19,4)` + currency); outbox and inbox. Forced RLS on every table. `hos_platform` may read only
 `(tenant_id, property_id)` of `service_requests` and `room_privacy` (to list properties for the two jobs).
 
 ## 8. Tests
@@ -105,4 +115,5 @@ groups (staff and guest hubs). The endpoint isolation suite covers every new end
 ## 9. Open issues / decisions
 - ADR-0026 (routing, SLA clock, per-stay limit, early check-in query edge, guest hub).
 - Q24: per-department working hours that pause the SLA clock (future option, owner 2026-12-25).
-- v0.3: recovery signals and cases (S4, S5). Task 3.6: translation of the guest's text (with the AiProcessing consent).
+- v0.3: recovery signals and cases (S4, S5) — done in 4.7, ADR-0034; tests in `RecoveryTests` (signals once, one case
+  under six concurrent scans, the property's weights and window, credits within/above the limit, resolve once). Task 3.6: translation of the guest's text (with the AiProcessing consent).

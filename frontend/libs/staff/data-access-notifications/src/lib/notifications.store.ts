@@ -34,6 +34,8 @@ export const NOTIFICATION_ICON: Readonly<Record<string, IconName>> = {
   'concierge-handover': 'support_agent',
   'late-check-out-request': 'more_time',
   'concierge-order-approval': 'pending_actions',
+  'recovery-case-opened': 'crisis_alert',
+  'recovery-credit-approval': 'price_check',
 };
 
 /** Colour = meaning: critical red, warning amber; information stays neutral. */

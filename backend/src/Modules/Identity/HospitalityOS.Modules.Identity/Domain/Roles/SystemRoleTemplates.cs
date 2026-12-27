@@ -55,7 +55,8 @@ internal static class SystemRoleTemplates
                 P.NightAudit.Run, P.Folio.View, P.Folio.PostCharge, P.Folio.Reverse, P.Folio.ReverseAboveLimit, P.Payments.Record, P.Guests.View,
                 P.Guests.ViewSensitive, P.Guests.Export, P.Guests.Erase, P.Housekeeping.BoardView, P.Housekeeping.TasksAssign,
                 P.Housekeeping.TasksInspect, P.WorkOrders.Assign, P.WorkOrders.DeletePhotos, P.Rooms.SetOutOfOrder, P.Requests.Manage, P.Sla.View,
-                P.Sla.PoliciesManage, P.Recovery.CasesManage, P.Menu.Manage, P.Stock.Manage, P.Orders.View, P.Orders.CancelDelivered,
+                P.Sla.PoliciesManage, P.Recovery.CasesManage, P.Recovery.Compensate, P.Recovery.ApproveCompensation, P.Menu.Manage, P.Stock.Manage, P.Orders.View,
+                P.Orders.CancelDelivered,
                 P.Concierge.Configure, P.Concierge.LogsView, P.Automations.Manage, P.Automations.DryRun, P.Timeline.View,
                 P.Reports.Operational, P.Reports.Financial, P.Audit.View, P.Handover.Approve,
             ]),
@@ -66,7 +67,7 @@ internal static class SystemRoleTemplates
                 .. _reservationsAll, .. _staysAll, .. _everyPropertyStaff,
                 P.Staff.Invite, P.Staff.Manage, P.Rates.Manage, P.Inventory.Overbook, P.NightAudit.Run, P.Folio.View,
                 P.Folio.PostCharge, P.Folio.Reverse, P.Folio.ReverseAboveLimit, P.Payments.Record, P.Guests.View, P.Guests.ViewSensitive,
-                P.Housekeeping.BoardView, P.Requests.Manage, P.Sla.View, P.Recovery.CasesManage, P.Orders.View,
+                P.Housekeeping.BoardView, P.Requests.Manage, P.Sla.View, P.Recovery.CasesManage, P.Recovery.Compensate, P.Orders.View,
                 P.Timeline.View, P.Reports.Operational, P.Reports.Financial, P.Handover.Approve,
             ]),
         Template(

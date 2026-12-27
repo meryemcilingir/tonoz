@@ -56,6 +56,12 @@ internal static class NotificationKinds
 
     /// <summary>Task 4.3 (A5): a chat order above the stay's daily limit waits for reception's approval.</summary>
     public const string ConciergeOrderApproval = "concierge-order-approval";
+
+    /// <summary>Task 4.7 (S5): a stay's risk passed the threshold — a recovery case is open.</summary>
+    public const string RecoveryCaseOpened = "recovery-case-opened";
+
+    /// <summary>Task 4.7: a recovery credit above the B6 limit waits for the GM.</summary>
+    public const string RecoveryCreditApproval = "recovery-credit-approval";
 }
 
 /// <summary>

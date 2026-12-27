@@ -29,6 +29,7 @@ const SAME_IN_BOTH = new Set([
   'maintenance.priority.Normal',
   'guestRequests.priority.Normal',
   'frontDesk.folio.charge',
+  'frontDesk.folio.allowance',
   'demoNotice.label',
   // A speed factor ("60×"), the same sign in both languages.
   'demo.simulation.times',

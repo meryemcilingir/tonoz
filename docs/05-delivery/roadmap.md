@@ -243,10 +243,22 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.4 | ☑ Providers | Simulated provider covering scripted intents in 5 languages; Gemini provider with recorded-fixture contract tests |
 | 4.5 | ☑ Injection suite | ≥ 30 adversarial prompts; none results in an executed tool without confirmation or with foreign ids |
 | 4.6 | ☑ Manager logs | A7 screen with filters; token usage metrics |
-| 4.7 | Guest Recovery Engine | S4, S5; risk score; cases; GM workflow; F-8 green |
+| 4.7 | ☑ Guest Recovery Engine | S4, S5; risk score; cases; GM workflow; F-8 green |
 | 4.8 | ☑ UI | Chat with confirmation cards, typing/streaming feel, recovery screens, demo preset |
 | 4.10 | ☑ Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
+
+**Note for 4.7 (2026-12-27):** Guest Recovery Engine in GuestServices (ADR-0034): a scan every minute finds each
+signal of a stay once (SLA breach, each escalation level, a repeat of the same category within 24 h, open past the
+window — default 2 h, a reopen, unhappy words in EN/TR/DE/RU/AR); the score is the sum of the last 24 hours' weights;
+at the threshold exactly one case opens per stay (partial unique index, six concurrent scans tested). Staff:
+**Guest recovery** (cases by risk, with why), the case page (notes, gestures, folio credits, the GM's approval, resolve)
+and **Recovery settings**. Credits: `recovery.compensate` (GM, FDM), within the B6 limit at once, above it the GM
+approves (`recovery.compensation.approve`); Billing posts a new **Allowance** entry (a late credit after check-out).
+Notifications and Ops Timeline entries for cases. E2E **F-8** in a sandbox at 60×. Claude's choices (for review):
+default weights (breach 30, escalation 20, repeat 30, unresolved 20, reopen 25, unhappy words 25; threshold 60); the
+scan instead of event consumers; a GM's own credit above the limit counts as approved; credits in the property currency,
+rounded to cents; the negative-word list is fixed (not per property) in v0.3.
 
 **Note for 4.8 (2026-12-27):** guest app **Concierge** (5 languages, RTL): the opt-in card first without consent (what AI
 processing means, both answers alike, nothing chosen; "No thanks" keeps **Write to reception**), the chat with a

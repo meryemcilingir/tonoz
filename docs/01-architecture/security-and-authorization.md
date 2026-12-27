@@ -114,6 +114,8 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 | requests.manage / sla.view | — | — | ● | ● | ● | ● | — | ● | — | ● | — | — |
 | sla.policies.manage | — | ● | ● | — | — | — | — | — | — | — | — | — |
 | recovery.cases.manage | — | — | ● | ● | — | — | — | — | — | — | — | — |
+| recovery.compensate (folio credit; within the B6 limit granted, above it waits for the GM; sensitive, task 4.7) | — | — | ● | ● | — | — | — | — | — | — | — | — |
+| recovery.compensation.approve (credit above the limit; sensitive, task 4.7) | — | — | ● | — | — | — | — | — | — | — | — | — |
 | menu.manage / stock.manage | — | — | ● | — | — | — | — | — | — | ● | — | — |
 | orders.view | — | — | ● | ● | ● | — | — | — | — | ● | ● | ● |
 | orders.deliver (picked up, delivered) | — | — | — | — | — | — | — | — | — | ● | ● | ● |

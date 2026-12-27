@@ -116,3 +116,44 @@ public sealed record RequestTranslated(Guid RequestId, string Status, string? Te
 
     public static int SchemaVersion => 1;
 }
+
+/// <summary>
+/// <c>guestservices.recovery-case-opened</c> v1 (S5, task 4.7): a stay's risk passed the property's threshold; exactly one
+/// open case per stay. <c>Signals</c>: the kinds that counted (<c>SlaBreach</c>, <c>Escalation</c>, <c>Repeat</c>,
+/// <c>Unresolved</c>, <c>Reopen</c>, <c>NegativeWords</c>). Consumers: Notifications (<c>recovery.cases.manage</c>), Insights.
+/// No guest data.
+/// </summary>
+public sealed record RecoveryCaseOpened(Guid CaseId, Guid StayId, Guid? RoomId, string? RoomNumber, int RiskScore, IReadOnlyList<string> Signals) : IIntegrationEvent
+{
+    public static string EventType => "guestservices.recovery-case-opened";
+
+    public static int SchemaVersion => 1;
+}
+
+/// <summary><c>guestservices.recovery-case-resolved</c> v1 (task 4.7): the case was resolved. Consumers: Insights. The staff's note stays in GuestServices.</summary>
+public sealed record RecoveryCaseResolved(Guid CaseId, Guid StayId, string? RoomNumber, int Actions) : IIntegrationEvent
+{
+    public static string EventType => "guestservices.recovery-case-resolved";
+
+    public static int SchemaVersion => 1;
+}
+
+/// <summary>
+/// <c>guestservices.recovery-compensation-granted</c> v1 (task 4.7, owner 2026-12-27): a recovery credit within the B6
+/// limit, or approved by the GM above it. Consumers: Billing — an allowance on the stay's open folio, or a late credit
+/// after check-out; once per action (B3).
+/// </summary>
+public sealed record RecoveryCompensationGranted(Guid ActionId, Guid CaseId, Guid StayId, decimal Amount, string Currency, string Description) : IIntegrationEvent
+{
+    public static string EventType => "guestservices.recovery-compensation-granted";
+
+    public static int SchemaVersion => 1;
+}
+
+/// <summary><c>guestservices.recovery-compensation-requested</c> v1 (task 4.7): a credit above the B6 limit waits for the GM. Consumers: Notifications (<c>recovery.compensation.approve</c>).</summary>
+public sealed record RecoveryCompensationRequested(Guid ActionId, Guid CaseId, string? RoomNumber, decimal Amount, string Currency) : IIntegrationEvent
+{
+    public static string EventType => "guestservices.recovery-compensation-requested";
+
+    public static int SchemaVersion => 1;
+}

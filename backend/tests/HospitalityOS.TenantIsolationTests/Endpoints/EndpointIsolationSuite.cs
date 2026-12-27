@@ -476,6 +476,13 @@ internal static class EndpointIsolationSuite
         [("ConciergeSettingsBody", "ChatOrderDailyLimit")] = 150,
         [("ConciergeSettingsBody", "EmergencyNumber")] = "112",
         [("ChatMessageBody", "Language")] = "en",
+
+        // Recovery (task 4.7): a note, a credit within any limit, the defaults' range.
+        [("RecoveryActionBody", "Kind")] = "Note",
+        [("RecoveryCreditBody", "Amount")] = 10,
+        [("RecoverySettingsBody", "UnresolvedHours")] = 2,
+        [("RecoverySettingsBody", "Threshold")] = 60,
+        [("RecoverySettingsBody", "Weights")] = new JsonObject(),
     };
 
     private static (JsonNode? Value, bool IsForeign) BuildValue(Type declaredType, string name, IsolationSeed seed, int depth, string owner)

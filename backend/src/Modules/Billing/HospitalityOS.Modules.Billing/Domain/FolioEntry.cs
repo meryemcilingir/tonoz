@@ -9,6 +9,12 @@ internal enum EntryType
     Charge,
     Payment,
     Reversal,
+
+    /// <summary>
+    /// A goodwill credit (task 4.7, a recovery case's compensation): lowers the balance like a payment, but is no money
+    /// received — revenue reports deduct it from its category.
+    /// </summary>
+    Allowance,
 }
 
 internal enum ChargeCategory
@@ -82,17 +88,25 @@ internal sealed class FolioEntry
 
     public DateTimeOffset PostedAt { get; private set; }
 
-    /// <summary>B2: + charges, − payments, − reversals of charges, + reversals of payments.</summary>
+    /// <summary>B2: + charges, − payments and allowances, − reversals of charges, + reversals of payments and allowances.</summary>
     public decimal SignedAmount => Type switch
     {
         EntryType.Charge => Amount.Amount,
-        EntryType.Payment => -Amount.Amount,
-        EntryType.Reversal => ReversedType == EntryType.Payment ? Amount.Amount : -Amount.Amount,
+        EntryType.Payment or EntryType.Allowance => -Amount.Amount,
+        EntryType.Reversal => ReversedType is EntryType.Payment or EntryType.Allowance ? Amount.Amount : -Amount.Amount,
         _ => throw new InvalidOperationException($"Unknown entry type {Type}."),
     };
 
     internal static FolioEntry Charge(Folio folio, Money amount, string description, ChargeCategory category, string? sourceType, string? sourceId, DateOnly businessDate, UserId? by, DateTimeOffset now) =>
         New(folio, EntryType.Charge, amount, description, businessDate, by, now, entry =>
+        {
+            entry.Category = category;
+            entry.SourceType = sourceType;
+            entry.SourceId = sourceId;
+        });
+
+    internal static FolioEntry Allowance(Folio folio, Money amount, string description, ChargeCategory category, string sourceType, string sourceId, DateOnly businessDate, DateTimeOffset now) =>
+        New(folio, EntryType.Allowance, amount, description, businessDate, null, now, entry =>
         {
             entry.Category = category;
             entry.SourceType = sourceType;

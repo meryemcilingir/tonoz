@@ -202,7 +202,8 @@
     "types": {
       "Charge": "Начисление",
       "Payment": "Оплата",
-      "Reversal": "Исправление"
+      "Reversal": "Исправление",
+      "Allowance": "Компенсация"
     }
   },
   "concierge": {

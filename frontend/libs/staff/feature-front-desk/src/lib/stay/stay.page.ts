@@ -288,6 +288,9 @@ export class StayPage {
     if (entry.type === 'Reversal') {
       return 'frontDesk.folio.reversal';
     }
+    if (entry.type === 'Allowance') {
+      return 'frontDesk.folio.allowance';
+    }
     return entry.category === 'Room' ? 'frontDesk.folio.roomCharge' : 'frontDesk.folio.charge';
   }
 

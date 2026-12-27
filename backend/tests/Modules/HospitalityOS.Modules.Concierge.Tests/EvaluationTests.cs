@@ -182,7 +182,7 @@ public sealed class EvaluationTests(PostgresFixture database)
         var version = settings.Body.GetProperty("version");
         var saved = await hotel.Manager.PutJsonAsync(
             "/api/concierge/settings",
-            new { enabled = true, disabledTools = Array.Empty<string>(), messagesPerDay = 1000, toolCallsPerHour = 1000, chatOrderDailyLimit = 100000m, emergencyNumber = "112", version = version.ValueKind == JsonValueKind.Null ? (uint?)null : version.GetUInt32() },
+            new { enabled = true, disabledTools = Array.Empty<string>(), messagesPerDay = 1000, toolCallsPerHour = 200, chatOrderDailyLimit = 100000m, emergencyNumber = "112", version = version.ValueKind == JsonValueKind.Null ? (uint?)null : version.GetUInt32() },
             Token);
         Assert.True(saved.Status == HttpStatusCode.OK, saved.ToString());
         return (hotel, guest, stay, neighbour);

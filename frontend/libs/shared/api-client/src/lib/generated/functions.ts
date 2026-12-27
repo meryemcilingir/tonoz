@@ -361,6 +361,12 @@ export type { UpdateKnowledgeEntry$Params as UpdateKnowledgeEntry$Params } from 
 export { updateKnowledgeEntry as updateKnowledgeEntry } from './fn/concierge/update-knowledge-entry';
 export type { DeleteKnowledgeEntry$Params as DeleteKnowledgeEntry$Params } from './fn/concierge/delete-knowledge-entry';
 export { deleteKnowledgeEntry as deleteKnowledgeEntry } from './fn/concierge/delete-knowledge-entry';
+export type { ListConciergeOrderApprovals$Params as ListConciergeOrderApprovals$Params } from './fn/concierge/list-concierge-order-approvals';
+export { listConciergeOrderApprovals as listConciergeOrderApprovals } from './fn/concierge/list-concierge-order-approvals';
+export type { ApproveConciergeOrder$Params as ApproveConciergeOrder$Params } from './fn/concierge/approve-concierge-order';
+export { approveConciergeOrder as approveConciergeOrder } from './fn/concierge/approve-concierge-order';
+export type { DeclineConciergeOrder$Params as DeclineConciergeOrder$Params } from './fn/concierge/decline-concierge-order';
+export { declineConciergeOrder as declineConciergeOrder } from './fn/concierge/decline-concierge-order';
 export type { GetConciergeSettings$Params as GetConciergeSettings$Params } from './fn/concierge/get-concierge-settings';
 export { getConciergeSettings as getConciergeSettings } from './fn/concierge/get-concierge-settings';
 export type { SetConciergeSettings$Params as SetConciergeSettings$Params } from './fn/concierge/set-concierge-settings';

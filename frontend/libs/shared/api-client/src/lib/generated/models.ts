@@ -119,6 +119,7 @@ export type { NotificationResponse } from './models/notification-response';
 export type { NotificationsResponse } from './models/notifications-response';
 export type { OpenItemResponse } from './models/open-item-response';
 export type { OperationalPeriodResponse } from './models/operational-period-response';
+export type { OrderApprovalResponse } from './models/order-approval-response';
 export type { OrderLineRequest } from './models/order-line-request';
 export type { OrderLineResponse } from './models/order-line-response';
 export type { OrderResponse } from './models/order-response';

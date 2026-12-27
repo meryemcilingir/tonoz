@@ -1021,6 +1021,15 @@
       "deleteReasonRequired": "Enter a reason.",
       "deleteConfirm": "Delete photo",
       "deleted": "Photo deleted."
+    },
+    "translation": {
+      "machine": "Machine translation of the guest's words",
+      "simulated": "Simulated translation of the guest's words",
+      "original": "The guest's own words",
+      "showOriginal": "Show original",
+      "showTranslation": "Show translation",
+      "notAllowed": "The guest has not allowed AI translation — shown as written.",
+      "unavailable": "No translation could be made — shown as written."
     }
   },
   "notifications": {

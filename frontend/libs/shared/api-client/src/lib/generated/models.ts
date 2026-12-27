@@ -216,4 +216,5 @@ export type { WorkOrderPhotoResponse } from './models/work-order-photo-response'
 export type { WorkOrderPriority } from './models/work-order-priority';
 export type { WorkOrderResponse } from './models/work-order-response';
 export type { WorkOrderStatus } from './models/work-order-status';
+export type { WorkOrderTranslationResponse } from './models/work-order-translation-response';
 export type { WriteOffLateChargeBody } from './models/write-off-late-charge-body';

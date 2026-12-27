@@ -86,3 +86,15 @@ internal sealed class WorkOrderPhotoDeletionConfiguration : IEntityTypeConfigura
         builder.HasIndex(deletion => new { deletion.TenantId, deletion.WorkOrderId });
     }
 }
+
+internal sealed class RequestTranslationCopyConfiguration : IEntityTypeConfiguration<RequestTranslationCopy>
+{
+    public void Configure(EntityTypeBuilder<RequestTranslationCopy> builder)
+    {
+        builder.ToTable("request_translations");
+        builder.HasKey(copy => new { copy.TenantId, copy.RequestId });
+        builder.Property(copy => copy.Status).HasMaxLength(16);
+        builder.Property(copy => copy.Text).HasMaxLength(WorkOrder.TextMaxLength);
+        builder.Property(copy => copy.Language).HasMaxLength(8);
+    }
+}

@@ -1021,6 +1021,15 @@
       "deleteReasonRequired": "Bir gerekçe girin.",
       "deleteConfirm": "Fotoğrafı sil",
       "deleted": "Fotoğraf silindi."
+    },
+    "translation": {
+      "machine": "Misafirin sözlerinin makine çevirisi",
+      "simulated": "Misafirin sözlerinin simüle çevirisi",
+      "original": "Misafirin kendi sözleri",
+      "showOriginal": "Orijinali göster",
+      "showTranslation": "Çeviriyi göster",
+      "notAllowed": "Misafir yapay zekâ çevirisine izin vermedi — yazıldığı gibi gösteriliyor.",
+      "unavailable": "Çeviri yapılamadı — yazıldığı gibi gösteriliyor."
     }
   },
   "notifications": {

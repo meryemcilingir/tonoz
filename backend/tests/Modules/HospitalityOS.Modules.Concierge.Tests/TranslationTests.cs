@@ -178,6 +178,51 @@ public sealed class TranslationTests(PostgresFixture database)
 
     // ---------- steps ----------
 
+    [Fact]
+    public async Task A8_a_work_order_from_a_guest_request_shows_the_technician_the_translation_and_without_consent_the_original_only()
+    {
+        // Task 4.10 (owner, 2026-12-26): Maintenance keeps its own copy from guestservices.request-translated.
+        var provider = new ScriptedProvider();
+        await using var host = await HostAsync(provider);
+        var (hotel, guest, stay) = await GuestInHouseAsync(host);
+        using var supervisor = await database.SignInAsync(hotel.Hotel.Tenant, "MTS", Token, api: hotel.Api);
+
+        await ConsentAsync(guest, stay, granted: true);
+        var allowed = await GuestRequestAsync(guest, "Die Klimaanlage funktioniert nicht", "MaintenanceIssue");
+        await RunAsync(host, hotel, await JobAsync(allowed));
+        var translated = await WorkOrderTranslationAsync(supervisor, allowed, "Translated");
+        Assert.Equal("en", translated.GetProperty("language").GetString());
+        Assert.StartsWith("Translation #", translated.GetProperty("text").GetString(), StringComparison.Ordinal);
+
+        await ConsentAsync(guest, stay, granted: false);
+        var refused = await GuestRequestAsync(guest, "Das Licht ist kaputt", "MaintenanceIssue");
+        await RunAsync(host, hotel, await JobAsync(refused));
+        var notAllowed = await WorkOrderTranslationAsync(supervisor, refused, "NotAllowed");
+        Assert.Equal(JsonValueKind.Null, notAllowed.GetProperty("text").ValueKind);
+        Assert.Single(provider.Calls); // the second text never reached the provider
+        hotel.Desk.Dispose();
+    }
+
+    /// <summary>The translation on the work order of <paramref name="request"/> once Maintenance has it (consumers run on the shared host).</summary>
+    private static async Task<JsonElement> WorkOrderTranslationAsync(HttpClient supervisor, Guid request, string status)
+    {
+        JsonElement? found = null;
+        await Eventually.UntilAsync(
+            async () =>
+            {
+                var orders = await supervisor.GetJsonAsync("/api/work-orders", Token);
+                found = orders.Status == HttpStatusCode.OK
+                    ? orders.Body.EnumerateArray().Select(order => (JsonElement?)order).FirstOrDefault(order => order!.Value.TryGetProperty("translation", out var t) && t.ValueKind == JsonValueKind.Object
+                        && t.GetProperty("status").GetString() == status && order.Value.GetProperty("description").GetString()!.Length > 0)
+                    : null;
+                return found is not null;
+            },
+            ok => ok,
+            Token);
+        Assert.True(found is not null, $"No work order with a {status} translation for {request}.");
+        return found!.Value.GetProperty("translation");
+    }
+
     private async Task<ApiFactory> HostAsync(ScriptedProvider provider, FakeClock? clock = null, string timeout = "00:00:02")
     {
         var api = new ApiFactory(
@@ -232,9 +277,9 @@ public sealed class TranslationTests(PostgresFixture database)
         Assert.True(response.Status == HttpStatusCode.OK, $"{stay}: {response}");
     }
 
-    private static async Task<Guid> GuestRequestAsync(HttpClient guest, string description)
+    private static async Task<Guid> GuestRequestAsync(HttpClient guest, string description, string category = "Other")
     {
-        var created = await guest.PostJsonAsync("/api/guest/requests", new { category = "Other", description, language = "de" }, Token, Guid.NewGuid().ToString("N"));
+        var created = await guest.PostJsonAsync("/api/guest/requests", new { category, description, language = "de" }, Token, Guid.NewGuid().ToString("N"));
         Assert.True(created.Status == HttpStatusCode.Created, created.ToString());
         return created.Body.GetProperty("id").GetGuid();
     }

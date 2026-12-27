@@ -17140,6 +17140,16 @@
           },
           "roomInactive": {
             "type": "boolean"
+          },
+          "translation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/WorkOrderTranslationResponse"
+              }
+            ]
           }
         }
       },
@@ -17152,6 +17162,35 @@
           "Completed",
           "Cancelled"
         ]
+      },
+      "WorkOrderTranslationResponse": {
+        "required": [
+          "status",
+          "text",
+          "language",
+          "simulated"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "simulated": {
+            "type": "boolean"
+          }
+        }
       },
       "WriteOffLateChargeBody": {
         "required": [

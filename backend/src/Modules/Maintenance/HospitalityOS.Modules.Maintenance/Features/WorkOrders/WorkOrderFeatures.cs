@@ -38,13 +38,27 @@ internal sealed record WorkOrderResponse(
     DateTimeOffset CreatedAt,
     DateTimeOffset? StartedAt,
     DateTimeOffset? CompletedAt,
-    bool RoomInactive);
+    bool RoomInactive,
+    WorkOrderTranslationResponse? Translation = null);
+
+/// <summary>
+/// The guest's words in the hotel's language for a work order opened from a guest request (task 4.10, A8): <c>Translated</c>
+/// with the text, <c>NotAllowed</c> (the guest did not allow AI processing — the original is shown) or <c>Unavailable</c>;
+/// <see langword="null"/> while it is on its way and for work orders staff reported.
+/// </summary>
+internal sealed record WorkOrderTranslationResponse(string Status, string? Text, string? Language, bool Simulated);
 
 internal static class WorkOrderViews
 {
-    public static async Task<IReadOnlyList<WorkOrderResponse>> DescribeAsync(IPropertySetupApi setup, PropertyId propertyId, IEnumerable<WorkOrder> orders, CancellationToken cancellationToken)
+    public static async Task<IReadOnlyList<WorkOrderResponse>> DescribeAsync(
+        MaintenanceDbContext db, IPropertySetupApi setup, PropertyId propertyId, IEnumerable<WorkOrder> orders, CancellationToken cancellationToken)
     {
         var rooms = (await setup.GetRoomsAsync(propertyId, cancellationToken)).ToDictionary(room => room.Id);
+        orders = [.. orders];
+        var requests = orders.Where(order => order.SourceRequestId is not null).Select(order => order.SourceRequestId!.Value).Distinct().ToList();
+        var translations = requests.Count == 0
+            ? []
+            : await db.RequestTranslations.AsNoTracking().Where(copy => requests.Contains(copy.RequestId)).ToDictionaryAsync(copy => copy.RequestId, cancellationToken);
         return
         [
             .. orders
@@ -53,12 +67,15 @@ internal static class WorkOrderViews
                 .Select(order => new WorkOrderResponse(
                     order.Id, order.RoomId?.Value, order.RoomId is { } roomId ? rooms.GetValueOrDefault(roomId)?.Number : null, order.Location, order.Category, order.Priority,
                     order.Status, order.Description, order.AssigneeId?.Value, order.ReportedBy?.Value, order.CreatedAt, order.StartedAt, order.CompletedAt,
-                    order.RoomId is { } room && rooms.TryGetValue(room, out var info) && !info.IsActive)),
+                    order.RoomId is { } room && rooms.TryGetValue(room, out var info) && !info.IsActive,
+                    order.SourceRequestId is { } source && translations.TryGetValue(source, out var copy)
+                        ? new WorkOrderTranslationResponse(copy.Status, copy.Text, copy.Language, copy.Simulated)
+                        : null)),
         ];
     }
 
-    public static async Task<WorkOrderResponse> DescribeOneAsync(IPropertySetupApi setup, WorkOrder order, CancellationToken cancellationToken) =>
-        (await DescribeAsync(setup, order.PropertyId, [order], cancellationToken))[0];
+    public static async Task<WorkOrderResponse> DescribeOneAsync(MaintenanceDbContext db, IPropertySetupApi setup, WorkOrder order, CancellationToken cancellationToken) =>
+        (await DescribeAsync(db, setup, order.PropertyId, [order], cancellationToken))[0];
 
     public static Task<WorkOrder?> FindAsync(MaintenanceDbContext db, ITenantContext tenant, Guid id, CancellationToken cancellationToken) =>
         db.WorkOrders.SingleOrDefaultAsync(order => order.Id == id && order.PropertyId == tenant.PropertyId, cancellationToken);
@@ -133,7 +150,7 @@ internal sealed class CreateWorkOrderHandler(
         await db.SaveChangesAsync(cancellationToken);
         await publisher.PublishAsync(new WorkOrderCreated(order.Id, roomId?.Value, order.Category.ToString(), order.Priority.ToString(), null), cancellationToken);
         await WorkOrderViews.HintAsync(notifier, order, cancellationToken);
-        return await WorkOrderViews.DescribeOneAsync(setup, order, cancellationToken);
+        return await WorkOrderViews.DescribeOneAsync(db, setup, order, cancellationToken);
     }
 }
 
@@ -161,7 +178,7 @@ internal sealed class ListWorkOrdersHandler(MaintenanceDbContext db, ITenantCont
             query = query.Where(order => order.AssigneeId == me);
         }
 
-        return Result.Success(await WorkOrderViews.DescribeAsync(setup, propertyId, await query.ToListAsync(cancellationToken), cancellationToken));
+        return Result.Success(await WorkOrderViews.DescribeAsync(db, setup, propertyId, await query.ToListAsync(cancellationToken), cancellationToken));
     }
 }
 
@@ -216,7 +233,7 @@ internal sealed class AssignWorkOrderHandler(
 
         await publisher.PublishAsync(new WorkOrderAssigned(order.Id, order.RoomId?.Value, assignee.Value), cancellationToken);
         await WorkOrderViews.HintAsync(notifier, order, cancellationToken);
-        return await WorkOrderViews.DescribeOneAsync(setup, order, cancellationToken);
+        return await WorkOrderViews.DescribeOneAsync(db, setup, order, cancellationToken);
     }
 }
 
@@ -261,7 +278,7 @@ internal sealed class StartWorkOrderHandler(
         }
 
         await WorkOrderViews.HintAsync(notifier, order, cancellationToken);
-        return await WorkOrderViews.DescribeOneAsync(setup, order, cancellationToken);
+        return await WorkOrderViews.DescribeOneAsync(db, setup, order, cancellationToken);
     }
 }
 
@@ -314,7 +331,7 @@ internal sealed class CompleteWorkOrderHandler(
             .FirstOrDefaultAsync(cancellationToken);
         await publisher.PublishAsync(new WorkOrderCompleted(order.Id, order.RoomId?.Value, order.SourceRequestId, openPeriod), cancellationToken);
         await WorkOrderViews.HintAsync(notifier, order, cancellationToken);
-        return await WorkOrderViews.DescribeOneAsync(setup, order, cancellationToken);
+        return await WorkOrderViews.DescribeOneAsync(db, setup, order, cancellationToken);
     }
 }
 
@@ -336,7 +353,7 @@ internal sealed class GetWorkOrderHandler(MaintenanceDbContext db, ITenantContex
         }
 
         return await WorkOrderViews.MayExecuteAsync(order, user, permissions, cancellationToken)
-            ? await WorkOrderViews.DescribeOneAsync(setup, order, cancellationToken)
+            ? await WorkOrderViews.DescribeOneAsync(db, setup, order, cancellationToken)
             : MaintenanceErrors.NotYourWorkOrder;
     }
 }

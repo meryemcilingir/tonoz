@@ -1,5 +1,7 @@
+using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.GuestServices.Contracts;
+using HospitalityOS.Modules.GuestServices.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.GuestServices.Domain;
 using HospitalityOS.Modules.GuestServices.Features;
 using HospitalityOS.Modules.GuestServices.Infrastructure;
@@ -9,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HospitalityOS.Modules.GuestServices.Api;
 
 /// <summary><see cref="IGuestServicesApi"/> for the Concierge's translation (task 3.6, ADR-0030).</summary>
-internal sealed class GuestServicesApi(GuestServicesDbContext db, IPropertySetupApi setup, RequestHints hints, IClock clock) : IGuestServicesApi
+internal sealed class GuestServicesApi(GuestServicesDbContext db, IPropertySetupApi setup, RequestHints hints, IIntegrationEventPublisher publisher, IClock clock) : IGuestServicesApi
 {
     /// <summary>Staff screens exist in these languages; any other default language reads in English.</summary>
     private static readonly string[] _staffLanguages = ["en", "tr"];
@@ -38,6 +40,9 @@ internal sealed class GuestServicesApi(GuestServicesDbContext db, IPropertySetup
 
         db.Translations.Add(RequestTranslationRecord.For(request, translation, clock.UtcNow));
         await db.SaveChangesAsync(cancellationToken);
+
+        // Task 4.10: Maintenance keeps its own copy for the request's work order (event-based, no synchronous edge).
+        await publisher.PublishAsync(new RequestTranslated(requestId, translation.Status.ToString(), translation.Text, translation.Language, translation.Simulated), cancellationToken);
         await hints.ChangedAsync(request, cancellationToken);
     }
 

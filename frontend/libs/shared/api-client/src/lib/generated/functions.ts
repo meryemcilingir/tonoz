@@ -185,6 +185,10 @@ export type { GetMyConversation$Params as GetMyConversation$Params } from './fn/
 export { getMyConversation as getMyConversation } from './fn/guest/get-my-conversation';
 export type { SendConciergeMessage$Params as SendConciergeMessage$Params } from './fn/guest/send-concierge-message';
 export { sendConciergeMessage as sendConciergeMessage } from './fn/guest/send-concierge-message';
+export type { ConfirmConciergeProposal$Params as ConfirmConciergeProposal$Params } from './fn/guest/confirm-concierge-proposal';
+export { confirmConciergeProposal as confirmConciergeProposal } from './fn/guest/confirm-concierge-proposal';
+export type { CancelConciergeProposal$Params as CancelConciergeProposal$Params } from './fn/guest/cancel-concierge-proposal';
+export { cancelConciergeProposal as cancelConciergeProposal } from './fn/guest/cancel-concierge-proposal';
 export type { StartNightAudit$Params as StartNightAudit$Params } from './fn/night-audit/start-night-audit';
 export { startNightAudit as startNightAudit } from './fn/night-audit/start-night-audit';
 export type { ResumeNightAudit$Params as ResumeNightAudit$Params } from './fn/night-audit/resume-night-audit';

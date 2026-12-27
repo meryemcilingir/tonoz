@@ -107,7 +107,8 @@ internal sealed partial class ConciergeTurns(
 
         var session = new ToolSession(
             conversation.Value.TenantId, conversation.Value.PropertyId, stayId, context.RoomId, context.RoomNumber, conversation.Value.Id, language, context.StaffLanguage, context.Currency,
-            context.TimeZoneId, [.. context.RecentGuestTexts, message]) { RedactionTerms = context.RedactionTerms, Redaction = redacted };
+            context.TimeZoneId, [.. context.RecentGuestTexts, message])
+        { RedactionTerms = context.RedactionTerms, Redaction = redacted };
         var turn = await RunAsync(conversation.Value, session, context, [.. context.History, AiMessage.Guest(redacted.Text)], cancellationToken);
         var replyText = redacted.Restore(turn.Reply);
         var outcome = await dispatcher.SendAsync(

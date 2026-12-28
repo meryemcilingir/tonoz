@@ -94,6 +94,13 @@ internal sealed class ScanRecoverySignalsHandler(
         var now = clock.UtcNow;
         var settings = await RecoverySettingsReader.ForAsync(db, tenant.RequireTenantId(), propertyId, cancellationToken);
         var since = now - ScanRecoverySignals.Lookback;
+
+        // Escalations before requests: the escalation job sets a request's breached_at and writes its escalation in one
+        // transaction, so every escalation read here comes with its breach in the requests read next. The other order could
+        // see an escalation committed between the two reads without its breach (a case without "missed response time").
+        var escalations = await db.Escalations.AsNoTracking()
+            .Where(row => row.PropertyId == propertyId && row.FiredAt >= since)
+            .ToListAsync(cancellationToken);
         var requests = await db.Requests.AsNoTracking()
             .Where(row => row.PropertyId == propertyId && row.StayId != null && row.CreatedAt >= since)
             .OrderBy(row => row.CreatedAt).ThenBy(row => row.Id)
@@ -102,9 +109,6 @@ internal sealed class ScanRecoverySignalsHandler(
         {
             return Result.Success();
         }
-
-        var ids = requests.Select(row => row.Id).ToList();
-        var escalations = await db.Escalations.AsNoTracking().Where(row => ids.Contains(row.RequestId)).ToListAsync(cancellationToken);
         var found = new List<RecoverySignal>();
         void Add(ServiceRequest source, RecoverySignalKind kind, DateTimeOffset at, string? suffix = null) =>
             found.Add(RecoverySignal.Of(source, kind, $"{source.Id:N}:{kind}{(suffix is null ? string.Empty : ":" + suffix)}", settings.WeightOf(kind), at, now));

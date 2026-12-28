@@ -379,7 +379,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | 5.7 | Price suggestions *(moved to v0.5, owner 2026-12-27)* | Rule-based suggestions with reasons; never auto-applied by 5.7 itself (automatic apply is C1.4's per-property opt-in, Q25) |
 | 5.8 | ☑ Smart HK sequencing | H5 full; deterministic scoring tests |
 | 5.9 | ☑ Feature flags, CSV | Flags UI; CSV import with validation report; export |
-| 5.10 | Release v0.4 | F-10 green; article on automation safety |
+| 5.10 | ◐ Release v0.4 | F-10 green; article on automation safety — F-10 and the article done; tag after the owner's review |
 
 **v0.4 plan (owner's brief, 2026-12-28, unattended run; ADR-0035):** order of work 5.1 DSL + evaluator → 5.2 execution
 engine (rules API with AU6/AU8 at save, consumer, AU9 at run time, loop and rate protection, idempotent executions, the
@@ -454,6 +454,11 @@ is not published (no cache to invalidate — values are read live).
 
 **Insights rebuild done (2026-12-28, "5.9a"):** see insights.md §9 — `dotnet HospitalityOS.Api.dll rebuild-insights`; the
 board only (the timeline's events are not kept by the sources); the seeds keep writing their structure rows for now.
+
+**Note for 5.10 (2026-12-28):** F-10 as Playwright `f10-automation-dry-run.spec.ts` (template → dry-run → switch on →
+the demo guest's second towels request → the front office's notification → the run in the history, axe on the builder,
+the report and the history); article draft `docs/articles/automation-safety.md` (not published); CHANGELOG
+"Unreleased" for v0.4. No tag, no version bump and no landing/README change before the owner's review (as for v0.3).
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 

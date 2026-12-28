@@ -175,6 +175,9 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         // Templates are code, not tenant data (ADR-0035 §10): a key nobody has must find nothing.
         ("KEY", "TEMPLATES") => "template-of-tenant-b",
 
+        // Feature flags are code too (task 5.9): a key nobody has must find nothing.
+        ("KEY", "FEATURE-FLAGS") => "feature-of-tenant-b",
+
         // Platform resource across tenants: A has no platform permission, so any id must be refused with 403.
         ("ID", "OUTBOX-MESSAGES") => B.TenantId.ToString(),
         _ => null,

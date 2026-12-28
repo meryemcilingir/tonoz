@@ -34,6 +34,7 @@ public static class GuestsModule
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         GuestEndpoints.MapStaff(endpoints);
+        Features.GuestCsvEndpoints.Map(endpoints);
         GuestEndpoints.MapGuest(endpoints);
         return endpoints;
     }

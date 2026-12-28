@@ -12,6 +12,7 @@
     <ProjectReference Include="..\HospitalityOS.Modules.Housekeeping.Contracts\HospitalityOS.Modules.Housekeeping.Contracts.csproj" />
     <!-- Sync dependency Housekeeping → PropertySetup (modules.md §3): rooms, settings (time zone, check-in time, inspection). -->
     <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
+    <ProjectReference Include="..\..\Platform\HospitalityOS.Modules.Platform.Contracts\HospitalityOS.Modules.Platform.Contracts.csproj" />
     <!-- Integration events consumed from FrontDesk (contracts only; no synchronous call). -->
     <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
     <!-- Integration events consumed from Reservations: room assignments with the ETA (arrival priority, task 2.2). -->

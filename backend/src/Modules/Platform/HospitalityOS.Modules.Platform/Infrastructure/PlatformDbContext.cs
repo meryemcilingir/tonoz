@@ -16,6 +16,8 @@ internal sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> opti
 
     public DbSet<Property> Properties => Set<Property>();
 
+    public DbSet<Domain.FeatureFlags.FeatureFlag> FeatureFlags => Set<Domain.FeatureFlags.FeatureFlag>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -24,5 +26,6 @@ internal sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> opti
         // T1, application layer: a caller only ever sees its own tenant. RLS repeats this in the database (T2).
         modelBuilder.Entity<Tenant>().HasQueryFilter(tenant => tenant.Id == CurrentTenantId);
         modelBuilder.Entity<Property>().HasQueryFilter(property => property.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Domain.FeatureFlags.FeatureFlag>().HasQueryFilter(flag => flag.TenantId == CurrentTenantId);
     }
 }

@@ -486,6 +486,7 @@ internal static class EndpointIsolationSuite
         [("DryRunBody", "Actions")] = null,
         [("RuleBody", "Conditions")] = null,
         [("RuleBody", "Actions")] = new JsonArray(new JsonObject { ["type"] = "notify", ["params"] = new JsonObject { ["audience"] = "FoodAndBeverage", ["message"] = "Isolation check" } }),
+        [("FeatureFlagBody", "Scope")] = "Property",
         [("AutomationSettingsBody", "RuleHourlyLimit")] = 30,
         [("AutomationSettingsBody", "PropertyHourlyLimit")] = 200,
         [("RecoveryCreditBody", "Amount")] = 10,

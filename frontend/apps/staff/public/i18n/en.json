@@ -103,7 +103,9 @@
     "recovery": "Guest recovery",
     "recoverySettings": "Recovery settings",
     "automations": "Automations",
-    "automationHistory": "Automation history"
+    "automationHistory": "Automation history",
+    "featureFlags": "Features",
+    "dataTransfer": "Import and export"
   },
   "common": {
     "retry": "Try again",
@@ -2413,5 +2415,77 @@
   "automationOrigin": {
     "named": "Created by automation “{{ rule }}” (v{{ version }})",
     "unnamed": "Created by an automation"
+  },
+  "featureFlags": {
+    "title": "Features",
+    "subtitle": "Switch features of this hotel on or off. Unless you choose, the hotel follows the group's choice, or the default.",
+    "loadFailed": "The features could not be loaded.",
+    "thisHotel": "This hotel",
+    "allHotels": "All hotels of the group",
+    "inherit": "As for the group",
+    "default": "Default",
+    "on": "On",
+    "off": "Off",
+    "isOn": "Now on",
+    "isOff": "Now off",
+    "saved": "Saved.",
+    "failed": "The change could not be saved.",
+    "flags": {
+      "automations": {
+        "name": "Automation rules",
+        "description": "Rules run on their own. Switch off to stop every rule of the hotel at once; the rules stay as they are."
+      },
+      "housekeeping": {
+        "smart-order": {
+          "name": "Smart housekeeping order",
+          "description": "Order cleaning tasks also by how many rooms of a type are needed today and how long a task has waited."
+        }
+      }
+    }
+  },
+  "dataTransfer": {
+    "title": "Import and export",
+    "subtitle": "Download data as CSV for a spreadsheet, or add rooms and set prices from a CSV file. A file is checked first; only a file without problems is imported, all at once.",
+    "export": "Download CSV",
+    "chooseFile": "Check a CSV file:",
+    "checked": "{{ valid }} of {{ rows }} lines are ready to import.",
+    "imported": "Imported: {{ written }}.",
+    "notImported": "Nothing was imported: fix the lines below and check the file again.",
+    "importNow": "Import {{ rows }} lines",
+    "line": "Line",
+    "column": "Column",
+    "problem": "Problem",
+    "failed": "The download did not work. Try again.",
+    "unreadable": "This file could not be read. Use the columns of the downloaded file.",
+    "nothing": "You have nothing to import or export.",
+    "kinds": {
+      "rooms": {
+        "title": "Rooms",
+        "columns": "Columns: number, floor (its number), roomType (its code), features (separated by ;), active. An import adds new rooms."
+      },
+      "rates": {
+        "title": "Nightly rates",
+        "columns": "Columns: ratePlan (code), roomType (code), date (2027-01-31), amount (120.00), currency. An import sets the prices of base plans from today."
+      },
+      "guests": {
+        "title": "Guest profiles",
+        "columns": "Name, e-mail, phone, language, VIP level and since when. Personal data: keep the file safe; each download is recorded."
+      }
+    },
+    "errors": {
+      "invalid_number": "Use 1–10 letters, digits or a hyphen.",
+      "number_taken": "This room number already exists.",
+      "unknown_floor": "There is no floor with this number.",
+      "unknown_room_type": "There is no room type with this code.",
+      "too_many_features": "Too many features, or one is too long.",
+      "unknown_rate_plan": "There is no rate plan with this code.",
+      "derived_rate_plan": "This plan's prices follow its base plan; import the base plan.",
+      "invalid_date": "Write the date like 2027-01-31.",
+      "date_out_of_range": "Only dates from today up to two years ahead.",
+      "invalid_amount": "An amount above zero, like 120.00.",
+      "wrong_currency": "Prices are in the hotel's currency.",
+      "duplicate": "The same plan, room type and date appear twice.",
+      "unreadable": "The file is not a CSV file with the expected columns."
+    }
   }
 }

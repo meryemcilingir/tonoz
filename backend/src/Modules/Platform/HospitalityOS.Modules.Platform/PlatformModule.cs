@@ -28,6 +28,7 @@ public static class PlatformModule
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<IPropertyRegistry, PropertyRegistry>();
         services.AddScoped<ITenantDirectory, TenantDirectory>();
+        services.AddScoped<IFeatureFlags, Features.FeatureFlags.FeatureFlags>();
 
         // Demo sandboxes (task 2.9, ADR-0006, ADR-0018): endpoints and clean-up only when Demo:Enabled (T6).
         services.AddOptions<DemoOptions>().BindConfiguration(DemoOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
@@ -52,6 +53,7 @@ public static class PlatformModule
         ArgumentNullException.ThrowIfNull(endpoints);
         OutboxMessageEndpoints.Map(endpoints);
         DemoSandboxEndpoints.Map(endpoints);
+        Features.FeatureFlags.FeatureFlagEndpoints.Map(endpoints);
         return endpoints;
     }
 }

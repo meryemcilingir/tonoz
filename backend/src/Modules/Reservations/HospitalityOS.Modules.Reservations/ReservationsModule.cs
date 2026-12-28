@@ -63,6 +63,7 @@ public static class ReservationsModule
         var ratePlans = endpoints.MapGroup("/api/rate-plans").WithTags("Rate plans");
         RatePlanEndpoints.Map(ratePlans);
         DailyRateEndpoints.Map(ratePlans);
+        Features.Rates.RateCsvEndpoints.Map(ratePlans);
         GetRoomTypeInventoryEndpoint.Map(endpoints);
         SearchAvailabilityEndpoint.Map(endpoints);
 

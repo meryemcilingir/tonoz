@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anonymousGuard, authGuard, contextSelectedGuard, permissionGuard } from '@hos/shared/auth';
+import { anonymousGuard, authGuard, contextSelectedGuard, permissionGuard, anyPermissionGuard } from '@hos/shared/auth';
 import { provideUi } from '@hos/shared/ui';
 import { demoRoutes } from '@hos/staff/feature-demo';
 import { frontDeskRoutes } from '@hos/staff/feature-front-desk';
@@ -151,6 +151,17 @@ export const staffAppRoutes: Routes = [
             path: 'recovery/:id',
             canActivate: [permissionGuard('recovery.cases.manage')],
             loadComponent: () => import('./recovery/recovery-case.page').then((m) => m.RecoveryCasePage),
+          },
+          // Task 5.9: feature flags and the CSV import/export.
+          {
+            path: 'settings/features',
+            canActivate: [permissionGuard('property.setup.manage')],
+            loadComponent: () => import('./settings/feature-flags.page').then((m) => m.FeatureFlagsPage),
+          },
+          {
+            path: 'settings/data',
+            canActivate: [anyPermissionGuard('property.setup.manage', 'rates.manage', 'guests.export')],
+            loadComponent: () => import('./settings/data-transfer.page').then((m) => m.DataTransferPage),
           },
           // Automations (task 5.3, ADR-0035): rules, the builder, templates and the run history.
           {

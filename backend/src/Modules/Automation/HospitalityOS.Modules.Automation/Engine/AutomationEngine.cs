@@ -6,6 +6,7 @@ using HospitalityOS.Modules.Automation.Catalog;
 using HospitalityOS.Modules.Automation.Domain;
 using HospitalityOS.Modules.Automation.Dsl;
 using HospitalityOS.Modules.Automation.Infrastructure;
+using HospitalityOS.Modules.Platform.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -20,6 +21,7 @@ namespace HospitalityOS.Modules.Automation.Engine;
 /// </summary>
 internal sealed partial class AutomationEngine(
     AutomationDbContext db,
+    IFeatureFlags flags,
     Enrichment enrichment,
     ActionRunner actions,
     ScopeRunner scopes,
@@ -32,7 +34,8 @@ internal sealed partial class AutomationEngine(
     {
         ArgumentNullException.ThrowIfNull(trigger);
         ArgumentNullException.ThrowIfNull(context);
-        if (context.PropertyId is not { } propertyId)
+        // Task 5.9: the switch that stops every rule of a hotel (or a group) at once.
+        if (context.PropertyId is not { } propertyId || !await flags.IsEnabledAsync(FeatureFlagKeys.Automations, cancellationToken))
         {
             return;
         }

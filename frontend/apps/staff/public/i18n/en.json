@@ -937,6 +937,17 @@
       "housekeeping.assignee_not_eligible": "This person cannot be given cleaning tasks in this hotel.",
       "housekeeping.concurrent_change": "The room changed at the same moment. Try again.",
       "housekeeping.room_not_dnd": "The guest has not asked for privacy: finish the room instead."
+    },
+    "priority": {
+      "why": "Up front because:",
+      "reasons": {
+        "vip": "VIP guest",
+        "arrival": "guest arriving today",
+        "earlyCheckIn": "early check-in",
+        "makeUpRoom": "make up room requested",
+        "demand": "rooms of this type are needed today",
+        "age": "waiting for a while"
+      }
     }
   },
   "maintenance": {

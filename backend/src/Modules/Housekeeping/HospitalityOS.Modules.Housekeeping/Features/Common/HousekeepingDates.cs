@@ -15,6 +15,9 @@ internal sealed record ArrivalToday(TimeOnly? ExpectedArrivalTime);
 /// </summary>
 internal sealed class HousekeepingDates(HousekeepingDbContext db, IPropertySetupApi setup, IClock clock)
 {
+    /// <summary>Now, for the age of a task (H5).</summary>
+    public DateTimeOffset UtcNow => clock.UtcNow;
+
     public async Task<DateOnly?> TodayAsync(PropertyId propertyId, CancellationToken cancellationToken)
     {
         var copy = await db.BusinessDates.AsNoTracking().Where(row => row.PropertyId == propertyId).Select(row => (DateOnly?)row.Date).SingleOrDefaultAsync(cancellationToken);

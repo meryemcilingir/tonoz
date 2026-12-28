@@ -54,13 +54,18 @@ internal sealed record CleaningTaskResponse(
     RoomPrivacyState Privacy = RoomPrivacyState.None,
     DateTimeOffset? EarlyCheckInAt = null,
     Guid? SourceRequestId = null,
-    AutomationOrigin? Automation = null);
+    AutomationOrigin? Automation = null,
+    IReadOnlyList<PriorityReasonResponse>? PriorityReasons = null);
+
+/// <summary>One part of a task's priority (H5, task 5.8): <c>type</c>, <c>vip</c>, <c>arrival</c>, <c>earlyCheckIn</c>, <c>makeUpRoom</c>, <c>demand</c>, <c>age</c>.</summary>
+internal sealed record PriorityReasonResponse(string Code, int Points);
 
 internal static class TaskViews
 {
     /// <summary>
-    /// Tasks as the lists show them (H5 v0.1): effective priority first; among equal scores the earliest ETA (unknown
-    /// last), then the oldest task; with the room's number, cleanliness and arrival.
+    /// Tasks as the lists show them (H5, task 5.8): the score of <see cref="PriorityScore"/> first, with its reasons; among
+    /// equal scores the earliest ETA (unknown last), then the oldest task, then the id — the same inputs always give the
+    /// same order. Room type demand counts today's arrivals in rooms of the type that are not clean or inspected yet.
     /// </summary>
     public static async Task<IReadOnlyList<CleaningTaskResponse>> DescribeAsync(
         HousekeepingDbContext db,
@@ -70,7 +75,9 @@ internal static class TaskViews
         IReadOnlyList<CleaningTask> tasks,
         CancellationToken cancellationToken)
     {
-        var numbers = (await setup.GetRoomsAsync(propertyId, cancellationToken)).ToDictionary(room => room.Id, room => room.Number);
+        var rooms = await setup.GetRoomsAsync(propertyId, cancellationToken);
+        var numbers = rooms.ToDictionary(room => room.Id, room => room.Number);
+        var typeOf = rooms.ToDictionary(room => room.Id, room => room.RoomTypeId);
         var roomIds = tasks.Select(task => task.RoomId).Distinct().ToList();
         var states = await db.Rooms.AsNoTracking().Where(room => roomIds.Contains(room.RoomId)).ToDictionaryAsync(room => room.RoomId, room => room.State, cancellationToken);
         var taskIds = tasks.Select(task => task.Id).ToList();
@@ -79,6 +86,8 @@ internal static class TaskViews
         var arrivals = await dates.ArrivalsTodayAsync(propertyId, roomIds, cancellationToken);
         var privacy = await db.Privacy.AsNoTracking().Where(row => roomIds.Contains(row.RoomId)).ToDictionaryAsync(row => row.RoomId, row => row.State, cancellationToken);
         var earlyCheckIns = await EarlyCheckInsAsync(db, roomIds, cancellationToken);
+        var demand = await DemandAsync(db, dates, propertyId, typeOf, cancellationToken);
+        var now = dates.UtcNow;
 
         return
         [
@@ -90,21 +99,46 @@ internal static class TaskViews
                     var arrival = arrivals.GetValueOrDefault(task.RoomId);
                     var roomPrivacy = privacy.GetValueOrDefault(task.RoomId);
                     DateTimeOffset? early = earlyCheckIns.TryGetValue(task.RoomId, out var wanted) ? wanted : null;
-                    var score = task.PriorityScore
-                        + (arrival is null ? 0 : Priority.ArrivalBonus)
-                        + (early is null ? 0 : Priority.EarlyCheckInBonus)
-                        + (roomPrivacy == RoomPrivacyState.MakeUpRoom ? Priority.MakeUpRoomBonus : 0);
+                    var waiting = task.Status is CleaningTaskStatus.Open or CleaningTaskStatus.Assigned ? now - task.CreatedAt : TimeSpan.Zero;
+                    var priority = PriorityScore.Compute(new PriorityInputs(
+                        task.Type,
+                        task.PriorityScore > Priority.Of(task.Type, vip: false),
+                        arrival is not null,
+                        early is not null,
+                        roomPrivacy == RoomPrivacyState.MakeUpRoom,
+                        typeOf.TryGetValue(task.RoomId, out var type) ? demand.GetValueOrDefault(type) : 0,
+                        waiting));
+                    var score = priority.Score;
                     var dueBy = early is { } at && (task.DueBy is null || at < task.DueBy) ? at : task.DueBy;
                     return new CleaningTaskResponse(
                         task.Id, task.RoomId.Value, numbers.GetValueOrDefault(task.RoomId), task.Type, task.Status, task.AssigneeId?.Value,
                         score, arrival is not null, arrival?.ExpectedArrivalTime, dueBy,
                         task.StayId, task.BusinessDate, task.Notes, state, awaiting, task.CreatedAt, task.StartedAt, task.CompletedAt,
-                        roomPrivacy, early, task.SourceRequestId, task.Automation);
+                        roomPrivacy, early, task.SourceRequestId, task.Automation,
+                        [.. priority.Reasons.Select(reason => new PriorityReasonResponse(reason.Code, reason.Points))]);
                 })
                 .OrderByDescending(task => task.PriorityScore)
                 .ThenBy(task => task.ExpectedArrivalTime ?? TimeOnly.MaxValue)
-                .ThenBy(task => task.CreatedAt),
+                .ThenBy(task => task.CreatedAt)
+                .ThenBy(task => task.Id),
         ];
+    }
+
+    /// <summary>H5 room type demand: per room type, today's arrival rooms that are not clean or inspected yet (unknown counts as ready).</summary>
+    private static async Task<Dictionary<RoomTypeId, int>> DemandAsync(
+        HousekeepingDbContext db, HousekeepingDates dates, PropertyId propertyId, Dictionary<RoomId, RoomTypeId> typeOf, CancellationToken cancellationToken)
+    {
+        var arrivalRooms = (await dates.ArrivalsTodayAsync(propertyId, null, cancellationToken)).Keys.ToList();
+        if (arrivalRooms.Count == 0)
+        {
+            return [];
+        }
+
+        var notReady = await db.Rooms.AsNoTracking()
+            .Where(room => arrivalRooms.Contains(room.RoomId) && room.State != RoomCleanlinessState.Clean && room.State != RoomCleanlinessState.Inspected)
+            .Select(room => room.RoomId)
+            .ToListAsync(cancellationToken);
+        return notReady.Where(typeOf.ContainsKey).GroupBy(room => typeOf[room]).ToDictionary(group => group.Key, group => group.Count());
     }
 
     /// <summary>

@@ -16,6 +16,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Room board rebuild (owner's phase 5 note): `rebuild-insights` rebuilds the Live Room Board of every hotel from rooms, stays, cleaning, maintenance periods and arrivals — for a restore or a board that looks wrong.
 - Release v0.4 preparation (task 5.10): the **F-10** end-to-end test — the general manager opens the template "second request of the same kind → priority high", tests it on the last 30 days, switches it on, and the demo guest's second towels request becomes high priority while the front office is told; the article draft "Letting managers automate a hotel without giving the machine more power than the manager" (`docs/articles/`, not published). No release tag before the owner's review.
 
+### Changed
+- The **Notifications** page now updates on its own, like the bell: a new notification appears on top while the page is open.
+
 ## [0.3.0] — 2026-12-28
 
 ### Added

@@ -460,6 +460,10 @@ the demo guest's second towels request → the front office's notification → t
 the report and the history); article draft `docs/articles/automation-safety.md` (not published); CHANGELOG
 "Unreleased" for v0.4. No tag, no version bump and no landing/README change before the owner's review (as for v0.3).
 
+**Owner's v0.4 review (2026-12-28):** the notification center updates live like the bell (the `notifications.created`
+hint and a reconnect load the newest page again, new items on top, older pages kept); F-10 keeps the center open while
+the guest asks and waits for the notification there instead of reopening the page.
+
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 
 ## Commercial track (accepted as a plan 2026-12-27 — tentative until a pilot hotel and a company exist)

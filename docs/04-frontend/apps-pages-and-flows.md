@@ -7,7 +7,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 ### Common
 - Login · Forgot password [v0.2] · Accept invitation [v0.2]
 - Property switcher (users with several properties) [v0.1]
-- Notification center (bell + panel) [v0.1 basic, v0.2 full] — done in 3.9: `/notifications` (all notifications, unread only, older pages, mark all read; the bell links to it)
+- Notification center (bell + panel) [v0.1 basic, v0.2 full] — done in 3.9: `/notifications` (all notifications, unread only, older pages, mark all read; the bell links to it); live like the bell since the owner's v0.4 review (a new notification or a reconnect loads the newest page again and puts what is new on top)
 - Shift handover (per department: write, read, acknowledge, open items) [v0.2] — done in 3.9 (ADR-0031): `/handovers` (open requests, orders, late charges and work orders; prepare with shift and note; recent handovers) and `/handovers/:id` (snapshot, items done since, **Approve** for `handover.approve`, not the author)
 - Profile & language [v0.1]
 

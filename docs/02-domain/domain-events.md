@@ -123,6 +123,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `guestservices.recovery-case-opened` | caseId, stayId, roomId?, roomNumber?, riskScore, signals (kinds) | Notifications (`recovery.cases.manage`), Insights | v0.3 (4.7) | ● | ● |
 | `guestservices.recovery-case-resolved` | caseId, stayId, roomNumber?, actions (count; the resolution text stays in GuestServices) | Insights | v0.3 (4.7) | — | ● |
 | `guestservices.recovery-compensation-granted` | actionId, caseId, stayId, amount, currency, description | Billing (allowance on the open folio, else a late credit; once per action) | v0.3 (4.7) | — | — |
+| `guestservices.recovery-credit-owner-alert` | actionId, caseId, roomNumber?, amount, currency (a GM's own credit above the limit and the owner alert amount, owner 2026-12-28) | Notifications (`org.properties.manage`: the owner) | v0.3 | ● | — |
 | `guestservices.recovery-compensation-requested` | actionId, caseId, roomNumber?, amount, currency | Notifications (`recovery.compensation.approve`) | v0.3 (4.7) | ● | — |
 
 | `guestservices.request-translated` | requestId, status (`Translated`/`NotAllowed`/`Unavailable`), text, language, simulated — the guest's words, never logged | Maintenance (work order copy, task 4.10) | v0.3 (4.10) | — | — |

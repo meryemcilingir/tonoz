@@ -18,6 +18,7 @@ import { problemCode } from '@hos/shared/util';
 interface Draft {
   unresolvedHours: number;
   threshold: number;
+  ownerAlertAmount: number;
   weights: Record<string, number>;
 }
 
@@ -83,6 +84,22 @@ const kinds = ['SlaBreach', 'Escalation', 'Repeat', 'Unresolved', 'Reopen', 'Neg
               />
               <mat-hint>{{ 'recovery.settings.thresholdHint' | transloco }}</mat-hint>
             </mat-form-field>
+            <mat-form-field class="w-72">
+              <mat-label>{{
+                'recovery.settings.ownerAlertAmount' | transloco: { currency: settings.value()!.currency }
+              }}</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                name="ownerAlert"
+                [ngModel]="draft()!.ownerAlertAmount"
+                (ngModelChange)="edit({ ownerAlertAmount: +$event })"
+              />
+              <mat-hint>{{ 'recovery.settings.ownerAlertHint' | transloco }}</mat-hint>
+            </mat-form-field>
           </div>
 
           <fieldset class="m-0 flex flex-wrap gap-3 rounded-hos-md border border-hos-border p-4">
@@ -134,6 +151,7 @@ export class RecoverySettingsPage {
         this.draft.set({
           unresolvedHours: value.unresolvedHours,
           threshold: value.threshold,
+          ownerAlertAmount: value.ownerAlertAmount,
           weights: { ...value.weights },
         });
       }

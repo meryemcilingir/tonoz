@@ -248,6 +248,11 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.10 | ☑ Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
 | 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
+**Owner review of v0.3 (2026-12-28):** all decisions accepted except two, changed before the tag: the concierge log
+counts and shows days and times in the property's time zone (the tenant's daily token cap stays per UTC day); a GM's
+own credit above the correction limit stays self-approved but writes a security event each time, and above a second,
+configurable **owner alert amount** (recovery settings, default 500 in the property currency) notifies the owner.
+
 **Note for 4.9 (2026-12-27):** prepared without a tag (the owner reviews first): landing card "Giving an LLM authority
 without trusting it" (ADR-0033, article draft `docs/articles/giving-an-llm-authority-without-trusting-it.md`), "What's
 next" shows v0.4 as Automation (KPIs and price suggestions moved to the tentative v0.5, not shown on the landing),

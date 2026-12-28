@@ -14,7 +14,7 @@ internal sealed record RecoveryCreditBody(decimal Amount, string Text);
 
 internal sealed record RecoveryResolutionBody(string Resolution, uint? Version);
 
-internal sealed record RecoverySettingsBody(int UnresolvedHours, int Threshold, IReadOnlyDictionary<string, int>? Weights, uint? Version);
+internal sealed record RecoverySettingsBody(int UnresolvedHours, int Threshold, decimal? OwnerAlertAmount, IReadOnlyDictionary<string, int>? Weights, uint? Version);
 
 /// <summary>The Guest Recovery Engine for managers (task 4.7): <c>/api/recovery</c>.</summary>
 internal static class RecoveryEndpoints
@@ -95,7 +95,8 @@ internal static class RecoveryEndpoints
         recovery.MapPut(
                 "/settings",
                 async (RecoverySettingsBody body, IDispatcher dispatcher, CancellationToken cancellationToken) =>
-                    (await dispatcher.SendAsync(new SetRecoverySettings(body.UnresolvedHours, body.Threshold, body.Weights ?? new Dictionary<string, int>(), body.Version), cancellationToken)).ToHttpResult())
+                    (await dispatcher.SendAsync(new SetRecoverySettings(
+                        body.UnresolvedHours, body.Threshold, body.OwnerAlertAmount ?? Domain.RecoverySettings.DefaultOwnerAlertAmount, body.Weights ?? new Dictionary<string, int>(), body.Version), cancellationToken)).ToHttpResult())
             .WithName("SetRecoverySettings")
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status409Conflict)

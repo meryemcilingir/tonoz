@@ -34,6 +34,9 @@ internal sealed class RecoverySettings
     public const int DefaultUnresolvedHours = 2;
     public const int DefaultThreshold = 60;
 
+    /// <summary>Default owner alert (owner, 2026-12-28): a GM's own credit above this amount (property currency) notifies the owner ◆.</summary>
+    public const decimal DefaultOwnerAlertAmount = 500m;
+
     /// <summary>Signals older than this no longer count towards a stay's score.</summary>
     public static readonly TimeSpan ScoreWindow = TimeSpan.FromHours(24);
 
@@ -60,6 +63,9 @@ internal sealed class RecoverySettings
 
     public int Threshold { get; private set; }
 
+    /// <summary>A general manager's own credit above the correction limit and above this amount also notifies the owner (property currency).</summary>
+    public decimal OwnerAlertAmount { get; private set; }
+
     /// <summary>Weight per <see cref="RecoverySignalKind"/> name (jsonb); a missing kind uses its default.</summary>
     public Dictionary<string, int> Weights { get; private set; }
 
@@ -75,13 +81,15 @@ internal sealed class RecoverySettings
         PropertyId = propertyId,
         UnresolvedHours = DefaultUnresolvedHours,
         Threshold = DefaultThreshold,
+        OwnerAlertAmount = DefaultOwnerAlertAmount,
         Weights = DefaultWeights.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
     };
 
-    public void Change(int unresolvedHours, int threshold, IReadOnlyDictionary<string, int> weights, DateTimeOffset now)
+    public void Change(int unresolvedHours, int threshold, decimal ownerAlertAmount, IReadOnlyDictionary<string, int> weights, DateTimeOffset now)
     {
         UnresolvedHours = unresolvedHours;
         Threshold = threshold;
+        OwnerAlertAmount = ownerAlertAmount;
         Weights = Enum.GetNames<RecoverySignalKind>().ToDictionary(name => name, name => weights.TryGetValue(name, out var weight) ? weight : WeightOf(Enum.Parse<RecoverySignalKind>(name)));
         UpdatedAt = now;
     }

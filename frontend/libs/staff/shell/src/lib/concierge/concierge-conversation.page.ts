@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, getConciergeConversation, LogInvocationResponse, LogMessageResponse } from '@hos/shared/api-client';
+import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { AuthStore } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { IconComponent, LoadErrorComponent, MatButton, MatProgressBar } from '@hos/shared/ui';
-import { formatDate, formatTime } from '@hos/shared/util';
+import { formatDate, formatTime, isoDateIn } from '@hos/shared/util';
 
 /** A message with the tool calls of its turn. */
 interface Turn {
@@ -102,6 +103,7 @@ export class ConciergeConversationPage {
   private readonly api = inject(Api);
   private readonly auth = inject(AuthStore);
   private readonly language = inject(LanguageService);
+  private readonly businessDay = inject(BusinessDayStore);
 
   /** The conversation's id (route parameter). */
   readonly id = input.required<string>();
@@ -123,7 +125,7 @@ export class ConciergeConversationPage {
   });
 
   protected timeText(instant: string): string {
-    return `${formatDate(instant.slice(0, 10), this.language.current(), { year: false })} ${formatTime(instant, this.language.current())}`;
+    return `${formatDate(isoDateIn(instant, this.businessDay.timeZoneId()), this.language.current(), { year: false })} ${formatTime(instant, this.language.current(), this.businessDay.timeZoneId())}`;
   }
 
   protected seconds(milliseconds: number): string {

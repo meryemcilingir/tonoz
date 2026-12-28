@@ -216,6 +216,12 @@ namespace HospitalityOS.Modules.GuestServices.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("property_id");
 
+                    b.Property<decimal>("OwnerAlertAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("numeric(19,4)")
+                        .HasDefaultValue(500m)
+                        .HasColumnName("owner_alert_amount");
+
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()

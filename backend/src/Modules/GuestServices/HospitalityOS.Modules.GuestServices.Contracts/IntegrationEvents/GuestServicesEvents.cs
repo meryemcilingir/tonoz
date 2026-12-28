@@ -157,3 +157,14 @@ public sealed record RecoveryCompensationRequested(Guid ActionId, Guid CaseId, s
 
     public static int SchemaVersion => 1;
 }
+
+/// <summary>
+/// <c>guestservices.recovery-credit-owner-alert</c> v1 (owner, 2026-12-28): a general manager granted a credit above the
+/// correction limit without a second approval, and above the property's owner alert amount — Notifications tells the owner.
+/// </summary>
+public sealed record RecoveryCreditOwnerAlert(Guid ActionId, Guid CaseId, string? RoomNumber, decimal Amount, string Currency) : IIntegrationEvent
+{
+    public static string EventType => "guestservices.recovery-credit-owner-alert";
+
+    public static int SchemaVersion => 1;
+}

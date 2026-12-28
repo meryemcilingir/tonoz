@@ -1075,7 +1075,8 @@
       "late-check-out-request": "Room {{ room }} asks for a late check-out. See Guest requests.",
       "concierge-order-approval": "Room {{ room }}: a room-service order from the concierge chat ({{ amount }} {{ currency }}) is above today's chat limit and needs your approval.",
       "recovery-case-opened": "Room {{ room }}: a guest's stay is at risk (risk {{ score }}). See what happened and act before check-out.",
-      "recovery-credit-approval": "Room {{ room }}: a goodwill credit of {{ amount }} {{ currency }} is above the correction limit and needs your approval."
+      "recovery-credit-approval": "Room {{ room }}: a goodwill credit of {{ amount }} {{ currency }} is above the correction limit and needs your approval.",
+      "recovery-credit-owner-alert": "Room {{ room }}: the general manager granted a goodwill credit of {{ amount }} {{ currency }} without a second approval."
     },
     "seeAll": "See all notifications",
     "center": {
@@ -2038,7 +2039,9 @@
       "threshold": "Risk threshold",
       "thresholdHint": "A case opens when the signals of the last 24 hours reach this score.",
       "weights": "Weight of each signal",
-      "saved": "Recovery settings saved."
+      "saved": "Recovery settings saved.",
+      "ownerAlertAmount": "Alert the owner above ({{ currency }})",
+      "ownerAlertHint": "A general manager's own credit above the correction limit and above this amount notifies the owner."
     }
   }
 }

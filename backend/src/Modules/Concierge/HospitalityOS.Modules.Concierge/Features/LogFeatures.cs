@@ -6,6 +6,7 @@ using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.Concierge.Ai;
 using HospitalityOS.Modules.Concierge.Domain;
 using HospitalityOS.Modules.Concierge.Infrastructure;
+using HospitalityOS.Modules.PropertySetup.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace HospitalityOS.Modules.Concierge.Features;
@@ -27,7 +28,7 @@ internal sealed record ListConciergeConversations(DateOnly? From, DateOnly? To, 
 
 internal sealed record ConversationPageResponse(IReadOnlyList<ConversationSummaryResponse> Items, bool HasMore);
 
-internal sealed class ListConciergeConversationsHandler(ConciergeDbContext db, ITenantContext tenant) : IQueryHandler<ListConciergeConversations, Result<ConversationPageResponse>>
+internal sealed class ListConciergeConversationsHandler(ConciergeDbContext db, ITenantContext tenant, IPropertySetupApi setup) : IQueryHandler<ListConciergeConversations, Result<ConversationPageResponse>>
 {
     public async Task<Result<ConversationPageResponse>> HandleAsync(ListConciergeConversations request, CancellationToken cancellationToken)
     {
@@ -37,16 +38,18 @@ internal sealed class ListConciergeConversationsHandler(ConciergeDbContext db, I
             return TenancyErrors.PropertyContextMissing;
         }
 
+        // Dates are the property's calendar days (owner, 2026-12-28), like every other screen.
+        var zone = (await setup.GetSettingsAsync(propertyId, cancellationToken))?.TimeZoneId;
         var conversations = db.Conversations.AsNoTracking().Where(row => row.PropertyId == propertyId);
         if (request.From is { } from)
         {
-            var start = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var start = LocalDays.Start(from, zone);
             conversations = conversations.Where(row => row.LastMessageAt >= start);
         }
 
         if (request.To is { } to)
         {
-            var end = new DateTimeOffset(to.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var end = LocalDays.Start(to.AddDays(1), zone);
             conversations = conversations.Where(row => row.CreatedAt < end);
         }
 
@@ -145,7 +148,7 @@ internal sealed class GetConciergeConversationHandler(ConciergeDbContext db, ITe
     }
 }
 
-/// <summary>One day of the concierge (UTC): chats, outcomes, tokens by provider and the provider's time (A7).</summary>
+/// <summary>One calendar day of the property (owner, 2026-12-28): chats, outcomes, tokens and the provider's time (A7).</summary>
 internal sealed record ConciergeDayResponse(
     DateOnly Day, int Conversations, int GuestMessages, int NotKnown, int Emergencies, int LimitHits, int Proposals, int Executed, int Rejected, int Expired, int Cancelled,
     long InputTokens, long OutputTokens, int? AverageMilliseconds, int? P95Milliseconds);
@@ -157,7 +160,8 @@ internal sealed record GetConciergeMetrics(int Days) : IQuery<Result<ConciergeMe
     public const int MaxDays = 31;
 }
 
-internal sealed class GetConciergeMetricsHandler(ConciergeDbContext db, ITenantContext tenant, IClock clock, Microsoft.Extensions.Options.IOptions<AiOptions> options)
+internal sealed class GetConciergeMetricsHandler(
+    ConciergeDbContext db, ITenantContext tenant, IPropertySetupApi setup, IClock clock, Microsoft.Extensions.Options.IOptions<AiOptions> options)
     : IQueryHandler<GetConciergeMetrics, Result<ConciergeMetricsResponse>>
 {
     public async Task<Result<ConciergeMetricsResponse>> HandleAsync(GetConciergeMetrics request, CancellationToken cancellationToken)
@@ -169,28 +173,30 @@ internal sealed class GetConciergeMetricsHandler(ConciergeDbContext db, ITenantC
         }
 
         var days = Math.Clamp(request.Days, 1, GetConciergeMetrics.MaxDays);
-        var today = DateOnly.FromDateTime(clock.UtcNow.UtcDateTime);
+        var zone = (await setup.GetSettingsAsync(propertyId, cancellationToken))?.TimeZoneId;
+        var today = LocalDays.Of(clock.UtcNow, zone);
         var first = today.AddDays(1 - days);
-        var since = new DateTimeOffset(first.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+        var since = LocalDays.Start(first, zone);
         var messages = await db.Messages.AsNoTracking()
             .Where(row => row.PropertyId == propertyId && row.CreatedAt >= since)
-            .Select(row => new { row.ConversationId, row.Role, row.Kind, row.ProviderMilliseconds, row.CreatedAt })
+            .Select(row => new { row.ConversationId, row.Role, row.Kind, row.ProviderMilliseconds, row.InputTokens, row.OutputTokens, row.CreatedAt })
             .ToListAsync(cancellationToken);
         var invocations = await db.Invocations.AsNoTracking()
             .Where(row => row.PropertyId == propertyId && row.CreatedAt >= since)
             .Select(row => new { row.Status, row.ExpiresAt, HasCard = row.Details != null, row.CreatedAt })
             .ToListAsync(cancellationToken);
-        var tokens = await db.TokenUsage.AsNoTracking().Where(row => row.PropertyId == propertyId && row.Day >= first).ToListAsync(cancellationToken);
-        var tenantToday = await db.TokenUsage.AsNoTracking().Where(row => row.Day == today).SumAsync(row => (long?)(row.InputTokens + row.OutputTokens), cancellationToken) ?? 0;
+        // The tenant's daily cap counts UTC days (A5, 4.3); the per-day numbers come from the messages, by the property's days.
+        var utcToday = DateOnly.FromDateTime(clock.UtcNow.UtcDateTime);
+        var tenantToday = await db.TokenUsage.AsNoTracking().Where(row => row.Day == utcToday).SumAsync(row => (long?)(row.InputTokens + row.OutputTokens), cancellationToken) ?? 0;
         var now = clock.UtcNow;
 
         var result = new List<ConciergeDayResponse>();
         for (var day = first; day <= today; day = day.AddDays(1))
         {
-            var dayMessages = messages.Where(row => DateOnly.FromDateTime(row.CreatedAt.UtcDateTime) == day).ToList();
-            var dayInvocations = invocations.Where(row => DateOnly.FromDateTime(row.CreatedAt.UtcDateTime) == day).ToList();
+            var dayMessages = messages.Where(row => LocalDays.Of(row.CreatedAt, zone) == day).ToList();
+            var dayInvocations = invocations.Where(row => LocalDays.Of(row.CreatedAt, zone) == day).ToList();
             var timed = dayMessages.Where(row => row.ProviderMilliseconds > 0).Select(row => row.ProviderMilliseconds).Order().ToList();
-            var dayTokens = tokens.Where(row => row.Day == day).ToList();
+
             result.Add(new ConciergeDayResponse(
                 day,
                 dayMessages.Select(row => row.ConversationId).Distinct().Count(),
@@ -203,12 +209,30 @@ internal sealed class GetConciergeMetricsHandler(ConciergeDbContext db, ITenantC
                 dayInvocations.Count(row => row.Status == InvocationStatus.Rejected),
                 dayInvocations.Count(row => row.Status == InvocationStatus.Expired || (row.Status == InvocationStatus.Proposed && row.ExpiresAt <= now)),
                 dayInvocations.Count(row => row.Status == InvocationStatus.Cancelled),
-                dayTokens.Sum(row => row.InputTokens),
-                dayTokens.Sum(row => row.OutputTokens),
+                dayMessages.Sum(row => row.InputTokens),
+                dayMessages.Sum(row => row.OutputTokens),
                 timed.Count == 0 ? null : (int)timed.Average(),
                 timed.Count == 0 ? null : timed[(int)Math.Ceiling(timed.Count * 0.95) - 1]));
         }
 
         return new ConciergeMetricsResponse(result, tenantToday, options.Value.Limits.TenantDailyTokens);
     }
+}
+
+/// <summary>The property's calendar days for the log (owner, 2026-12-28): a day of an instant, and a day's first instant in UTC.</summary>
+internal static class LocalDays
+{
+    public static DateOnly Of(DateTimeOffset instant, string? timeZoneId) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone(timeZoneId)).DateTime);
+
+    public static DateTimeOffset Start(DateOnly day, string? timeZoneId)
+    {
+        var zone = Zone(timeZoneId);
+        var midnight = day.ToDateTime(TimeOnly.MinValue);
+
+        // Npgsql writes timestamptz parameters only as UTC.
+        return new DateTimeOffset(midnight, zone.GetUtcOffset(midnight)).ToUniversalTime();
+    }
+
+    private static TimeZoneInfo Zone(string? timeZoneId) => TimeZoneInfo.FindSystemTimeZoneById(timeZoneId ?? "UTC");
 }

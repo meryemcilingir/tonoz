@@ -8,6 +8,7 @@ import {
   getConciergeMetrics,
   listConciergeConversations,
 } from '@hos/shared/api-client';
+import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { AuthStore } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import {
@@ -22,7 +23,7 @@ import {
   MatProgressBar,
   MatSelect,
 } from '@hos/shared/ui';
-import { formatDate, formatTime } from '@hos/shared/util';
+import { formatDate, formatTime, isoDateIn } from '@hos/shared/util';
 
 /** Outcomes a manager filters the log by (the server's names). */
 export const LOG_OUTCOMES = ['Emergency', 'NotKnown', 'LimitReached', 'Rejected', 'Executed'] as const;
@@ -216,6 +217,7 @@ export class ConciergeLogPage {
   private readonly api = inject(Api);
   private readonly auth = inject(AuthStore);
   private readonly language = inject(LanguageService);
+  private readonly businessDay = inject(BusinessDayStore);
 
   protected readonly outcomes = LOG_OUTCOMES;
   protected readonly columns = [
@@ -302,7 +304,7 @@ export class ConciergeLogPage {
   }
 
   protected timeText(instant: string): string {
-    return `${formatDate(instant.slice(0, 10), this.language.current(), { year: false })} ${formatTime(instant, this.language.current())}`;
+    return `${formatDate(isoDateIn(instant, this.businessDay.timeZoneId()), this.language.current(), { year: false })} ${formatTime(instant, this.language.current(), this.businessDay.timeZoneId())}`;
   }
 
   protected number(value: number): string {

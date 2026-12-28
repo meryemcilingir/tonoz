@@ -11,6 +11,7 @@ import {
   rejectRecoveryCredit,
   resolveRecoveryCase,
 } from '@hos/shared/api-client';
+import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { AuthStore } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import {
@@ -24,7 +25,7 @@ import {
   MatProgressBar,
   MatSnackBar,
 } from '@hos/shared/ui';
-import { formatDate, formatMoney, formatTime, problemCode } from '@hos/shared/util';
+import { formatDate, formatMoney, formatTime, problemCode, isoDateIn } from '@hos/shared/util';
 import { signalGroups } from './recovery-model';
 
 /**
@@ -235,6 +236,7 @@ export class RecoveryCasePage {
   private readonly api = inject(Api);
   private readonly auth = inject(AuthStore);
   private readonly language = inject(LanguageService);
+  private readonly businessDay = inject(BusinessDayStore);
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
 
@@ -261,7 +263,7 @@ export class RecoveryCasePage {
   }
 
   protected time(instant: string): string {
-    return `${formatDate(instant.slice(0, 10), this.language.current(), { year: false })} ${formatTime(instant, this.language.current())}`;
+    return `${formatDate(isoDateIn(instant, this.businessDay.timeZoneId()), this.language.current(), { year: false })} ${formatTime(instant, this.language.current(), this.businessDay.timeZoneId())}`;
   }
 
   protected money(action: RecoveryActionResponse): string {

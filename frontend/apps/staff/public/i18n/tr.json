@@ -68,7 +68,8 @@
       "team": "Ekip",
       "dining": "Oda servisi",
       "settings": "Ayarlar",
-      "concierge": "Konsiyerj"
+      "concierge": "Konsiyerj",
+      "automation": "Otomasyon"
     },
     "commandCenter": "Komuta Merkezi",
     "roomBoard": "Oda Panosu",
@@ -100,13 +101,16 @@
     "conciergeKnowledge": "Konsiyerj bilgileri",
     "conciergeSettings": "Konsiyerj ayarları",
     "recovery": "Misafir kurtarma",
-    "recoverySettings": "Kurtarma ayarları"
+    "recoverySettings": "Kurtarma ayarları",
+    "automations": "Otomasyonlar",
+    "automationHistory": "Otomasyon geçmişi"
   },
   "common": {
     "retry": "Tekrar dene",
     "loading": "Yükleniyor",
     "back": "Geri",
-    "cancel": "Vazgeç"
+    "cancel": "Vazgeç",
+    "save": "Kaydet"
   },
   "board": {
     "room": "Oda {{ number }}",
@@ -2113,6 +2117,268 @@
         "stock-low": "stok azaldığında",
         "order-cancelled": "oda servisi siparişi iptal edildiğinde"
       }
+    },
+    "title": "Otomasyonlar",
+    "subtitle": "Kendi kendine çalışan kurallar: bir şey olduğunda ve koşullar sağlandığında seçtiğiniz işi yaparlar — sizin yetkilerinizle, asla fazlasıyla değil.",
+    "history": "Çalışma geçmişi",
+    "newRule": "Yeni kural",
+    "rules": "Kurallar",
+    "loadFailed": "Otomasyonlar yüklenemedi.",
+    "empty": {
+      "title": "Henüz kural yok",
+      "description": "Aşağıdaki şablonlardan biriyle başlayın ya da kendi kuralınızı oluşturun."
+    },
+    "when": "{{ trigger }} başlar",
+    "actsAs": "{{ name }} adına çalışır",
+    "noOwner": "yöneticisi artık otomasyonları yönetmiyor — devralmak için yeniden kaydedin",
+    "on": "Açık",
+    "off": "Kapalı",
+    "switchOn": "Aç",
+    "switchOff": "Kapat",
+    "switchedOn": "Kural açıldı.",
+    "switchedOff": "Kural kapatıldı.",
+    "templatesTitle": "Şablonlar",
+    "templatesHint": "Hazır kurallar. Birini açın, düzenleyin ve kaydedin — siz açana kadar kapalı kalır.",
+    "useTemplate": "Bu şablonu kullan",
+    "yes": "Evet",
+    "no": "Hayır",
+    "templates": {
+      "vip-arrival-amenities": {
+        "name": "VIP girişi → karşılama ikramları",
+        "description": "VIP bir misafir giriş yaptığında kat hizmetlerine oda için ikram talebi açılır."
+      },
+      "sla-breach-notify-supervisor": {
+        "name": "Geciken kat hizmetleri talebi → şefe bildir",
+        "description": "Havlu, ikram ya da temizlik talebi süresini aştığında kat hizmetleri şeflerine bildirilir."
+      },
+      "long-stay-linen-change": {
+        "name": "Uzun konaklama, 3. gece → çarşaf değişimi",
+        "description": "Misafirin üçüncü gecesi için konaklama temizliği oluşturulduğunda kat hizmetlerine çarşaf değişimi görevi de açılır."
+      },
+      "repeat-request-priority": {
+        "name": "Aynı türden ikinci talep → yüksek öncelik",
+        "description": "Misafir bir gün içinde aynı türden bir şeyi yeniden istediğinde talep yüksek önceliğe alınır ve ön büroya bildirilir."
+      },
+      "room-out-of-order-notify": {
+        "name": "Oda arızada → ön büroya bildir",
+        "description": "Bir oda arızaya alındığında, gelecek misafirleri başka odaya alınabilsin diye ön büroya bildirilir."
+      },
+      "low-stock-notify": {
+        "name": "Stok azaldı → yiyecek-içeceğe bildir",
+        "description": "Bir stok kalemi azaldığında yiyecek-içecek ekibine bildirilir."
+      }
+    },
+    "builder": {
+      "newTitle": "Yeni kural",
+      "editTitle": "Kuralı düzenle",
+      "owner": "{{ name }} adına çalışır · sürüm {{ version }}",
+      "formerOwner": "Yöneticisi artık otomasyonları yönetmiyor · sürüm {{ version }}",
+      "name": "Ad",
+      "when": "Ne zaman",
+      "trigger": "Bir şey olduğunda",
+      "triggerHint": "Bu otelde bu her olduğunda kural başlar.",
+      "if": "Ve",
+      "then": "O zaman",
+      "match": "Koşullar",
+      "all": "Hepsi sağlanırsa",
+      "any": "En az biri sağlanırsa",
+      "field": "Bilgi",
+      "operator": "Karşılaştırma",
+      "value": "Değer",
+      "values": "Değerler",
+      "from": "En az",
+      "to": "En çok",
+      "incomplete": "Değeri girin",
+      "removeCondition": "Koşulu kaldır",
+      "removeGroup": "Grubu kaldır",
+      "noConditions": "Koşul yok: kural her seferinde çalışır.",
+      "addCondition": "Koşul ekle",
+      "addGroup": "Grup ekle",
+      "enrichmentHint": "Bazı bilgiler kural çalışırken bulunur (örneğin konaklamanın kaçıncı gecesi olduğu).",
+      "removeAction": "İşlemi kaldır",
+      "addAction": "İşlem ekle",
+      "notYours": "bunu kendiniz yapamazsınız",
+      "optional": "isteğe bağlı",
+      "stopOnFailure": "Bu başarısız olursa sonraki işlemleri atla",
+      "enabled": "Açık",
+      "saved": "Kural kaydedildi.",
+      "delete": "Kuralı sil",
+      "deleteConfirm": "Bu kural silinsin mi? Geçmişi kalır.",
+      "deleteYes": "Evet, sil",
+      "versions": "Sürümler",
+      "version": "Sürüm {{ version }}",
+      "formerManager": "eski bir yönetici",
+      "missing": {
+        "name": "Kurala bir ad verin.",
+        "trigger": "Kuralı neyin başlatacağını seçin.",
+        "condition": "Her koşulu tamamlayın.",
+        "action": "En az bir işlem ekleyin.",
+        "parameter": "Her işlemin ayrıntılarını doldurun."
+      }
+    },
+    "operators": {
+      "eq": "eşittir",
+      "neq": "eşit değildir",
+      "in": "şunlardan biridir",
+      "gt": "büyüktür",
+      "gte": "en az",
+      "lt": "küçüktür",
+      "lte": "en çok",
+      "between": "arasındadır",
+      "contains": "içerir",
+      "isTrue": "evettir"
+    },
+    "fields": {
+      "vip": "VIP misafir",
+      "isWalkIn": "Rezervasyonsuz giriş",
+      "nights": "Gece sayısı",
+      "early": "Erken çıkış",
+      "nightsAdded": "Eklenen gece",
+      "source": "Rezervasyon kanalı",
+      "reason": "Neden",
+      "type": "Görev türü",
+      "priority": "Öncelik",
+      "fromRequest": "Misafir talebinden",
+      "category": "Kategori",
+      "channel": "Talep kanalı",
+      "minutesLate": "Gecikme (dakika)",
+      "level": "Üst seviye",
+      "department": "Departman",
+      "state": "Durum",
+      "riskScore": "Risk puanı",
+      "quantity": "Kalan miktar",
+      "threshold": "Uyarı seviyesi",
+      "unbilledLoss": "Faturalanmadı",
+      "afterCharge": "Faturalandıktan sonra",
+      "openEnded": "Bitiş tarihi yok",
+      "stay": {
+        "night": "Konaklamanın gecesi",
+        "requestsInCategory24h": "24 saatte bu türden talep"
+      }
+    },
+    "values": {
+      "Direct": "doğrudan",
+      "Phone": "telefon",
+      "WalkIn": "rezervasyonsuz",
+      "Ota": "online seyahat acentesi",
+      "PhysicalCountReduced": "satılabilir oda azaldı",
+      "RoomOutOfOrder": "oda arızada",
+      "RoomOutOfService": "oda hizmet dışı",
+      "Departure": "çıkış",
+      "Stayover": "konaklama",
+      "TouchUp": "rötuş",
+      "Request": "misafir talebi",
+      "Hvac": "klima ve ısıtma",
+      "Plumbing": "sıhhi tesisat",
+      "Electrical": "elektrik",
+      "Furniture": "mobilya",
+      "Other": "diğer",
+      "Low": "düşük",
+      "Normal": "olağan",
+      "High": "yüksek",
+      "Urgent": "acil",
+      "OutOfOrder": "arızada",
+      "OutOfService": "hizmet dışı",
+      "InService": "hizmette",
+      "Towels": "havlu",
+      "Amenities": "ikram",
+      "Cleaning": "temizlik",
+      "MaintenanceIssue": "bozuk bir şey",
+      "EarlyCheckIn": "erken giriş",
+      "Reception": "resepsiyona soru",
+      "LateCheckOut": "geç çıkış",
+      "GuestApp": "misafir uygulaması",
+      "Staff": "personel",
+      "Concierge": "konsiyerj sohbeti",
+      "Automation": "otomasyon",
+      "Housekeeping": "kat hizmetleri",
+      "Maintenance": "teknik servis",
+      "FrontOffice": "ön büro",
+      "None": "yok",
+      "DoNotDisturb": "rahatsız etmeyin",
+      "MakeUpRoom": "odayı toplayın",
+      "FoodAndBeverage": "yiyecek-içecek",
+      "Management": "yönetim"
+    },
+    "actions": {
+      "notify": {
+        "label": "Bir ekibe bildir"
+      },
+      "create-service-request": {
+        "label": "Oda için misafir talebi aç"
+      },
+      "create-hk-task": {
+        "label": "Oda için kat hizmetleri görevi aç"
+      },
+      "create-work-order": {
+        "label": "Oda için iş emri bildir"
+      },
+      "set-request-priority": {
+        "label": "Talebin önceliğini değiştir"
+      }
+    },
+    "parameters": {
+      "audience": "Ekip",
+      "message": "Mesaj",
+      "category": "Kategori",
+      "note": "Not",
+      "priority": "Öncelik"
+    },
+    "errors": {
+      "notPermitted": "Bunu kendiniz yapamadığınız için kural da yapamaz.",
+      "notPermittedSummary": "Bir kural ancak sizin yapabildiğinizi yapabilir. İşaretli işlemleri kaldırın.",
+      "triggersItself": "Bu işlemler kuralı yeniden başlatır. Tetikleyiciyi ya da koşulları değiştirin.",
+      "cycle": "Bu kural ile açık olan başka kurallar birbirini başlatır.",
+      "cycleWith": "İlgili kurallar: {{ rules }}",
+      "changed": "Bu kuralı başka biri değiştirdi. Yeniden yükleyip tekrar deneyin.",
+      "invalid": "Kuralın bazı bölümleri geçerli değil. Koşulları ve işlemleri kontrol edin.",
+      "notFound": "Bu kural artık yok.",
+      "failed": "Kural kaydedilemedi. Tekrar deneyin."
+    },
+    "status": {
+      "Running": "çalışıyor",
+      "Succeeded": "tamamlandı",
+      "PartiallyFailed": "kısmen tamamlandı",
+      "Failed": "tamamlanamadı",
+      "SkippedRateLimit": "atlandı: saatlik sınır",
+      "SkippedLoop": "durduruldu: kendini yeniden başlatacaktı",
+      "SkippedDepth": "durduruldu: art arda çok fazla kural",
+      "ConditionFailed": "atlandı: koşullar kontrol edilemedi"
+    },
+    "outcome": {
+      "Succeeded": "tamamlandı",
+      "Failed": "tamamlanamadı",
+      "Denied": "izin verilmedi",
+      "Skipped": "atlandı"
+    },
+    "codes": {
+      "owner_lacks_permission": "Kuralın yöneticisi bunu artık yapamıyor.",
+      "subject_missing": "Olayda üzerinde işlem yapılacak bir şey yoktu (örneğin oda).",
+      "action_error": "Bir sorun oluştu; hiçbir şey değişmedi.",
+      "rule_limit_reached": "Kural bu saat içinde izin verilen sayıda çalışmıştı.",
+      "property_limit_reached": "Otelin kuralları bu saat içinde izin verilen sayıda çalışmıştı.",
+      "loop_prevented": "Başka bir kural üzerinden kendini yeniden başlatacaktı.",
+      "depth_exceeded": "Art arda çok fazla kural çalışacaktı.",
+      "rule_invalid": "Kural artık geçerli değil; açıp yeniden kaydedin.",
+      "condition_error": "Bir bilgi bulunamadı.",
+      "other": "Adım otelin kendi kontrollerince reddedildi."
+    },
+    "executions": {
+      "title": "Otomasyon geçmişi",
+      "empty": "Henüz hiçbir kural çalışmadı.",
+      "room": "oda {{ room }}",
+      "newer": "Daha yeni",
+      "older": "Daha eski",
+      "openRule": "Kuralı aç",
+      "status": "Sonuç",
+      "trigger": "Başladığı an",
+      "roomLabel": "Oda",
+      "depth": "Başlatan",
+      "causedByRule": "başka bir otomasyon",
+      "causedByPerson": "otelin işleyişi",
+      "actions": "İşlemler",
+      "open": "Aç",
+      "noActions": "Hiçbir işlem çalışmadı."
     }
   }
 }

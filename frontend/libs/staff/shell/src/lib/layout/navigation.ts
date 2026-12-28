@@ -246,6 +246,25 @@ export const NAVIGATION: readonly NavSection[] = [
     ],
   },
   {
+    label: 'nav.sections.automation',
+    items: [
+      {
+        path: '/automations',
+        label: 'nav.automations',
+        icon: 'bolt',
+        permission: 'automations.manage',
+        requiresProperty: true,
+      },
+      {
+        path: '/automations/executions',
+        label: 'nav.automationHistory',
+        icon: 'history',
+        permission: 'automations.manage',
+        requiresProperty: true,
+      },
+    ],
+  },
+  {
     label: 'nav.sections.settings',
     items: [
       {

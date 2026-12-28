@@ -65,6 +65,7 @@ and notify the front office; room out of order → notify the front office; low 
 | DeleteRule | Command | `DELETE /api/automations/rules/{id}` — stops it, keeps versions and executions | `automations.manage` | AU4 | v0.4 | ☑ (5.2) |
 | CreateRuleFromTemplate | Command | `POST /api/automations/templates/{key}/rules` `{name?, isEnabled}` — the same checks as SaveRule | `automations.manage` | AU6, AU8 | v0.4 | ☑ (5.2) |
 | ListExecutions / GetExecution | Query | `GET /api/automations/executions?ruleId=&page=` (50 a page, newest first) · `/{id}` — status, code, depth, room, each action's outcome and what it created | `automations.manage` | AU4, AU10 | v0.4 | ☑ (5.2) |
+| Screens (task 5.3) | UI | `/automations`, `/automations/new?template=`, `/automations/:id`, `/automations/executions`, `/automations/executions/:id` (apps-pages-and-flows.md) | `automations.manage` | AU1, AU6, AU8 | v0.4 | ☑ (5.3) |
 | Get/SetAutomationSettings | Query/command | `GET`/`PUT /api/automations/settings` `{ruleHourlyLimit (1–120, default 30), propertyHourlyLimit (≥ rule limit, ≤ 1000, default 200), rowVersion}` | `automations.manage` | AU3, AU7 | v0.4 | ☑ (5.2) |
 
 ### The engine (task 5.2)

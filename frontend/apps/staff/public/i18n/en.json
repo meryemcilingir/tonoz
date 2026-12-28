@@ -68,7 +68,8 @@
       "team": "Team",
       "dining": "Room service",
       "settings": "Settings",
-      "concierge": "Concierge"
+      "concierge": "Concierge",
+      "automation": "Automation"
     },
     "commandCenter": "Command Center",
     "roomBoard": "Room Board",
@@ -100,13 +101,16 @@
     "conciergeKnowledge": "Concierge knowledge",
     "conciergeSettings": "Concierge settings",
     "recovery": "Guest recovery",
-    "recoverySettings": "Recovery settings"
+    "recoverySettings": "Recovery settings",
+    "automations": "Automations",
+    "automationHistory": "Automation history"
   },
   "common": {
     "retry": "Try again",
     "loading": "Loading",
     "back": "Back",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "board": {
     "room": "Room {{ number }}",
@@ -2113,6 +2117,268 @@
         "stock-low": "stock runs low",
         "order-cancelled": "a room-service order is cancelled"
       }
+    },
+    "title": "Automations",
+    "subtitle": "Rules that act on their own: when something happens and the conditions hold, they do what you chose — with your permissions, never more.",
+    "history": "Run history",
+    "newRule": "New rule",
+    "rules": "Rules",
+    "loadFailed": "The automations could not be loaded.",
+    "empty": {
+      "title": "No rules yet",
+      "description": "Start from a template below or create a rule of your own."
+    },
+    "when": "Starts when {{ trigger }}",
+    "actsAs": "acts as {{ name }}",
+    "noOwner": "its manager no longer manages automations — save it again to take it over",
+    "on": "On",
+    "off": "Off",
+    "switchOn": "Switch on",
+    "switchOff": "Switch off",
+    "switchedOn": "The rule is on.",
+    "switchedOff": "The rule is off.",
+    "templatesTitle": "Templates",
+    "templatesHint": "Ready-made rules. Open one, adjust it and save it — it stays off until you switch it on.",
+    "useTemplate": "Use this template",
+    "yes": "Yes",
+    "no": "No",
+    "templates": {
+      "vip-arrival-amenities": {
+        "name": "VIP check-in → welcome amenities",
+        "description": "When a VIP guest checks in, housekeeping gets an amenities request for the room."
+      },
+      "sla-breach-notify-supervisor": {
+        "name": "Housekeeping request late → tell the supervisor",
+        "description": "When a towels, amenities or cleaning request passes its time limit, the housekeeping supervisors are told."
+      },
+      "long-stay-linen-change": {
+        "name": "Long stay, night 3 → linen change",
+        "description": "When the stayover cleaning for a guest's third night is created, housekeeping also gets a linen change task."
+      },
+      "repeat-request-priority": {
+        "name": "Second request of the same kind → priority high",
+        "description": "When a guest asks for the same kind of thing again within a day, the request becomes high priority and the front office is told."
+      },
+      "room-out-of-order-notify": {
+        "name": "Room out of order → tell the front office",
+        "description": "When a room goes out of order, the front office is told so that its arrivals can be moved."
+      },
+      "low-stock-notify": {
+        "name": "Low stock → tell food and beverage",
+        "description": "When a stock item runs low, the food and beverage team is told."
+      }
+    },
+    "builder": {
+      "newTitle": "New rule",
+      "editTitle": "Edit rule",
+      "owner": "Acts as {{ name }} · version {{ version }}",
+      "formerOwner": "Its manager no longer manages automations · version {{ version }}",
+      "name": "Name",
+      "when": "When",
+      "trigger": "Something happens",
+      "triggerHint": "The rule starts each time this happens in this hotel.",
+      "if": "And",
+      "then": "Then",
+      "match": "Conditions",
+      "all": "All of these hold",
+      "any": "At least one holds",
+      "field": "Fact",
+      "operator": "Comparison",
+      "value": "Value",
+      "values": "Values",
+      "from": "From",
+      "to": "To",
+      "incomplete": "Fill in the value",
+      "removeCondition": "Remove condition",
+      "removeGroup": "Remove group",
+      "noConditions": "No conditions: the rule runs every time.",
+      "addCondition": "Add condition",
+      "addGroup": "Add a group",
+      "enrichmentHint": "Some facts are looked up when the rule runs (for example the night of the stay).",
+      "removeAction": "Remove action",
+      "addAction": "Add an action",
+      "notYours": "you may not do this yourself",
+      "optional": "optional",
+      "stopOnFailure": "If this fails, skip the actions after it",
+      "enabled": "Switched on",
+      "saved": "The rule is saved.",
+      "delete": "Delete rule",
+      "deleteConfirm": "Delete this rule? Its history stays.",
+      "deleteYes": "Yes, delete",
+      "versions": "Versions",
+      "version": "Version {{ version }}",
+      "formerManager": "a former manager",
+      "missing": {
+        "name": "Give the rule a name.",
+        "trigger": "Choose what starts the rule.",
+        "condition": "Complete every condition.",
+        "action": "Add at least one action.",
+        "parameter": "Fill in every action's details."
+      }
+    },
+    "operators": {
+      "eq": "is",
+      "neq": "is not",
+      "in": "is one of",
+      "gt": "is more than",
+      "gte": "is at least",
+      "lt": "is less than",
+      "lte": "is at most",
+      "between": "is between",
+      "contains": "contains",
+      "isTrue": "is yes"
+    },
+    "fields": {
+      "vip": "VIP guest",
+      "isWalkIn": "Walk-in",
+      "nights": "Nights",
+      "early": "Early departure",
+      "nightsAdded": "Nights added",
+      "source": "Booked through",
+      "reason": "Reason",
+      "type": "Task type",
+      "priority": "Priority",
+      "fromRequest": "From a guest request",
+      "category": "Category",
+      "channel": "Asked through",
+      "minutesLate": "Minutes late",
+      "level": "Escalation level",
+      "department": "Department",
+      "state": "State",
+      "riskScore": "Risk score",
+      "quantity": "Quantity left",
+      "threshold": "Alert level",
+      "unbilledLoss": "Not billed",
+      "afterCharge": "After it was charged",
+      "openEnded": "Without an end date",
+      "stay": {
+        "night": "Night of the stay",
+        "requestsInCategory24h": "Requests of this kind in 24 hours"
+      }
+    },
+    "values": {
+      "Direct": "direct",
+      "Phone": "phone",
+      "WalkIn": "walk-in",
+      "Ota": "online travel agency",
+      "PhysicalCountReduced": "fewer rooms to sell",
+      "RoomOutOfOrder": "room out of order",
+      "RoomOutOfService": "room out of service",
+      "Departure": "departure",
+      "Stayover": "stayover",
+      "TouchUp": "touch-up",
+      "Request": "guest request",
+      "Hvac": "air conditioning and heating",
+      "Plumbing": "plumbing",
+      "Electrical": "electrical",
+      "Furniture": "furniture",
+      "Other": "other",
+      "Low": "low",
+      "Normal": "normal",
+      "High": "high",
+      "Urgent": "urgent",
+      "OutOfOrder": "out of order",
+      "OutOfService": "out of service",
+      "InService": "in service",
+      "Towels": "towels",
+      "Amenities": "amenities",
+      "Cleaning": "cleaning",
+      "MaintenanceIssue": "something broken",
+      "EarlyCheckIn": "early check-in",
+      "Reception": "question for reception",
+      "LateCheckOut": "late check-out",
+      "GuestApp": "guest app",
+      "Staff": "staff",
+      "Concierge": "concierge chat",
+      "Automation": "automation",
+      "Housekeeping": "housekeeping",
+      "Maintenance": "maintenance",
+      "FrontOffice": "front office",
+      "None": "none",
+      "DoNotDisturb": "do not disturb",
+      "MakeUpRoom": "make up room",
+      "FoodAndBeverage": "food and beverage",
+      "Management": "management"
+    },
+    "actions": {
+      "notify": {
+        "label": "Tell a team"
+      },
+      "create-service-request": {
+        "label": "Create a guest request for the room"
+      },
+      "create-hk-task": {
+        "label": "Create a housekeeping task for the room"
+      },
+      "create-work-order": {
+        "label": "Report a work order for the room"
+      },
+      "set-request-priority": {
+        "label": "Change the request's priority"
+      }
+    },
+    "parameters": {
+      "audience": "Team",
+      "message": "Message",
+      "category": "Category",
+      "note": "Note",
+      "priority": "Priority"
+    },
+    "errors": {
+      "notPermitted": "You may not do this yourself, so the rule may not either.",
+      "notPermittedSummary": "A rule can only do what you may do yourself. Remove the marked actions.",
+      "triggersItself": "These actions would start this rule again. Change the trigger or the conditions.",
+      "cycle": "This rule and other rules that are on would start each other.",
+      "cycleWith": "Rules involved: {{ rules }}",
+      "changed": "Someone else changed this rule. Reload it and try again.",
+      "invalid": "Some parts of the rule are not valid. Check the conditions and actions.",
+      "notFound": "This rule no longer exists.",
+      "failed": "The rule could not be saved. Try again."
+    },
+    "status": {
+      "Running": "running",
+      "Succeeded": "done",
+      "PartiallyFailed": "partly done",
+      "Failed": "not done",
+      "SkippedRateLimit": "skipped: hourly limit",
+      "SkippedLoop": "stopped: it would have started itself again",
+      "SkippedDepth": "stopped: too many rules in a row",
+      "ConditionFailed": "skipped: conditions could not be checked"
+    },
+    "outcome": {
+      "Succeeded": "done",
+      "Failed": "not done",
+      "Denied": "not allowed",
+      "Skipped": "skipped"
+    },
+    "codes": {
+      "owner_lacks_permission": "The rule's manager may no longer do this.",
+      "subject_missing": "The event had nothing to act on (for example no room).",
+      "action_error": "Something went wrong; nothing was changed.",
+      "rule_limit_reached": "The rule had already run as often as allowed this hour.",
+      "property_limit_reached": "The hotel's rules had already run as often as allowed this hour.",
+      "loop_prevented": "It would have started itself again through another rule.",
+      "depth_exceeded": "Too many rules would have run one after the other.",
+      "rule_invalid": "The rule no longer fits; open it and save it again.",
+      "condition_error": "A fact could not be looked up.",
+      "other": "The step was refused by the hotel's own checks."
+    },
+    "executions": {
+      "title": "Automation history",
+      "empty": "No rule has run yet.",
+      "room": "room {{ room }}",
+      "newer": "Newer",
+      "older": "Older",
+      "openRule": "Open the rule",
+      "status": "Result",
+      "trigger": "Started when",
+      "roomLabel": "Room",
+      "depth": "Started by",
+      "causedByRule": "another automation",
+      "causedByPerson": "the hotel's work",
+      "actions": "Actions",
+      "open": "Open",
+      "noActions": "No action ran."
     }
   }
 }

@@ -152,6 +152,34 @@ export const staffAppRoutes: Routes = [
             canActivate: [permissionGuard('recovery.cases.manage')],
             loadComponent: () => import('./recovery/recovery-case.page').then((m) => m.RecoveryCasePage),
           },
+          // Automations (task 5.3, ADR-0035): rules, the builder, templates and the run history.
+          {
+            path: 'automations',
+            canActivate: [permissionGuard('automations.manage')],
+            loadComponent: () => import('./automations/automations.page').then((m) => m.AutomationsPage),
+          },
+          {
+            path: 'automations/new',
+            canActivate: [permissionGuard('automations.manage')],
+            loadComponent: () => import('./automations/automation-rule.page').then((m) => m.AutomationRulePage),
+          },
+          {
+            path: 'automations/executions',
+            canActivate: [permissionGuard('automations.manage')],
+            loadComponent: () =>
+              import('./automations/automation-executions.page').then((m) => m.AutomationExecutionsPage),
+          },
+          {
+            path: 'automations/executions/:id',
+            canActivate: [permissionGuard('automations.manage')],
+            loadComponent: () =>
+              import('./automations/automation-executions.page').then((m) => m.AutomationExecutionPage),
+          },
+          {
+            path: 'automations/:id',
+            canActivate: [permissionGuard('automations.manage')],
+            loadComponent: () => import('./automations/automation-rule.page').then((m) => m.AutomationRulePage),
+          },
           // Notification center and shift handover (task 3.9).
           {
             path: 'notifications',

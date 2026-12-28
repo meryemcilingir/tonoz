@@ -56,7 +56,7 @@ Release in brackets. Pages are listed under the shell that owns them; access is 
 - **KPI dashboard** (occupancy, ADR, RevPAR, pickup, F&B revenue, SLA) [v0.4]
 - **Reports** (daily report, revenue by category, request performance) [v0.4]
 - **SLA policies** [v0.2] — done in 3.12 as Settings → SLA & routing · **Recovery cases** [v0.3]
-- **Automations**: list, builder, templates, dry-run, execution history [v0.4]
+- **Automations**: list, builder, templates, dry-run, execution history [v0.4] — task 5.3: `/automations` (rules with their trigger sentence, on/off, whose permissions they act with; the six templates), `/automations/new` (`?template=` starts from a template, switched off until saved on), `/automations/:id` (the builder: name; *When* — one trigger of the catalog; *And* — conditions in an all/any group with one nested level, only the trigger's facts, the operators of each fact's type, values of that type; *Then* — up to five actions, only those the event can carry, the ones the manager may not do shown but disabled; versions), `/automations/executions` (history, `?rule=`) and `/automations/executions/:id` (one run: rule and version, what started it, each action's outcome with a link). Navigation: section *Automation* (`automations.manage`).
 - **Concierge**: settings, knowledge base, logs [v0.3]
 - **Price suggestions** (rule-based, with reasons) [v0.4]
 

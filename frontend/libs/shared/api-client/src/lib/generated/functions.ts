@@ -403,6 +403,8 @@ export type { GetAutomationCatalog$Params as GetAutomationCatalog$Params } from 
 export { getAutomationCatalog as getAutomationCatalog } from './fn/automations/get-automation-catalog';
 export type { CreateAutomationRuleFromTemplate$Params as CreateAutomationRuleFromTemplate$Params } from './fn/automations/create-automation-rule-from-template';
 export { createAutomationRuleFromTemplate as createAutomationRuleFromTemplate } from './fn/automations/create-automation-rule-from-template';
+export type { DryRunAutomationRule$Params as DryRunAutomationRule$Params } from './fn/automations/dry-run-automation-rule';
+export { dryRunAutomationRule as dryRunAutomationRule } from './fn/automations/dry-run-automation-rule';
 export type { GetAutomationSettings$Params as GetAutomationSettings$Params } from './fn/automations/get-automation-settings';
 export { getAutomationSettings as getAutomationSettings } from './fn/automations/get-automation-settings';
 export type { SetAutomationSettings$Params as SetAutomationSettings$Params } from './fn/automations/set-automation-settings';

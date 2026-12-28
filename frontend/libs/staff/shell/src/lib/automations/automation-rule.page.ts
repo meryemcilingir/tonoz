@@ -6,6 +6,8 @@ import {
   CatalogResponse,
   createAutomationRule,
   deleteAutomationRule,
+  dryRunAutomationRule,
+  DryRunResponse,
   getAutomationCatalog,
   getAutomationRule,
   RuleResponse,
@@ -46,6 +48,8 @@ import {
   valueKey,
 } from './automation-model';
 import { ConditionGroupComponent } from './condition-group.component';
+import { DryRunReportComponent } from './dry-run-report.component';
+import { BusinessDayStore } from '@hos/staff/data-access-operations';
 
 /** What the server refused, in the hotel user's words (no codes on screen). */
 interface SaveProblem {
@@ -77,6 +81,7 @@ interface SaveProblem {
     MatOption,
     MatProgressBar,
     ConditionGroupComponent,
+    DryRunReportComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -243,6 +248,32 @@ interface SaveProblem {
             {{ 'automations.builder.enabled' | transloco }}
           </label>
 
+          @if (canDryRun() && draft()!.trigger) {
+            <div class="flex flex-col gap-2">
+              <div>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="testing()"
+                  (click)="dryRun()"
+                  data-testid="dry-run-button"
+                >
+                  <hos-icon matButtonIcon name="science" size="sm" class="me-1" />{{
+                    (testing() ? 'automations.dryRun.running' : 'automations.dryRun.button') | transloco
+                  }}
+                </button>
+              </div>
+              @if (dryRunFailed()) {
+                <p class="m-0 text-hos-sm text-hos-danger" role="alert">
+                  {{ 'automations.dryRun.failed' | transloco }}
+                </p>
+              }
+              @if (dryRunResult(); as result) {
+                <hos-dry-run-report [result]="result" [timeZone]="businessDay.timeZoneId()" />
+              }
+            </div>
+          }
+
           @if (problem(); as current) {
             <div class="critical-status flex flex-col gap-1 px-4 py-3 text-hos-sm" role="alert">
               <span>{{ current.key | transloco }}</span>
@@ -327,6 +358,11 @@ export class AutomationRulePage {
   protected readonly draft = signal<RuleDraft | null>(null);
   protected readonly problem = signal<SaveProblem | null>(null);
   protected readonly confirmingDelete = signal(false);
+  protected readonly testing = signal(false);
+  protected readonly dryRunResult = signal<DryRunResponse | null>(null);
+  protected readonly dryRunFailed = signal(false);
+  protected readonly businessDay = inject(BusinessDayStore);
+  protected readonly canDryRun = computed(() => this.auth.permissionSet().has('automations.dry-run'));
 
   protected readonly catalog = resource({
     params: () => this.auth.contextKey(),
@@ -395,7 +431,37 @@ export class AutomationRulePage {
     return this.catalog.value()?.actions.find((action) => action.type === type);
   }
 
+  /** AU5: what the draft would have done on the last 30 days of the Ops Timeline — nothing is carried out. */
+  protected async dryRun(): Promise<void> {
+    const catalog = this.catalog.value();
+    const draft = this.draft();
+    if (!catalog || !draft?.trigger) {
+      return;
+    }
+    this.testing.set(true);
+    this.dryRunFailed.set(false);
+    try {
+      const complete =
+        missing(catalog, draft).filter((reason) => reason !== 'automations.builder.missing.name').length === 0;
+      this.dryRunResult.set(
+        await this.api.invoke(dryRunAutomationRule, {
+          body: {
+            trigger: draft.trigger,
+            conditions: toConditionsJson(catalog, draft.trigger, draft.conditions),
+            actions: complete ? toActionsJson(draft.actions) : null,
+          },
+        }),
+      );
+    } catch {
+      this.dryRunResult.set(null);
+      this.dryRunFailed.set(true);
+    } finally {
+      this.testing.set(false);
+    }
+  }
+
   protected edit(change: Partial<RuleDraft>): void {
+    this.dryRunResult.set(null);
     this.problem.set(null);
     this.draft.update((draft) => (draft ? { ...draft, ...change } : draft));
   }

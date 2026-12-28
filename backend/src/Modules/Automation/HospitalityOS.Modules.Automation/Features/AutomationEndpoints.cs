@@ -8,7 +8,10 @@ using Microsoft.AspNetCore.Routing;
 
 namespace HospitalityOS.Modules.Automation.Features;
 
-/// <summary><c>/api/automations</c>: catalog, rules, templates, executions and limits — all <c>automations.manage</c> (OW, GM).</summary>
+/// <summary>
+/// <c>/api/automations</c>: catalog, rules, templates, executions and limits — <c>automations.manage</c> (OW, GM); the dry-run
+/// — <c>automations.dry-run</c>.
+/// </summary>
 internal static class AutomationEndpoints
 {
     public static void Map(IEndpointRouteBuilder endpoints)
@@ -82,6 +85,15 @@ internal static class AutomationEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .RequirePermission(Permissions.Automations.Manage);
+
+        // AU5 (task 5.4): what a rule — saved or not — would have done on the last 30 days of the Ops Timeline; never acts.
+        group.MapPost(
+                "/dry-run",
+                async (DryRunBody body, IDispatcher dispatcher, CancellationToken cancellationToken) =>
+                    (await dispatcher.QueryAsync(new DryRun(body.Trigger, body.Conditions, body.Actions), cancellationToken)).ToHttpResult())
+            .WithName("DryRunAutomationRule")
+            .ProducesValidationProblem()
+            .RequirePermission(Permissions.Automations.DryRun);
 
         var executions = group.MapGroup("/executions");
         executions.MapGet(

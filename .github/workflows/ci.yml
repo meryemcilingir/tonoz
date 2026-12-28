@@ -61,6 +61,8 @@ jobs:
       # The output is kept for the test-count badge (the "Test run summary" lines of Microsoft.Testing.Platform).
       - name: Test
         shell: bash
+        env:
+          HOS_TEST_SERVER_LOG_DIR: ${{ runner.temp }}/server-logs
         run: dotnet test --configuration Release --no-build 2>&1 | tee "$RUNNER_TEMP/backend-test-output.log"
 
       # The README's test-count badge: a shields.io endpoint file written from this run's own summary, never by hand.
@@ -101,6 +103,24 @@ jobs:
         run: |
           report=tests/HospitalityOS.Simulation.Tests/bin/Release/net10.0/sandbox-clone-timings.md
           if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; cat "$report"; fi
+
+      # The in-process API's log (ServerLogFile, one file per test assembly), kept when a test failed.
+      - name: Server log size
+        if: always()
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/server-logs"
+          [ -d "$dir" ] || { echo "No server log was written."; exit 0; }
+          echo "Server log: $(cat "$dir"/*.log | wc -l) lines in $(ls "$dir" | wc -l) files ($(du -sh "$dir" | cut -f1))." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the server log
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: api-server-log
+          path: ${{ runner.temp }}/server-logs
+          if-no-files-found: ignore
+          retention-days: 7
 
       # A stale OpenAPI contract: the served document, to commit on a machine that cannot run the contract test.
       - name: Upload the served OpenAPI document

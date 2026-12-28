@@ -114,6 +114,7 @@ jobs:
         env:
           HOS_TEST_NOW: ${{ steps.instant.outputs.iso }}
           HOS_EXPECT_SYSTEM_DATE: ${{ steps.instant.outputs.date }}
+          HOS_TEST_SERVER_LOG_DIR: ${{ runner.temp }}/server-logs
         run: |
           real=$(date -u +%s)
           sudo timedatectl set-ntp false || true
@@ -122,6 +123,24 @@ jobs:
           sudo date -u -s "$HOS_TEST_NOW"
           date -u
           dotnet test --configuration Release --no-build
+
+      # The in-process API's log (ServerLogFile, one file per test assembly), kept when a test failed.
+      - name: Server log size
+        if: always()
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/server-logs"
+          [ -d "$dir" ] || { echo "No server log was written."; exit 0; }
+          echo "Server log: $(cat "$dir"/*.log | wc -l) lines in $(ls "$dir" | wc -l) files ($(du -sh "$dir" | cut -f1))." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the server log
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: api-server-log-${{ matrix.label }}
+          path: ${{ runner.temp }}/server-logs
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Summary
         if: always()

@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Serilog.Core;
 
 namespace HospitalityOS.IntegrationTests;
 
@@ -102,6 +103,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         foreach (var (key, value) in _settings ?? new Dictionary<string, string>())
         {
             builder.UseSetting(key, value);
+        }
+
+        // The server log as a file when the run asks for it (CI uploads it when a test fails).
+        if (ServerLogFile.Enabled)
+        {
+            builder.ConfigureTestServices(services => services.AddSingleton<ILogEventSink, ServerLogFile>());
         }
 
         // The run's fixed clock first, so a test's own clock (configureServices) still replaces it.

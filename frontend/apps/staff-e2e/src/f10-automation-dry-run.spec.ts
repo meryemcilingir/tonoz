@@ -45,7 +45,9 @@ test('F-10 a template tested on the last 30 days, switched on, raises the second
   await expect(page).toHaveURL(/\/automations\/[0-9a-f-]{36}$/, { timeout: 15_000 });
   await expect(page.getByText(/Acts as .* · version 1/)).toBeVisible();
 
-  // The demo guest asks for towels twice.
+  // The notification center is open while the demo guest asks for towels twice.
+  await page.goto('/notifications');
+  await expect(page.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
   const { url, roomNumber } = await demo<{ url: string; roomNumber: string }>(base, sandbox, '/guest-access');
   const guest = await guestPhone(browser, url);
   await guest.getByTestId('guest-requests-link').click();
@@ -53,14 +55,11 @@ test('F-10 a template tested on the last 30 days, switched on, raises the second
   await ask(guest, 'Still waiting for the towels.');
 
   // The front office (the general manager holds stays.check-in) is told, with the rule's name and the room. The center
-  // lists what was there when it opened (the bell is the live part), so it is opened again until the rule has run.
-  await expect(async () => {
-    await page.goto('/notifications');
-    await expect(page.getByTestId('notification-center')).toContainText(
-      `Second request of the same kind → priority high (room ${roomNumber}): Repeated guest request: please check on the guest.`,
-      { timeout: 5_000 },
-    );
-  }).toPass({ timeout: 60_000 });
+  // is open before the rule runs and shows the notification as it arrives, like the bell.
+  await expect(page.getByTestId('notification-center')).toContainText(
+    `Second request of the same kind → priority high (room ${roomNumber}): Repeated guest request: please check on the guest.`,
+    { timeout: 60_000 },
+  );
 
   // The run is in the history; one action done, one telling the team.
   await page.goto('/automations/executions');

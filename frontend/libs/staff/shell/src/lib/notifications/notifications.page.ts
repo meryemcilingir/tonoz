@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Api,
@@ -9,9 +9,10 @@ import {
 } from '@hos/shared/api-client';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import { EmptyStateComponent, IconComponent, LoadErrorComponent, MatButton, MatProgressBar } from '@hos/shared/ui';
+import { RealtimeConnection } from '@hos/shared/realtime';
 import { formatTime } from '@hos/shared/util';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
-import { NotificationsStore } from '@hos/staff/data-access-notifications';
+import { NOTIFICATION_CREATED, NotificationsStore } from '@hos/staff/data-access-notifications';
 import { notificationIcon, notificationParams, notificationTextKey, notificationTone } from './notification-text';
 
 type Filter = 'all' | 'unread';
@@ -19,7 +20,9 @@ type Filter = 'all' | 'unread';
 /**
  * The notification center (task 3.9, apps-pages-and-flows.md): every notification of the user in this hotel, newest
  * first, unread ones marked in words and weight (never colour alone), "unread only", older pages on demand, mark all as
- * read. Opening one marks it read and goes to its page — the same as the bell, which shows the latest 30.
+ * read. Opening one marks it read and goes to its page — the same as the bell, which shows the latest 30. Live like the
+ * bell: a new notification (the same realtime hint) or a reconnect loads the newest page again and puts what is new on
+ * top, keeping the older pages already shown.
  */
 @Component({
   selector: 'hos-notifications-page',
@@ -133,6 +136,12 @@ export class NotificationsPage {
 
   constructor() {
     void this.reload();
+    const realtime = inject(RealtimeConnection);
+    const offs = [
+      realtime.onMessage(NOTIFICATION_CREATED, () => void this.refresh()),
+      realtime.onReconnected(() => void this.refresh()),
+    ];
+    inject(DestroyRef).onDestroy(() => offs.forEach((off) => off()));
   }
 
   protected icon = notificationIcon;
@@ -185,6 +194,28 @@ export class NotificationsPage {
     await this.reload();
   }
 
+  /** The newest page again: new notifications go on top, known ones take their current read state. */
+  private async refresh(): Promise<void> {
+    if (this.items().length === 0) {
+      await this.reload();
+      return;
+    }
+    try {
+      const response = await this.api.invoke(listMyNotifications, {
+        unreadOnly: this.filter() === 'unread' ? true : undefined,
+      });
+      const current = new Map(response.items.map((item) => [item.id, item]));
+      this.items.update((items) => {
+        const known = new Set(items.map((item) => item.id));
+        const fresh = response.items.filter((item) => !known.has(item.id));
+        return [...fresh, ...items.map((item) => current.get(item.id) ?? item)];
+      });
+      this.unread.set(response.unread);
+    } catch {
+      // Keep what the page shows; the next notification or reconnect loads again.
+    }
+  }
+
   private async page(before: string | undefined): Promise<void> {
     this.loading.set(true);
     this.failed.set(false);
@@ -193,7 +224,10 @@ export class NotificationsPage {
         before,
         unreadOnly: this.filter() === 'unread' ? true : undefined,
       });
-      this.items.update((items) => [...items, ...response.items]);
+      this.items.update((items) => {
+        const known = new Set(items.map((item) => item.id));
+        return [...items, ...response.items.filter((item) => !known.has(item.id))];
+      });
       this.unread.set(response.unread);
       this.hasMore.set(response.hasMore ?? false);
     } catch {

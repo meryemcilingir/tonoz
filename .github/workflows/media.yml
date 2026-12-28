@@ -1,7 +1,7 @@
 # Product video and GIFs (task 2.14) for docs/media: the hosted demo's own stack (compose.production.yml +
 # compose.demo.yml, the Demo environment with its template snapshot) on images built from this commit, then
 # frontend/tools/media/record-demo.mjs drives a visitor's sandbox like a real user, records it and encodes the MP4,
-# its poster and captions and three GIFs.
+# its poster and captions and the GIFs (v0.3: concierge, concierge-handover, guest-recovery).
 #
 #   run by hand     record, then open a pull request that commits the files under docs/media (and the landing page's
 #                   copy of the video under frontend/apps/landing/public/video)

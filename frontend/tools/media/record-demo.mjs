@@ -1,14 +1,14 @@
-// Product video and GIFs (task 2.14, v0.2 storyline from release 3.13) for docs/media: a visitor's sandbox in the Demo
+// Product video and GIFs (task 2.14; v0.3 storyline, release 4.9) for docs/media: a visitor's sandbox in the Demo
 // environment, driven like a real user with Playwright and recorded, then cut and encoded with ffmpeg.
 //
 //   a) Command Center overview (general manager)
-//   b) guest request: the demo guest's check-in QR opens the guest app on the phone; the guest reports that the air
-//      conditioning does not work and the maintenance supervisor's queue shows it at once with its SLA; the hotel's clock
-//      runs at 60× (Hotel Day Simulator) and the request escalates — the wait is cut out
-//   c) room service: the guest orders a dish with their recorded allergen — marked on the menu and confirmed first —
-//      and the kitchen display shows the ticket live; the kitchen accepts and the phone follows without a reload
-//   d) live sync: the housekeeper cleans a room on the phone, the receptionist's Room Board follows without a reload
-//   e) end card
+//   b) AI concierge on the guest's phone beside the general manager's request queue: the opt-in first; a question
+//      answered from the hotel's knowledge base; two towels — a card, carried out only by the tap on Confirm, in the
+//      queue at once; an unknown question — "I don't know" and a handover to reception (simulated provider)
+//   c) guest recovery: the guest reports the broken air conditioning, the hotel's clock runs at 60× past the SLA (the
+//      wait is cut out), the guest writes again, unhappy; the recovery case reaches the general manager, who sees why
+//      and records a gesture
+//   d) end card
 //
 // Run in frontend/: `node tools/media/record-demo.mjs` against a running Demo stack (BASE_URL, default
 // http://localhost:8080; OUT, default ../docs/media; WORK, the raw recordings, default a temp folder; FFMPEG, default
@@ -305,49 +305,6 @@ async function card(recording, { title, line }) {
   );
 }
 
-/** The check-in QR (the API's SVG) on a card over the page, as reception shows it to the guest. */
-async function qrCard(recording, svg, line) {
-  await recording.page.evaluate(
-    ([markup, text]) => {
-      document.getElementById('media-card')?.remove();
-      const box = document.createElement('div');
-      box.id = 'media-card';
-      box.setAttribute('aria-hidden', 'true');
-      Object.assign(box.style, {
-        position: 'fixed',
-        inset: '0',
-        zIndex: '2147483645',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 'var(--space-4)',
-        background: 'var(--color-surface-subtle)',
-        color: 'var(--color-text-primary)',
-        font: 'var(--font-weight-medium) var(--text-xl) / var(--leading-xl) var(--font-ui)',
-        transition: 'opacity 500ms ease-out',
-      });
-      const code = document.createElement('div');
-      Object.assign(code.style, {
-        width: '280px',
-        height: '280px',
-        padding: 'var(--space-4)',
-        background: 'var(--color-surface)',
-        borderRadius: 'var(--radius-md)',
-        boxShadow: 'var(--shadow-dialog)',
-      });
-      code.innerHTML = markup;
-      code.querySelector('svg')?.setAttribute('width', '100%');
-      code.querySelector('svg')?.setAttribute('height', '100%');
-      const sub = document.createElement('div');
-      sub.textContent = text;
-      box.append(code, sub);
-      document.body.append(box);
-    },
-    [svg, line],
-  );
-}
-
 async function hideCard(recording) {
   await recording.page.evaluate(() => {
     const box = document.getElementById('media-card');
@@ -441,179 +398,187 @@ async function commandCenter(sandbox) {
   return { kind: 'single', name: 'command-center', recording: manager, start, end };
 }
 
-async function liveSync(sandbox) {
-  const board = await recordedPage(sandbox, 'Receptionist', { viewport: BOARD, name: 'b-board' });
-  const phone = await recordedPage(sandbox, 'Housekeeper', { viewport: PHONE, phone: true, name: 'b-phone' });
-  await open(board, '/room-board', 'Room Board');
-  await expect(board.page.getByRole('status').filter({ hasText: 'Live' })).toBeVisible();
-  await open(phone, '/housekeeping/my-tasks', 'My tasks');
-
-  // The first room the housekeeper can work on: an open task to take, or one of theirs to start.
-  const next = phone.page.getByRole('button', { name: /^(Take|Start) room / }).first();
-  await expect(next).toBeVisible();
-  const label = (await next.textContent())?.trim() ?? '';
-  const room = /room (\S+)/i.exec((await next.getAttribute('aria-label')) ?? label)?.[1];
-  if (!room) throw new Error(`No room number in the housekeeper's button "${label}".`);
-  log(`live sync: room ${room}`);
-  const cell = board.page.locator(`hos-room-cell button[data-room="${room}"]`);
-  await expect(cell).toBeVisible();
-  const before = await cell.getAttribute('data-cleanliness');
-  await spotlight(board, cell);
-
-  const start = Date.now();
-  await caption(board, `Live sync: the housekeeper cleans room ${room} on the phone`);
-  await sleep(3600);
-  const take = phone.page.getByRole('button', { name: `Take room ${room}` });
-  if (await take.isVisible()) {
-    await press(phone, take, { phone: true });
-    await sleep(2400);
-  }
-  await press(phone, phone.page.getByRole('button', { name: `Start room ${room}` }), { phone: true });
-  await expect(cell).toHaveAttribute('data-cleanliness', 'Cleaning');
-  await caption(board, 'The front desk board follows every tap, without a reload');
-  await sleep(3600);
-  await press(phone, phone.page.getByRole('button', { name: `Room ${room} is clean` }), { phone: true });
-  await expect(cell).toHaveAttribute('data-cleanliness', /^(Clean|Inspected)$/);
-  await expect(phone.page.locator(`[data-task-room="${room}"]`)).toHaveCount(0);
-  await caption(board, `Room ${room} is clean: everyone sees it at once`);
-  await sleep(4000);
-  const end = Date.now();
-  log(`live sync: room ${room} ${before} → ${await cell.getAttribute('data-cleanliness')}`);
-  await finish(board, phone);
-  return { kind: 'side-by-side', name: 'live-sync', left: board, right: phone, start, end };
-}
-
-/** The demo guest's stay (the one the simulator never touches): its check-in QR, link and room. */
 async function demoGuest(sandbox) {
   const access = await demo(sandbox, 'POST', '/guest-access', {});
   log(`demo guest: room ${access.roomNumber}`);
   return access;
 }
 
-async function guestRequest(sandbox, access) {
-  const room = access.roomNumber;
-  const queue = await recordedPage(sandbox, 'MaintenanceSupervisor', { viewport: BOARD, name: 'b-queue' });
-  const phone = await recordedGuest('b-phone');
-  await open(queue, '/guest-requests', 'Guest requests');
-  await phone.page.goto('about:blank');
+/** One message to the concierge, as the guest types it; resolves once the concierge's reply has arrived. */
+async function ask(phone, text) {
+  const replies = phone.page.locator('[data-role="Assistant"]');
+  const before = await replies.count();
+  await type(phone.page.getByTestId('concierge-input'), text);
+  await press(phone, phone.page.getByTestId('concierge-send'), { phone: true });
+  await expect(replies).toHaveCount(before + 1);
+  return replies.last();
+}
 
-  const start = Date.now();
-  await qrCard(queue, access.qrSvg, `Room ${room}: the guest's check-in QR`);
-  await caption(queue, 'The guest scans the check-in QR: their stay opens on the phone');
+/**
+ * v0.3: the AI concierge on the guest's phone beside the general manager's request queue — the opt-in first, a question
+ * answered from the hotel's own information, a request that happens only with the tap on Confirm, and a question the
+ * hotel's information does not answer, handed over to reception. The simulated provider plays the concierge.
+ */
+async function concierge(sandbox, access) {
+  const room = access.roomNumber;
+  const queue = await recordedPage(sandbox, 'Manager', { viewport: BOARD, name: 'b-concierge-queue' });
+  const phone = await recordedGuest('b-concierge-phone');
+  await open(queue, '/guest-requests', 'Guest requests');
   await phone.page.goto(access.url);
   await expect(phone.page.getByTestId('guest-room')).toBeVisible();
-  await sleep(2400);
-  await hideCard(queue);
-  await press(phone, phone.page.getByTestId('guest-requests-link'), { phone: true });
-  await caption(queue, 'Something is broken: the guest tells the hotel in their own words');
-  await sleep(900);
-  await phone.page.locator('[data-category="MaintenanceIssue"]').check();
-  await sleep(500);
-  await type(phone.page.locator('#request-text'), 'The air conditioning is not working.');
-  await press(phone, phone.page.getByTestId('send-request'), { phone: true });
-  const mine = phone.page.locator('[data-request]').filter({ hasText: 'air conditioning' });
-  await expect(mine.getByTestId('request-status')).toHaveText('Received');
-  const queued = queue.page
+  const rows = queue.page
     .getByRole('region', { name: /Open requests/ })
     .locator('[data-request]')
     .filter({ hasText: room });
-  await expect(queued).toBeVisible();
-  await spotlight(queue, queued);
-  await caption(queue, 'Maintenance sees it at once, with its 30-minute SLA');
-  await sleep(4200);
+
+  const start = Date.now();
+  await caption(queue, "The guest opens the hotel's AI concierge on the phone");
+  await press(phone, phone.page.getByTestId('guest-concierge-link'), { phone: true });
+  const consent = phone.page.getByTestId('concierge-consent');
+  await expect(consent).toBeVisible();
+  await spotlight(phone, consent);
+  await caption(queue, 'Nothing goes to an AI until the guest allows it — "No thanks" keeps reception');
+  await sleep(3600);
+  await press(phone, phone.page.getByTestId('concierge-allow'), { phone: true });
+  await expect(consent).toBeHidden();
+
+  const breakfast = await ask(phone, 'What time is breakfast?');
+  await expect(breakfast).toContainText('07:00');
+  await spotlight(phone, breakfast);
+  await caption(queue, "Answers come only from the hotel's own information");
+  await sleep(3600);
+
+  await ask(phone, 'Could I have two extra towels, please?');
+  const towels = phone.page.locator('[data-proposal="create_service_request"]').last();
+  await expect(towels).toHaveAttribute('data-status', 'Proposed');
+  await spotlight(phone, towels);
+  const posterAt = Date.now() + 900;
+  await caption(queue, 'Anything that changes something is a card: nothing happens before Confirm');
+  await sleep(3400);
+  await press(phone, towels.getByTestId('concierge-confirm'), { phone: true });
+  await expect(towels).toHaveAttribute('data-status', 'Executed');
+  const towelRow = rows.filter({ hasText: 'Towels' });
+  await expect(towelRow).toBeVisible();
+  await spotlight(queue, towelRow);
+  await caption(queue, 'Confirmed: the request is in the queue at once, with its SLA');
+  await sleep(3600);
   const firstEnd = Date.now();
 
-  // Half an hour passes in the hotel: the simulator runs the demo hotel's clock at 60×. The wait is not in the video.
-  await hideCaption(queue);
-  await demo(sandbox, 'POST', '/simulation', { scenario: 'room-service-evening', speed: 60 });
-  await expect(queued.getByTestId('request-escalated')).toContainText(/Escalated/, { timeout: 150_000 });
-  await demo(sandbox, 'DELETE', '/simulation');
-  await spotlight(queue, queued);
   const secondStart = Date.now();
-  await caption(queue, 'Half an hour later, nobody has acted: it escalates to the supervisor');
-  await sleep(4600);
+  const unknown = await ask(phone, 'Is there a casino in the hotel?');
+  await expect(unknown).toContainText("don't know");
+  const handover = phone.page.locator('[data-proposal="handover_to_reception"]').last();
+  await expect(handover).toHaveAttribute('data-status', 'Proposed');
+  await spotlight(phone, handover);
+  await caption(queue, "Not in the hotel's information: the concierge says so and offers reception");
+  await sleep(3600);
+  await press(phone, handover.getByTestId('concierge-confirm'), { phone: true });
+  await expect(handover).toHaveAttribute('data-status', 'Executed');
+  const receptionRow = rows.filter({ hasText: 'Message for reception' });
+  await expect(receptionRow).toBeVisible();
+  await spotlight(queue, receptionRow);
+  await caption(queue, 'Reception gets the question with a summary of the chat');
+  await sleep(3600);
   const secondEnd = Date.now();
   await finish(queue, phone);
   return [
-    { kind: 'side-by-side', name: 'guest-request', left: queue, right: phone, start, end: firstEnd },
     {
       kind: 'side-by-side',
-      name: 'guest-request-escalated',
+      name: 'concierge',
       left: queue,
+      right: phone,
+      start,
+      end: firstEnd,
+      poster: (posterAt - start) / 1000,
+    },
+    { kind: 'side-by-side', name: 'concierge-handover', left: queue, right: phone, start: secondStart, end: secondEnd },
+  ];
+}
+
+/**
+ * v0.3: guest recovery — the guest reports the broken air conditioning, nobody acts within the SLA (the hotel's clock
+ * runs at 60×, the wait is cut out), the guest writes again, unhappy; the recovery case reaches the general manager, who
+ * sees why and records a gesture.
+ */
+async function guestRecovery(sandbox, access) {
+  const room = access.roomNumber;
+  const manager = await recordedPage(sandbox, 'Manager', { viewport: BOARD, name: 'c-recovery' });
+  const phone = await recordedGuest('c-recovery-phone');
+  await open(manager, '/recovery', 'Guest recovery');
+  await phone.page.goto(access.url);
+  await expect(phone.page.getByTestId('guest-room')).toBeVisible();
+  await phone.page.getByTestId('guest-requests-link').click();
+  const report = async (text) => {
+    await phone.page.locator('[data-category="MaintenanceIssue"]').check();
+    await type(phone.page.locator('#request-text'), text);
+    await press(phone, phone.page.getByTestId('send-request'), { phone: true });
+    await expect(phone.page.locator('[data-request]').filter({ hasText: text })).toBeVisible();
+  };
+
+  const start = Date.now();
+  await caption(manager, 'The guest reports that the air conditioning is not working');
+  await report('The air conditioning is not working.');
+  await sleep(1800);
+  const firstEnd = Date.now();
+
+  // Half an hour passes in the hotel without anyone acting (simulator at 60×, about 30 s); the wait is not in the video.
+  await hideCaption(manager);
+  await demo(sandbox, 'POST', '/simulation', { scenario: 'room-service-evening', speed: 60 });
+  await sleep(36_000);
+
+  const secondStart = Date.now();
+  await caption(manager, 'Half an hour later, still broken — and the guest is unhappy');
+  await report('Still not working, this is terrible.');
+  await sleep(1800);
+  const secondEnd = Date.now();
+
+  // The recovery scan runs every minute: wait for the case (cut out), then stop the hotel's fast clock.
+  await hideCaption(manager);
+  const listed = manager.page.locator(`[data-room="${room}"]`);
+  await expect(async () => {
+    await manager.page.reload();
+    await expect(listed).toBeVisible({ timeout: 4_000 });
+  }).toPass({ timeout: 150_000, intervals: [5_000] });
+  await demo(sandbox, 'DELETE', '/simulation');
+  await manager.page.waitForLoadState('networkidle').catch(() => undefined);
+
+  const thirdStart = Date.now();
+  await spotlight(manager, listed);
+  await caption(manager, 'A recovery case reaches the general manager before check-out');
+  await sleep(3400);
+  await press(manager, listed);
+  await expect(manager.page.getByTestId('recovery-case')).toHaveAttribute('data-status', 'Open');
+  const signals = manager.page.getByTestId('recovery-signals');
+  await expect(signals).toContainText('Repeat request');
+  await spotlight(manager, signals);
+  await caption(manager, 'Why: a repeat request, a missed response time, unhappy words');
+  await sleep(3600);
+  await type(manager.page.getByTestId('recovery-text'), 'Complimentary dessert sent to the room.');
+  await press(manager, manager.page.getByTestId('recovery-gesture'));
+  await expect(manager.page.locator('[data-kind="Gesture"]')).toBeVisible();
+  await caption(manager, 'The manager records what was done; a folio credit needs its own permission');
+  await sleep(3400);
+  const thirdEnd = Date.now();
+  await finish(manager, phone);
+  return [
+    { kind: 'side-by-side', name: 'guest-recovery', left: manager, right: phone, start, end: firstEnd },
+    {
+      kind: 'side-by-side',
+      name: 'guest-recovery-again',
+      left: manager,
       right: phone,
       start: secondStart,
       end: secondEnd,
     },
+    {
+      kind: 'side-by-side',
+      name: 'guest-recovery-case',
+      left: manager,
+      right: phone,
+      start: thirdStart,
+      end: thirdEnd,
+    },
   ];
-}
-
-/** The demo guest's food allergy, recorded by reception (celery: the lentil soup of the template's menu contains it). */
-async function recordAllergy(sandbox, room) {
-  const desk = await switchRole(sandbox, 'Receptionist');
-  const headers = { Authorization: `Bearer ${desk.accessToken}` };
-  const stays = await api('GET', '/api/stays', { headers });
-  const stay = stays.find((candidate) => candidate.roomNumber === room);
-  if (!stay) throw new Error(`No stay in room ${room}.`);
-  const guest = await api('GET', `/api/guests/by-reservation/${stay.reservationId}`, { headers });
-  await api('POST', `/api/guests/${guest.id}/preferences`, {
-    headers,
-    body: { category: 'Allergy', allergyTag: 'Food', allergen: 'Celery', value: 'Celery — severe' },
-  });
-}
-
-async function roomService(sandbox, first) {
-  // A new QR for the same pinned stay (the guest scans it again later in the evening).
-  const access = await demoGuest(sandbox);
-  const room = access.roomNumber;
-  if (room !== first.roomNumber) throw new Error(`The demo guest moved from room ${first.roomNumber} to ${room}.`);
-  await recordAllergy(sandbox, room);
-  const kitchen = await recordedPage(sandbox, 'Kitchen', { viewport: BOARD, name: 'c-kitchen' });
-  const phone = await recordedGuest('c-phone');
-  await open(kitchen, '/kitchen', 'Kitchen display');
-  await phone.page.goto(access.url);
-  await expect(phone.page.getByTestId('guest-room')).toBeVisible();
-
-  const start = Date.now();
-  await caption(kitchen, 'Room service: the guest orders from the menu on the phone');
-  await press(phone, phone.page.getByTestId('guest-room-service-link'), { phone: true });
-  await expect(phone.page.getByTestId('allergy-notice')).toBeVisible();
-  const soup = phone.page.locator('[data-menu-item]').filter({ hasText: 'Red lentil soup' });
-  await expect(soup.getByTestId('item-allergy-warning')).toContainText('celery');
-  await soup.scrollIntoViewIfNeeded();
-  await spotlight(phone, soup);
-  await caption(kitchen, "Every dish shows its EU allergens; the guest's own allergy is marked");
-  await sleep(3400);
-  await press(phone, soup.getByTestId('add-item'), { phone: true });
-  await sleep(700);
-  await press(phone, phone.page.getByTestId('place-order'), { phone: true });
-  await expect(phone.page.getByTestId('allergy-confirm')).toContainText('Red lentil soup');
-  const posterAt = Date.now() + 900;
-  await caption(kitchen, 'Before the order is sent, the guest confirms it on purpose');
-  await sleep(3000);
-  await press(phone, phone.page.getByTestId('order-anyway'), { phone: true });
-  const mine = phone.page.locator('[data-order]').first();
-  await expect(mine.getByTestId('order-status')).toHaveText('Sent to the kitchen');
-  const ticket = kitchen.page.locator('[data-column="new"]').locator(`[data-ticket-room="${room}"]`);
-  await expect(ticket).toBeVisible();
-  await expect(ticket.getByTestId('ticket-allergies')).toContainText('Celery — severe');
-  await spotlight(kitchen, ticket);
-  await caption(kitchen, 'The kitchen display shows the ticket live: allergy in full, never the name');
-  await sleep(3800);
-  await press(kitchen, ticket.locator('[data-action="accept"]'));
-  await expect(mine.getByTestId('order-status')).toHaveText('Accepted');
-  await caption(kitchen, "Accepted: the guest's phone follows, without a reload");
-  await sleep(3600);
-  const end = Date.now();
-  await finish(kitchen, phone);
-  return {
-    kind: 'side-by-side',
-    name: 'room-service',
-    left: kitchen,
-    right: phone,
-    start,
-    end,
-    poster: (posterAt - start) / 1000,
-  };
 }
 
 async function endCard(sandbox) {
@@ -792,7 +757,7 @@ try {
 
   const access = await demoGuest(sandbox);
   const scenes = [];
-  for (const scene of [commandCenter, guestRequest, roomService, liveSync, endCard]) {
+  for (const scene of [commandCenter, concierge, guestRecovery, endCard]) {
     log(`scene ${scene.name}…`);
     // A scene may give several parts of its recordings (the guest request: before and after the cut-out wait).
     for (const recorded of [await scene(sandbox, access)].flat()) {
@@ -838,10 +803,13 @@ try {
   );
   const clipOf = (name) => clips.find((clip) => clip.scene.name === name).file;
   encodeGif(
-    join([clipOf('guest-request'), clipOf('guest-request-escalated')], 'guest-request-joined'),
-    path.join(staged, 'guest-request.gif'),
+    join(
+      [clipOf('guest-recovery'), clipOf('guest-recovery-again'), clipOf('guest-recovery-case')],
+      'guest-recovery-joined',
+    ),
+    path.join(staged, 'guest-recovery.gif'),
   );
-  for (const name of ['room-service', 'live-sync']) {
+  for (const name of ['concierge', 'concierge-handover']) {
     encodeGif(clipOf(name), path.join(staged, `${name}.gif`));
   }
 

@@ -10888,6 +10888,46 @@
         }
       }
     },
+    "/api/automations/dry-run": {
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "DryRunAutomationRule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DryRunBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DryRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/automations/settings": {
       "get": {
         "tags": [
@@ -11328,46 +11368,6 @@
           }
         }
       }
-    },
-    "/api/automations/dry-run": {
-      "post": {
-        "tags": [
-          "Automations"
-        ],
-        "operationId": "DryRunAutomationRule",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DryRunBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DryRunResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -11506,6 +11506,22 @@
           }
         }
       },
+      "AssigneeResponse": {
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
       "AssignRoomBody": {
         "required": [
           "roomId",
@@ -11534,22 +11550,6 @@
           }
         }
       },
-      "AssigneeResponse": {
-        "required": [
-          "id",
-          "displayName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "displayName": {
-            "type": "string"
-          }
-        }
-      },
       "AutomationOrigin": {
         "required": [
           "executionId",
@@ -11575,7 +11575,8 @@
             ],
             "format": "int32"
           }
-        }
+        },
+        "description": "Task 5.5 (automation-engine.md §6): the automation run that created a request, task or work order — its execution and,\nwhen the rule's own action created it, the rule's name and version. Screens show \"Created by automation\" with it."
       },
       "AutomationSettingsBody": {
         "required": [
@@ -15049,6 +15050,21 @@
           "Cancelled"
         ]
       },
+      "Login": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
       "LogInvocationResponse": {
         "required": [
           "id",
@@ -15183,21 +15199,6 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "Login": {
-        "required": [
-          "email",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
           }
         }
       },

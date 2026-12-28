@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Automation module tests (v0.4, ADR-0035). Task 5.1: the DSL as unit tests — the pure evaluator (examples and
+       seeded property-based checks), the validator, the static loop check (AU8) and the templates. The engine's tests
+       against a real PostgreSQL (Testcontainers) follow with 5.2. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\HospitalityOS.IntegrationTests.Shared\HospitalityOS.IntegrationTests.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -9,6 +9,10 @@
     <Project Path="src/Host/HospitalityOS.Simulation/HospitalityOS.Simulation.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Automation/">
+    <Project Path="src/Modules/Automation/HospitalityOS.Modules.Automation.Contracts/HospitalityOS.Modules.Automation.Contracts.csproj" />
+    <Project Path="src/Modules/Automation/HospitalityOS.Modules.Automation/HospitalityOS.Modules.Automation.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Billing/">
     <Project Path="src/Modules/Billing/HospitalityOS.Modules.Billing.Contracts/HospitalityOS.Modules.Billing.Contracts.csproj" />
     <Project Path="src/Modules/Billing/HospitalityOS.Modules.Billing/HospitalityOS.Modules.Billing.csproj" />
@@ -76,6 +80,7 @@
     <Project Path="tests/HospitalityOS.Testing/HospitalityOS.Testing.csproj" />
   </Folder>
   <Folder Name="/tests/Modules/">
+    <Project Path="tests/Modules/HospitalityOS.Modules.Automation.Tests/HospitalityOS.Modules.Automation.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Billing.Tests/HospitalityOS.Modules.Billing.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.FrontDesk.Tests/HospitalityOS.Modules.FrontDesk.Tests.csproj" />
     <Project Path="tests/Modules/HospitalityOS.Modules.Housekeeping.Tests/HospitalityOS.Modules.Housekeeping.Tests.csproj" />

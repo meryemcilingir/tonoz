@@ -64,7 +64,9 @@ Concierge       → Dining, GuestServices, FrontDesk, Guests, Billing, PropertyS
                   v0.3, ADR-0033: Dining `IDiningGuestOrders` — menu and quote (queries), order (orchestrator command);
                   GuestServices `IGuestServicesConcierge` — request and privacy (orchestrator commands); Billing
                   `IGuestFolioSummaries` and FrontDesk, PropertySetup — queries. Reservations is not used.)
-Automation      → GuestServices, Housekeeping, Maintenance, Notifications
+Automation      → GuestServices, Housekeeping, Maintenance, Notifications (actions — orchestrator commands, ADR-0035),
+                  Identity (does the rule's owner still hold the action's permission, AU9), FrontDesk (stay facts for
+                  enrichment fields), Insights (the timeline history for the dry-run, AU5) — queries
 Simulation      → public command contracts of all modules (demo tenants only); since 3.11 (ADR-0032) Identity
                   (`IDemoActorSessions`) and Platform (`IDemoSandboxAccess`); every scenario step goes through the HTTP endpoints
 Insights        → (none; event-fed — the manual rebuild job of phase 5 is an orchestrator, §2)

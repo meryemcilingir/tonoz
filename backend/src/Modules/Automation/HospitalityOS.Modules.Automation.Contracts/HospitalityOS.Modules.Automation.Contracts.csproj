@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public surface of the Automation module (v0.4, ADR-0035): its integration events. No module depends on Automation
+       synchronously; it is an orchestrator that calls other modules' contracts. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\HospitalityOS.BuildingBlocks\HospitalityOS.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+</Project>

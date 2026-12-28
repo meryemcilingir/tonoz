@@ -35,6 +35,12 @@ An ADR records one significant decision: context, decision, consequences, altern
 | [0027](0027-dining-stock-at-placement-and-allergy-snapshots.md) | Dining: stock reserved at placement, allergy snapshots on the order, a Guests query, outlets inside Dining | Accepted |
 | [0028](0028-late-charges-after-check-out.md) | Late charges: a charge after check-out goes to the stay's late charges, decided under the folio's row lock | Accepted |
 | [0029](0029-file-storage-and-signed-urls.md) | File storage: tenant-prefixed keys on a volume, re-encoded images (SkiaSharp), signed URLs | Accepted |
+| [0030](0030-translation-of-guest-texts.md) | Translation of guest texts: consent first, redacted, cached per property, never in the request's way | Accepted |
+| [0031](0031-shift-handover-and-open-items.md) | Shift handover from an event-fed list of open items, approved once by someone else | Accepted |
+| [0032](0032-hotel-day-simulator-and-per-tenant-clock.md) | Hotel Day Simulator: a virtual clock per demo tenant, scenarios through the real endpoints | Accepted |
+| [0033](0033-ai-concierge-grounded-confirmed-limited.md) | AI concierge: grounded answers, a confirmation for every side effect, limits and an emergency bypass | Accepted |
+| [0034](0034-guest-recovery-engine.md) | Guest Recovery Engine — signals from own data, one open case, credits as money operations | Accepted |
+| [0035](0035-automation-engine-rules-act-as-their-owner.md) | Automation engine — typed rules that act as their owner, with static and run-time loop protection | Accepted |
 
 ## Template
 

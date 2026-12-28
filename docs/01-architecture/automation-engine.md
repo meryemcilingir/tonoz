@@ -1,6 +1,6 @@
 # Automation Engine
 
-Rules: AU1–AU5. Release: v0.4.
+Rules: AU1–AU10. Release: v0.4. Decisions: ADR-0035 (supersedes the system principal of §3: a rule acts as its owner).
 
 ## 1. Concept
 
@@ -28,7 +28,7 @@ Managers create **trigger → conditions → actions** rules without code. Rules
 - **Triggers**: whitelisted integration events (catalog marks them `automatable`).
 - **Fields**: each trigger declares a typed field schema (payload fields + a few computed "enrichment" fields resolved via contracts, e.g. `stay.vipLevel`). The builder only offers valid fields and operators for each type.
 - **Operators**: `eq, neq, in, gt, gte, lt, lte, contains, between, isTrue`; groups `all`/`any` (max depth 2).
-- **Actions** (whitelisted commands): `notify`, `create-service-request`, `create-hk-task`, `create-work-order`, `set-request-priority`, `add-guest-tag`, `post-handover-note`. Each maps to one public contract command.
+- **Actions** (whitelisted commands): `notify`, `create-service-request`, `create-hk-task`, `create-work-order`, `set-request-priority`. Each maps to one public contract command. `add-guest-tag` and `post-handover-note` are not built in v0.4 (ADR-0035 §2). The catalogs, fields and parameters: `docs/03-modules/automation.md`.
 - No scripting, no expressions beyond the above (AU1).
 
 ## 3. Execution
@@ -42,7 +42,7 @@ Integration event → AutomationConsumer (inbox)
   → save AutomationExecution (rule version, trigger event id, correlation, results)
 ```
 
-- Actions run with a **system principal** scoped to the property, holding only the permissions the action needs; the rule author must hold the permissions of all actions at save time (no privilege escalation via automation).
+- Actions run **as the rule's owner** (the user who last saved it, ADR-0035 §4): the owner must hold the permissions of all actions at save time (AU6) and still hold each one when it runs (AU9) — no privilege escalation via automation.
 - Events produced by actions carry the same `CorrelationId` and a `CausationId` chain → `Depth`.
 - Failure of one action is recorded; remaining actions continue unless the action is marked `stopOnFailure`.
 

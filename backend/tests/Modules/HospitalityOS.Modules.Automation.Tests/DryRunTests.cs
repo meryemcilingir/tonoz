@@ -67,6 +67,12 @@ public sealed class DryRunTests(PostgresFixture database)
         Assert.Equal(HttpStatusCode.Created, (await stay.CheckInAsync(await stay.ArrivalAsync(roomId, cancellationToken: Token), cancellationToken: Token)).Status);
         var first = await stay.Desk.PostJsonAsync("/api/guest-services/requests", new { category = "Towels", roomId }, Token, Guid.NewGuid().ToString("N"));
         Assert.True(first.Status == HttpStatusCode.Created, first.ToString());
+
+        // "The second request" is counted when the event is handled: wait until the first one's event was handled everywhere.
+        var firstId = first.Body.GetProperty("id").GetGuid().ToString();
+        Assert.Equal(1, await Eventually.UntilAsync(
+            () => hotel.CountAsync($"SELECT count(*) FROM guestservices.outbox_messages WHERE tenant_id = @tenant AND type = 'guestservices.service-request-created' AND payload->>'requestId' = '{firstId}' AND status = 'Processed'", Token),
+            count => count == 1, Token));
         var second = await stay.Desk.PostJsonAsync("/api/guest-services/requests", new { category = "Towels", roomId }, Token, Guid.NewGuid().ToString("N"));
         var secondId = second.Body.GetProperty("id").GetGuid();
 

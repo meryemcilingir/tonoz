@@ -103,7 +103,9 @@
     "recovery": "Misafir kurtarma",
     "recoverySettings": "Kurtarma ayarları",
     "automations": "Otomasyonlar",
-    "automationHistory": "Otomasyon geçmişi"
+    "automationHistory": "Otomasyon geçmişi",
+    "featureFlags": "Özellikler",
+    "dataTransfer": "İçe ve dışa aktarma"
   },
   "common": {
     "retry": "Tekrar dene",
@@ -2413,5 +2415,77 @@
   "automationOrigin": {
     "named": "“{{ rule }}” otomasyonu oluşturdu (s{{ version }})",
     "unnamed": "Bir otomasyon oluşturdu"
+  },
+  "featureFlags": {
+    "title": "Özellikler",
+    "subtitle": "Bu otelin özelliklerini açın ya da kapatın. Siz seçmedikçe otel grubun seçimini ya da varsayılanı izler.",
+    "loadFailed": "Özellikler yüklenemedi.",
+    "thisHotel": "Bu otel",
+    "allHotels": "Grubun tüm otelleri",
+    "inherit": "Grup için olduğu gibi",
+    "default": "Varsayılan",
+    "on": "Açık",
+    "off": "Kapalı",
+    "isOn": "Şu an açık",
+    "isOff": "Şu an kapalı",
+    "saved": "Kaydedildi.",
+    "failed": "Değişiklik kaydedilemedi.",
+    "flags": {
+      "automations": {
+        "name": "Otomasyon kuralları",
+        "description": "Kurallar kendi kendine çalışır. Otelin tüm kurallarını bir anda durdurmak için kapatın; kurallar olduğu gibi kalır."
+      },
+      "housekeeping": {
+        "smart-order": {
+          "name": "Akıllı kat hizmetleri sırası",
+          "description": "Temizlik görevlerini bugün bir oda tipinden kaç oda gerektiğine ve görevin ne kadar beklediğine göre de sıralar."
+        }
+      }
+    }
+  },
+  "dataTransfer": {
+    "title": "İçe ve dışa aktarma",
+    "subtitle": "Verileri tablo programı için CSV olarak indirin ya da bir CSV dosyasından oda ekleyin ve fiyat girin. Dosya önce kontrol edilir; yalnızca sorunsuz bir dosya tek seferde aktarılır.",
+    "export": "CSV indir",
+    "chooseFile": "CSV dosyasını kontrol et:",
+    "checked": "{{ rows }} satırdan {{ valid }} satır aktarılmaya hazır.",
+    "imported": "Aktarıldı: {{ written }}.",
+    "notImported": "Hiçbir şey aktarılmadı: aşağıdaki satırları düzeltip dosyayı yeniden kontrol edin.",
+    "importNow": "{{ rows }} satırı aktar",
+    "line": "Satır",
+    "column": "Sütun",
+    "problem": "Sorun",
+    "failed": "İndirme olmadı. Tekrar deneyin.",
+    "unreadable": "Bu dosya okunamadı. İndirilen dosyanın sütunlarını kullanın.",
+    "nothing": "İçe ya da dışa aktarabileceğiniz bir şey yok.",
+    "kinds": {
+      "rooms": {
+        "title": "Odalar",
+        "columns": "Sütunlar: number (oda no), floor (kat no), roomType (oda tipi kodu), features (; ile ayrılmış), active. Aktarma yeni odalar ekler."
+      },
+      "rates": {
+        "title": "Gecelik fiyatlar",
+        "columns": "Sütunlar: ratePlan (kod), roomType (kod), date (2027-01-31), amount (120.00), currency. Aktarma temel planların bugünden itibaren fiyatlarını girer."
+      },
+      "guests": {
+        "title": "Misafir profilleri",
+        "columns": "Ad, e-posta, telefon, dil, VIP seviyesi ve kayıt tarihi. Kişisel veri: dosyayı güvende tutun; her indirme kayda geçer."
+      }
+    },
+    "errors": {
+      "invalid_number": "1–10 harf, rakam ya da tire kullanın.",
+      "number_taken": "Bu oda numarası zaten var.",
+      "unknown_floor": "Bu numarada kat yok.",
+      "unknown_room_type": "Bu kodda oda tipi yok.",
+      "too_many_features": "Özellik sayısı fazla ya da biri çok uzun.",
+      "unknown_rate_plan": "Bu kodda fiyat planı yok.",
+      "derived_rate_plan": "Bu planın fiyatları temel planı izler; temel planı aktarın.",
+      "invalid_date": "Tarihi 2027-01-31 gibi yazın.",
+      "date_out_of_range": "Yalnızca bugünden iki yıl sonrasına kadar tarihler.",
+      "invalid_amount": "Sıfırdan büyük bir tutar, örneğin 120.00.",
+      "wrong_currency": "Fiyatlar otelin para biriminde olmalı.",
+      "duplicate": "Aynı plan, oda tipi ve tarih iki kez var.",
+      "unreadable": "Dosya beklenen sütunlara sahip bir CSV dosyası değil."
+    }
   }
 }

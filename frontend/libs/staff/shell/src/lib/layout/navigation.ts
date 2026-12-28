@@ -281,6 +281,20 @@ export const NAVIGATION: readonly NavSection[] = [
         permission: 'property.setup.manage',
         requiresProperty: true,
       },
+      {
+        path: '/settings/features',
+        label: 'nav.featureFlags',
+        icon: 'toggle_on',
+        permission: 'property.setup.manage',
+        requiresProperty: true,
+      },
+      {
+        path: '/settings/data',
+        label: 'nav.dataTransfer',
+        icon: 'swap_vert',
+        anyOf: ['property.setup.manage', 'rates.manage', 'guests.export'],
+        requiresProperty: true,
+      },
     ],
   },
 ];

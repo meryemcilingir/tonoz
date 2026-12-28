@@ -53,7 +53,7 @@ Billing         → PropertySetup
 Guests          → Identity (the caller's roles decide the department view, matrix note 7)
 FrontDesk       → Reservations*, Billing*, Housekeeping, Maintenance, Guests, PropertySetup, Platform (guest app hotel info: name and accent, task 3.2)
                   (Housekeeping, Maintenance: room readiness queries for F1 and M4, tasks 2.1 and 2.3)
-Housekeeping    → PropertySetup, Identity (query: may this user clean here — assignee check; who can be assigned; task 2.2)
+Housekeeping    → PropertySetup, Identity (query: may this user clean here — assignee check; who can be assigned; task 2.2), Platform (feature flag, task 5.9)
 Maintenance     → PropertySetup, Identity (query: may this user carry out work orders here; who can be assigned; task 2.4)
 GuestServices   → FrontDesk (active stay lookup: `IFrontDeskApi`, task 3.3), PropertySetup, Reservations (query: an arriving reservation for an early check-in, ADR-0026)
 Dining          → FrontDesk (in-house stay, business date), PropertySetup, Guests (query: food allergies of a reservation's guest, task 3.4, ADR-0027)
@@ -64,7 +64,7 @@ Concierge       → Dining, GuestServices, FrontDesk, Guests, Billing, PropertyS
                   v0.3, ADR-0033: Dining `IDiningGuestOrders` — menu and quote (queries), order (orchestrator command);
                   GuestServices `IGuestServicesConcierge` — request and privacy (orchestrator commands); Billing
                   `IGuestFolioSummaries` and FrontDesk, PropertySetup — queries. Reservations is not used.)
-Automation      → GuestServices, Housekeeping, Maintenance, Notifications (actions — orchestrator commands, ADR-0035),
+Automation      → GuestServices, Housekeeping, Maintenance, Notifications (actions — orchestrator commands, ADR-0035), Platform (feature flag, task 5.9),
                   Identity (does the rule's owner still hold the action's permission, AU9), FrontDesk (stay facts for
                   enrichment fields), Insights (the timeline history for the dry-run, AU5) — queries
 Simulation      → public command contracts of all modules (demo tenants only); since 3.11 (ADR-0032) Identity

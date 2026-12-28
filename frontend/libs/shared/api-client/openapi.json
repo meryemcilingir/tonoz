@@ -322,6 +322,26 @@
         }
       }
     },
+    "/api/guests/export": {
+      "get": {
+        "tags": [
+          "Guests"
+        ],
+        "operationId": "ExportGuests",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/deployment": {
       "get": {
         "tags": [
@@ -532,6 +552,89 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/feature-flags": {
+      "get": {
+        "tags": [
+          "Feature flags"
+        ],
+        "operationId": "ListFeatureFlags",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeatureFlagResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/feature-flags/{key}": {
+      "put": {
+        "tags": [
+          "Feature flags"
+        ],
+        "operationId": "SetFeatureFlag",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeatureFlagBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureFlagResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2445,6 +2548,75 @@
         }
       }
     },
+    "/api/rooms/export": {
+      "get": {
+        "tags": [
+          "Rooms"
+        ],
+        "operationId": "ExportRooms",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rooms/import": {
+      "post": {
+        "tags": [
+          "Rooms"
+        ],
+        "operationId": "ImportRooms",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvImportBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cancellation-policies": {
       "get": {
         "tags": [
@@ -2968,6 +3140,103 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rate-plans/daily-rates/export": {
+      "get": {
+        "tags": [
+          "Rate plans"
+        ],
+        "operationId": "ExportRates",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rate-plans/daily-rates/import": {
+      "post": {
+        "tags": [
+          "Rate plans"
+        ],
+        "operationId": "ImportRates",
+        "parameters": [
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsvImportBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
                 }
               }
             }
@@ -13137,6 +13406,80 @@
           }
         }
       },
+      "CsvImportBody": {
+        "required": [
+          "csv"
+        ],
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string"
+          }
+        },
+        "description": "The body of an import: the CSV text (a file the browser read)."
+      },
+      "CsvImportReport": {
+        "required": [
+          "rows",
+          "valid",
+          "written",
+          "dryRun",
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "valid": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "written": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CsvRowError"
+            }
+          }
+        },
+        "description": "What an import found and did (task 5.9): data rows read, valid rows, rows written (0 for a check or when any row is\ninvalid — an import is all or nothing) and every problem."
+      },
+      "CsvRowError": {
+        "required": [
+          "line",
+          "column",
+          "code",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "column": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "description": "One problem of an import: the CSV line (1 = header), the column and what is wrong, in the hotel user's words."
+      },
       "DeleteWorkOrderPhotoRequest": {
         "required": [
           "reason"
@@ -13603,6 +13946,61 @@
           }
         },
         "description": "A message that exhausted its attempts (rule E3), for the platform's \"Failed events\" screen."
+      },
+      "FeatureFlagBody": {
+        "required": [
+          "scope",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        }
+      },
+      "FeatureFlagResponse": {
+        "required": [
+          "key",
+          "default",
+          "tenantValue",
+          "propertyValue",
+          "enabled",
+          "canSetTenant"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "tenantValue": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "propertyValue": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "canSetTenant": {
+            "type": "boolean"
+          }
+        }
       },
       "FieldView": {
         "required": [
@@ -19599,10 +19997,16 @@
       "name": "Business day"
     },
     {
+      "name": "Guests"
+    },
+    {
       "name": "Deployment"
     },
     {
       "name": "Outbox"
+    },
+    {
+      "name": "Feature flags"
     },
     {
       "name": "Sessions"
@@ -19669,9 +20073,6 @@
     },
     {
       "name": "Handovers"
-    },
-    {
-      "name": "Guests"
     },
     {
       "name": "Guest services"

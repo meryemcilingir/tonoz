@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\Reservations\HospitalityOS.Modules.Reservations.Contracts\HospitalityOS.Modules.Reservations.Contracts.csproj" />
     <ProjectReference Include="..\..\Dining\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
     <ProjectReference Include="..\..\Insights\HospitalityOS.Modules.Insights.Contracts\HospitalityOS.Modules.Insights.Contracts.csproj" />
+    <ProjectReference Include="..\..\Platform\HospitalityOS.Modules.Platform.Contracts\HospitalityOS.Modules.Platform.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

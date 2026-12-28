@@ -32,7 +32,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `platform.tenant-created` | tenantId, name, isDemo | Identity (owner setup) | v0.1 | — | — |
 | `platform.property-created` | propertyId, name | PropertySetup (defaults), Reservations (inventory horizon) | v0.1 | — | — |
 | `platform.demo-sandbox-created` | tenantId, siblingTenantId, expiresAt | Insights | v0.1 | — | — |
-| `platform.feature-flag-changed` | key, scope, value | All (cache invalidation) | v0.4 | — | — |
+| `platform.feature-flag-changed` | key, scope, value | All (cache invalidation) — not published in v0.4: values are read live (task 5.9) | later | — | — |
 
 ### Identity
 | Event | Key data | Consumers | Rel | Auto | TL |

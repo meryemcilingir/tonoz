@@ -40,4 +40,7 @@ public static class SecurityEventKinds
     /// 2026-12-28); the outcome is <c>above_limit</c> or <c>above_owner_alert</c> (the owner is notified too).
     /// </summary>
     public const string RecoveryCreditSelfApproved = "recovery.credit_self_approved_above_limit";
+
+    /// <summary>Task 5.9: the guest profiles were exported as CSV (personal data leaves the system; the count as outcome).</summary>
+    public const string GuestsExported = "guests.exported";
 }

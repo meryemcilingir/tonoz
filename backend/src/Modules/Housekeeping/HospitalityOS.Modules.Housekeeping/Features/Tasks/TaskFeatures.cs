@@ -86,7 +86,8 @@ internal static class TaskViews
         var arrivals = await dates.ArrivalsTodayAsync(propertyId, roomIds, cancellationToken);
         var privacy = await db.Privacy.AsNoTracking().Where(row => roomIds.Contains(row.RoomId)).ToDictionaryAsync(row => row.RoomId, row => row.State, cancellationToken);
         var earlyCheckIns = await EarlyCheckInsAsync(db, roomIds, cancellationToken);
-        var demand = await DemandAsync(db, dates, propertyId, typeOf, cancellationToken);
+        var smart = await dates.SmartOrderAsync(cancellationToken);
+        var demand = smart ? await DemandAsync(db, dates, propertyId, typeOf, cancellationToken) : [];
         var now = dates.UtcNow;
 
         return
@@ -99,7 +100,7 @@ internal static class TaskViews
                     var arrival = arrivals.GetValueOrDefault(task.RoomId);
                     var roomPrivacy = privacy.GetValueOrDefault(task.RoomId);
                     DateTimeOffset? early = earlyCheckIns.TryGetValue(task.RoomId, out var wanted) ? wanted : null;
-                    var waiting = task.Status is CleaningTaskStatus.Open or CleaningTaskStatus.Assigned ? now - task.CreatedAt : TimeSpan.Zero;
+                    var waiting = smart && task.Status is CleaningTaskStatus.Open or CleaningTaskStatus.Assigned ? now - task.CreatedAt : TimeSpan.Zero;
                     var priority = PriorityScore.Compute(new PriorityInputs(
                         task.Type,
                         task.PriorityScore > Priority.Of(task.Type, vip: false),

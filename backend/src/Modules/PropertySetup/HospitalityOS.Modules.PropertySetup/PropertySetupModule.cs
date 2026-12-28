@@ -58,6 +58,7 @@ public static class PropertySetupModule
         var rooms = endpoints.MapGroup("/api/rooms").WithTags("Rooms");
         RoomEndpoints.Map(rooms);
         RotateRoomQrCodeEndpoint.Map(rooms);
+        RoomCsvEndpoints.Map(rooms);
         return endpoints;
     }
 }

@@ -378,7 +378,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | 5.6 | KPIs & reports *(moved to v0.5, owner 2026-12-27)* | DailyKpi from night audit; dashboard; reports; numbers verified against hand-calculated fixtures |
 | 5.7 | Price suggestions *(moved to v0.5, owner 2026-12-27)* | Rule-based suggestions with reasons; never auto-applied by 5.7 itself (automatic apply is C1.4's per-property opt-in, Q25) |
 | 5.8 | ☑ Smart HK sequencing | H5 full; deterministic scoring tests |
-| 5.9 | Feature flags, CSV | Flags UI; CSV import with validation report; export |
+| 5.9 | ☑ Feature flags, CSV | Flags UI; CSV import with validation report; export |
 | 5.10 | Release v0.4 | F-10 green; article on automation safety |
 
 **v0.4 plan (owner's brief, 2026-12-28, unattended run; ADR-0035):** order of work 5.1 DSL + evaluator → 5.2 execution
@@ -438,6 +438,19 @@ the old name on old work); a routed task or work order shows "Created by an auto
 task cards say why a task is up front. Claude's choices (for review): VIP is a flag (events carry no level); demand counts
 today's not-ready arrival rooms of the type (unknown cleanliness counts as ready) and starts with the second; age counts
 for open and assigned tasks only; ETA stays a tie-breaker (a "soon" bonus would move with the clock between two reads).
+
+**Note for 5.9 (2026-12-28):** Feature flags in Platform (`platform.feature_flags`, tenant or property scope, forced RLS, audited;
+`IFeatureFlags` for Automation and Housekeeping — new query edges to Platform): `automations` (the engine's switch per
+hotel or group) and `housekeeping.smart-order` (the 5.8 order or the v0.3 one); `GET/PUT /api/feature-flags`
+(`property.setup.manage`; the group's value needs `org.properties.manage`, checked in the handler); screen *Settings →
+Features*. CSV (`BuildingBlocks.Text.Csv`, RFC 4180, no library, formula cells defused): rooms export/import
+(`property.setup.manage`), nightly rates export/import (`rates.manage`), guest profiles export (`guests.export`, a security
+event `guests.exported` with the count); imports are checked first (`dryRun` by default), report every problem per line
+with a code the screen translates, and write nothing while any line is wrong; screen *Settings → Import and export*.
+Claude's choices (for review): no guest import (creating profiles without a booking needs a legal basis and consent
+decisions — the owner's); a room import only adds rooms; a rate import only sets base plans from today; no global flag
+scope (tenant and property only; a platform-wide switch would need a tenant-less table); `platform.feature-flag-changed`
+is not published (no cache to invalidate — values are read live).
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 

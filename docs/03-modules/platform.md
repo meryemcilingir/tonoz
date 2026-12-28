@@ -103,3 +103,5 @@ Add a migration (from `backend/`, after `dotnet tool restore`):
 
 ## 9. Open issues / decisions
 - Composition: `PlatformModule.AddPlatformModule()` registers handlers and validators of the module assembly; `PlatformModule.MapPlatformEndpoints()` maps its endpoints (REST resource routes, conventions.md §3; none yet).
+
+**Task 5.9 (v0.4) — feature flags:** `platform.feature_flags` (`tenant_id`, `scope` Tenant/Property, `scope_id`, `key`, `value`, `updated_by`, `updated_at`; unique per tenant, scope, scope id and key; forced RLS; audited). Catalog in code: `automations`, `housekeeping.smart-order` (both on by default). `IFeatureFlags.IsEnabledAsync(key)` = property value, else tenant value, else default. `GET /api/feature-flags`, `PUT /api/feature-flags/{key}` `{scope, value|null}` (`property.setup.manage`; scope Tenant also `org.properties.manage`, else 403 `platform.flag_scope_not_allowed`).

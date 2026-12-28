@@ -537,7 +537,8 @@ async function guestRecovery(sandbox, access) {
   const listed = manager.page.locator(`[data-room="${room}"]`);
   await expect(async () => {
     await manager.page.reload();
-    await expect(listed).toBeVisible({ timeout: 4_000 });
+    // The case may already be open (the concierge's requests also ran past their SLA); wait until it counts the repeat.
+    await expect(listed).toContainText('Repeat request', { timeout: 4_000 });
   }).toPass({ timeout: 150_000, intervals: [5_000] });
   await demo(sandbox, 'DELETE', '/simulation');
   await manager.page.waitForLoadState('networkidle').catch(() => undefined);

@@ -67,3 +67,5 @@ Shipped templates (one click to enable, editable):
 ## 6. Explainability
 
 Every task/notification/request created by automation shows "Created by automation *<rule name>* (v3) because *<event summary>*" with a link to the execution record.
+
+Task 5.5: requests, cleaning tasks and work orders store their `AutomationOrigin` (execution id; the rule's name and version when the rule's own action created them — a task or work order routed from such a request keeps the execution only) and return it as `automation`; the screens show "Created by automation “name” (v3)", a link to the run for `automations.manage`, a label for everybody else. Notifications of kind `automation` link to the run.

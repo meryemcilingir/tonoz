@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { CleaningTaskResponse } from '@hos/shared/api-client';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
-import { IconComponent, type IconName } from '@hos/shared/ui';
+import { AutomationOriginComponent, IconComponent, type IconName } from '@hos/shared/ui';
+import { AuthStore } from '@hos/shared/auth';
 import { formatTime } from '@hos/shared/util';
 import { hhmm } from '@hos/staff/data-access-housekeeping';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
@@ -27,7 +28,7 @@ const CLEANLINESS_TONE: Readonly<Record<string, string>> = {
  */
 @Component({
   selector: 'hos-task-card',
-  imports: [TranslocoPipe, IconComponent],
+  imports: [TranslocoPipe, IconComponent, AutomationOriginComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -102,6 +103,9 @@ const CLEANLINESS_TONE: Readonly<Record<string, string>> = {
           }
         </div>
       }
+      @if (t.automation; as origin) {
+        <hos-automation-origin [origin]="origin" [canOpen]="canOpenAutomations()" />
+      }
       @if (t.notes) {
         <p class="m-0 rounded-hos-sm bg-hos-surface-subtle px-3 py-2 text-hos-sm">
           <span class="font-medium">{{ 'housekeeping.task.notes' | transloco }}:</span> {{ t.notes }}
@@ -115,6 +119,9 @@ export class TaskCardComponent {
   readonly task = input.required<CleaningTaskResponse>();
   private readonly businessDay = inject(BusinessDayStore, { optional: true });
   private readonly language = inject(LanguageService);
+  private readonly auth = inject(AuthStore, { optional: true });
+  /** Task 5.5: a manager opens the automation run behind a task. */
+  protected readonly canOpenAutomations = computed(() => this.auth?.permissionSet().has('automations.manage') ?? false);
   protected readonly eta = computed(() => hhmm(this.task().expectedArrivalTime));
   /** The time the arriving guest wants the room (task 3.3), in the hotel's time zone. */
   protected readonly earlyCheckIn = computed(() => {

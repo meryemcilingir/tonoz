@@ -11550,6 +11550,34 @@
           }
         }
       },
+      "AutomationOrigin": {
+        "required": [
+          "executionId",
+          "ruleName",
+          "ruleVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "executionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ruleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ruleVersion": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "Task 5.5 (automation-engine.md §6): the automation run that created a request, task or work order — its execution and,\nwhen the rule's own action created it, the rule's name and version. Screens show \"Created by automation\" with it."
+      },
       "AutomationSettingsBody": {
         "required": [
           "ruleHourlyLimit",
@@ -12242,6 +12270,16 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "automation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationOrigin"
+              }
+            ]
           }
         }
       },
@@ -18339,6 +18377,16 @@
                 "$ref": "#/components/schemas/RequestTranslationView"
               }
             ]
+          },
+          "automation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationOrigin"
+              }
+            ]
           }
         }
       },
@@ -19438,6 +19486,16 @@
               },
               {
                 "$ref": "#/components/schemas/WorkOrderTranslationResponse"
+              }
+            ]
+          },
+          "automation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationOrigin"
               }
             ]
           }

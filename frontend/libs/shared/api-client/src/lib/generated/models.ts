@@ -10,6 +10,7 @@ export type { AssignCleaningTaskBody } from './models/assign-cleaning-task-body'
 export type { AssigneeResponse } from './models/assignee-response';
 export type { AssignRoomBody } from './models/assign-room-body';
 export type { AssignWorkOrderBody } from './models/assign-work-order-body';
+export type { AutomationOrigin } from './models/automation-origin';
 export type { AutomationSettingsBody } from './models/automation-settings-body';
 export type { AutomationSettingsResponse } from './models/automation-settings-response';
 export type { AvailabilityBody } from './models/availability-body';

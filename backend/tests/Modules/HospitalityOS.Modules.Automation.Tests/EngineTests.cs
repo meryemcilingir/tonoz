@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using HospitalityOS.IntegrationTests;
 using HospitalityOS.Testing.Time;
 using Npgsql;
@@ -40,6 +41,17 @@ public sealed class EngineTests(PostgresFixture database)
         var request = Assert.Single(requests.Body.EnumerateArray(), item => item.GetProperty("id").GetGuid() == requestId);
         Assert.Equal(("Amenities", "Automation", "Welcome fruit"), (request.GetProperty("category").GetString(), request.GetProperty("channel").GetString(), request.GetProperty("description").GetString()));
         Assert.Equal(roomId, request.GetProperty("roomId").GetGuid());
+
+        // Task 5.5: the request says which rule (and version) created it; the task it was routed to points to the same run.
+        var origin = request.GetProperty("automation");
+        Assert.Equal((execution.Id, "VIP welcome", 1), (origin.GetProperty("executionId").GetGuid(), origin.GetProperty("ruleName").GetString(), origin.GetProperty("ruleVersion").GetInt32()));
+        var supervisor = await database.SignInAsync(stay.Hotel.Tenant, "HKS", Token);
+        var tasks = await Eventually.UntilAsync(
+            () => supervisor.GetJsonAsync("/api/housekeeping/tasks", Token),
+            response => response.Body.ValueKind == JsonValueKind.Array && response.Body.EnumerateArray().Any(task => task.TryGetProperty("sourceRequestId", out var source) && source.ValueKind == JsonValueKind.String && source.GetGuid() == requestId),
+            Token);
+        var routed = tasks.Body.EnumerateArray().Single(task => task.GetProperty("sourceRequestId").ValueKind == JsonValueKind.String && task.GetProperty("sourceRequestId").GetGuid() == requestId);
+        Assert.Equal(execution.Id, routed.GetProperty("automation").GetProperty("executionId").GetGuid());
 
         // AU4: the execution is on the outbox for the timeline; the request's event carries the automation as its actor (AU2).
         var executed = Assert.Single(await database.EventsAsync("automation", "automation.rule-executed", hotel.TenantId, Token));

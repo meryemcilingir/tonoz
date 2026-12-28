@@ -2,14 +2,14 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WorkOrderResponse } from '@hos/shared/api-client';
 import { TranslocoPipe } from '@hos/shared/i18n';
-import { IconComponent, type IconName } from '@hos/shared/ui';
+import { AutomationOriginComponent, IconComponent, type IconName } from '@hos/shared/ui';
 import { WorkOrderTextComponent } from './work-order-text.component';
 import { CATEGORY_ICON, placeOf, PRIORITY_TONE } from '@hos/staff/data-access-maintenance';
 
 /** A work order in a list: where, what, how urgent (Urgent/High coloured), status; opens the mobile detail. */
 @Component({
   selector: 'hos-work-order-card',
-  imports: [TranslocoPipe, IconComponent, RouterLink, WorkOrderTextComponent],
+  imports: [TranslocoPipe, IconComponent, RouterLink, WorkOrderTextComponent, AutomationOriginComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -41,6 +41,9 @@ import { CATEGORY_ICON, placeOf, PRIORITY_TONE } from '@hos/staff/data-access-ma
             }
           </span>
           <hos-work-order-text [order]="o" size="sm" [toggle]="false" />
+          @if (o.automation; as origin) {
+            <hos-automation-origin [origin]="origin" />
+          }
         </span>
         <span class="flex flex-col items-end gap-1 text-hos-xs">
           <span class="status-inline font-medium" [class]="tone(o.priority)">

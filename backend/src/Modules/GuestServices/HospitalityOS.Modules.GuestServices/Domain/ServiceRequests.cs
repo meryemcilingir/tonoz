@@ -1,4 +1,5 @@
 using HospitalityOS.BuildingBlocks.Auditing;
+using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.Modules.GuestServices.Contracts;
@@ -181,6 +182,28 @@ internal sealed class ServiceRequest
     public DateTimeOffset? CompletedAt { get; private set; }
 
     public DateTimeOffset? CancelledAt { get; private set; }
+
+    /// <summary>Task 5.5: the automation run that created it (execution; rule name and version when its own action did), if any.</summary>
+    public Guid? AutomationExecutionId { get; private set; }
+
+    public string? AutomationRuleName { get; private set; }
+
+    public int? AutomationRuleVersion { get; private set; }
+
+    public AutomationOrigin? Automation => AutomationExecutionId is { } execution ? new AutomationOrigin(execution, AutomationRuleName, AutomationRuleVersion) : null;
+
+    /// <summary>Records the automation run that created it (once; nothing outside an automation's scope).</summary>
+    public void MarkCreatedBy(AutomationOrigin? origin)
+    {
+        if (origin is null || AutomationExecutionId is not null)
+        {
+            return;
+        }
+
+        AutomationExecutionId = origin.ExecutionId;
+        AutomationRuleName = origin.RuleName is { Length: > 120 } name ? name[..120] : origin.RuleName;
+        AutomationRuleVersion = origin.RuleVersion;
+    }
 
     /// <summary>PostgreSQL <c>xmin</c>: concurrent changes of one request — the second fails.</summary>
     public uint RowVersion { get; private set; }

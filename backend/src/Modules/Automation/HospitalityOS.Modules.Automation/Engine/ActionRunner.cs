@@ -49,7 +49,7 @@ internal sealed partial class ActionRunner(IIdentityApi identity, ScopeRunner sc
             return new ActionResult(index, action.Type, ActionOutcome.Failed, SubjectMissingCode, null);
         }
 
-        var step = new StepContext(context.CorrelationId, context.TriggerEventId, $"automation:{context.ExecutionId:N}:{index}", context.ExecutionId);
+        var step = new StepContext(context.CorrelationId, context.TriggerEventId, $"automation:{context.ExecutionId:N}:{index}", context.ExecutionId, context.RuleName, context.RuleVersion);
         try
         {
             var outcome = await scopes.RunAsync(step, services => ExecuteAsync(services, context, action, index, cancellationToken));
@@ -109,4 +109,4 @@ internal sealed partial class ActionRunner(IIdentityApi identity, ScopeRunner sc
 internal sealed record Created(Guid? Id);
 
 /// <summary>What every action of one execution shares.</summary>
-internal sealed record ActionContext(Guid ExecutionId, string RuleName, UserId OwnerId, Guid TriggerEventId, string CorrelationId, ActionSubjects Subjects);
+internal sealed record ActionContext(Guid ExecutionId, string RuleName, UserId OwnerId, Guid TriggerEventId, string CorrelationId, ActionSubjects Subjects, int RuleVersion = 0);

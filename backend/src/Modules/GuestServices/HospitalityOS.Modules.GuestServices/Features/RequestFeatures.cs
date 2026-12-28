@@ -39,7 +39,8 @@ internal sealed record ServiceRequestResponse(
     int ReopenCount,
     DateTimeOffset? CompletedAt,
     bool RoutedEntityCreated,
-    RequestTranslationView? Translation = null);
+    RequestTranslationView? Translation = null,
+    AutomationOrigin? Automation = null);
 
 /// <summary>
 /// The guest's text in the staff's language (task 3.6, ADR-0030): <c>Translated</c> with the text, <c>NotAllowed</c> (the
@@ -56,6 +57,7 @@ internal sealed record GuestRequestResponse(Guid Id, string Category, string? De
 
 /// <summary>Writes a new request with its events, in the caller's unit of work.</summary>
 internal sealed class RequestIntake(
+    AutomationActor automation,
     GuestServicesDbContext db,
     ITenantContext tenant,
     RequestPolicies policies,
@@ -83,6 +85,7 @@ internal sealed class RequestIntake(
         var request = ServiceRequest.Create(
             tenant.RequireTenantId(), propertyId, category, department, channel, priority, description, language, stayId, roomId, reservationId, lineIds,
             requestedFor, target, level2, createdBy, clock.UtcNow);
+        request.MarkCreatedBy(automation.Origin); // task 5.5: "created by automation"
         db.Requests.Add(request);
         await db.SaveChangesAsync(cancellationToken);
         await publisher.PublishAsync(new ServiceRequestCreated(request.Id, stayId, roomId, category.ToString(), channel.ToString(), language), cancellationToken);
@@ -145,7 +148,8 @@ internal sealed class RequestViews(IPropertySetupApi setup, IReservationsApi res
             request.RoutedEntityId is not null,
             translations.TryGetValue(request.Id, out var translation)
                 ? new RequestTranslationView(translation.Status.ToString(), translation.Text, translation.Language, translation.Simulated)
-                : null))];
+                : null,
+            request.Automation))];
     }
 
     public async Task<ServiceRequestResponse> DescribeOneAsync(ServiceRequest request, CancellationToken cancellationToken) =>

@@ -53,7 +53,8 @@ internal sealed record CleaningTaskResponse(
     DateTimeOffset? CompletedAt,
     RoomPrivacyState Privacy = RoomPrivacyState.None,
     DateTimeOffset? EarlyCheckInAt = null,
-    Guid? SourceRequestId = null);
+    Guid? SourceRequestId = null,
+    AutomationOrigin? Automation = null);
 
 internal static class TaskViews
 {
@@ -98,7 +99,7 @@ internal static class TaskViews
                         task.Id, task.RoomId.Value, numbers.GetValueOrDefault(task.RoomId), task.Type, task.Status, task.AssigneeId?.Value,
                         score, arrival is not null, arrival?.ExpectedArrivalTime, dueBy,
                         task.StayId, task.BusinessDate, task.Notes, state, awaiting, task.CreatedAt, task.StartedAt, task.CompletedAt,
-                        roomPrivacy, early, task.SourceRequestId);
+                        roomPrivacy, early, task.SourceRequestId, task.Automation);
                 })
                 .OrderByDescending(task => task.PriorityScore)
                 .ThenBy(task => task.ExpectedArrivalTime ?? TimeOnly.MaxValue)

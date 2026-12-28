@@ -92,3 +92,5 @@ Also `{roomId}` (no task id) when a room with an unfinished task gains or loses 
 - ~~The assignee of `PUT …/assignee` is not checked against Identity~~ — checked since task 2.2 (owner, 2026-12-15; see §3).
 - "Swipe to start/complete" (apps-pages-and-flows.md) is v0.1 buttons only (owner, 2026-12-15): one large button per card meets WCAG 2.5.1 without a gesture; swipe can come with the polish pass.
 - DND deferral (H4), request tasks and the full priority score (H5) follow in v0.2/v1.0 (release-scope.md).
+
+**Task 5.5 (v0.4):** the module's created work (request / task / work order) records its automation origin — `automation_execution_id`, `automation_rule_name`, `automation_rule_version` (migration `AutomationOrigin`), set from the scoped `AutomationActor` at creation — and returns it as `automation` (ADR-0035, automation-engine.md §6).

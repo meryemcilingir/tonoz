@@ -95,7 +95,7 @@ internal sealed partial class AutomationEngine(
             return;
         }
 
-        var context = new ActionContext(started.Value.Id, rule.Name, rule.OwnerId, trigger.EventId, correlation, subjects);
+        var context = new ActionContext(started.Value.Id, rule.Name, rule.OwnerId, trigger.EventId, correlation, subjects, rule.Version);
         var results = new List<ActionResult>();
         var stopped = false;
         for (var index = 0; index < definition!.Actions.Count; index++)

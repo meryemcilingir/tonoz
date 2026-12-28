@@ -2398,5 +2398,9 @@
       "showChart": "Grafik olarak göster",
       "samples": "Örnekler"
     }
+  },
+  "automationOrigin": {
+    "named": "“{{ rule }}” otomasyonu oluşturdu (s{{ version }})",
+    "unnamed": "Bir otomasyon oluşturdu"
   }
 }

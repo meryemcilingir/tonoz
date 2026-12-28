@@ -13,7 +13,15 @@ public sealed class AutomationActor
 
     public Guid? ExecutionId { get; private set; }
 
-    public void Set(Guid executionId)
+    /// <summary>The rule's name and version — known in the scope of the rule's own action, not further downstream.</summary>
+    public string? RuleName { get; private set; }
+
+    public int? RuleVersion { get; private set; }
+
+    /// <summary>What the scope's work was created by, for "created by automation" (task 5.5); <see langword="null"/> outside one.</summary>
+    public AutomationOrigin? Origin => ExecutionId is { } execution ? new AutomationOrigin(execution, RuleName, RuleVersion) : null;
+
+    public void Set(Guid executionId, string? ruleName = null, int? ruleVersion = null)
     {
         if (ExecutionId is not null && ExecutionId != executionId)
         {
@@ -21,5 +29,13 @@ public sealed class AutomationActor
         }
 
         ExecutionId = executionId;
+        RuleName ??= ruleName;
+        RuleVersion ??= ruleVersion;
     }
 }
+
+/// <summary>
+/// Task 5.5 (automation-engine.md §6): the automation run that created a request, task or work order — its execution and,
+/// when the rule's own action created it, the rule's name and version. Screens show "Created by automation" with it.
+/// </summary>
+public sealed record AutomationOrigin(Guid ExecutionId, string? RuleName, int? RuleVersion);

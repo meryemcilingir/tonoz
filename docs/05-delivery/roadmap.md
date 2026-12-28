@@ -374,7 +374,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | 5.2 | ☑ Execution engine | AU1–AU4, AU6; loop test (rule A triggers rule B triggers A) stops at depth 3 |
 | 5.3 | ☑ Builder UI + templates | Form builder offering only valid fields/operators; 6 templates |
 | 5.4 | ☑ Dry-run | AU5 on timeline payloads; report with chart and samples |
-| 5.5 | Explainability | "Created by automation" links on tasks/requests/notifications |
+| 5.5 | ☑ Explainability | "Created by automation" links on tasks/requests/notifications |
 | 5.6 | KPIs & reports *(moved to v0.5, owner 2026-12-27)* | DailyKpi from night audit; dashboard; reports; numbers verified against hand-calculated fixtures |
 | 5.7 | Price suggestions *(moved to v0.5, owner 2026-12-27)* | Rule-based suggestions with reasons; never auto-applied by 5.7 itself (automatic apply is C1.4's per-property opt-in, Q25) |
 | 5.8 | Smart HK sequencing | H5 full; deterministic scoring tests |
@@ -426,6 +426,13 @@ ten samples in the timeline's words. Found and fixed on the way: the stay reques
 dispatcher inside the consumer's unit of work — not allowed (no nesting) — and is now a plain read; a test runs the
 repeat-request template. Claude's choices (for review): at most 2000 events per test; a draft without complete actions is
 tested on its conditions only (no estimate); enrichment values cached per room/stay within one test.
+
+**Note for 5.5 (2026-12-28):** `AutomationActor` carries the rule's name and version in the action's own scope; GuestServices
+(`service_requests`), Housekeeping (`cleaning_tasks`) and Maintenance (`work_orders`) record `automation_execution_id`,
+`automation_rule_name`, `automation_rule_version` at creation (migrations `AutomationOrigin`) and return `automation`; the
+guest-request queue, the housekeeping task cards and the work-order cards show the badge (a link for managers; on the
+work-order card, itself a link, a label). Claude's choices (for review): the rule's name is a snapshot (a renamed rule keeps
+the old name on old work); a routed task or work order shows "Created by an automation" without the name.
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 

@@ -19,7 +19,7 @@ namespace HospitalityOS.Modules.Insights.Features.Timeline;
 /// <c>resetRequired</c>: the catch-up after <c>afterSequence</c> is longer than <c>limit</c> or reaches back past the
 /// retained entries — the client replaces its list with <c>entries</c> (the latest page) instead of appending (realtime.md §5).
 /// <c>hasOlder</c>: entries older than the page exist (with the same filters) — <c>beforeSequence</c> pages back through the
-/// 90 days kept (task 5.4a).
+/// 90 days kept (task 5.4a); with both cursors, <c>afterSequence</c> wins.
 /// </remarks>
 internal sealed record TimelineResponse(IReadOnlyList<TimelineEntryResponse> Entries, long LatestSequence, bool ResetRequired, bool HasOlder = false);
 
@@ -43,7 +43,6 @@ internal sealed class GetTimelineValidator : AbstractValidator<GetTimeline>
 {
     public GetTimelineValidator()
     {
-        RuleFor(request => request).Must(request => request.AfterSequence is null || request.BeforeSequence is null).WithMessage("Use afterSequence or beforeSequence, not both.");
         RuleFor(request => request.Filter!.Module).MaximumLength(32).When(request => request.Filter is not null);
         RuleFor(request => request.Filter!.Actor).MaximumLength(32).When(request => request.Filter is not null);
         RuleFor(request => request.Filter!.Room).MaximumLength(16).When(request => request.Filter is not null);
@@ -69,7 +68,8 @@ internal sealed class GetTimelineHandler(InsightsDbContext db, ITenantContext te
         // Read before the page: an entry committed in between then shows up in the page, and LatestSequence takes the
         // page's last number — never a number whose entry the client did not receive.
         var latest = await all.MaxAsync(entry => (long?)entry.Sequence, cancellationToken) ?? 0;
-        if (request.BeforeSequence is { } before)
+        // afterSequence (the live catch-up) wins when both cursors are sent.
+        if (request.AfterSequence is null && request.BeforeSequence is { } before)
         {
             var older = await entries.Where(entry => entry.Sequence < before).OrderByDescending(entry => entry.Sequence).Take(limit + 1).ToListAsync(cancellationToken);
             return new TimelineResponse([.. older.Take(limit).OrderBy(entry => entry.Sequence).Select(TimelineEntryResponse.From)], latest, ResetRequired: false, HasOlder: older.Count > limit);

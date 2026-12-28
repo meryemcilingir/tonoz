@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using HospitalityOS.BuildingBlocks.Messaging;
+using HospitalityOS.Modules.Automation.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Insights.Consumers;
 using HospitalityOS.Modules.Insights.Features.Timeline;
@@ -17,7 +18,9 @@ public sealed class TimelinePayloadTests
     private static readonly string[] _personalDataHints = ["guest", "name", "email", "phone", "address", "note", "comment"];
 
     // Fields called "reason" that are a fixed set of codes, not free text.
-    private static readonly HashSet<(Type, string)> _reasonCodes = [(typeof(InventoryConflictDetected), nameof(InventoryConflictDetected.Reason))];
+    // Reasons that are codes, not people's words: an inventory conflict's kind; an automation stop (Cycle/Depth, task 5.4a).
+    private static readonly HashSet<(Type, string)> _reasonCodes =
+        [(typeof(InventoryConflictDetected), nameof(InventoryConflictDetected.Reason)), (typeof(LoopPrevented), nameof(LoopPrevented.Reason))];
 
     public static TheoryData<string> TimelineEvents() => [.. HandledEvents().Select(type => type.Name)];
 

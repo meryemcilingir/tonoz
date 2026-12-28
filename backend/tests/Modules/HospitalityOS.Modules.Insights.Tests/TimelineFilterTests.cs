@@ -45,10 +45,11 @@ public sealed class TimelineFilterTests(PostgresFixture database)
         Assert.Equal([1L], third.Body.GetProperty("entries").EnumerateArray().Select(entry => entry.GetProperty("sequence").GetInt64()));
         Assert.False(third.Body.GetProperty("hasOlder").GetBoolean());
 
-        // Filtered older pages, and both cursors at once are refused.
+        // Filtered older pages; with both cursors the catch-up (afterSequence) wins.
         var olderStaff = await manager.GetJsonAsync("/api/insights/timeline?limit=1&beforeSequence=3&actor=Staff", Token);
         Assert.Equal([2L], olderStaff.Body.GetProperty("entries").EnumerateArray().Select(entry => entry.GetProperty("sequence").GetInt64()));
-        Assert.Equal(HttpStatusCode.BadRequest, (await manager.GetJsonAsync("/api/insights/timeline?afterSequence=1&beforeSequence=3", Token)).Status);
+        var both = await manager.GetJsonAsync("/api/insights/timeline?afterSequence=3&beforeSequence=2", Token);
+        Assert.Equal([4L, 5L], both.Body.GetProperty("entries").EnumerateArray().Select(entry => entry.GetProperty("sequence").GetInt64()));
 
         async Task<IReadOnlyList<long>> SequencesAsync(string query)
         {

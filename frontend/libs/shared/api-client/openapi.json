@@ -18984,7 +18984,8 @@
             "type": "boolean"
           },
           "hasOlder": {
-            "type": "boolean"
+            "type": "boolean",
+            "default": false
           }
         }
       },

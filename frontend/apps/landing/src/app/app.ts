@@ -82,7 +82,7 @@ export class App {
     captions: '/video/product-video.en.vtt',
     width: 1280,
     height: 720,
-    label: `A one-minute recording of the ${PRODUCT_NAME} live demo, with captions`,
+    label: `A 90-second recording of the ${PRODUCT_NAME} live demo, with captions`,
   };
 
   protected readonly next: readonly NextRelease[] = [

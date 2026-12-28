@@ -1609,7 +1609,8 @@
     "channel": {
       "GuestApp": "from the guest app",
       "Staff": "entered by staff",
-      "Concierge": "from the concierge chat"
+      "Concierge": "from the concierge chat",
+      "Automation": "created by an automation"
     },
     "status": {
       "Open": "Waiting",

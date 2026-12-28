@@ -52,12 +52,15 @@ test('F-10 a template tested on the last 30 days, switched on, raises the second
   await ask(guest, 'Two more towels, please.');
   await ask(guest, 'Still waiting for the towels.');
 
-  // The front office (the general manager holds stays.check-in) is told, with the rule's name and the room.
-  await page.goto('/notifications');
-  await expect(page.getByTestId('notification-center')).toContainText(
-    `Second request of the same kind → priority high (room ${roomNumber}): Repeated guest request: please check on the guest.`,
-    { timeout: 60_000 },
-  );
+  // The front office (the general manager holds stays.check-in) is told, with the rule's name and the room. The center
+  // lists what was there when it opened (the bell is the live part), so it is opened again until the rule has run.
+  await expect(async () => {
+    await page.goto('/notifications');
+    await expect(page.getByTestId('notification-center')).toContainText(
+      `Second request of the same kind → priority high (room ${roomNumber}): Repeated guest request: please check on the guest.`,
+      { timeout: 5_000 },
+    );
+  }).toPass({ timeout: 60_000 });
 
   // The run is in the history; one action done, one telling the team.
   await page.goto('/automations/executions');

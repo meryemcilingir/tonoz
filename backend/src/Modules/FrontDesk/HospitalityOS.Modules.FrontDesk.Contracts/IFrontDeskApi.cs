@@ -12,9 +12,12 @@ public interface IFrontDeskApi
     /// <summary>The stay in house in <paramref name="roomId"/> of the current property, else <see langword="null"/>.</summary>
     Task<InHouseStayInfo?> FindInHouseStayInRoomAsync(Guid roomId, CancellationToken cancellationToken);
 
+    /// <summary>Every in-house stay of the current property (task 5.9a: the Insights rebuild, a maintenance job).</summary>
+    Task<IReadOnlyList<InHouseStayInfo>> ListInHouseStaysAsync(CancellationToken cancellationToken);
+
     /// <summary>FrontDesk's business date of the current property (the property's local date before the first night audit).</summary>
     Task<DateOnly?> GetBusinessDateAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>An in-house stay: no guest data, only where and when.</summary>
-public sealed record InHouseStayInfo(Guid StayId, Guid RoomId, Guid ReservationId, Guid LineId, DateOnly Arrival, DateOnly ExpectedDeparture);
+public sealed record InHouseStayInfo(Guid StayId, Guid RoomId, Guid ReservationId, Guid LineId, DateOnly Arrival, DateOnly ExpectedDeparture, bool Vip = false);

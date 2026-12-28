@@ -36,7 +36,11 @@ public static class InsightsModule
             .AddModuleDbContext<InsightsDbContext>(InsightsDbContext.Schema)
             .AddModuleMessaging(InsightsDbContext.Schema, hasOutbox: false, consumerAssembly: typeof(InsightsModule).Assembly)
             .AddRequestHandlers(typeof(InsightsModule).Assembly)
-            .AddPropertyJob<PruneTimeline>(TimelineRetentionJobName, InsightsDbContext.Schema, "timeline_entries");
+            .AddPropertyJob<PruneTimeline>(TimelineRetentionJobName, InsightsDbContext.Schema, "timeline_entries")
+
+            // Never scheduled: the board rebuild, started by the `rebuild-insights` process mode (owner, 2026-12-14). Every
+            // property with rooms (PropertySetup's column grant), also those Insights has not heard of.
+            .AddManualPropertyJob<RebuildBoard>(RebuildBoard.JobName, "property", "rooms");
     }
 
     /// <summary>Maps the module's endpoints under <c>/api/insights</c>.</summary>

@@ -452,6 +452,9 @@ decisions — the owner's); a room import only adds rooms; a rate import only se
 scope (tenant and property only; a platform-wide switch would need a tenant-less table); `platform.feature-flag-changed`
 is not published (no cache to invalidate — values are read live).
 
+**Insights rebuild done (2026-12-28, "5.9a"):** see insights.md §9 — `dotnet HospitalityOS.Api.dll rebuild-insights`; the
+board only (the timeline's events are not kept by the sources); the seeds keep writing their structure rows for now.
+
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 
 ## Commercial track (accepted as a plan 2026-12-27 — tentative until a pilot hotel and a company exist)

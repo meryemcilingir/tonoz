@@ -143,3 +143,5 @@ origins. A path other than `/` and the site's files answers GitHub's 404 page.
 - Migrations take EF Core's migration lock, so two migrator runs at the same time do not apply anything twice.
 - The migrator needs only `ConnectionStrings__Migrations`; the API's connection strings and signing key are not in its environment.
 - Observability: the production compose file exports no telemetry yet (`OTEL_EXPORTER_OTLP_ENDPOINT` unset); logs go to the container output (`docker compose $C logs api`).
+
+**`rebuild-insights` (v0.4, by hand):** `dotnet HospitalityOS.Api.dll rebuild-insights` (or `Host:Mode=RebuildInsights`) rebuilds the Live Room Board of every property from the owning modules' state and exits (0 = every property rebuilt). Not part of the deploy order: run it after a restore or when the board looks wrong; running it again changes nothing.

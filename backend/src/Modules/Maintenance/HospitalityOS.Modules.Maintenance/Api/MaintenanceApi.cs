@@ -14,4 +14,10 @@ internal sealed class MaintenanceApi(MaintenanceDbContext db) : IMaintenanceApi
             .Where(period => period.PropertyId == propertyId && period.RoomId == roomId && period.From <= businessDate && (period.To == null || businessDate < period.To))
             .Select(period => (RoomOperationalState?)period.State)
             .FirstOrDefaultAsync(cancellationToken) ?? RoomOperationalState.InService;
+
+    public async Task<IReadOnlyList<OperationalPeriodInfo>> ListPeriodsAsync(PropertyId propertyId, DateOnly from, CancellationToken cancellationToken) =>
+        await db.Periods.AsNoTracking()
+            .Where(period => period.PropertyId == propertyId && (period.To == null || period.To > from) && !(period.ReturnedAt != null && period.To == null))
+            .Select(period => new OperationalPeriodInfo(period.Id, period.RoomId.Value, period.State.ToString(), period.From, period.To))
+            .ToListAsync(cancellationToken);
 }

@@ -69,7 +69,8 @@ Automation      → GuestServices, Housekeeping, Maintenance, Notifications (act
                   enrichment fields), Insights (the timeline history for the dry-run, AU5) — queries
 Simulation      → public command contracts of all modules (demo tenants only); since 3.11 (ADR-0032) Identity
                   (`IDemoActorSessions`) and Platform (`IDemoSandboxAccess`); every scenario step goes through the HTTP endpoints
-Insights        → (none; event-fed — the manual rebuild job of phase 5 is an orchestrator, §2)
+Insights        → (none at run time; event-fed). The manual rebuild job (`rebuild-insights`, §2, task 5.9a) only: PropertySetup,
+                  FrontDesk (`ListInHouseStaysAsync`), Housekeeping, Maintenance (`ListPeriodsAsync`), Reservations (`ListArrivalSegmentsAsync`)
 
 * write calls only inside the atomic stay operations of ADR-0016 (Reservations: check-in, walk-in, extension, room move, check-out — ADR-0020; Billing: check-out). FrontDesk → PropertySetup also writes once: the guarded room deactivation (ADR-0021).
 ```

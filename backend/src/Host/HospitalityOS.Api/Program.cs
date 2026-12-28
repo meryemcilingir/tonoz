@@ -45,10 +45,13 @@ try
     // (one-shot: applies pending migrations as hos_migrator, exits; runs before the API in production) and `seed-templates`
     // (Demo only, one-shot: loads the frozen demo templates from the mounted snapshot, after migrate, before the API).
     // `rebuild-open-items` (one-shot, after migrate: the shift handover's open items from the owning modules' state).
+    // `rebuild-insights` (one-shot, by hand: the Live Room Board from the owning modules' state, owner 2026-12-14).
     var builder = WebApplication.CreateBuilder(
-        RebuildOpenItemsMode.NormalizeArguments(SeedTemplatesMode.NormalizeArguments(MigrateMode.NormalizeArguments(SeedDemoMode.NormalizeArguments(args)))));
+        RebuildInsightsMode.NormalizeArguments(
+            RebuildOpenItemsMode.NormalizeArguments(SeedTemplatesMode.NormalizeArguments(MigrateMode.NormalizeArguments(SeedDemoMode.NormalizeArguments(args))))));
     var migrateOnly = MigrateMode.Configure(builder);
     var rebuildOpenItemsOnly = RebuildOpenItemsMode.Configure(builder);
+    var rebuildInsightsOnly = RebuildInsightsMode.Configure(builder);
     var seedTemplatesOnly = SeedTemplatesMode.Configure(builder);
 
     builder.AddSerilogLogging();
@@ -127,6 +130,11 @@ try
     if (rebuildOpenItemsOnly)
     {
         return await RebuildOpenItemsMode.RunAsync(app);
+    }
+
+    if (rebuildInsightsOnly)
+    {
+        return await RebuildInsightsMode.RunAsync(app);
     }
 
     // Development and tests only (Database:MigrateOnStartup), with the migration role hos_migrator.

@@ -642,6 +642,16 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -13478,7 +13488,7 @@
             "type": "string"
           }
         },
-        "description": "One problem of an import: the CSV line (1 = header), the column and what is wrong, in the hotel user's words."
+        "description": "One problem of an import: the CSV line (1 = header), the column, a code the screens translate (`number_taken`, …)\nand the problem in English."
       },
       "DeleteWorkOrderPhotoRequest": {
         "required": [

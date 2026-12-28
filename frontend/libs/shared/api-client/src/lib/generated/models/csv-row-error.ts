@@ -3,7 +3,8 @@
 
 
 /**
- * One problem of an import: the CSV line (1 = header), the column and what is wrong, in the hotel user's words.
+ * One problem of an import: the CSV line (1 = header), the column, a code the screens translate (`number_taken`, …)
+ * and the problem in English.
  */
 export interface CsvRowError {
   code: string;

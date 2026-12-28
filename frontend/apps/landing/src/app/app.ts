@@ -87,11 +87,6 @@ export class App {
 
   protected readonly next: readonly NextRelease[] = [
     {
-      version: 'v0.4',
-      title: 'Automation',
-      text: 'rules such as “repeat request → high priority and notify” with a dry run against the last 30 days.',
-    },
-    {
       version: 'v1.0',
       title: 'Ready for many hotels',
       text:

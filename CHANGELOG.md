@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-28
+
 ### Added
 - Automation rules, the language (task 5.1, ADR-0035): a rule says "when *something happens* and *these conditions hold* then *do this*". Fifteen hotel events can start a rule (a VIP checks in, a request passes its time limit, a stayover task is created, a room goes out of order, stock runs low …), each with the facts a rule may test — yes/no, numbers, one of a list — and five actions: notify a team, create a guest request, a housekeeping task or a work order, or raise a request's priority. A rule that would start itself again, or two rules that would start each other, are found before they are saved. Six ready-made templates.
 - Automation engine (task 5.2): rules run on their own. A rule acts as the manager who saved it — it can only do what they may do, checked when it is saved and again before every action, so a manager who leaves takes their rules' rights with them. Requests, housekeeping tasks and work orders it creates go through the same steps as a person's (a request made by a rule shows "Automation" as its source); notifications reach the chosen team. Rules that would start each other stop at the first repeat, and nothing runs more than three steps deep; each rule runs at most 30 times an hour and a hotel's rules 200 times (both adjustable). Every run is recorded once per event with what each action did. New: housekeeping supervisors can add a task with a note to a room; managers can raise a guest request's priority.
@@ -14,7 +16,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Smarter housekeeping order (task 5.8): tasks are ordered by a score that adds up what matters — the kind of cleaning, a VIP, a guest arriving today (with an early check-in), a make-up request, how many rooms of the same type are still needed today and how long the task has waited; each card says why it is up front.
 - Features and data (task 5.9): **Settings → Features** switches automation rules and the smart housekeeping order on or off for the hotel — or, for the owner, for every hotel of the group. **Settings → Import and export** downloads rooms, nightly rates and guest profiles as CSV and adds rooms or sets prices from a CSV file: the file is checked first, every problem is listed by line, and only a file without problems is imported. Guest exports are recorded.
 - Room board rebuild (owner's phase 5 note): `rebuild-insights` rebuilds the Live Room Board of every hotel from rooms, stays, cleaning, maintenance periods and arrivals — for a restore or a board that looks wrong.
-- Release v0.4 preparation (task 5.10): the **F-10** end-to-end test — the general manager opens the template "second request of the same kind → priority high", tests it on the last 30 days, switches it on, and the demo guest's second towels request becomes high priority while the front office is told; the article draft "Letting managers automate a hotel without giving the machine more power than the manager" (`docs/articles/`, not published). No release tag before the owner's review.
+- Release v0.4 (task 5.10): the **F-10** end-to-end test — the general manager opens the template "second request of the same kind → priority high", tests it on the last 30 days, switches it on, and the demo guest's second towels request becomes high priority while the front office is told; the article draft "Letting managers automate a hotel without giving the machine more power than the manager" (`docs/articles/`, not published); the product video and a new GIF show automation (a rule from a template, tested on the last 30 days, switched on; a VIP checks in and the welcome amenities request is marked "Created by automation"); the landing page names v0.4 as the current release.
 
 ### Changed
 - The **Notifications** page now updates on its own, like the bell: a new notification appears on top while the page is open.
@@ -518,7 +520,8 @@ detailed notes after them were written with each change.
 - API health probes `/health/live` and `/health/ready` (PostgreSQL) and OpenTelemetry export (traces, metrics, logs) via OTLP.
 - Frontend unit testing with Vitest (Q15) via Angular's unit-test builder; one sample test per app.
 
-[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/meryemcilingir/tonoz/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/meryemcilingir/tonoz/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/meryemcilingir/tonoz/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/meryemcilingir/tonoz/compare/v0.1.0...v0.1.1

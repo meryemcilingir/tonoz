@@ -110,7 +110,7 @@ describe('Landing page', () => {
     const element = render();
 
     const items = [...element.querySelectorAll('#next li')];
-    expect(items.map((item) => item.querySelector('.next-version')?.textContent?.trim())).toEqual(['v0.4', 'v1.0']);
+    expect(items.map((item) => item.querySelector('.next-version')?.textContent?.trim())).toEqual(['v1.0']);
     const releases = items.map((item) => item.textContent ?? '');
     for (const text of releases) {
       expect(text).not.toMatch(

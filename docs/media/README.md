@@ -8,9 +8,10 @@ The workflow then opens a pull request with them.
 
 | File | What |
 |---|---|
-| `product-video.mp4` | The product video, about 60–90 s, H.264, no audio, under 8 MB |
+| `product-video.mp4` | The product video, about 60–100 s (v0.4: 91 s, the automation scene before the end card), H.264, no audio, under 8 MB |
 | `product-video-poster.jpg` | Its poster (the concierge's confirmation card on the phone beside the request queue) |
 | `product-video.en.vtt` | The video's captions as WebVTT, on the video's time line |
+| `automation.gif` | v0.4: a rule from the template "VIP check-in → welcome amenities", tested on the last 30 days and switched on; a VIP checks in and the amenities request is marked "Created by automation" |
 | `concierge.gif` | v0.3: the AI concierge — the opt-in, a question answered from the hotel's information, two towels confirmed on the card and in the queue at once |
 | `concierge-handover.gif` | v0.3: an unknown question — "I don't know" and the handover to reception, in the queue at once |
 | `guest-recovery.gif` | v0.3: a repeated, unhappy complaint past its SLA; the recovery case reaches the general manager, who sees why and records a gesture |

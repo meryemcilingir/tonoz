@@ -379,7 +379,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | 5.7 | Price suggestions *(moved to v0.5, owner 2026-12-27)* | Rule-based suggestions with reasons; never auto-applied by 5.7 itself (automatic apply is C1.4's per-property opt-in, Q25) |
 | 5.8 | ☑ Smart HK sequencing | H5 full; deterministic scoring tests |
 | 5.9 | ☑ Feature flags, CSV | Flags UI; CSV import with validation report; export |
-| 5.10 | ◐ Release v0.4 | F-10 green; article on automation safety — F-10 and the article done; tag after the owner's review |
+| 5.10 | ☑ Release v0.4 | F-10 green; article on automation safety — F-10, the article, the automation GIF and the v0.4.0 tag (2026-12-28) |
 
 **v0.4 plan (owner's brief, 2026-12-28, unattended run; ADR-0035):** order of work 5.1 DSL + evaluator → 5.2 execution
 engine (rules API with AU6/AU8 at save, consumer, AU9 at run time, loop and rate protection, idempotent executions, the

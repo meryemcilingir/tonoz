@@ -20,7 +20,11 @@ never show one hotel group's data to another — are enforced by the database an
      by CI on every push (task 2.11): it cannot show other numbers than the ones CI verified. The test count badge reads
      backend-tests.json on the `badges` branch, written by CI from the test run summary of every push to main. -->
 
-| AI concierge | Handover to reception | Guest recovery |
+| Automation (v0.4) |
+|---|
+| ![The general manager makes a rule from the template "VIP check-in → welcome amenities", tests it on the last 30 days — how often it would have run, nothing carried out — and switches it on; a VIP checks in, and the welcome amenities request appears in the guest request queue marked "Created by automation" with the rule's name and version](docs/media/automation.gif) |
+
+| AI concierge (v0.3) | Handover to reception (v0.3) | Guest recovery (v0.3) |
 |---|---|---|
 | ![The guest opens the AI concierge: an opt-in card first; breakfast time answered from the hotel's own information; two extra towels proposed as a card and, after the tap on Confirm, in the general manager's request queue at once](docs/media/concierge.gif) | ![The guest asks whether there is a casino; the concierge says it does not know and offers reception; after Confirm the question with a summary of the chat is in the queue](docs/media/concierge-handover.gif) | ![The guest reports the broken air conditioning, and half an hour later writes again, unhappy; a recovery case reaches the general manager, who sees the repeat request, the missed response time and the unhappy words and records a complimentary dessert](docs/media/guest-recovery.gif) |
 
@@ -57,6 +61,10 @@ Recorded in CI on the Demo environment by a Playwright script ([how](docs/media/
   AI call, emergencies straight to reception; 34 injection attempts must fail on every push.
 - **Guest recovery** (v0.3, [ADR-0034](docs/adr/0034-guest-recovery-engine.md)) — repeated or late requests and unhappy
   words raise a stay's risk; one case reaches the general manager before check-out, with folio credits under limits.
+- **Automation** (v0.4, [ADR-0035](docs/adr/0035-automation-engine-rules-act-as-their-owner.md)) — managers write rules as sentences ("when a
+  VIP checks in, then ask for welcome amenities") from six templates, test them on the last 30 days before switching
+  them on, and every request, task or work order a rule created says so; a rule acts only with the permissions of the
+  manager who saved it, loops are refused before saving and stopped at run time, and runs are limited per hour.
 - **Staff app** in English and Turkish, light and dark, from 360 px phones to desktops; checked with axe on every screen.
 
 ![Command Center](docs/design/screenshots/command-center-light.png)
@@ -177,8 +185,8 @@ The backend tests (unit, architecture, integration; count in the badge above) an
 
 ## Roadmap
 
-v0.3 "Secure AI Concierge" is this release ([changelog](CHANGELOG.md)), after v0.1 "Live Operations Core" and v0.2
-"Guest Experience". Next: v0.4 automation, v1.0 ready for many hotels. Details: [roadmap](docs/05-delivery/roadmap.md) · [release scope](docs/05-delivery/release-scope.md).
+v0.4 "Automation" is this release ([changelog](CHANGELOG.md)), after v0.1 "Live Operations Core", v0.2 "Guest
+Experience" and v0.3 "Secure AI Concierge". Next: v1.0 ready for many hotels. Details: [roadmap](docs/05-delivery/roadmap.md) · [release scope](docs/05-delivery/release-scope.md).
 
 ## Licence
 

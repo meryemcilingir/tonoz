@@ -121,7 +121,7 @@ Second AC complaint within 24 h + SLA breach → recovery signals → risk above
 Guest asks concierge "Can I get a club sandwich and two cokes?" → confirmation card with server-computed total → guest confirms → order executed via Dining → KDS shows it → concierge replies with ETA.
 
 **F-10 Automation with dry-run [v0.4]**
-GM enables template "repeat request → high priority + notify" → runs dry-run (12 matches last 30 days) → enables → next repeat request triggers it → task shows "created by automation …".
+GM enables template "repeat request → high priority + notify" → runs dry-run (12 matches last 30 days) → enables → next repeat request triggers it → task shows "created by automation …". — Playwright `f10-automation-dry-run.spec.ts` (task 5.10): in a demo sandbox the GM opens the template in the builder, tests it on the last 30 days ("nothing was carried out"), switches it on and saves; the demo guest asks for towels twice; the front office gets the rule's notification with the room; the run is in the automation history.
 
 **F-11 Demo first visit [v0.1]**
 Visitor clicks "Open live demo" → sandbox created → multi-panel preset opens → guided tour → switches roles → visits isolation playground.

@@ -87,13 +87,6 @@ export class App {
 
   protected readonly next: readonly NextRelease[] = [
     {
-      version: 'v0.3',
-      title: 'Secure AI concierge',
-      text:
-        'a chat in the guest app that can only act through confirmed, permission-checked steps, and guest recovery ' +
-        'that notices overdue and repeated complaints and opens a case for the manager.',
-    },
-    {
       version: 'v0.4',
       title: 'Automation',
       text: 'rules such as “repeat request → high priority and notify” with a dry run against the last 30 days.',

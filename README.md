@@ -20,13 +20,17 @@ never show one hotel group's data to another — are enforced by the database an
      by CI on every push (task 2.11): it cannot show other numbers than the ones CI verified. The test count badge reads
      backend-tests.json on the `badges` branch, written by CI from the test run summary of every push to main. -->
 
-| Guest request | Room service | Live sync |
+| AI concierge | Handover to reception | Guest recovery |
+|---|---|---|
+| ![The guest opens the AI concierge: an opt-in card first; breakfast time answered from the hotel's own information; two extra towels proposed as a card and, after the tap on Confirm, in the general manager's request queue at once](docs/media/concierge.gif) | ![The guest asks whether there is a casino; the concierge says it does not know and offers reception; after Confirm the question with a summary of the chat is in the queue](docs/media/concierge-handover.gif) | ![The guest reports the broken air conditioning, and half an hour later writes again, unhappy; a recovery case reaches the general manager, who sees the repeat request, the missed response time and the unhappy words and records a complimentary dessert](docs/media/guest-recovery.gif) |
+
+| Guest request (v0.2) | Room service (v0.2) | Live sync (v0.1) |
 |---|---|---|
 | ![The guest opens the guest app from the check-in QR and reports that the air conditioning is not working; the maintenance supervisor's queue shows it at once with its SLA, and half an hour later on the demo hotel's clock it escalates](docs/media/guest-request.gif) | ![The guest orders a lentil soup; their celery allergy is marked on the dish and confirmed before ordering; the kitchen display shows the ticket live with the allergy and no name, and the guest's phone follows when the kitchen accepts](docs/media/room-service.gif) | ![The housekeeper completes a room on the phone; the front desk's Room Board beside it turns the room clean without a reload](docs/media/live-sync.gif) |
 
 Recorded in CI on the Demo environment by a Playwright script ([how](docs/media/README.md)).
 
-## Key features (v0.1)
+## Key features
 
 - **Command Center and Room Board** — every room's occupancy, cleanliness, service state (out of order / out of
   service) and privacy request as separate signals ([ADR-0005](docs/adr/0005-room-status-dimensions.md)), with the
@@ -45,14 +49,23 @@ Recorded in CI on the Demo environment by a Playwright script ([how](docs/media/
   roles side by side; the **Tenant Isolation Playground** shows another hotel's data staying out of reach
   ([ADR-0006](docs/adr/0006-demo-sandbox-as-tenant.md), [ADR-0007](docs/adr/0007-demo-auth-real-jwt.md),
   [ADR-0018](docs/adr/0018-demo-sandbox-cloning.md)).
+- **Guest app** (v0.2) — opened from the check-in QR, in English, Turkish, German, Russian and Arabic (right to left):
+  requests with SLAs and escalation, room service with the guest's allergies confirmed, the bill live, privacy and
+  consents.
+- **AI concierge** (v0.3, [ADR-0033](docs/adr/0033-ai-concierge-grounded-confirmed-limited.md)) — answers only from the
+  hotel's own information, every action a card carried out only by the guest's tap, personal data replaced before any
+  AI call, emergencies straight to reception; 34 injection attempts must fail on every push.
+- **Guest recovery** (v0.3, [ADR-0034](docs/adr/0034-guest-recovery-engine.md)) — repeated or late requests and unhappy
+  words raise a stay's risk; one case reaches the general manager before check-out, with folio credits under limits.
 - **Staff app** in English and Turkish, light and dark, from 360 px phones to desktops; checked with axe on every screen.
 
 ![Command Center](docs/design/screenshots/command-center-light.png)
 
 ## Architecture
 
-A **modular monolith** ([ADR-0001](docs/adr/0001-modular-monolith.md)): one deployable, ten modules (Platform, Identity,
-PropertySetup, Reservations, FrontDesk, Billing, Housekeeping, Maintenance, Insights, Notifications), each with its own
+A **modular monolith** ([ADR-0001](docs/adr/0001-modular-monolith.md)): one deployable, fourteen modules (Platform, Identity,
+PropertySetup, Reservations, FrontDesk, Billing, Housekeeping, Maintenance, Insights, Notifications, Guests,
+GuestServices, Dining, Concierge), each with its own
 PostgreSQL schema. Modules talk only through their `Contracts` (queries) and integration events; architecture tests
 fail the build otherwise. Vertical slices inside each module, a small own dispatcher instead of MediatR
 ([ADR-0008](docs/adr/0008-own-dispatcher-no-mediatr.md)).
@@ -71,7 +84,7 @@ flowchart LR
     subgraph API["ASP.NET Core API — modular monolith (.NET 10)"]
         direction TB
         Pipeline["Auth · tenant context · permission policy<br/>dispatcher: logging → validation → transaction → idempotency"]
-        Modules["10 modules<br/>Reservations · FrontDesk · Billing · Housekeeping ·<br/>Maintenance · Insights · Notifications · …"]
+        Modules["14 modules<br/>Reservations · FrontDesk · Billing · Housekeeping ·<br/>Maintenance · Insights · Notifications · …"]
         Outbox["Outbox processor"]
         Hub["SignalR hub"]
     end
@@ -158,15 +171,14 @@ For development (.NET SDK from `backend/global.json`, Node.js 24+): [CLAUDE.md �
 | **End-to-end (Playwright)** | Flows F-1…F-5 and F-11 through the real stack, live board latency (< 1 s after the commit), reconnect and catch-up, error/offline/Turkish states, axe on every screen in light/dark at 1440/360 px, the landing page with Lighthouse ≥ 95 |
 | **Shuffled E2E, zero retries** | `retries: 0` everywhere; the [E2E shuffled](.github/workflows/e2e-shuffled.yml) workflow runs the suite in random orders, one test per run: a test that passes only in one order or only on a second try fails. Every test owns its rooms; the night audit runs in a sandbox of its own |
 
-637 backend tests (unit, architecture, integration) and the E2E suite run on every push
+The backend tests (unit, architecture, integration; count in the badge above) and the E2E suite run on every push
 ([ci.yml](.github/workflows/ci.yml), [e2e.yml](.github/workflows/e2e.yml)). Test names carry the rule they prove
 ([business rules](docs/02-domain/business-rules.md)).
 
 ## Roadmap
 
-v0.1 "Live Operations Core" is this release ([changelog](CHANGELOG.md)). Next: v0.2 guest experience (guest app in five
-languages, service requests, room service), v0.3 secure AI concierge, v0.4 automation and insights, v1.0 ready for many
-hotels. Details: [roadmap](docs/05-delivery/roadmap.md) · [release scope](docs/05-delivery/release-scope.md).
+v0.3 "Secure AI Concierge" is this release ([changelog](CHANGELOG.md)), after v0.1 "Live Operations Core" and v0.2
+"Guest Experience". Next: v0.4 automation, v1.0 ready for many hotels. Details: [roadmap](docs/05-delivery/roadmap.md) · [release scope](docs/05-delivery/release-scope.md).
 
 ## Licence
 

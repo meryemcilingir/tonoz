@@ -106,5 +106,5 @@ Schema `insights`, tables above, inbox; RLS forced on all; no outbox. Migration:
 - Expected arrivals on the Command Center count rooms with an *assigned* arrival today; arrivals without a room are not
   on the board (a FrontDesk arrivals list comes with the front-desk UI, 1.13).
 - Privacy dimension (DND/MUR) joins with GuestServices (v0.2).
-- Rebuild command (phase 5): manual maintenance job, the only Insights code allowed to call query contracts.
+- Rebuild command (owner, 2026-12-14) — **done in v0.4**: process mode `rebuild-insights` runs the manual property job `insights.rebuild-board` (`RebuildBoard`) for every property: room types, rooms (structure, occupancy, cleanliness), in-house stays, OOO/OOS periods, arrivals before check-in, business date and time zone from the owning modules' query contracts; privacy is kept from the board; every room gets a new sequence and the board group a full update; idempotent. The timeline is not rebuilt (its events are gone from the sources). The dev seed and the test hotel seed still write the structure rows themselves (Claude's choice, for review: switching them changes the demo snapshot and every test's start — a separate step).
 - GDPR erasure/retention of task 6.3 covers the timeline (data-and-persistence.md §9).

@@ -11,6 +11,12 @@ namespace HospitalityOS.Modules.Reservations.Contracts;
 public interface IReservationsApi
 {
     /// <summary>
+    /// The room segments of confirmed reservations (not yet checked in) that end after <paramref name="from"/>, with the
+    /// booker's ETA — the Insights rebuild's arrivals (task 5.9a). Current property only.
+    /// </summary>
+    Task<IReadOnlyList<ArrivalSegmentInfo>> ListArrivalSegmentsAsync(DateOnly from, CancellationToken cancellationToken);
+
+    /// <summary>
     /// GuestServices (task 3.3, owner 2026-12-25: a query edge GuestServices → Reservations): a reservation of the current
     /// property as an early check-in request needs it — status, arrival date and each line's room for the arrival night.
     /// No booker data. <see langword="null"/> when the reservation is not one of the current property.
@@ -124,3 +130,6 @@ public sealed record ReservationLineInfo(
 
 /// <summary>What a check-in needs from the reservation: the assigned room and the stay's dates.</summary>
 public sealed record CheckInInfo(RoomId RoomId, DateOnly Arrival, DateOnly Departure, bool Vip);
+
+/// <summary>A room segment <c>[From, To)</c> of a line before check-in.</summary>
+public sealed record ArrivalSegmentInfo(Guid ReservationId, Guid LineId, Guid RoomId, DateOnly From, DateOnly To, TimeOnly? ExpectedArrivalTime);

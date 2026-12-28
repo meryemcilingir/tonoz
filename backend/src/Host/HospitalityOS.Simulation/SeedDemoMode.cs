@@ -37,6 +37,9 @@ public static partial class SeedDemoMode
     /// <summary>The open-items rebuild (deployment.md step 2a), handled by the API host.</summary>
     public const string RebuildOpenItems = "RebuildOpenItems";
 
+    /// <summary>The Insights rebuild (owner, 2026-12-14): a maintenance mode of the API, see <c>RebuildInsightsMode</c>.</summary>
+    public const string RebuildInsights = "RebuildInsights";
+
     private const char PsqlMetaCommandPrefix = (char)92; // backslash: \set and friends are psql commands, not SQL
 
     /// <summary>Turns the <c>seed-demo</c> verb into the configuration value <c>Host:Mode=SeedDemo</c>.</summary>
@@ -56,7 +59,7 @@ public static partial class SeedDemoMode
         ArgumentNullException.ThrowIfNull(builder);
         var mode = builder.Configuration[ModeKey];
         if (string.IsNullOrEmpty(mode) || string.Equals(mode, Migrate, StringComparison.Ordinal) || string.Equals(mode, SeedTemplates, StringComparison.Ordinal)
-            || string.Equals(mode, RebuildOpenItems, StringComparison.Ordinal))
+            || string.Equals(mode, RebuildOpenItems, StringComparison.Ordinal) || string.Equals(mode, RebuildInsights, StringComparison.Ordinal))
         {
             return false;
         }
@@ -64,7 +67,7 @@ public static partial class SeedDemoMode
         if (!string.Equals(mode, SeedDemo, StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
-                $"Unknown {ModeKey} '{mode}'. The process modes are '{SeedDemo}', '{Migrate}', '{SeedTemplates}' and '{RebuildOpenItems}'.");
+                $"Unknown {ModeKey} '{mode}'. The process modes are '{SeedDemo}', '{Migrate}', '{SeedTemplates}', '{RebuildOpenItems}' and '{RebuildInsights}'.");
         }
 
         if (!builder.Environment.IsDevelopment())

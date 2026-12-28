@@ -2379,6 +2379,24 @@
       "actions": "İşlemler",
       "open": "Aç",
       "noActions": "Hiçbir işlem çalışmadı."
+    },
+    "dryRun": {
+      "button": "Son 30 günde dene",
+      "running": "Deneniyor…",
+      "failed": "Deneme yapılamadı. Tekrar deneyin.",
+      "title": "Son {{ days }} günde deneme",
+      "summary": "Uygun {{ considered }} olaydan {{ matches }} kez başlar ve {{ actions }} işlem yapardı.",
+      "nothingDone": "Bu yalnızca bir deneme: hiçbir şey yapılmadı.",
+      "currentValues": "Kural çalışırken bulunan bilgiler bugünkü değerleriyle alındı.",
+      "errors": "{{ count }} olay için koşullar kontrol edilemedi.",
+      "truncated": "Yalnızca son {{ count }} olay denendi.",
+      "perDay": "Günlük başlama",
+      "bar": "{{ day }}: {{ count }} kez",
+      "day": "Gün",
+      "matchesColumn": "Başlama",
+      "showTable": "Tablo olarak göster",
+      "showChart": "Grafik olarak göster",
+      "samples": "Örnekler"
     }
   }
 }

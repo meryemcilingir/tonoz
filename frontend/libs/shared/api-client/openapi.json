@@ -11328,6 +11328,46 @@
           }
         }
       }
+    },
+    "/api/automations/dry-run": {
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "DryRunAutomationRule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DryRunBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DryRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11466,22 +11506,6 @@
           }
         }
       },
-      "AssigneeResponse": {
-        "required": [
-          "id",
-          "displayName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "displayName": {
-            "type": "string"
-          }
-        }
-      },
       "AssignRoomBody": {
         "required": [
           "roomId",
@@ -11507,6 +11531,22 @@
           "assigneeId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "AssigneeResponse": {
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
           }
         }
       },
@@ -13181,6 +13221,145 @@
           }
         }
       },
+      "DryRunBody": {
+        "required": [
+          "trigger",
+          "conditions",
+          "actions"
+        ],
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "type": "string"
+          },
+          "conditions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "actions": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          }
+        }
+      },
+      "DryRunDay": {
+        "required": [
+          "date",
+          "matches"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "matches": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DryRunResponse": {
+        "required": [
+          "days",
+          "considered",
+          "matches",
+          "estimatedActions",
+          "usesCurrentValues",
+          "conditionErrors",
+          "truncated",
+          "perDay",
+          "samples"
+        ],
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "considered": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "matches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estimatedActions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usesCurrentValues": {
+            "type": "boolean"
+          },
+          "conditionErrors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "perDay": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DryRunDay"
+            }
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DryRunSample"
+            }
+          }
+        }
+      },
+      "DryRunSample": {
+        "required": [
+          "eventId",
+          "occurredAt",
+          "roomNumber",
+          "summaryKey",
+          "summaryArgs"
+        ],
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "roomNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "summaryKey": {
+            "type": "string"
+          },
+          "summaryArgs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "EntryType": {
         "enum": [
           "Charge",
@@ -14833,21 +15012,6 @@
           "Cancelled"
         ]
       },
-      "Login": {
-        "required": [
-          "email",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          }
-        }
-      },
       "LogInvocationResponse": {
         "required": [
           "id",
@@ -14982,6 +15146,21 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "Login": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
           }
         }
       },

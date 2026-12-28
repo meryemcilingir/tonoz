@@ -373,7 +373,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | 5.1 | ☑ DSL + evaluator | Typed field schemas per trigger; pure evaluator with property-based/unit tests |
 | 5.2 | ☑ Execution engine | AU1–AU4, AU6; loop test (rule A triggers rule B triggers A) stops at depth 3 |
 | 5.3 | ☑ Builder UI + templates | Form builder offering only valid fields/operators; 6 templates |
-| 5.4 | Dry-run | AU5 on timeline payloads; report with chart and samples |
+| 5.4 | ☑ Dry-run | AU5 on timeline payloads; report with chart and samples |
 | 5.5 | Explainability | "Created by automation" links on tasks/requests/notifications |
 | 5.6 | KPIs & reports *(moved to v0.5, owner 2026-12-27)* | DailyKpi from night audit; dashboard; reports; numbers verified against hand-calculated fixtures |
 | 5.7 | Price suggestions *(moved to v0.5, owner 2026-12-27)* | Rule-based suggestions with reasons; never auto-applied by 5.7 itself (automatic apply is C1.4's per-property opt-in, Q25) |
@@ -419,6 +419,13 @@ rules' names, a change by someone else). Claude's choices (for review): a templa
 (the manager saves it, then switches it on) instead of being saved in one click from the list; deleting asks once inline;
 the history links a created request to the guest-requests queue, a task to the housekeeping board and a work order to
 its page; the missing `common.save` text (also used by Recovery settings) is added.
+
+**Note for 5.4 (2026-12-28):** `POST /api/automations/dry-run` (`automations.dry-run`) on `IInsightsTimelineHistory`; the
+builder's "Test on the last 30 days" shows the count, a bar per day (one series, a table view), the estimated actions and
+ten samples in the timeline's words. Found and fixed on the way: the stay request count (enrichment) went through the
+dispatcher inside the consumer's unit of work — not allowed (no nesting) — and is now a plain read; a test runs the
+repeat-request template. Claude's choices (for review): at most 2000 events per test; a draft without complete actions is
+tested on its conditions only (no estimate); enrichment values cached per room/stay within one test.
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 

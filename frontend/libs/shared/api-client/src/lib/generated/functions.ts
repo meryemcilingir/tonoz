@@ -423,3 +423,5 @@ export type { ListAutomationExecutions$Params as ListAutomationExecutions$Params
 export { listAutomationExecutions as listAutomationExecutions } from './fn/automations/list-automation-executions';
 export type { GetAutomationExecution$Params as GetAutomationExecution$Params } from './fn/automations/get-automation-execution';
 export { getAutomationExecution as getAutomationExecution } from './fn/automations/get-automation-execution';
+export type { DryRunAutomationRule$Params as DryRunAutomationRule$Params } from './fn/automations/dry-run-automation-rule';
+export { dryRunAutomationRule as dryRunAutomationRule } from './fn/automations/dry-run-automation-rule';

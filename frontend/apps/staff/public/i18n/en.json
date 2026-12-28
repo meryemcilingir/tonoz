@@ -2379,6 +2379,24 @@
       "actions": "Actions",
       "open": "Open",
       "noActions": "No action ran."
+    },
+    "dryRun": {
+      "button": "Test on the last 30 days",
+      "running": "Testing…",
+      "failed": "The test could not be run. Try again.",
+      "title": "Test on the last {{ days }} days",
+      "summary": "It would have started {{ matches }} time(s) out of {{ considered }} matching events, with {{ actions }} action(s).",
+      "nothingDone": "This is only a test: nothing was carried out.",
+      "currentValues": "Facts looked up when the rule runs are taken as they are today.",
+      "errors": "Its conditions could not be checked for {{ count }} event(s).",
+      "truncated": "Only the latest {{ count }} events were tested.",
+      "perDay": "Starts per day",
+      "bar": "{{ day }}: {{ count }}",
+      "day": "Day",
+      "matchesColumn": "Starts",
+      "showTable": "Show as a table",
+      "showChart": "Show as a chart",
+      "samples": "Examples"
     }
   }
 }

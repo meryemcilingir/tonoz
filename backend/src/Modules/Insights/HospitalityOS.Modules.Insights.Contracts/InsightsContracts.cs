@@ -2,7 +2,8 @@ namespace HospitalityOS.Modules.Insights.Contracts;
 
 /// <summary>
 /// Names shared with clients: the realtime message types of the Insights read models (realtime.md §4). Insights is
-/// event-fed and read-only (modules.md §1), so it has no synchronous API and publishes no integration events.
+/// event-fed and read-only (modules.md §1): it publishes no integration events; its only query is the timeline history of
+/// the automation dry-run (<see cref="IInsightsTimelineHistory"/>, task 5.4).
 /// </summary>
 public static class InsightsMessageTypes
 {

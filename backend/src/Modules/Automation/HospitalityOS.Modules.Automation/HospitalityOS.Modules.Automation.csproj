@@ -4,7 +4,8 @@
        evaluator, the validator), the action catalog, the templates, rules with versions, the execution engine and its
        executions. Everything is internal except AutomationModule. Sync dependencies (modules.md §3): GuestServices,
        Housekeeping, Maintenance, Notifications (the actions — orchestrator commands), Identity (AU9: the owner's
-       permissions), FrontDesk (enrichment), PropertySetup (room numbers) — queries. Reservations and Dining: events only. -->
+       permissions), FrontDesk (enrichment), PropertySetup (room numbers, time zone), Insights (the timeline history of the dry-run) —
+       queries. Reservations and Dining: events only. -->
 
   <ItemGroup>
     <!-- Design-time only (`dotnet ef migrations add`); not shipped. -->
@@ -23,6 +24,7 @@
     <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
     <ProjectReference Include="..\..\Reservations\HospitalityOS.Modules.Reservations.Contracts\HospitalityOS.Modules.Reservations.Contracts.csproj" />
     <ProjectReference Include="..\..\Dining\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
+    <ProjectReference Include="..\..\Insights\HospitalityOS.Modules.Insights.Contracts\HospitalityOS.Modules.Insights.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

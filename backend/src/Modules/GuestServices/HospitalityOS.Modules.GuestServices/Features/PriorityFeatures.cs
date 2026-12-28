@@ -54,22 +54,3 @@ internal sealed class SetServiceRequestPriorityHandler(GuestServicesDbContext db
         return await views.DescribeOneAsync(row, cancellationToken);
     }
 }
-
-/// <summary>Enrichment for automation (ADR-0035): the stay's requests of a category since a time, the automation's own not counted.</summary>
-internal sealed record CountStayRequests(Guid StayId, string Category, DateTimeOffset Since) : IQuery<Result<int>>;
-
-internal sealed class CountStayRequestsHandler(GuestServicesDbContext db) : IQueryHandler<CountStayRequests, Result<int>>
-{
-    public async Task<Result<int>> HandleAsync(CountStayRequests request, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        if (!EnumText.TryParse<RequestCategory>(request.Category, out var category))
-        {
-            return 0;
-        }
-
-        return await db.Requests.AsNoTracking().CountAsync(
-            row => row.StayId == request.StayId && row.Category == category && row.Channel != RequestChannel.Automation && row.CreatedAt >= request.Since,
-            cancellationToken);
-    }
-}

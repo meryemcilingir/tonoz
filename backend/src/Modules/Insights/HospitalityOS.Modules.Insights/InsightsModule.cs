@@ -31,6 +31,7 @@ public static class InsightsModule
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<Board>();
         services.AddScoped<TimelineRecorder>();
+        services.AddScoped<Contracts.IInsightsTimelineHistory, Features.Timeline.TimelineHistory>();
         return services
             .AddModuleDbContext<InsightsDbContext>(InsightsDbContext.Schema)
             .AddModuleMessaging(InsightsDbContext.Schema, hasOutbox: false, consumerAssembly: typeof(InsightsModule).Assembly)

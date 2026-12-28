@@ -72,7 +72,7 @@ entries; `hos_platform` lists the pairs with `SELECT (tenant_id, property_id)` o
 | GetTimeline | Query | `GET /api/insights/timeline?afterSequence=&beforeSequence=&limit=&module=&actor=&room=&date=` → `{entries[], latestSequence, resetRequired, hasOlder}` (oldest first; default 50, max 200; without a cursor the latest page; `resetRequired` when the catch-up is longer than `limit` or older than the retained entries — the client replaces its list). Task 5.4a: `beforeSequence` pages back through the 90 days (`hasOlder`); the filters — module (also `automation`), actor type (`Staff`/`System`/`Automation`), room number, a day in the property's time zone — apply to every page; with both cursors `afterSequence` wins | `timeline.view` | v0.1 (filters v0.4) | ☑ |
 
 ## 4. Contracts exposed (`Insights.Contracts`)
-`InsightsMessageTypes` — realtime message type names. No synchronous API, no integration events.
+`InsightsMessageTypes` — realtime message type names. `IInsightsTimelineHistory.ListAsync(eventType, since, limit)` (task 5.4): the current property's stored entries of one event type, newest first (≤ 5000), with the allow-listed payload — the automation dry-run's source (AU5; modules.md §3: Automation → Insights). No integration events.
 
 ## 5. Events
 Consumed (inbox `insights.inbox_messages`), see §2. Every consumer is an upsert to the event's state; the inbox skips

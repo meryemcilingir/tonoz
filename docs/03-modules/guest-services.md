@@ -119,3 +119,5 @@ groups (staff and guest hubs). The endpoint isolation suite covers every new end
 - Q24: per-department working hours that pause the SLA clock (future option, owner 2026-12-25).
 - v0.3: recovery signals and cases (S4, S5) — done in 4.7, ADR-0034; tests in `RecoveryTests` (signals once, one case
   under six concurrent scans, the property's weights and window, credits within/above the limit, resolve once). Task 3.6: translation of the guest's text (with the AiProcessing consent).
+
+**Task 5.5 (v0.4):** the module's created work (request / task / work order) records its automation origin — `automation_execution_id`, `automation_rule_name`, `automation_rule_version` (migration `AutomationOrigin`), set from the scoped `AutomationActor` at creation — and returns it as `automation` (ADR-0035, automation-engine.md §6).

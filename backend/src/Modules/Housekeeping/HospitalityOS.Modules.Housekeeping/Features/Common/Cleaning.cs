@@ -17,6 +17,7 @@ namespace HospitalityOS.Modules.Housekeeping.Features.Common;
 /// with its event in the caller's unit of work (E1).
 /// </summary>
 internal sealed class Cleaning(
+    AutomationActor automation,
     HousekeepingDbContext db,
     ITenantContext tenant,
     IPropertySetupApi setup,
@@ -94,6 +95,7 @@ internal sealed class Cleaning(
         var task = CleaningTask.Create(
             tenant.RequireTenantId(), propertyId, roomId, type, Priority.Of(type, vip), stayId, businessDate,
             dueBy ?? (settings is null ? null : DueBy(settings, businessDate)), notes, clock.UtcNow, sourceRequestId, isDelivery);
+        task.MarkCreatedBy(automation.Origin); // task 5.5: also a task routed from a request an automation created
         db.Tasks.Add(task);
         await publisher.PublishAsync(new CleaningTaskCreated(task.Id, roomId.Value, type.ToString(), task.PriorityScore, task.SourceRequestId), cancellationToken);
         await notifier.NotifyDepartmentAsync(Department.Housekeeping, new RealtimeMessage(HousekeepingMessageTypes.TasksChanged, new { taskId = task.Id, roomId = roomId.Value }), cancellationToken);

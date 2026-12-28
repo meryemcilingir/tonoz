@@ -21,6 +21,8 @@ internal sealed class ServiceRequestConfiguration : IEntityTypeConfiguration<Ser
         builder.Property(request => request.ReservationLineIds).HasColumnType("uuid[]");
         builder.Property(request => request.Level2AfterMinutes).HasColumnName("level2_after_minutes");
         builder.Property(request => request.RowVersion).IsRowVersion();
+        builder.Property(request => request.AutomationRuleName).HasMaxLength(120);
+        builder.Ignore(request => request.Automation);
         builder.Ignore(request => request.IsActive);
         builder.Ignore(request => request.WithinSla);
 

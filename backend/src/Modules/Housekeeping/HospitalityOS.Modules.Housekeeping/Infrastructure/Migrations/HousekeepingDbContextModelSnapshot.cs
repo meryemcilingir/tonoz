@@ -33,6 +33,19 @@ namespace HospitalityOS.Modules.Housekeeping.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("assignee_id");
 
+                    b.Property<Guid?>("AutomationExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("automation_execution_id");
+
+                    b.Property<string>("AutomationRuleName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("automation_rule_name");
+
+                    b.Property<int?>("AutomationRuleVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("automation_rule_version");
+
                     b.Property<DateOnly>("BusinessDate")
                         .HasColumnType("date")
                         .HasColumnName("business_date");

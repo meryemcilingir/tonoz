@@ -27,6 +27,8 @@ internal sealed class CleaningTaskConfiguration : IEntityTypeConfiguration<Clean
         builder.Property(task => task.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(task => task.Notes).HasMaxLength(CleaningTask.NotesMaxLength);
         builder.Property(task => task.RowVersion).IsRowVersion();
+        builder.Property(task => task.AutomationRuleName).HasMaxLength(120);
+        builder.Ignore(task => task.Automation);
         builder.Ignore(task => task.IsActive);
 
         builder.HasIndex(task => new { task.TenantId, task.PropertyId, task.Status });

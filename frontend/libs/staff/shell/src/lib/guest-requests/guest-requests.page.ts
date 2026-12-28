@@ -15,6 +15,7 @@ import {
   MatProgressBar,
   MatSelect,
   MatSnackBar,
+  AutomationOriginComponent,
 } from '@hos/shared/ui';
 import { formatTime, problemCode } from '@hos/shared/util';
 import { BusinessDayStore } from '@hos/staff/data-access-operations';
@@ -35,6 +36,7 @@ const TICK_MS = 30_000;
 @Component({
   selector: 'hos-guest-requests-page',
   imports: [
+    AutomationOriginComponent,
     FormsModule,
     TranslocoPipe,
     IconComponent,
@@ -143,6 +145,9 @@ const TICK_MS = 30_000;
                           {{ 'guestRequests.department.' + request.department | transloco }} ·
                           {{ 'guestRequests.channel.' + request.channel | transloco }}
                         </span>
+                        @if (request.automation; as origin) {
+                          <hos-automation-origin [origin]="origin" [canOpen]="canOpenAutomations()" />
+                        }
                         @if (request.priority !== 'Normal') {
                           <span class="warning-status px-2 py-0.5 text-hos-xs">
                             {{ 'guestRequests.priority.' + request.priority | transloco }}
@@ -208,6 +213,8 @@ export class GuestRequestsPage {
   protected readonly store = inject(GuestRequestsStore);
   private readonly api = inject(Api);
   private readonly auth = inject(AuthStore);
+  /** Task 5.5: a manager opens the automation run behind a request. */
+  protected readonly canOpenAutomations = computed(() => this.auth.permissionSet().has('automations.manage'));
   private readonly businessDay = inject(BusinessDayStore);
   private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);

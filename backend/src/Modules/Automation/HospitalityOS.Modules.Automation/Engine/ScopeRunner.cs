@@ -30,7 +30,7 @@ internal sealed class ScopeRunner(IServiceScopeFactory scopes, ITenantContext te
 
         if (step.ExecutionId is { } execution)
         {
-            services.GetRequiredService<AutomationActor>().Set(execution);
+            services.GetRequiredService<AutomationActor>().Set(execution, step.RuleName, step.RuleVersion);
         }
 
         return await work(services);
@@ -38,4 +38,4 @@ internal sealed class ScopeRunner(IServiceScopeFactory scopes, ITenantContext te
 }
 
 /// <summary>What a step's scope carries: correlation and causation always; idempotency key and execution for an action.</summary>
-internal sealed record StepContext(string CorrelationId, Guid CausationId, string? IdempotencyKey = null, Guid? ExecutionId = null);
+internal sealed record StepContext(string CorrelationId, Guid CausationId, string? IdempotencyKey = null, Guid? ExecutionId = null, string? RuleName = null, int? RuleVersion = null);

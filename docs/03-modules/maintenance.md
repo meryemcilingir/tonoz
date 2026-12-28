@@ -88,3 +88,5 @@ A work order opened from a guest request shows the guest's words in the hotel's 
 order: `Translated` with text and language, `NotAllowed` — the guest did not allow AI processing, A8 —, `Unavailable`),
 the original one tap away. Maintenance keeps its own copy (`request_translations`, key tenant + request, forced RLS) from
 `guestservices.request-translated`; no synchronous dependency on GuestServices or the Concierge.
+
+**Task 5.5 (v0.4):** the module's created work (request / task / work order) records its automation origin — `automation_execution_id`, `automation_rule_name`, `automation_rule_version` (migration `AutomationOrigin`), set from the scoped `AutomationActor` at creation — and returns it as `automation` (ADR-0035, automation-engine.md §6).

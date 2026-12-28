@@ -18,7 +18,8 @@ namespace HospitalityOS.Modules.Maintenance.Consumers;
 /// the request's priority. Idempotent: the inbox delivers the event once, and a request with an unfinished work order gets
 /// no second one (a reopened request gets a new one).
 /// </summary>
-internal sealed class ServiceRequestRoutedConsumer(MaintenanceDbContext db, IIntegrationEventPublisher publisher, IRealtimeNotifier notifier, IClock clock)
+internal sealed class ServiceRequestRoutedConsumer(
+    AutomationActor automation, MaintenanceDbContext db, IIntegrationEventPublisher publisher, IRealtimeNotifier notifier, IClock clock)
     : IIntegrationEventHandler<ServiceRequestRouted>
 {
     public async Task HandleAsync(ServiceRequestRouted integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
@@ -38,6 +39,7 @@ internal sealed class ServiceRequestRoutedConsumer(MaintenanceDbContext db, IInt
         var description = integrationEvent.Description is { Length: > 0 } text ? text[..Math.Min(text.Length, WorkOrder.TextMaxLength)] : integrationEvent.Category;
         var room = integrationEvent.RoomId is { } id ? new RoomId(id) : (RoomId?)null;
         var order = WorkOrder.Report(context.TenantId, propertyId, room, null, WorkOrderCategory.Other, priority, description, null, clock.UtcNow, integrationEvent.RequestId);
+        order.MarkCreatedBy(automation.Origin); // task 5.5: routed from a request an automation created
         db.WorkOrders.Add(order);
         await db.SaveChangesAsync(cancellationToken);
         await publisher.PublishAsync(new WorkOrderCreated(order.Id, room?.Value, order.Category.ToString(), order.Priority.ToString(), integrationEvent.RequestId), cancellationToken);

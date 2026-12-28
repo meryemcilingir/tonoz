@@ -10888,46 +10888,6 @@
         }
       }
     },
-    "/api/automations/dry-run": {
-      "post": {
-        "tags": [
-          "Automations"
-        ],
-        "operationId": "DryRunAutomationRule",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DryRunBody"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DryRunResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/automations/settings": {
       "get": {
         "tags": [
@@ -11368,6 +11328,46 @@
           }
         }
       }
+    },
+    "/api/automations/dry-run": {
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "DryRunAutomationRule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DryRunBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DryRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11506,22 +11506,6 @@
           }
         }
       },
-      "AssigneeResponse": {
-        "required": [
-          "id",
-          "displayName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "displayName": {
-            "type": "string"
-          }
-        }
-      },
       "AssignRoomBody": {
         "required": [
           "roomId",
@@ -11547,6 +11531,49 @@
           "assigneeId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "AssigneeResponse": {
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        }
+      },
+      "AutomationOrigin": {
+        "required": [
+          "executionId",
+          "ruleName",
+          "ruleVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "executionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ruleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ruleVersion": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -12242,6 +12269,16 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "automation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationOrigin"
+              }
+            ]
           }
         }
       },
@@ -15012,21 +15049,6 @@
           "Cancelled"
         ]
       },
-      "Login": {
-        "required": [
-          "email",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          }
-        }
-      },
       "LogInvocationResponse": {
         "required": [
           "id",
@@ -15161,6 +15183,21 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "Login": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
           }
         }
       },
@@ -18339,6 +18376,16 @@
                 "$ref": "#/components/schemas/RequestTranslationView"
               }
             ]
+          },
+          "automation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationOrigin"
+              }
+            ]
           }
         }
       },
@@ -19438,6 +19485,16 @@
               },
               {
                 "$ref": "#/components/schemas/WorkOrderTranslationResponse"
+              }
+            ]
+          },
+          "automation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AutomationOrigin"
               }
             ]
           }

@@ -2398,5 +2398,9 @@
       "showChart": "Show as a chart",
       "samples": "Examples"
     }
+  },
+  "automationOrigin": {
+    "named": "Created by automation “{{ rule }}” (v{{ version }})",
+    "unnamed": "Created by an automation"
   }
 }

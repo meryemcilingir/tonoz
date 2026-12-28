@@ -17,6 +17,8 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         builder.Property(order => order.Description).HasMaxLength(WorkOrder.TextMaxLength);
         builder.Property(order => order.Location).HasMaxLength(WorkOrder.LocationMaxLength);
         builder.Property(order => order.RowVersion).IsRowVersion();
+        builder.Property(order => order.AutomationRuleName).HasMaxLength(120);
+        builder.Ignore(order => order.Automation);
         builder.Ignore(order => order.CanBeAssigned);
         builder.HasIndex(order => new { order.TenantId, order.PropertyId, order.Status });
         builder.HasIndex(order => new { order.TenantId, order.AssigneeId });

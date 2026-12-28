@@ -39,7 +39,8 @@ internal sealed record WorkOrderResponse(
     DateTimeOffset? StartedAt,
     DateTimeOffset? CompletedAt,
     bool RoomInactive,
-    WorkOrderTranslationResponse? Translation = null);
+    WorkOrderTranslationResponse? Translation = null,
+    AutomationOrigin? Automation = null);
 
 /// <summary>
 /// The guest's words in the hotel's language for a work order opened from a guest request (task 4.10, A8): <c>Translated</c>
@@ -70,7 +71,8 @@ internal static class WorkOrderViews
                     order.RoomId is { } room && rooms.TryGetValue(room, out var info) && !info.IsActive,
                     order.SourceRequestId is { } source && translations.TryGetValue(source, out var copy)
                         ? new WorkOrderTranslationResponse(copy.Status, copy.Text, copy.Language, copy.Simulated)
-                        : null)),
+                        : null,
+                    order.Automation)),
         ];
     }
 
@@ -122,6 +124,7 @@ internal sealed class CreateWorkOrderValidator : AbstractValidator<CreateWorkOrd
 }
 
 internal sealed class CreateWorkOrderHandler(
+    AutomationActor automation,
     MaintenanceDbContext db,
     ITenantContext tenant,
     IPropertySetupApi setup,
@@ -146,6 +149,7 @@ internal sealed class CreateWorkOrderHandler(
         }
 
         var order = WorkOrder.Report(tenant.RequireTenantId(), propertyId, roomId, request.Location, request.Category, request.Priority, request.Description, user.UserId, clock.UtcNow);
+        order.MarkCreatedBy(automation.Origin); // task 5.5: "created by automation"
         db.WorkOrders.Add(order);
         await db.SaveChangesAsync(cancellationToken);
         await publisher.PublishAsync(new WorkOrderCreated(order.Id, roomId?.Value, order.Category.ToString(), order.Priority.ToString(), null), cancellationToken);

@@ -451,6 +451,19 @@ namespace HospitalityOS.Modules.GuestServices.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AutomationExecutionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("automation_execution_id");
+
+                    b.Property<string>("AutomationRuleName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("automation_rule_name");
+
+                    b.Property<int?>("AutomationRuleVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("automation_rule_version");
+
                     b.Property<DateTimeOffset?>("BreachedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("breached_at");

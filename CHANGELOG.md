@@ -19,6 +19,9 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 - The **Notifications** page now updates on its own, like the bell: a new notification appears on top while the page is open.
 
+### Fixed
+- A guest request a rule created said "guestRequests.channel.Automation" in the queue instead of "created by an automation" (found in the v0.4 recording).
+
 ## [0.3.0] — 2026-12-28
 
 ### Added

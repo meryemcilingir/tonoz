@@ -1,4 +1,4 @@
-// Product video and GIFs (task 2.14; v0.3 storyline, release 4.9) for docs/media: a visitor's sandbox in the Demo
+// Product video and GIFs (task 2.14; v0.3 storyline, release 4.9; automation for v0.4) for docs/media: a visitor's sandbox in the Demo
 // environment, driven like a real user with Playwright and recorded, then cut and encoded with ffmpeg.
 //
 //   a) Command Center overview (general manager)
@@ -8,7 +8,10 @@
 //   c) guest recovery: the guest reports the broken air conditioning, the hotel's clock runs at 60× past the SLA (the
 //      wait is cut out), the guest writes again, unhappy; the recovery case reaches the general manager, who sees why
 //      and records a gesture
-//   d) end card
+//   d) automation (v0.4): the general manager makes a rule from the template "VIP check-in → welcome amenities", tests
+//      it on the last 30 days (nothing is carried out), switches it on; a VIP checks in (a walk-in through the API, off
+//      screen) and the amenities request appears in the queue marked "Created by automation"
+//   e) end card
 //
 // Run in frontend/: `node tools/media/record-demo.mjs` against a running Demo stack (BASE_URL, default
 // http://localhost:8080; OUT, default ../docs/media; WORK, the raw recordings, default a temp folder; FFMPEG, default
@@ -582,6 +585,124 @@ async function guestRecovery(sandbox, access) {
   ];
 }
 
+/** A VIP walk-in in a ready room through the API (as the general manager, who holds stays.check-in): one night, BAR. */
+async function vipWalkIn(sandbox) {
+  const { accessToken } = await switchRole(sandbox, 'Manager');
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  const board = await api('GET', '/api/insights/room-board', { headers });
+  const today = board.businessDate;
+  const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  const availability = await api(
+    'GET',
+    `/api/availability?arrival=${today}&departure=${tomorrow}&adults=1&children=0`,
+    {
+      headers,
+    },
+  );
+  const types = new Map(
+    availability.roomTypes
+      .filter((type) => type.available > 0 && type.ratePlans.length > 0)
+      .map((type) => [type.roomTypeId, type.ratePlans[0].ratePlanId]),
+  );
+  const room = board.rooms
+    .filter(
+      (candidate) =>
+        candidate.occupancy === 'Vacant' &&
+        candidate.operational === 'InService' &&
+        (candidate.cleanliness === 'Clean' || candidate.cleanliness === 'Inspected') &&
+        !candidate.arrivalToday &&
+        types.has(candidate.roomTypeId),
+    )
+    .sort((a, b) => String(a.number).localeCompare(String(b.number), 'en', { numeric: true }))[0];
+  if (!room) throw new Error('No ready room for the VIP walk-in.');
+  await api('POST', '/api/stays/walk-in', {
+    headers: { ...headers, 'Idempotency-Key': crypto.randomUUID() },
+    body: {
+      roomId: room.roomId,
+      departure: tomorrow,
+      ratePlanId: types.get(room.roomTypeId),
+      adults: 1,
+      children: 0,
+      booker: { firstName: 'Elena', lastName: 'Marsh', language: 'en', email: null, phone: null, vipLevel: 1 },
+      overrideReason: null,
+    },
+  });
+  log(`VIP walk-in: room ${room.number}`);
+  return room.number;
+}
+
+/**
+ * v0.4: automation — a rule from a template, tested on the last 30 days before it is switched on (nothing is carried
+ * out), then a VIP checks in and the request the rule created is in the queue, marked "Created by automation".
+ */
+async function automation(sandbox) {
+  const manager = await recordedPage(sandbox, 'Manager', { viewport: VIDEO, name: 'd-automation' });
+  const { page } = manager;
+  await open(manager, '/automations', 'Automations');
+
+  const start = Date.now();
+  await caption(manager, 'Automations: hotel rules a manager writes without code');
+  const template = page
+    .getByTestId('automation-templates')
+    .locator('li')
+    .filter({ hasText: 'VIP check-in → welcome amenities' });
+  // In the middle of the screen, above the caption.
+  await template.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await spotlight(manager, template);
+  await sleep(2400);
+  await press(manager, template.getByRole('link', { name: 'Use this template' }));
+  await expect(page.getByRole('heading', { name: 'New rule', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('automation-builder')).toBeVisible();
+  await caption(manager, 'When a VIP checks in, then ask housekeeping for welcome amenities');
+  await sleep(3200);
+
+  await press(manager, page.getByTestId('dry-run-button'));
+  const report = page.getByTestId('dry-run');
+  await expect(report).toContainText('This is only a test: nothing was carried out.', { timeout: 30_000 });
+  await spotlight(manager, report);
+  await caption(manager, 'Tested on the last 30 days first: how often it would have run, nothing carried out');
+  await sleep(4200);
+
+  await press(manager, page.getByLabel('Switched on'));
+  await press(manager, page.getByRole('button', { name: 'Save' }));
+  await expect(page).toHaveURL(/\/automations\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  await expect(page.getByText(/Acts as .* · version 1/)).toBeVisible();
+  await caption(manager, "Switched on: the rule acts only with the manager's own permissions");
+  await sleep(3000);
+  const firstEnd = Date.now();
+
+  // A VIP checks in (off screen) while the queue is open; the wait for the rule's request is cut out.
+  await hideCaption(manager);
+  await open(manager, '/guest-requests', 'Guest requests');
+  const room = await vipWalkIn(sandbox);
+  const row = page
+    .getByRole('region', { name: /Open requests/ })
+    .locator('[data-request]')
+    .filter({ hasText: room })
+    .filter({ hasText: 'Amenities' });
+  const badge = row.getByTestId('automation-origin');
+  await expect(badge).toContainText('Created by automation', { timeout: 30_000 });
+  await page.waitForLoadState('networkidle').catch(() => undefined);
+
+  const secondStart = Date.now();
+  await caption(manager, `A VIP checks in to room ${room}: welcome amenities are requested at once`);
+  await row.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await sleep(400);
+  await spotlight(manager, row);
+  await sleep(3200);
+  const box = await badge.boundingBox();
+  if (!box) throw new Error('The automation badge has no box.');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 20 });
+  await caption(manager, 'Marked "Created by automation", with the rule and its version, one click from the run');
+  await sleep(3600);
+  const secondEnd = Date.now();
+  await finish(manager);
+  return [
+    { kind: 'single', name: 'automation', recording: manager, start, end: firstEnd },
+    { kind: 'single', name: 'automation-fires', recording: manager, start: secondStart, end: secondEnd },
+  ];
+}
+
 async function endCard(sandbox) {
   const manager = await recordedPage(sandbox, 'Manager', { viewport: VIDEO, name: 'e-end' });
   await open(manager, '/command-center', 'Command Center');
@@ -758,7 +879,7 @@ try {
 
   const access = await demoGuest(sandbox);
   const scenes = [];
-  for (const scene of [commandCenter, concierge, guestRecovery, endCard]) {
+  for (const scene of [commandCenter, concierge, guestRecovery, automation, endCard]) {
     log(`scene ${scene.name}…`);
     // A scene may give several parts of its recordings (the guest request: before and after the cut-out wait).
     for (const recorded of [await scene(sandbox, access)].flat()) {
@@ -768,7 +889,7 @@ try {
   }
   const total = scenes.reduce((sum, scene) => sum + seconds(scene), 0);
   log(`total ${total.toFixed(1)} s`);
-  if (total < 50 || total > 100) throw new Error(`The video would be ${total.toFixed(1)} s long (expected 60–90 s).`);
+  if (total < 50 || total > 110) throw new Error(`The video would be ${total.toFixed(1)} s long (expected 60–100 s).`);
 
   const clips = scenes.map((scene) => ({ scene, file: cut(scene) }));
   const staged = path.join(WORK, 'out');
@@ -795,7 +916,7 @@ try {
     '-i',
     path.join(staged, `${NAME}.mp4`),
     '-vf',
-    'fps=1/3,scale=640:-2,tile=4x7',
+    'fps=1/3,scale=640:-2,tile=4x9',
     '-frames:v',
     '1',
     '-q:v',
@@ -809,6 +930,10 @@ try {
       'guest-recovery-joined',
     ),
     path.join(staged, 'guest-recovery.gif'),
+  );
+  encodeGif(
+    join([clipOf('automation'), clipOf('automation-fires')], 'automation-joined'),
+    path.join(staged, 'automation.gif'),
   );
   for (const name of ['concierge', 'concierge-handover']) {
     encodeGif(clipOf(name), path.join(staged, `${name}.gif`));

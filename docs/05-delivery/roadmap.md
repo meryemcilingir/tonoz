@@ -377,7 +377,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | 5.5 | ☑ Explainability | "Created by automation" links on tasks/requests/notifications |
 | 5.6 | KPIs & reports *(moved to v0.5, owner 2026-12-27)* | DailyKpi from night audit; dashboard; reports; numbers verified against hand-calculated fixtures |
 | 5.7 | Price suggestions *(moved to v0.5, owner 2026-12-27)* | Rule-based suggestions with reasons; never auto-applied by 5.7 itself (automatic apply is C1.4's per-property opt-in, Q25) |
-| 5.8 | Smart HK sequencing | H5 full; deterministic scoring tests |
+| 5.8 | ☑ Smart HK sequencing | H5 full; deterministic scoring tests |
 | 5.9 | Feature flags, CSV | Flags UI; CSV import with validation report; export |
 | 5.10 | Release v0.4 | F-10 green; article on automation safety |
 
@@ -433,6 +433,11 @@ tested on its conditions only (no estimate); enrichment values cached per room/s
 guest-request queue, the housekeeping task cards and the work-order cards show the badge (a link for managers; on the
 work-order card, itself a link, a label). Claude's choices (for review): the rule's name is a snapshot (a renamed rule keeps
 the old name on old work); a routed task or work order shows "Created by an automation" without the name.
+
+**Note for 5.8 (2026-12-28):** `PriorityScore` (pure) replaces the sum in `TaskViews`; the lists return `priorityReasons` and the
+task cards say why a task is up front. Claude's choices (for review): VIP is a flag (events carry no level); demand counts
+today's not-ready arrival rooms of the type (unknown cleanliness counts as ready) and starts with the second; age counts
+for open and assigned tasks only; ETA stays a tie-breaker (a "soon" bonus would move with the clock between two reads).
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 

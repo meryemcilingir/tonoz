@@ -12280,6 +12280,15 @@
                 "$ref": "#/components/schemas/AutomationOrigin"
               }
             ]
+          },
+          "priorityReasons": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PriorityReasonResponse"
+            }
           }
         }
       },
@@ -16411,6 +16420,22 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PriorityReasonResponse": {
+        "required": [
+          "code",
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

@@ -21,7 +21,7 @@ events and answers FrontDesk's synchronous readiness query (F1).
 stay; **+30 when the room expects a guest today** (task 2.2: an arrival segment from `reservations.room-assigned` starting on
 the business date). The arrival bonus is added when the list is read (assignments change after the task was created), so
 `priorityScore` in a response is the effective one. Lists sort by score, then the **earliest ETA** (unknown last, owner
-2026-12-14), then age. Deterministic from stored inputs (H5 in full is v1.0).
+2026-12-14), then age. Deterministic from stored inputs. **H5 in full (task 5.8, v0.4):** `PriorityScore` adds room type demand and task age and returns the reasons (`priorityReasons`); see business-rules.md H5.
 
 **Due by**: the property's check-in time on the task's business date (local time → UTC).
 

@@ -4,6 +4,7 @@
 import { AutomationOrigin } from '../models/automation-origin';
 import { CleaningTaskStatus } from '../models/cleaning-task-status';
 import { CleaningTaskType } from '../models/cleaning-task-type';
+import { PriorityReasonResponse } from '../models/priority-reason-response';
 import { RoomCleanlinessState } from '../models/room-cleanliness-state';
 import { RoomPrivacyState } from '../models/room-privacy-state';
 export interface CleaningTaskResponse {
@@ -19,6 +20,7 @@ export interface CleaningTaskResponse {
   expectedArrivalTime: (string | null);
   id: string;
   notes: (string | null);
+  priorityReasons?: (Array<PriorityReasonResponse> | null);
   priorityScore: number;
   privacy?: RoomPrivacyState;
   roomCleanliness: (null | RoomCleanlinessState);

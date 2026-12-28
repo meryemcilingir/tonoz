@@ -158,6 +158,7 @@ export type { PostChargeBody } from './models/post-charge-body';
 export type { PreferenceBody } from './models/preference-body';
 export type { PreferenceView } from './models/preference-view';
 export type { PrepareHandover } from './models/prepare-handover';
+export type { PriorityReasonResponse } from './models/priority-reason-response';
 export type { PrivacyBody } from './models/privacy-body';
 export type { ProblemDetails } from './models/problem-details';
 export type { PropertySettingsResponse } from './models/property-settings-response';

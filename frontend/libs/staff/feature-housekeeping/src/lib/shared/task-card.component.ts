@@ -103,6 +103,14 @@ const CLEANLINESS_TONE: Readonly<Record<string, string>> = {
           }
         </div>
       }
+      @if (reasons().length) {
+        <p class="m-0 text-hos-xs text-hos-text-secondary" data-testid="priority-reasons">
+          {{ 'housekeeping.priority.why' | transloco }}
+          @for (reason of reasons(); track reason.code; let last = $last) {
+            {{ 'housekeeping.priority.reasons.' + reason.code | transloco }}{{ last ? '' : ' · ' }}
+          }
+        </p>
+      }
       @if (t.automation; as origin) {
         <hos-automation-origin [origin]="origin" [canOpen]="canOpenAutomations()" />
       }
@@ -120,6 +128,10 @@ export class TaskCardComponent {
   private readonly businessDay = inject(BusinessDayStore, { optional: true });
   private readonly language = inject(LanguageService);
   private readonly auth = inject(AuthStore, { optional: true });
+  /** H5 (task 5.8): what puts the task this high — every part of its score but the type's base. */
+  protected readonly reasons = computed(() =>
+    (this.task().priorityReasons ?? []).filter((reason) => reason.code !== 'type'),
+  );
   /** Task 5.5: a manager opens the automation run behind a task. */
   protected readonly canOpenAutomations = computed(() => this.auth?.permissionSet().has('automations.manage') ?? false);
   protected readonly eta = computed(() => hhmm(this.task().expectedArrivalTime));

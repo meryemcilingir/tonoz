@@ -937,6 +937,17 @@
       "housekeeping.assignee_not_eligible": "Bu kişiye bu otelde temizlik görevi verilemez.",
       "housekeeping.concurrent_change": "Oda aynı anda değişti. Tekrar deneyin.",
       "housekeeping.room_not_dnd": "Misafir rahatsız edilmemek istemedi; odayı tamamlayın."
+    },
+    "priority": {
+      "why": "Öne alındı çünkü:",
+      "reasons": {
+        "vip": "VIP misafir",
+        "arrival": "bugün misafir gelecek",
+        "earlyCheckIn": "erken giriş",
+        "makeUpRoom": "oda toplama istendi",
+        "demand": "bu tipte odalar bugün gerekiyor",
+        "age": "bir süredir bekliyor"
+      }
     }
   },
   "maintenance": {

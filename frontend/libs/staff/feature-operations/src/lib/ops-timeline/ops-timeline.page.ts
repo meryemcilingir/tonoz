@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy } from '@angular/core';
 import { TranslocoPipe } from '@hos/shared/i18n';
 import { IconComponent, MatButton, MatFormField, MatInput, MatLabel, MatOption, MatSelect } from '@hos/shared/ui';
 import {
   BusinessDayStore,
   EMPTY_TIMELINE_FILTER,
-  matchesTimelineFilter,
+  isEmptyTimelineFilter,
+  TIMELINE_ACTORS,
   TIMELINE_MODULES,
   TimelineFilter,
   TimelineStore,
@@ -12,9 +13,10 @@ import {
 import { TimelineListComponent } from '../shared/timeline-list.component';
 
 /**
- * Ops Timeline (task 2.6): what happened in the hotel, newest first, grouped by day in the property's time zone. New
- * entries arrive live; after a reconnect or a missed message the list catches up with `afterSequence`
- * (TimelineStore). Filters by area and room run on the loaded entries.
+ * Ops Timeline (tasks 2.6, 5.4a): what happened in the hotel, newest first, grouped by day in the property's time zone.
+ * New entries arrive live; after a reconnect or a missed message the list catches up with `afterSequence`
+ * (TimelineStore). Filters by area, actor (people, automations, the system), room and day run on the server; "Show
+ * older" pages back through the 90 days kept. Leaving the page clears the filters (the command center shares the list).
  */
 @Component({
   selector: 'hos-ops-timeline-page',
@@ -44,12 +46,25 @@ import { TimelineListComponent } from '../shared/timeline-list.component';
           }
         </mat-select>
       </mat-form-field>
+      <mat-form-field class="w-44" subscriptSizing="dynamic">
+        <mat-label>{{ 'opsTimeline.filters.actor' | transloco }}</mat-label>
+        <mat-select [value]="filter().actor" (valueChange)="setActor($event)">
+          <mat-option [value]="null">{{ 'opsTimeline.filters.anyone' | transloco }}</mat-option>
+          @for (actor of actors; track actor) {
+            <mat-option [value]="actor">{{ 'opsTimeline.actors.' + actor | transloco }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
       <mat-form-field class="w-36" subscriptSizing="dynamic">
         <mat-label>{{ 'opsTimeline.filters.room' | transloco }}</mat-label>
         <input matInput inputmode="numeric" [value]="filter().room" (input)="setRoom($event)" />
       </mat-form-field>
-      @if (filter().module !== null || filter().room !== '') {
-        <button mat-button type="button" (click)="filter.set(empty)">
+      <mat-form-field class="w-44" subscriptSizing="dynamic">
+        <mat-label>{{ 'opsTimeline.filters.day' | transloco }}</mat-label>
+        <input matInput type="date" [value]="filter().date ?? ''" (change)="setDate($event)" />
+      </mat-form-field>
+      @if (!isEmpty(filter())) {
+        <button mat-button type="button" (click)="apply(empty)">
           <hos-icon matButtonIcon name="close" size="sm" class="me-1" />{{ 'opsTimeline.filters.clear' | transloco }}
         </button>
       }
@@ -66,11 +81,28 @@ import { TimelineListComponent } from '../shared/timeline-list.component';
               [groupByDay]="true"
               [label]="'opsTimeline.title' | transloco"
             />
+            @if (timeline.hasOlder()) {
+              <div class="flex items-center justify-center gap-3 pt-3">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="timeline.loadingOlder()"
+                  (click)="timeline.loadOlder()"
+                >
+                  {{ (timeline.loadingOlder() ? 'common.loading' : 'opsTimeline.older') | transloco }}
+                </button>
+              </div>
+            }
+            @if (timeline.olderFailed()) {
+              <p class="m-0 pt-2 text-center text-hos-sm text-hos-danger" role="alert">
+                {{ 'opsTimeline.olderFailed' | transloco }}
+              </p>
+            }
           } @else {
             <div class="flex flex-col items-center gap-2 py-10 text-center text-hos-text-secondary">
               <hos-icon name="timeline" size="lg" />
               <p class="m-0 text-hos-sm">
-                {{ (timeline.entries().length ? 'opsTimeline.noMatch' : 'opsTimeline.empty') | transloco }}
+                {{ (isEmpty(filter()) ? 'opsTimeline.empty' : 'opsTimeline.noMatch') | transloco }}
               </p>
             </div>
           }
@@ -93,25 +125,51 @@ import { TimelineListComponent } from '../shared/timeline-list.component';
     </section>
   `,
 })
-export class OpsTimelinePage {
+export class OpsTimelinePage implements OnDestroy {
   protected readonly timeline = inject(TimelineStore);
   protected readonly businessDay = inject(BusinessDayStore);
 
   protected readonly modules = TIMELINE_MODULES;
+  protected readonly actors = TIMELINE_ACTORS;
   protected readonly empty = EMPTY_TIMELINE_FILTER;
   protected readonly skeletonRows = [1, 2, 3, 4, 5, 6];
+  protected readonly isEmpty = isEmptyTimelineFilter;
 
-  protected readonly filter = signal<TimelineFilter>(EMPTY_TIMELINE_FILTER);
-  protected readonly visible = computed(() =>
-    this.timeline.entries().filter((entry) => matchesTimelineFilter(entry, this.filter())),
-  );
+  /** The server filters the list; what it holds is what is shown. */
+  protected readonly filter = this.timeline.filter;
+  protected readonly visible = this.timeline.entries;
 
-  protected setModule(module: string | null): void {
-    this.filter.update((filter) => ({ ...filter, module }));
+  private roomTimer: ReturnType<typeof setTimeout> | undefined;
+
+  ngOnDestroy(): void {
+    clearTimeout(this.roomTimer);
+    if (!isEmptyTimelineFilter(this.timeline.filter())) {
+      this.timeline.setFilter(EMPTY_TIMELINE_FILTER);
+    }
   }
 
+  protected apply(filter: TimelineFilter): void {
+    clearTimeout(this.roomTimer);
+    this.timeline.setFilter(filter);
+  }
+
+  protected setModule(module: string | null): void {
+    this.apply({ ...this.filter(), module });
+  }
+
+  protected setActor(actor: string | null): void {
+    this.apply({ ...this.filter(), actor });
+  }
+
+  protected setDate(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.apply({ ...this.filter(), date: value || null });
+  }
+
+  /** Typing a room number waits for a pause before asking the server. */
   protected setRoom(event: Event): void {
     const room = (event.target as HTMLInputElement).value;
-    this.filter.update((filter) => ({ ...filter, room }));
+    clearTimeout(this.roomTimer);
+    this.roomTimer = setTimeout(() => this.timeline.setFilter({ ...this.filter(), room }), 300);
   }
 }

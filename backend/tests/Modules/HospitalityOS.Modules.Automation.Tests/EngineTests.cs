@@ -49,6 +49,15 @@ public sealed class EngineTests(PostgresFixture database)
             "SELECT actor_type || ':' || actor_id FROM guestservices.outbox_messages WHERE tenant_id = @tenant AND type = 'guestservices.service-request-created' AND payload->>'requestId' = @request",
             Token, ("tenant", hotel.TenantId.Value), ("request", requestId.ToString()));
         Assert.Equal($"Automation:{execution.Id}", actor);
+
+        // Task 5.4a: on the Ops Timeline the run shows the rule's name and status, and the request shows the automation as its actor.
+        var run = await Eventually.UntilAsync(
+            () => hotel.CountAsync("SELECT count(*) FROM insights.timeline_entries WHERE tenant_id = @tenant AND type = 'automation.rule-executed' AND summary_args->>'rule' = 'VIP welcome' AND summary_args->>'status' = 'Succeeded' AND payload->>'ruleName' IS NULL", Token),
+            count => count == 1, Token);
+        Assert.Equal(1, run);
+        Assert.Equal(1, await Eventually.UntilAsync(
+            () => hotel.CountAsync("SELECT count(*) FROM insights.timeline_entries WHERE tenant_id = @tenant AND type = 'guestservices.service-request-created' AND actor_type = 'Automation'", Token),
+            count => count == 1, Token));
         stay.Desk.Dispose();
     }
 

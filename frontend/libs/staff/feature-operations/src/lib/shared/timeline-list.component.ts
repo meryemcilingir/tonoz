@@ -7,7 +7,8 @@ import { entryIcon, isCritical, summaryKey, summaryParams } from './timeline-sum
 
 /**
  * Timeline entries, newest first: time in the property's time zone, an icon per event, the translated summary. With
- * `groupByDay`, a date heading separates the days. Entries that arrived live are highlighted once.
+ * `groupByDay`, a date heading separates the days. Entries that arrived live are highlighted once; what an automation
+ * caused is marked as such (task 5.4a).
  */
 @Component({
   selector: 'hos-timeline-list',
@@ -43,6 +44,13 @@ import { entryIcon, isCritical, summaryKey, summaryParams } from './timeline-sum
             [class]="critical(entry) ? 'text-hos-danger' : 'text-hos-text-secondary'"
           />
           <span class="min-w-0 flex-1">{{ key(entry) | transloco: params(entry) }}</span>
+          @if (entry.actorType === 'Automation' && entry.module !== 'automation') {
+            <span
+              class="inline-flex shrink-0 items-center gap-1 rounded-hos-sm border border-hos-border px-1.5 text-hos-xs leading-5 text-hos-text-secondary"
+            >
+              <hos-icon name="bolt" size="sm" />{{ 'opsTimeline.byAutomation' | transloco }}
+            </span>
+          }
         </li>
       }
     </ol>

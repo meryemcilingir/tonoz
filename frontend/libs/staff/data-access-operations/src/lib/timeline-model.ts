@@ -29,17 +29,35 @@ export const TIMELINE_MODULES = [
   'guestservices',
   'dining',
   'concierge',
+  'automation',
 ] as const;
+
+/** Who caused an entry (the envelope's actor type): a person, an automation rule or the system. */
+export const TIMELINE_ACTORS = ['Staff', 'Automation', 'System'] as const;
 
 export interface TimelineFilter {
   readonly module: string | null;
   /** Room number, matched exactly (empty = any). */
   readonly room: string;
+  /** Actor type (task 5.4a), `null` = anyone. */
+  readonly actor: string | null;
+  /** A day `yyyy-MM-dd` in the property's time zone (task 5.4a), `null` = the latest entries. */
+  readonly date: string | null;
 }
 
-export const EMPTY_TIMELINE_FILTER: TimelineFilter = { module: null, room: '' };
+export const EMPTY_TIMELINE_FILTER: TimelineFilter = { module: null, room: '', actor: null, date: null };
 
-export function matchesTimelineFilter(entry: TimelineEntryResponse, filter: TimelineFilter): boolean {
+export function isEmptyTimelineFilter(filter: TimelineFilter): boolean {
+  return filter.module === null && filter.room.trim() === '' && filter.actor === null && filter.date === null;
+}
+
+/** Whether a live entry belongs in a filtered list (the date filter shows one past or present day: live entries are today's). */
+export function matchesTimelineFilter(entry: TimelineEntryResponse, filter: TimelineFilter, today?: string): boolean {
   const room = filter.room.trim();
-  return (filter.module === null || entry.module === filter.module) && (room === '' || entry.roomNumber === room);
+  return (
+    (filter.module === null || entry.module === filter.module) &&
+    (room === '' || entry.roomNumber === room) &&
+    (filter.actor === null || entry.actorType === filter.actor) &&
+    (filter.date === null || today === undefined || filter.date === today)
+  );
 }

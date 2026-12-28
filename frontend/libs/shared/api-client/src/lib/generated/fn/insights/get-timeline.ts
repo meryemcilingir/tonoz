@@ -11,14 +11,24 @@ import { TimelineResponse } from '../../models/timeline-response';
 
 export interface GetTimeline$Params {
   afterSequence?: number;
+  beforeSequence?: number;
   limit?: number;
+  module?: string;
+  actor?: string;
+  room?: string;
+  date?: string;
 }
 
 export function getTimeline(http: HttpClient, rootUrl: string, params?: GetTimeline$Params, context?: HttpContext): Observable<StrictHttpResponse<TimelineResponse>> {
   const rb = new RequestBuilder(rootUrl, getTimeline.PATH, 'get');
   if (params) {
     rb.query('afterSequence', params.afterSequence, {});
+    rb.query('beforeSequence', params.beforeSequence, {});
     rb.query('limit', params.limit, {});
+    rb.query('module', params.module, {});
+    rb.query('actor', params.actor, {});
+    rb.query('room', params.room, {});
+    rb.query('date', params.date, {});
   }
 
   return http.request(

@@ -4,6 +4,7 @@
 import { TimelineEntryResponse } from '../models/timeline-entry-response';
 export interface TimelineResponse {
   entries: Array<TimelineEntryResponse>;
+  hasOlder?: boolean;
   latestSequence: number;
   resetRequired: boolean;
 }

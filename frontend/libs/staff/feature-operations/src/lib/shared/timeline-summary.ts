@@ -35,13 +35,15 @@ export function summaryParams(
     taskType: 'opsTimeline.values.taskType',
     priority: 'opsTimeline.values.priority',
     source: 'opsTimeline.values.source',
-    reason: 'opsTimeline.values.conflictReason',
+    reason: entry.module === 'automation' ? 'opsTimeline.values.loopReason' : 'opsTimeline.values.conflictReason',
     // v0.2 events (task 3.12): the request and room screens' own words for the same values.
     requestCategory: 'guestRequests.category',
     department: 'guestRequests.department',
     channel: entry.module === 'dining' ? 'opsTimeline.values.orderChannel' : 'guestRequests.channel',
     privacy: 'board.privacy',
-    status: 'opsTimeline.values.orderStatus',
+    status: entry.module === 'automation' ? 'opsTimeline.values.automationStatus' : 'opsTimeline.values.orderStatus',
+    // v0.4 (task 5.4a): an automation run's trigger by its name in the builder.
+    trigger: 'automations.triggers',
     kind: entry.module === 'concierge' ? 'opsTimeline.values.emergencyKind' : 'opsTimeline.values.lateChargeKind',
     outcome:
       entry.module === 'concierge' ? 'opsTimeline.values.conciergeOutcome' : 'opsTimeline.values.lateChargeOutcome',
@@ -101,6 +103,8 @@ const NO_ROOM_VARIANTS = new Set([
   'concierge.order-approval-requested',
   'guestservices.recovery-case-opened',
   'guestservices.recovery-case-resolved',
+  'automation.rule-executed',
+  'automation.loop-prevented',
 ]);
 
 const ICONS: Readonly<Record<string, IconName>> = {
@@ -148,6 +152,8 @@ const ICONS: Readonly<Record<string, IconName>> = {
   'concierge.limit-reached': 'speed',
   'concierge.emergency-reported': 'emergency_home',
   'concierge.order-approval-requested': 'pending_actions',
+  'automation.rule-executed': 'bolt',
+  'automation.loop-prevented': 'block',
 };
 
 const STATE_ICONS: Readonly<Record<string, IconName>> = {
@@ -177,6 +183,7 @@ export function isCritical(entry: TimelineEntryResponse): boolean {
     entry.type === 'guestservices.welfare-check-due' ||
     entry.type === 'concierge.emergency-reported' ||
     entry.type === 'guestservices.recovery-case-opened' ||
+    entry.type === 'automation.loop-prevented' ||
     (entry.type === 'maintenance.room-operational-status-changed' && entry.summaryArgs?.['state'] === 'OutOfOrder')
   );
 }

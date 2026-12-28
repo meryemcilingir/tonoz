@@ -256,7 +256,10 @@
       "area": "Alan",
       "room": "Oda",
       "all": "Tüm alanlar",
-      "clear": "Filtreleri temizle"
+      "clear": "Filtreleri temizle",
+      "actor": "Yapan",
+      "anyone": "Herkes",
+      "day": "Gün"
     },
     "modules": {
       "frontdesk": "Ön büro",
@@ -266,7 +269,8 @@
       "maintenance": "Teknik servis",
       "guestservices": "Misafir talepleri",
       "dining": "Oda servisi",
-      "concierge": "Konsiyerj"
+      "concierge": "Konsiyerj",
+      "automation": "Otomasyonlar"
     },
     "values": {
       "chargeCategory": {
@@ -359,8 +363,29 @@
         "Fire": "yangın",
         "Medical": "tıbbi",
         "Safety": "güvenlik"
+      },
+      "automationStatus": {
+        "Succeeded": "tamamlandı",
+        "PartiallyFailed": "kısmen tamamlandı",
+        "Failed": "tamamlanamadı",
+        "SkippedRateLimit": "atlandı, saatlik sınırına ulaştı",
+        "ConditionFailed": "atlandı, koşulları kontrol edilemedi",
+        "SkippedLoop": "durduruldu, kendini yeniden başlatacaktı",
+        "SkippedDepth": "durduruldu, art arda çok fazla kural çalışacaktı"
+      },
+      "loopReason": {
+        "Cycle": "kendini yeniden başlatacaktı",
+        "Depth": "art arda çok fazla kural çalışacaktı"
       }
-    }
+    },
+    "actors": {
+      "Staff": "Personel",
+      "Automation": "Otomasyonlar",
+      "System": "Sistem"
+    },
+    "older": "Daha eski hareketleri göster",
+    "olderFailed": "Daha eski hareketler yüklenemedi. Tekrar deneyin.",
+    "byAutomation": "Otomasyon"
   },
   "timeline": {
     "reservations": {
@@ -444,6 +469,12 @@
       "emergency-reported-no-room": "Konsiyerj sohbetinde ACİL DURUM: {{ kind }}",
       "order-approval-requested": "Oda {{ room }} sohbet siparişi ({{ amount }}) resepsiyonu bekliyor",
       "order-approval-requested-no-room": "Bir sohbet siparişi ({{ amount }}) resepsiyonu bekliyor"
+    },
+    "automation": {
+      "rule-executed": "“{{ rule }}” otomasyonu, oda {{ room }}: {{ status }}",
+      "rule-executed-no-room": "“{{ rule }}” otomasyonu: {{ status }}",
+      "loop-prevented": "“{{ rule }}” otomasyonu (oda {{ room }}) durduruldu: {{ reason }}",
+      "loop-prevented-no-room": "“{{ rule }}” otomasyonu durduruldu: {{ reason }}"
     }
   },
   "frontDesk": {
@@ -2051,6 +2082,37 @@
       "saved": "Kurtarma ayarları kaydedildi.",
       "ownerAlertAmount": "Sahibi uyar, bu tutarın üstünde ({{ currency }})",
       "ownerAlertHint": "Genel müdürün düzeltme limitini ve bu tutarı aşan kendi indirimi sahibe bildirilir."
+    }
+  },
+  "automations": {
+    "triggers": {
+      "frontdesk": {
+        "stay-checked-in": "misafir giriş yaptığında",
+        "stay-checked-out": "misafir çıkış yaptığında",
+        "stay-extended": "konaklama uzatıldığında"
+      },
+      "reservations": {
+        "reservation-created": "rezervasyon yapıldığında",
+        "inventory-conflict-detected": "rezervasyonlara başka oda gerektiğinde"
+      },
+      "housekeeping": {
+        "cleaning-task-created": "temizlik görevi oluşturulduğunda"
+      },
+      "maintenance": {
+        "work-order-created": "iş emri bildirildiğinde",
+        "room-operational-status-changed": "oda arızaya, hizmet dışına alındığında ya da geri döndüğünde"
+      },
+      "guestservices": {
+        "service-request-created": "misafir talebi geldiğinde",
+        "sla-breached": "misafir talebi süresini aştığında",
+        "request-escalated": "misafir talebi üst seviyeye iletildiğinde",
+        "room-privacy-changed": "rahatsız etmeyin ya da oda toplama değiştiğinde",
+        "recovery-case-opened": "bir konaklama risk altına girdiğinde"
+      },
+      "dining": {
+        "stock-low": "stok azaldığında",
+        "order-cancelled": "oda servisi siparişi iptal edildiğinde"
+      }
     }
   }
 }

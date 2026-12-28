@@ -34,7 +34,11 @@ rows the structure events would have built (owner, 2026-12-13). A dimension even
 that `room-changed` completes. The manual rebuild job (phase 5, an orchestrator — modules.md §2, data-and-persistence.md §6)
 will replace these seed rows.
 
-### Ops Timeline (task 2.6; v0.2 events since 3.12)
+### Ops Timeline (task 2.6; v0.2 events since 3.12; automation since 5.4a)
+**Since task 5.4a (v0.4):** `automation.rule-executed` (summary: the rule's name, status, trigger type and action counts;
+room of the triggering event) and `automation.loop-prevented` (rule's name, reason, depth) — the rule's name is a
+manager's label: in the summary, never in the payload (like a stock item's name). Entries an automation caused keep the
+envelope's actor `Automation`; the screen marks them "Automation". Server-side filters and older pages (§3).
 **Since task 3.12:** the v0.2 TL events are on the timeline too — `guestservices.*` (request created, routed, completed —
 "after its SLA" when late —, reopened, cancelled, SLA breached, escalated, room privacy, welfare check), `dining.*` (order
 placed, status, delivered, cancelled — with unbilled food —, stock low), `billing.late-charge-recorded/resolved` and
@@ -65,7 +69,7 @@ entries; `hos_platform` lists the pairs with `SELECT (tenant_id, property_id)` o
 | Feature | Type | Endpoint | Permission | Release | Status |
 |---|---|---|---|---|---|
 | GetRoomBoard | Query | `GET /api/insights/room-board` → `{businessDate, sequence, rooms[]}` | `hk.board.view` | v0.1 | ☑ |
-| GetTimeline | Query | `GET /api/insights/timeline?afterSequence=&limit=` → `{entries[], latestSequence, resetRequired}` (oldest first; default 50, max 200; without `afterSequence` the latest page; `resetRequired` when the catch-up is longer than `limit` or older than the retained entries — the client replaces its list) | `timeline.view` | v0.1 | ☑ |
+| GetTimeline | Query | `GET /api/insights/timeline?afterSequence=&beforeSequence=&limit=&module=&actor=&room=&date=` → `{entries[], latestSequence, resetRequired, hasOlder}` (oldest first; default 50, max 200; without a cursor the latest page; `resetRequired` when the catch-up is longer than `limit` or older than the retained entries — the client replaces its list). Task 5.4a: `beforeSequence` pages back through the 90 days (`hasOlder`); the filters — module (also `automation`), actor type (`Staff`/`System`/`Automation`), room number, a day in the property's time zone — apply to every page; with both cursors `afterSequence` wins | `timeline.view` | v0.1 (filters v0.4) | ☑ |
 
 ## 4. Contracts exposed (`Insights.Contracts`)
 `InsightsMessageTypes` — realtime message type names. No synchronous API, no integration events.

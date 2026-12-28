@@ -646,6 +646,8 @@ async function automation(sandbox) {
     .getByTestId('automation-templates')
     .locator('li')
     .filter({ hasText: 'VIP check-in → welcome amenities' });
+  // In the middle of the screen, above the caption.
+  await template.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   await spotlight(manager, template);
   await sleep(2400);
   await press(manager, template.getByRole('link', { name: 'Use this template' }));
@@ -684,6 +686,8 @@ async function automation(sandbox) {
 
   const secondStart = Date.now();
   await caption(manager, `A VIP checks in to room ${room}: welcome amenities are requested at once`);
+  await row.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  await sleep(400);
   await spotlight(manager, row);
   await sleep(3200);
   const box = await badge.boundingBox();

@@ -13,6 +13,8 @@ namespace HospitalityOS.Modules.GuestServices.Features;
 
 internal sealed record CreateServiceRequestBody(string Category, string? Description, Guid? RoomId, Guid? ReservationId, TimeOnly? RequestedTime, string? Priority);
 
+internal sealed record SetServiceRequestPriorityBody(string Priority);
+
 internal sealed record CreateMyRequestBody(string Category, string? Description, string? Language);
 
 internal sealed record PrivacyBody(string State);
@@ -43,6 +45,17 @@ internal static class GuestServicesEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .RequirePermission(Permissions.Requests.Create);
+
+        requests.MapPut(
+                "/{id:guid}/priority",
+                async (Guid id, SetServiceRequestPriorityBody body, IDispatcher dispatcher, CancellationToken cancellationToken) =>
+                    (await dispatcher.SendAsync(new SetServiceRequestPriority(id, body.Priority), cancellationToken)).ToHttpResult())
+            .WithName("SetServiceRequestPriority")
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .RequirePermission(Permissions.Requests.Manage);
 
         MapAction(requests, "start", RequestAction.Start, "StartServiceRequest");
         MapAction(requests, "completion", RequestAction.Complete, "CompleteServiceRequest");

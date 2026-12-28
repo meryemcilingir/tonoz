@@ -65,6 +65,12 @@ internal static class NotificationKinds
 
     /// <summary>Owner, 2026-12-28: a general manager's own credit above the limit and above the owner alert amount.</summary>
     public const string RecoveryCreditOwnerAlert = "recovery-credit-owner-alert";
+
+    /// <summary>ADR-0035 (task 5.2): an automation rule tells a group of colleagues something (rule name, message, room).</summary>
+    public const string Automation = "automation";
+
+    /// <summary>AU2 (task 5.2): a rule was stopped before it could run in a loop or too deep — automation managers.</summary>
+    public const string AutomationLoopPrevented = "automation-loop-prevented";
 }
 
 /// <summary>

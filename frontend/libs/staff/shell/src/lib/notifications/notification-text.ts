@@ -12,7 +12,10 @@ export function notificationTone(item: NotificationResponse): string {
   return NOTIFICATION_TONE[item.severity] ?? 'text-hos-text-secondary';
 }
 
-/** Conflicts read differently for out of order, out of service and lost inventory; a guest emergency by its kind. */
+/**
+ * Conflicts read differently for out of order, out of service and lost inventory; a guest emergency by its kind; an
+ * automation's message with or without a room (task 5.2).
+ */
 export function notificationTextKey(item: NotificationResponse): string {
   if (item.kind === 'conflict') {
     return `notifications.kind.conflict.${item.parameters['reason'] ?? 'other'}`;
@@ -21,6 +24,14 @@ export function notificationTextKey(item: NotificationResponse): string {
   if (item.kind === 'guest-emergency') {
     const kind = item.parameters['kind'];
     return `notifications.kind.guest-emergency.${kind === 'Fire' || kind === 'Medical' ? kind : 'Safety'}`;
+  }
+
+  if (item.kind === 'automation-loop-prevented') {
+    return `notifications.kind.automation-loop-prevented.${item.parameters['reason'] === 'Depth' ? 'Depth' : 'Cycle'}`;
+  }
+
+  if (item.kind === 'automation') {
+    return `notifications.kind.automation.${item.parameters['room'] ? 'room' : 'noRoom'}`;
   }
 
   return `notifications.kind.${item.kind}`;

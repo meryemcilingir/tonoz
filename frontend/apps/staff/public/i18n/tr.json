@@ -1076,7 +1076,15 @@
       "concierge-order-approval": "Oda {{ room }}: konsiyerj sohbetinden gelen oda servisi siparişi ({{ amount }} {{ currency }}) bugünkü sohbet sınırının üzerinde ve onayınızı bekliyor.",
       "recovery-case-opened": "Oda {{ room }}: misafirin konaklaması risk altında (risk {{ score }}). Ne olduğuna bakın ve çıkıştan önce harekete geçin.",
       "recovery-credit-approval": "Oda {{ room }}: {{ amount }} {{ currency }} tutarındaki iyi niyet indirimi düzeltme limitinin üstünde ve onayınızı bekliyor.",
-      "recovery-credit-owner-alert": "Oda {{ room }}: genel müdür ikinci onay olmadan {{ amount }} {{ currency }} tutarında iyi niyet indirimi yaptı."
+      "recovery-credit-owner-alert": "Oda {{ room }}: genel müdür ikinci onay olmadan {{ amount }} {{ currency }} tutarında iyi niyet indirimi yaptı.",
+      "automation": {
+        "room": "{{ rule }} (oda {{ room }}): {{ message }}",
+        "noRoom": "{{ rule }} otomasyonu: {{ message }}"
+      },
+      "automation-loop-prevented": {
+        "Cycle": "Bir otomasyon kuralı durduruldu: başka bir kural üzerinden kendini yeniden başlatacaktı. İlgili kuralları kontrol edin.",
+        "Depth": "Bir otomasyon kuralı durduruldu: art arda çok fazla kural çalışacaktı. İlgili kuralları kontrol edin."
+      }
     },
     "seeAll": "Tüm bildirimleri gör",
     "center": {

@@ -479,6 +479,12 @@ internal static class EndpointIsolationSuite
 
         // Recovery (task 4.7): a note, a credit within any limit, the defaults' range.
         [("RecoveryActionBody", "Kind")] = "Note",
+        [("SetServiceRequestPriorityBody", "Priority")] = "High",
+        [("RuleBody", "Trigger")] = "dining.stock-low",
+        [("RuleBody", "Conditions")] = null,
+        [("RuleBody", "Actions")] = new JsonArray(new JsonObject { ["type"] = "notify", ["params"] = new JsonObject { ["audience"] = "FoodAndBeverage", ["message"] = "Isolation check" } }),
+        [("AutomationSettingsBody", "RuleHourlyLimit")] = 30,
+        [("AutomationSettingsBody", "PropertyHourlyLimit")] = 200,
         [("RecoveryCreditBody", "Amount")] = 10,
         [("RecoverySettingsBody", "UnresolvedHours")] = 2,
         [("RecoverySettingsBody", "Threshold")] = 60,

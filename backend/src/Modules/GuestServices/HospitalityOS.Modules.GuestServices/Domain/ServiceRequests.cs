@@ -39,6 +39,12 @@ internal enum RequestChannel
 
     /// <summary>Confirmed by the guest in the concierge chat (task 4.2); limited like the guest app (S7).</summary>
     Concierge,
+
+    /// <summary>
+    /// Created by an automation rule (ADR-0035) through the staff command, as its owner may: not the guest's words, so
+    /// never a repeat or unhappy-words signal of recovery (S4).
+    /// </summary>
+    Automation,
 }
 
 /// <summary>
@@ -293,6 +299,18 @@ internal sealed class ServiceRequest
     }
 
     public void MarkBreached(DateTimeOffset now) => BreachedAt ??= now;
+
+    /// <summary>A manager or an automation raises (or lowers) the request's priority while it is open (ADR-0035).</summary>
+    public bool SetPriority(RequestPriority priority)
+    {
+        if (!IsActive || Priority == priority)
+        {
+            return false;
+        }
+
+        Priority = priority;
+        return true;
+    }
 
     public void RaiseEscalationLevel(int level) => EscalationLevel = Math.Max(EscalationLevel, level);
 }

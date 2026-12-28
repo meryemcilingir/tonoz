@@ -72,6 +72,12 @@ internal sealed partial class IntegrationEventDispatcher(
 
         correlation.SetCausation(message.Id);
 
+        // ADR-0035 §5 (AU2): an event an automation caused passes its execution on to what its consumers publish.
+        if (message.ActorType == AutomationActor.ActorType && message.ActorId is { } execution)
+        {
+            services.GetRequiredService<AutomationActor>().Set(execution);
+        }
+
         var session = services.GetRequiredService<DbSession>();
         await using var transaction = await session.BeginAsync(TransactionMode.ReadWrite, cancellationToken).ConfigureAwait(false);
 

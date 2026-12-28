@@ -143,7 +143,7 @@ deadlocks without the lock).
 
 - `CorrelationId`: one per user action/request; flows through all resulting events, commands, logs and spans.
 - `CausationId`: id of the event/command that directly caused this one.
-- Automation uses the causation chain length as `Depth` for loop protection (AU2).
+- Automation uses the causation chain length as `Depth` for loop protection (AU2). Since task 5.2 (ADR-0035): every event an automation's action publishes carries `actor_type = Automation` and the execution id as `actor_id` (scoped `AutomationActor`, read by the outbox publisher); a consumer handling such an event passes it on to what it publishes, so the chain survives a request being routed to a task or a work order. The next execution's depth is its parent's + 1 and its chain the parent's rules.
 
 ## 6. Idempotency
 

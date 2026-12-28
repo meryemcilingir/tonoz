@@ -20,6 +20,7 @@ internal sealed class OutboxPublisher(
     ITenantContext tenantContext,
     ICurrentUser currentUser,
     ICorrelationContext correlation,
+    AutomationActor automation,
     MessagingRegistry registry,
     IClock clock,
     PlatformClock platformClock)
@@ -41,7 +42,10 @@ internal sealed class OutboxPublisher(
         var schema = registry.OutboxSchemaFor(TEvent.EventType);
         var now = clock.UtcNow;
         var id = Guid.CreateVersion7(now);
-        var (actorType, actorId) = currentUser.UserId is { } user ? ("Staff", (Guid?)user.Value) : ("System", null);
+        // ADR-0035 §5: what an automation caused carries its execution — also through other modules' consumers (AU2).
+        var (actorType, actorId) = automation.ExecutionId is { } execution
+            ? (AutomationActor.ActorType, (Guid?)execution)
+            : currentUser.UserId is { } user ? ("Staff", (Guid?)user.Value) : ("System", null);
 
 #pragma warning disable CA2100 // The schema comes from the registry (module registration), quoted; values are parameters.
         await using var command = new NpgsqlCommand(

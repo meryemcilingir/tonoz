@@ -72,10 +72,12 @@ to the housekeeping supervisors once per DND period. Check-out (and a room move,
 | `DecideRecoveryCredit` | Command | `POST /api/recovery/credits/{id}/approval` · `/rejection` | `recovery.compensation.approve` | S5 | v0.3 | Done (4.7) |
 | `ResolveRecoveryCase` | Command | `POST /api/recovery/cases/{id}/resolution` `{ resolution, version }` | `recovery.cases.manage` | S5 | v0.3 | Done (4.7) |
 | `GetRecoverySettings` / `SetRecoverySettings` | Query/command | `GET`/`PUT /api/recovery/settings` | `recovery.cases.manage` / `sla.policies.manage` | S4 | v0.3 | Done (4.7) |
+| `SetServiceRequestPriority` | Command | `PUT /api/guest-services/requests/{id}/priority` `{ priority }` — an open request's priority (`Normal`/`High`/`Urgent`); a task or work order already created keeps its own; idempotent (E5) | `requests.manage` | — | v0.4 | Done (5.2) |
 
 ## 4. Contracts exposed (`GuestServices.Contracts`)
 - Integration events (below), `RequestDepartments`, `RequestCategoryCodes`, `RoomPrivacyStates`, realtime message types.
 - `IGuestServicesConcierge` for the Concierge (task 4.1, ADR-0033): `CreateRequestAsync(stay, category, description, language)` — channel `Concierge`, counted with the guest app under S7 (`GuestRequestGate`), new categories `Reception` (the concierge's handover) and `LateCheckOut` (reception decides), both to the front office (15 and 60 minutes); `SetPrivacyAsync(stay, state)`. Orchestrator commands after the guest's confirmation, each its own unit of work under the concierge's idempotency key. Concierge requests are translated like the guest app's.
+- `IGuestServicesAutomation` for automation rules (task 5.2, ADR-0035): `CreateRequestAsync(room, category, description)` — the staff command `CreateServiceRequest` on the new channel **`Automation`** (never a repeat or unhappy-words recovery signal, S4; its SLA breaches and escalations still count); `SetPriorityAsync(request, priority)`; the query `CountStayRequestsAsync(stay, category, since)` (enrichment `stay.requestsInCategory24h`, the automation's own requests not counted).
 - Uses: `IFrontDeskApi` (in-house stay by id or room, business date — new in 3.3), `IPropertySetupApi`,
   `IReservationsApi.GetArrivalAsync` (status, arrival date, each line's room; no booker data — owner 2026-12-25, ADR-0026).
 

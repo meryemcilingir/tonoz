@@ -36,6 +36,7 @@ the business date). The arrival bonus is added when the list is read (assignment
 | StartCleaningTask | Command | `POST /api/housekeeping/tasks/{id}/start` | `hk.tasks.execute` | H2, H3 | v0.1 | ☑ |
 | CompleteCleaningTask | Command | `POST /api/housekeeping/tasks/{id}/completion` | `hk.tasks.execute` | H2, H3 | v0.1 | ☑ |
 | InspectCleaningTask | Command | `POST /api/housekeeping/tasks/{id}/inspection` `{result, notes?}` | `hk.tasks.inspect` | H2 | v0.1 | ☑ |
+| CreateCleaningTask | Command | `POST /api/housekeeping/tasks` `{roomId, notes}` → 201: a `TouchUp` task with a note for an active room (today's business date, the in-house stay if any); idempotent (E5). The supervisor's command — also what an automation rule runs (ADR-0035) | `hk.tasks.assign` | H1 | v0.4 | ☑ (5.2) |
 | ListCleaningAssignees | Query | `GET /api/housekeeping/tasks/assignees` → `[{id, displayName}]` (Identity: holders of `hk.tasks.execute` in the property) | `hk.tasks.assign` | H3 | v0.1 | ☑ |
 
 **Assignee check (owner, 2026-12-15):** `AssignCleaningTask` asks Identity (`IIdentityApi.HasPermissionAsync`, sync
@@ -50,6 +51,7 @@ never a check-in condition: F1 accepts `Clean` and `Inspected`.
 ## 4. Contracts exposed (`Housekeeping.Contracts`)
 - `IHousekeepingApi.GetCleanlinessAsync(property, room)` → `RoomCleanlinessState?` — FrontDesk's room readiness (F1, sync
   dependency FrontDesk → Housekeeping, modules.md §3). Runs in the caller's unit of work.
+- `IHousekeepingAutomation.CreateTaskAsync(room, notes)` → task id — the `CreateCleaningTask` command for an automation rule (ADR-0035; orchestrator command, its own unit of work under the rule's idempotency key).
 - Integration events (below).
 
 Sync dependencies: `PropertySetup.Contracts` (rooms, settings). Consumes FrontDesk's and PropertySetup's events (asynchronous).

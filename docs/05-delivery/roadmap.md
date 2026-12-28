@@ -371,7 +371,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | # | Task | Acceptance criteria |
 |---|---|---|
 | 5.1 | ☑ DSL + evaluator | Typed field schemas per trigger; pure evaluator with property-based/unit tests |
-| 5.2 | Execution engine | AU1–AU4, AU6; loop test (rule A triggers rule B triggers A) stops at depth 3 |
+| 5.2 | ☑ Execution engine | AU1–AU4, AU6; loop test (rule A triggers rule B triggers A) stops at depth 3 |
 | 5.3 | Builder UI + templates | Form builder offering only valid fields/operators; 6 templates |
 | 5.4 | Dry-run | AU5 on timeline payloads; report with chart and samples |
 | 5.5 | Explainability | "Created by automation" links on tasks/requests/notifications |
@@ -393,6 +393,16 @@ person's permission and the events they can cause), the pure evaluator, the vali
 field paths), the static loop check and six templates. Claude's choices (for review): `post-handover-note` and
 `add-guest-tag` are not built; `notify` needs `handover.write` and reaches a group by permission; limits 10 comparisons,
 5 actions, 200 characters per text; strings compare without case; a missing value fails every comparison but `neq`.
+
+**Note for 5.2 (2026-12-28):** ADR-0035 §4–7. Built: rules API (catalog, CRUD, templates, executions, limits), the
+engine (consumer → decide → start under an advisory lock → actions as the owner → finish), `AutomationActor` in the outbox
+envelope and through consumers, action contracts `IGuestServicesAutomation` (request on the new channel `Automation`,
+priority, stay request count), `IHousekeepingAutomation` (new staff command `POST /api/housekeeping/tasks`),
+`IMaintenanceAutomation`, `INotificationsAutomation` (notification kind `automation`), staff endpoint
+`PUT /api/guest-services/requests/{id}/priority`. Claude's choices (for review): the owner is the last saver; deleting is
+a soft delete; executions count against the limits when running or finished (not when skipped); a rule's conditions are
+evaluated before the limits (a non-matching event costs nothing); automation requests are not repeat/unhappy-words
+recovery signals; a priority change does not touch the task or work order already created.
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 

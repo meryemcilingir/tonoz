@@ -1,12 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Automation module internals (v0.4, ADR-0035): the rule DSL (trigger catalog with typed fields, the pure condition
-       evaluator, the validator), the action catalog and the templates. Everything is internal except AutomationModule.
-       Integration events of other modules are consumed as triggers (no synchronous edge). -->
+       evaluator, the validator), the action catalog, the templates, rules with versions, the execution engine and its
+       executions. Everything is internal except AutomationModule. Sync dependencies (modules.md §3): GuestServices,
+       Housekeeping, Maintenance, Notifications (the actions — orchestrator commands), Identity (AU9: the owner's
+       permissions), FrontDesk (enrichment), PropertySetup (room numbers) — queries. Reservations and Dining: events only. -->
+
+  <ItemGroup>
+    <!-- Design-time only (`dotnet ef migrations add`); not shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\HospitalityOS.BuildingBlocks.Infrastructure\HospitalityOS.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\HospitalityOS.Modules.Automation.Contracts\HospitalityOS.Modules.Automation.Contracts.csproj" />
+    <ProjectReference Include="..\..\GuestServices\HospitalityOS.Modules.GuestServices.Contracts\HospitalityOS.Modules.GuestServices.Contracts.csproj" />
+    <ProjectReference Include="..\..\Housekeeping\HospitalityOS.Modules.Housekeeping.Contracts\HospitalityOS.Modules.Housekeeping.Contracts.csproj" />
+    <ProjectReference Include="..\..\Maintenance\HospitalityOS.Modules.Maintenance.Contracts\HospitalityOS.Modules.Maintenance.Contracts.csproj" />
+    <ProjectReference Include="..\..\Notifications\HospitalityOS.Modules.Notifications.Contracts\HospitalityOS.Modules.Notifications.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\HospitalityOS.Modules.Identity.Contracts\HospitalityOS.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\FrontDesk\HospitalityOS.Modules.FrontDesk.Contracts\HospitalityOS.Modules.FrontDesk.Contracts.csproj" />
+    <ProjectReference Include="..\..\PropertySetup\HospitalityOS.Modules.PropertySetup.Contracts\HospitalityOS.Modules.PropertySetup.Contracts.csproj" />
+    <ProjectReference Include="..\..\Reservations\HospitalityOS.Modules.Reservations.Contracts\HospitalityOS.Modules.Reservations.Contracts.csproj" />
+    <ProjectReference Include="..\..\Dining\HospitalityOS.Modules.Dining.Contracts\HospitalityOS.Modules.Dining.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

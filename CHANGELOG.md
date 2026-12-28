@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-28
+
 ### Added
 - AI concierge, first part (task 4.1, ADR-0033): guests chat with the hotel's digital concierge. It answers only from the hotel's own **knowledge base** (new, per property and language, searched with PostgreSQL full-text search; managed by owners and general managers) and from the menu and the guest's bill; when nothing answers a question it says so and offers to pass it to reception. Anything that would change something — a room-service order, a request, Do not disturb, a late check-out, a handover — only becomes a card with the hotel's own prices and the guest's room, valid for ten minutes. Without the guest's consent to AI processing nothing is stored or sent to any AI. Emergency words (fire, medical, safety) in English, Turkish, German, Russian and Arabic skip the AI entirely: the guest sees the emergency number and reception, and the front desk gets an urgent notification. Limits per hotel: 50 messages a day per stay, 20 actions an hour, a daily AI budget per hotel group. The simulated provider plays the concierge in all five languages.
 - Concierge confirmations (task 4.2): only the guest's tap on **Confirm** carries out a suggestion — typing "yes" never does. However often the guest taps, and also after a lost connection, the order or request happens exactly once; a suggestion expires after ten minutes and can be dismissed. The chat then tells the guest what happened (the order's total and when the kitchen confirms it, "your request was sent", "reception has your message"). Reception is notified when a guest asks for a person or a late check-out in the chat.
@@ -14,7 +16,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The concierge in the guest app (task 4.8): **Ask the concierge** on the home page opens the chat in the guest's language (also right to left in Arabic). Without consent to AI assistance a clear card explains it first — "Allow" or "No thanks", nothing chosen in advance, and "Write to reception" always there. Answers come after a short "writing…"; every suggestion is a card with the hotel's prices, the total and the room, carried out only with **Confirm**; an emergency shows the number to call. The demo has a new preset **AI concierge** and the simulator scenario **Concierge at work**; both demo hotels have a knowledge base and Cola on the menu.
 - Guest recovery (task 4.7): stays whose experience is going wrong — a repeated request, a missed response time, an escalation, a request waiting too long, a reopened one, unhappy words in any of the five guest languages — get a risk score; above the hotel's threshold a **recovery case** opens (one per stay) and the general manager and front office manager are notified. The new **Guest recovery** page lists cases by risk with what raised them; on a case they record notes and gestures (a complimentary dessert), credit the folio (above the correction limit the general manager approves) and resolve it. Weights, threshold and the waiting window are in **Recovery settings**. Credits appear on the guest's bill as "Goodwill credit".
 - After the owner's review: the concierge log shows days and times in the hotel's time zone; a general manager's own goodwill credit above the correction limit is recorded as a security event, and above the new **owner alert amount** in Recovery settings (500 by default) the owner is notified.
-- Release preparation for v0.3 (task 4.9): the landing page explains the concierge's safety design ("Giving an LLM authority without trusting it", with ADR-0033 and the article draft) and lists v0.4 as Automation.
+- Release v0.3 (task 4.9): the product video and GIFs show the AI concierge (the opt-in, an answer from the hotel's information, a request confirmed on its card, an unknown question handed over to reception) and a guest recovery case reaching the general manager; the landing page explains the concierge's safety design ("Giving an LLM authority without trusting it", with ADR-0033 and the article draft) and lists v0.4 as Automation.
 - Translation on work orders (task 4.10): a work order opened from a guest's request shows the technician the guest's words in the hotel's language, with **Show original** — only when the guest allowed AI processing; otherwise the original, with a note why.
 
 ## [0.2.0] — 2026-12-26
@@ -498,7 +500,8 @@ detailed notes after them were written with each change.
 - API health probes `/health/live` and `/health/ready` (PostgreSQL) and OpenTelemetry export (traces, metrics, logs) via OTLP.
 - Frontend unit testing with Vitest (Q15) via Angular's unit-test builder; one sample test per app.
 
-[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/meryemcilingir/tonoz/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/meryemcilingir/tonoz/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/meryemcilingir/tonoz/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/meryemcilingir/tonoz/releases/tag/v0.1.0

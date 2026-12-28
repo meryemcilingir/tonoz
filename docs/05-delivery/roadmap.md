@@ -246,7 +246,7 @@ Open questions Q2–Q4 and Q6–Q8 were resolved on 2026-12-12 (see `open-questi
 | 4.7 | ☑ Guest Recovery Engine | S4, S5; risk score; cases; GM workflow; F-8 green |
 | 4.8 | ☑ UI | Chat with confirmation cards, typing/streaming feel, recovery screens, demo preset |
 | 4.10 | ☑ Translation on work orders | A work order opened from a guest request shows the technician the translation into the hotel's language (same consent rule A8), the guest's original one tap away (owner, 2026-12-26, from F-7 review) |
-| 4.9 | Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
+| 4.9 | ☑ Release v0.3 | F-9 green; landing deep-dive section; article: "Giving an LLM authority without trusting it" |
 
 **Owner review of v0.3 (2026-12-28):** all decisions accepted except two, changed before the tag: the concierge log
 counts and shows days and times in the property's time zone (the tenant's daily token cap stays per UTC day); a GM's

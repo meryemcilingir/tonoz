@@ -1,5 +1,6 @@
 using System.Net;
 using HospitalityOS.IntegrationTests;
+using HospitalityOS.Testing.Time;
 using Npgsql;
 
 namespace HospitalityOS.Modules.Automation.Tests;
@@ -150,8 +151,9 @@ public sealed class EngineTests(PostgresFixture database)
         Assert.Equal([bId, aId], executions[2].Chain);
         var prevented = Assert.Single(await database.EventsAsync("automation", "automation.loop-prevented", hotel.TenantId, Token));
         Assert.Equal(("Cycle", 3), (prevented.GetProperty("reason").GetString(), prevented.GetProperty("depth").GetInt32()));
-        Assert.True(await Eventually.UntilAsync(
-            () => hotel.CountAsync("SELECT count(*) FROM notifications.notifications WHERE tenant_id = @tenant AND kind = 'automation-loop-prevented'", Token), count => count > 0, Token) > 0);
+        var warned = await Eventually.UntilAsync(
+            () => hotel.CountAsync("SELECT count(*) FROM notifications.notifications WHERE tenant_id = @tenant AND kind = 'automation-loop-prevented'", Token), count => count > 0, Token);
+        Assert.True(warned > 0, await OutboxDiagnostics.DescribeAsync(database.SuperuserConnectionString, executions[2].Id.ToString(), TestClock.Now, Token));
 
         // Exactly one extra work order and one task: the loop did not run on.
         Assert.Equal(2, await hotel.CountAsync("SELECT count(*) FROM maintenance.work_orders WHERE tenant_id = @tenant", Token));

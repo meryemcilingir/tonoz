@@ -27,6 +27,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
             ConciergeB.KnowledgeEntryId.ToString(), ConciergeB.ConversationId.ToString(), ConciergeB.InvocationId.ToString(),
             "Seeded knowledge of tenant B", "Seeded answer of tenant B", "Seeded summary of tenant B",
             RecoveryB.CaseId.ToString(), RecoveryB.ActionId.ToString(), "Seeded credit of tenant B",
+            AutomationB.RuleId.ToString(), AutomationB.ExecutionId.ToString(), AutomationSeed.RuleName, "Seeded message of tenant B",
         ];
 
     public static async Task<IsolationSeed> CreateAsync(PostgresFixture database, CancellationToken cancellationToken)
@@ -70,6 +71,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         var handoverB = await database.SeedHandoverAsync(hotelB, userB.UserId, cancellationToken);
         var conciergeB = await database.SeedConciergeAsync(hotelB, stayB, reservationB.Id, cancellationToken);
         var recoveryB = await database.SeedRecoveryAsync(hotelB, stayB, cancellationToken);
+        var automationB = await database.SeedAutomationAsync(hotelB, userB.UserId, cancellationToken);
         return new IsolationSeed(a, userA, b, userB, hotelB, ratesB, reservationB, stayB, folioB, nightAuditB, cleaningTaskB, maintenanceB, notificationB)
         {
             GuestSecretA = guestSecretA,
@@ -82,6 +84,7 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
             HandoverB = handoverB,
             ConciergeB = conciergeB,
             RecoveryB = recoveryB,
+            AutomationB = automationB,
         };
     }
 
@@ -102,6 +105,9 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
 
     /// <summary>B's shift handover (task 3.9): reading or approving it with its id must find nothing for A.</summary>
     public Guid HandoverB { get; init; }
+
+    /// <summary>B's automation rule and one of its executions (task 5.2).</summary>
+    public SeededAutomation AutomationB { get; init; } = new(Guid.Empty, Guid.Empty);
 
     /// <summary>B's recovery case and a credit waiting for the GM (task 4.7).</summary>
     public SeededRecovery RecoveryB { get; init; } = new(Guid.Empty, Guid.Empty);
@@ -163,6 +169,11 @@ internal sealed record IsolationSeed(SeededTenant A, SeededUser UserA, SeededTen
         ("ID", "CONVERSATIONS") => ConciergeB.ConversationId.ToString(),
         ("ID", "CASES") => RecoveryB.CaseId.ToString(),
         ("ID", "CREDITS") => RecoveryB.ActionId.ToString(),
+        ("ID", "RULES") => AutomationB.RuleId.ToString(),
+        ("ID", "EXECUTIONS") => AutomationB.ExecutionId.ToString(),
+
+        // Templates are code, not tenant data (ADR-0035 §10): a key nobody has must find nothing.
+        ("KEY", "TEMPLATES") => "template-of-tenant-b",
 
         // Platform resource across tenants: A has no platform permission, so any id must be refused with 403.
         ("ID", "OUTBOX-MESSAGES") => B.TenantId.ToString(),

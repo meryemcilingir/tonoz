@@ -75,8 +75,9 @@ internal static class AutomationEndpoints
         group.MapPost(
                 "/templates/{key}/rules",
                 async (string key, TemplateRuleBody body, IDispatcher dispatcher, CancellationToken cancellationToken) =>
-                    (await dispatcher.SendAsync(new CreateRuleFromTemplate(key, body.Name, body.IsEnabled), cancellationToken))
-                        .ToHttpResult(created => TypedResults.Created($"/api/automations/rules/{created.Id}", created)))
+                    TemplateRules.ToSave(key, body.Name, body.IsEnabled) is { } save
+                        ? (await dispatcher.SendAsync(save, cancellationToken)).ToHttpResult(created => TypedResults.Created($"/api/automations/rules/{created.Id}", created))
+                        : AutomationErrors.TemplateNotFound.ToProblem())
             .WithName("CreateAutomationRuleFromTemplate")
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)

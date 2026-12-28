@@ -1079,7 +1079,7 @@
       "recovery-credit-owner-alert": "Oda {{ room }}: genel müdür ikinci onay olmadan {{ amount }} {{ currency }} tutarında iyi niyet indirimi yaptı.",
       "automation": {
         "room": "{{ rule }} (oda {{ room }}): {{ message }}",
-        "noRoom": "{{ rule }}: {{ message }}"
+        "noRoom": "{{ rule }} otomasyonu: {{ message }}"
       },
       "automation-loop-prevented": {
         "Cycle": "Bir otomasyon kuralı durduruldu: başka bir kural üzerinden kendini yeniden başlatacaktı. İlgili kuralları kontrol edin.",

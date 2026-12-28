@@ -273,26 +273,25 @@ internal sealed class DeleteRuleHandler(AutomationDbContext db, ITenantContext t
     }
 }
 
-// ---------- CreateRuleFromTemplate ----------
+// ---------- Templates ----------
 
-/// <summary>A template saved as an ordinary rule (ADR-0035 §10), under the same checks; the name defaults to the template's.</summary>
-internal sealed record CreateRuleFromTemplate(string Key, string? Name, bool IsEnabled) : ICommand<Result<RuleResponse>>;
-
-internal sealed class CreateRuleFromTemplateHandler(IDispatcher dispatcher) : ICommandHandler<CreateRuleFromTemplate, Result<RuleResponse>>
+/// <summary>
+/// A template saved as an ordinary rule (ADR-0035 §10): the same <see cref="SaveRule"/> with its checks; the name defaults
+/// to the template's. <see langword="null"/> for an unknown key.
+/// </summary>
+internal static class TemplateRules
 {
-    public async Task<Result<RuleResponse>> HandleAsync(CreateRuleFromTemplate request, CancellationToken cancellationToken)
+    public static SaveRule? ToSave(string key, string? name, bool enabled)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        if (RuleTemplates.Find(request.Key) is not { } template)
+        if (RuleTemplates.Find(key) is not { } template)
         {
-            return AutomationErrors.TemplateNotFound;
+            return null;
         }
 
         using var conditions = template.Conditions is null ? null : JsonDocument.Parse(template.Conditions);
         using var actions = JsonDocument.Parse(template.Actions);
-        var name = string.IsNullOrWhiteSpace(request.Name) ? template.Name : request.Name;
-        return await dispatcher.SendAsync(
-            new SaveRule(null, name, template.Trigger, conditions?.RootElement.Clone(), actions.RootElement.Clone(), request.IsEnabled, null, template.Key), cancellationToken);
+        return new SaveRule(
+            null, string.IsNullOrWhiteSpace(name) ? template.Name : name, template.Trigger, conditions?.RootElement.Clone(), actions.RootElement.Clone(), enabled, null, template.Key);
     }
 }
 

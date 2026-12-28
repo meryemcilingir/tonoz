@@ -15730,6 +15730,7 @@
         "required": [
           "unresolvedHours",
           "threshold",
+          "ownerAlertAmount",
           "weights",
           "version"
         ],
@@ -15742,6 +15743,13 @@
           "threshold": {
             "type": "integer",
             "format": "int32"
+          },
+          "ownerAlertAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           },
           "weights": {
             "type": [
@@ -15766,6 +15774,8 @@
         "required": [
           "unresolvedHours",
           "threshold",
+          "ownerAlertAmount",
+          "currency",
           "weights",
           "version"
         ],
@@ -15778,6 +15788,13 @@
           "threshold": {
             "type": "integer",
             "format": "int32"
+          },
+          "ownerAlertAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
           },
           "weights": {
             "type": "object",

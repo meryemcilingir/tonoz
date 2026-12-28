@@ -124,3 +124,29 @@ internal sealed class RecoveryCreditApprovalConsumer(Notifier notifier) : IInteg
             cancellationToken);
     }
 }
+
+/// <summary>
+/// Owner, 2026-12-28: a general manager credited a guest above the correction limit and above the property's owner alert
+/// amount without a second approval — the owner (<c>org.properties.manage</c>, held only by the Owner role) is told.
+/// </summary>
+internal sealed class RecoveryCreditOwnerAlertConsumer(Notifier notifier) : IIntegrationEventHandler<RecoveryCreditOwnerAlert>
+{
+    public Task HandleAsync(RecoveryCreditOwnerAlert integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        ArgumentNullException.ThrowIfNull(context);
+        return notifier.ToPermissionAsync(
+            context,
+            Permissions.Organization.PropertiesManage,
+            NotificationKinds.RecoveryCreditOwnerAlert,
+            "warning",
+            new()
+            {
+                ["room"] = integrationEvent.RoomNumber ?? string.Empty,
+                ["amount"] = integrationEvent.Amount.ToString("0.00", CultureInfo.InvariantCulture),
+                ["currency"] = integrationEvent.Currency,
+            },
+            null, // The owner does not work recovery cases (no recovery.cases.manage): the notification is the information.
+            cancellationToken);
+    }
+}

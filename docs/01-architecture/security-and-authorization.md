@@ -143,6 +143,7 @@ token revokes the session. Passwords: ASP.NET Core Identity's `PasswordHasher` (
 9. Revenue reports, not owner-level reports.
 10. Only during an active, reason-logged impersonation session.
 11. Owner review, 2026-12-26: `orders.cancel-delivered` (it creates refunds) and `workorders.photos.delete` (it erases evidence that may show guests, GDPR) are **sensitive**, not execution permissions (`PermissionClassification`): an inviter needs to hold them to grant them, and an owner who grants them without holding them writes the security event of note 1.
+12. Owner review, 2026-12-28 (task 4.7): `recovery.compensate` and `recovery.compensation.approve` are **sensitive**. A general manager's own recovery credit above the correction limit (B6) is granted without a second approval but always writes the security event `recovery.credit_self_approved_above_limit`; above the property's owner alert amount the owner (`org.properties.manage`) is notified.
 
 ## 5. Guest capabilities (token-based, fixed set)
 

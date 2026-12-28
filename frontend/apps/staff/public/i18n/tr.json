@@ -1075,7 +1075,8 @@
       "late-check-out-request": "Oda {{ room }} geç çıkış istiyor. Misafir istekleri bölümüne bakın.",
       "concierge-order-approval": "Oda {{ room }}: konsiyerj sohbetinden gelen oda servisi siparişi ({{ amount }} {{ currency }}) bugünkü sohbet sınırının üzerinde ve onayınızı bekliyor.",
       "recovery-case-opened": "Oda {{ room }}: misafirin konaklaması risk altında (risk {{ score }}). Ne olduğuna bakın ve çıkıştan önce harekete geçin.",
-      "recovery-credit-approval": "Oda {{ room }}: {{ amount }} {{ currency }} tutarındaki iyi niyet indirimi düzeltme limitinin üstünde ve onayınızı bekliyor."
+      "recovery-credit-approval": "Oda {{ room }}: {{ amount }} {{ currency }} tutarındaki iyi niyet indirimi düzeltme limitinin üstünde ve onayınızı bekliyor.",
+      "recovery-credit-owner-alert": "Oda {{ room }}: genel müdür ikinci onay olmadan {{ amount }} {{ currency }} tutarında iyi niyet indirimi yaptı."
     },
     "seeAll": "Tüm bildirimleri gör",
     "center": {
@@ -1551,7 +1552,8 @@
     },
     "channel": {
       "GuestApp": "misafir uygulamasından",
-      "Staff": "personel tarafından girildi"
+      "Staff": "personel tarafından girildi",
+      "Concierge": "konsiyerj sohbetinden"
     },
     "status": {
       "Open": "Bekliyor",
@@ -2038,7 +2040,9 @@
       "threshold": "Risk eşiği",
       "thresholdHint": "Son 24 saatin sinyalleri bu puana ulaşınca vaka açılır.",
       "weights": "Sinyal ağırlıkları",
-      "saved": "Kurtarma ayarları kaydedildi."
+      "saved": "Kurtarma ayarları kaydedildi.",
+      "ownerAlertAmount": "Sahibi uyar, bu tutarın üstünde ({{ currency }})",
+      "ownerAlertHint": "Genel müdürün düzeltme limitini ve bu tutarı aşan kendi indirimi sahibe bildirilir."
     }
   }
 }

@@ -34,4 +34,10 @@ public static class SecurityEventKinds
     public const string InvitationSensitiveGrantedByOwner = "invitation.sensitive_permission_granted_via_owner_invite";
     public const string PasswordResetRequested = "password_reset.requested";
     public const string PasswordResetCompleted = "password_reset.completed";
+
+    /// <summary>
+    /// A general manager granted a recovery credit above the property's correction limit without a second approval (owner,
+    /// 2026-12-28); the outcome is <c>above_limit</c> or <c>above_owner_alert</c> (the owner is notified too).
+    /// </summary>
+    public const string RecoveryCreditSelfApproved = "recovery.credit_self_approved_above_limit";
 }

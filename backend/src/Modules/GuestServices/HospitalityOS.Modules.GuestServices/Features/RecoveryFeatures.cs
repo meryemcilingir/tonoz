@@ -1,6 +1,7 @@
 using System.Globalization;
 using FluentValidation;
 using HospitalityOS.BuildingBlocks.Api;
+using HospitalityOS.BuildingBlocks.Auditing;
 using HospitalityOS.BuildingBlocks.Authorization;
 using HospitalityOS.BuildingBlocks.Dispatching;
 using HospitalityOS.BuildingBlocks.Domain;
@@ -354,7 +355,7 @@ internal sealed class GrantRecoveryCreditValidator : AbstractValidator<GrantReco
 
 internal sealed class GrantRecoveryCreditHandler(
     GuestServicesDbContext db, ITenantContext tenant, ICurrentUser user, IPermissionResolver permissions, IPropertySetupApi setup, IIntegrationEventPublisher publisher, RecoveryViews views,
-    IClock clock) : ICommandHandler<GrantRecoveryCredit, Result<RecoveryCaseResponse>>
+    ISecurityEventLog securityEvents, IClock clock) : ICommandHandler<GrantRecoveryCredit, Result<RecoveryCaseResponse>>
 {
     public async Task<Result<RecoveryCaseResponse>> HandleAsync(GrantRecoveryCredit request, CancellationToken cancellationToken)
     {
@@ -377,7 +378,11 @@ internal sealed class GrantRecoveryCreditHandler(
 
         var held = await permissions.GetPermissionsAsync(cancellationToken);
         var amount = Money.Of(decimal.Round(request.Amount, 2), property.Currency);
-        var granted = request.Amount <= property.ReversalLimit || held.Contains(Permissions.Recovery.ApproveCompensation);
+        // Above the limit only the GM's own credit is granted at once (owner, 2026-12-28: self-approved, but a security event
+        // each time and, above the property's owner alert amount, a notification to the owner).
+        var aboveLimit = amount.Amount > property.ReversalLimit;
+        var selfApproved = aboveLimit && held.Contains(Permissions.Recovery.ApproveCompensation);
+        var granted = !aboveLimit || selfApproved;
         var action = RecoveryAction.Record(found, RecoveryActionKind.Credit, request.Text, amount, granted ? CompensationStatus.Granted : CompensationStatus.PendingApproval, user.UserId!.Value.Value, clock.UtcNow);
         db.RecoveryActions.Add(action);
         await db.SaveChangesAsync(cancellationToken);
@@ -385,6 +390,20 @@ internal sealed class GrantRecoveryCreditHandler(
         await (granted
             ? publisher.PublishAsync(new RecoveryCompensationGranted(action.Id, found.Id, found.StayId, amount.Amount, amount.Currency, action.Text), cancellationToken)
             : publisher.PublishAsync(new RecoveryCompensationRequested(action.Id, found.Id, room, amount.Amount, amount.Currency), cancellationToken));
+        if (selfApproved)
+        {
+            var settings = await RecoverySettingsReader.ForAsync(db, found.TenantId, found.PropertyId, cancellationToken);
+            var alertOwner = amount.Amount > settings.OwnerAlertAmount;
+            if (alertOwner)
+            {
+                await publisher.PublishAsync(new RecoveryCreditOwnerAlert(action.Id, found.Id, room, amount.Amount, amount.Currency), cancellationToken);
+            }
+
+            await securityEvents.RecordAsync(
+                new SecurityEvent(SecurityEventKinds.RecoveryCreditSelfApproved, user.UserId!.Value.Value, found.TenantId.Value, alertOwner ? "above_owner_alert" : "above_limit"),
+                cancellationToken);
+        }
+
         return (await views.DescribeAsync(found.PropertyId, [found], cancellationToken))[0];
     }
 }
@@ -478,11 +497,16 @@ internal sealed class ResolveRecoveryCaseHandler(
 
 // ---------- settings ----------
 
-internal sealed record RecoverySettingsResponse(int UnresolvedHours, int Threshold, IReadOnlyDictionary<string, int> Weights, uint? Version);
+/// <summary>The settings; <paramref name="OwnerAlertAmount"/> is in the property's <paramref name="Currency"/>.</summary>
+internal sealed record RecoverySettingsResponse(int UnresolvedHours, int Threshold, decimal OwnerAlertAmount, string Currency, IReadOnlyDictionary<string, int> Weights, uint? Version)
+{
+    public static RecoverySettingsResponse Of(RecoverySettings settings, string currency, uint? version) =>
+        new(settings.UnresolvedHours, settings.Threshold, settings.OwnerAlertAmount, currency, Enum.GetValues<RecoverySignalKind>().ToDictionary(kind => kind.ToString(), settings.WeightOf), version);
+}
 
 internal sealed record GetRecoverySettings : IQuery<Result<RecoverySettingsResponse>>;
 
-internal sealed class GetRecoverySettingsHandler(GuestServicesDbContext db, ITenantContext tenant) : IQueryHandler<GetRecoverySettings, Result<RecoverySettingsResponse>>
+internal sealed class GetRecoverySettingsHandler(GuestServicesDbContext db, ITenantContext tenant, IPropertySetupApi setup) : IQueryHandler<GetRecoverySettings, Result<RecoverySettingsResponse>>
 {
     public async Task<Result<RecoverySettingsResponse>> HandleAsync(GetRecoverySettings request, CancellationToken cancellationToken)
     {
@@ -493,12 +517,12 @@ internal sealed class GetRecoverySettingsHandler(GuestServicesDbContext db, ITen
 
         var row = await db.RecoverySettings.AsNoTracking().SingleOrDefaultAsync(settings => settings.PropertyId == propertyId, cancellationToken);
         var settings = row ?? RecoverySettings.Defaults(tenant.RequireTenantId(), propertyId);
-        return new RecoverySettingsResponse(
-            settings.UnresolvedHours, settings.Threshold, Enum.GetValues<RecoverySignalKind>().ToDictionary(kind => kind.ToString(), settings.WeightOf), row?.RowVersion);
+        var currency = (await setup.GetSettingsAsync(propertyId, cancellationToken))?.Currency ?? "EUR";
+        return RecoverySettingsResponse.Of(settings, currency, row?.RowVersion);
     }
 }
 
-internal sealed record SetRecoverySettings(int UnresolvedHours, int Threshold, IReadOnlyDictionary<string, int> Weights, uint? Version) : ICommand<Result<RecoverySettingsResponse>>;
+internal sealed record SetRecoverySettings(int UnresolvedHours, int Threshold, decimal OwnerAlertAmount, IReadOnlyDictionary<string, int> Weights, uint? Version) : ICommand<Result<RecoverySettingsResponse>>;
 
 internal sealed class SetRecoverySettingsValidator : AbstractValidator<SetRecoverySettings>
 {
@@ -506,12 +530,13 @@ internal sealed class SetRecoverySettingsValidator : AbstractValidator<SetRecove
     {
         RuleFor(request => request.UnresolvedHours).InclusiveBetween(1, 72);
         RuleFor(request => request.Threshold).InclusiveBetween(1, 1000);
+        RuleFor(request => request.OwnerAlertAmount).GreaterThanOrEqualTo(0m).LessThanOrEqualTo(1_000_000m).PrecisionScale(19, 4, true);
         RuleFor(request => request.Weights).NotNull();
         RuleForEach(request => request.Weights).Must(pair => Enum.TryParse<RecoverySignalKind>(pair.Key, out _) && pair.Value is >= 0 and <= 100).WithMessage("A signal kind with a weight of 0–100.");
     }
 }
 
-internal sealed class SetRecoverySettingsHandler(GuestServicesDbContext db, ITenantContext tenant, IClock clock) : ICommandHandler<SetRecoverySettings, Result<RecoverySettingsResponse>>
+internal sealed class SetRecoverySettingsHandler(GuestServicesDbContext db, ITenantContext tenant, IPropertySetupApi setup, IClock clock) : ICommandHandler<SetRecoverySettings, Result<RecoverySettingsResponse>>
 {
     public async Task<Result<RecoverySettingsResponse>> HandleAsync(SetRecoverySettings request, CancellationToken cancellationToken)
     {
@@ -532,7 +557,7 @@ internal sealed class SetRecoverySettingsHandler(GuestServicesDbContext db, ITen
             return RecoveryErrors.Changed;
         }
 
-        row.Change(request.UnresolvedHours, request.Threshold, request.Weights, clock.UtcNow);
+        row.Change(request.UnresolvedHours, request.Threshold, request.OwnerAlertAmount, request.Weights, clock.UtcNow);
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -542,6 +567,7 @@ internal sealed class SetRecoverySettingsHandler(GuestServicesDbContext db, ITen
             return RecoveryErrors.Changed;
         }
 
-        return new RecoverySettingsResponse(row.UnresolvedHours, row.Threshold, Enum.GetValues<RecoverySignalKind>().ToDictionary(kind => kind.ToString(), row.WeightOf), row.RowVersion);
+        var currency = (await setup.GetSettingsAsync(propertyId, cancellationToken))?.Currency ?? "EUR";
+        return RecoverySettingsResponse.Of(row, currency, row.RowVersion);
     }
 }

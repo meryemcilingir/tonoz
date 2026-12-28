@@ -62,6 +62,9 @@ internal static class NotificationKinds
 
     /// <summary>Task 4.7: a recovery credit above the B6 limit waits for the GM.</summary>
     public const string RecoveryCreditApproval = "recovery-credit-approval";
+
+    /// <summary>Owner, 2026-12-28: a general manager's own credit above the limit and above the owner alert amount.</summary>
+    public const string RecoveryCreditOwnerAlert = "recovery-credit-owner-alert";
 }
 
 /// <summary>

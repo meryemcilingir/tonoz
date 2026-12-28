@@ -30,7 +30,10 @@ limit applies, above the limit the GM approves.
 5. **Workflow.** `recovery.cases.manage` (GM, FDM): list, open, notes and gestures, resolve (with the row version).
    `recovery.compensate` (GM, FDM; sensitive): a folio credit in the property currency. Within the property's
    `ReversalLimit` (B6) it is granted at once; above it, it waits for `recovery.compensation.approve` (GM; sensitive) —
-   a GM's own credit above the limit counts as approved. ◆ Settings: `sla.policies.manage`.
+   a GM's own credit above the limit counts as approved (owner, 2026-12-28: accepted), but each one writes a security event
+   (`recovery.credit_self_approved_above_limit`, outcome `above_limit` or `above_owner_alert`), and above the property's
+   **owner alert amount** (default 500 in the property currency ◆, a recovery setting) the owner is notified
+   (`guestservices.recovery-credit-owner-alert`). Settings: `sla.policies.manage`.
 6. **Billing posts it** from `guestservices.recovery-compensation-granted`: a new entry type **`Allowance`** (lowers the
    balance like a payment but is no money received) on the open folio, once per action (B3) under the folio's row lock;
    after check-out a late credit (B7). ◆

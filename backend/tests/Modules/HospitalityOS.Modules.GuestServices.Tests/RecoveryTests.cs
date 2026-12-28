@@ -144,6 +144,30 @@ public sealed class RecoveryTests(PostgresFixture database)
         Assert.Equal(175m, await SqlHelpers.ScalarAsync<decimal>(
             database.SuperuserConnectionString, "SELECT sum(e.amount) FROM billing.folio_entries e JOIN billing.folios f ON f.id = e.folio_id WHERE f.stay_id = @s AND e.type = 'Allowance'", Token, ("s", stay)));
 
+        // The GM's own credits above the limit are granted at once (owner, 2026-12-28) — each with a security event; above the
+        // owner alert amount (default 500) the owner is notified too.
+        using var owner = await database.SignInAsync(hotel.Hotel.Tenant, "OW", Token, api: hotel.Api);
+        var ownCredit = await hotel.Manager.PostJsonAsync($"/api/recovery/cases/{caseId}/credits", new { amount = 120m, text = "Late breakfast" }, Token);
+        Assert.Equal("Granted", Action(ownCredit.Body, "Credit", 2).GetProperty("status").GetString());
+        var large = await hotel.Manager.PostJsonAsync($"/api/recovery/cases/{caseId}/credits", new { amount = 600m, text = "The anniversary dinner was spoiled" }, Token);
+        Assert.Equal("Granted", Action(large.Body, "Credit", 3).GetProperty("status").GetString());
+        await AllowancesAsync(stay, 4);
+        foreach (var (outcome, expected) in new[] { ("above_limit", 1L), ("above_owner_alert", 1L) })
+        {
+            Assert.Equal(expected, await SqlHelpers.ScalarAsync<long>(
+                database.SuperuserConnectionString,
+                "SELECT count(*) FROM audit.security_events WHERE tenant_id = @t AND kind = 'recovery.credit_self_approved_above_limit' AND outcome = @o",
+                Token,
+                ("t", hotel.Hotel.Tenant.TenantId.Value),
+                ("o", outcome)));
+        }
+
+        var ownerTold = await Eventually.UntilAsync(
+            () => SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM notifications.notifications WHERE tenant_id = @t AND kind = 'recovery-credit-owner-alert'", Token, ("t", hotel.Hotel.Tenant.TenantId.Value)),
+            count => count > 0,
+            Token);
+        Assert.Equal(1L, ownerTold);
+
         // Resolved once; a second resolution is refused.
         var resolved = await frontOffice.PostJsonAsync($"/api/recovery/cases/{caseId}/resolution", new { resolution = "Guest thanked us for the dessert and the credit.", version = (uint?)null }, Token);
         Assert.True(resolved.Status == HttpStatusCode.OK, resolved.ToString());

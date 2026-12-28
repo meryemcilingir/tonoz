@@ -21,6 +21,7 @@ internal sealed class RecoverySettingsConfiguration : IEntityTypeConfiguration<R
                     (left, right) => left!.Count == right!.Count && !left.Except(right).Any(),
                     weights => weights.Aggregate(0, (hash, pair) => HashCode.Combine(hash, pair.Key, pair.Value)),
                     weights => new Dictionary<string, int>(weights)));
+        builder.Property(settings => settings.OwnerAlertAmount).HasColumnType("numeric(19,4)").HasDefaultValue(RecoverySettings.DefaultOwnerAlertAmount);
         builder.Property(settings => settings.RowVersion).IsRowVersion();
     }
 }

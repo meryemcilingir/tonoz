@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, listRecoveryCases, RecoveryCaseResponse } from '@hos/shared/api-client';
+import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { AuthStore } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe } from '@hos/shared/i18n';
 import { EmptyStateComponent, IconComponent, LoadErrorComponent, MatButton, MatProgressBar } from '@hos/shared/ui';
-import { formatDate, formatTime } from '@hos/shared/util';
+import { formatDate, formatTime, isoDateIn } from '@hos/shared/util';
 import { signalGroups } from './recovery-model';
 
 /**
@@ -87,6 +88,7 @@ export class RecoveryCasesPage {
   private readonly api = inject(Api);
   private readonly auth = inject(AuthStore);
   private readonly language = inject(LanguageService);
+  private readonly businessDay = inject(BusinessDayStore);
 
   protected readonly status = signal<'Open' | 'Resolved'>('Open');
 
@@ -100,6 +102,6 @@ export class RecoveryCasesPage {
   }
 
   protected time(instant: string): string {
-    return `${formatDate(instant.slice(0, 10), this.language.current(), { year: false })} ${formatTime(instant, this.language.current())}`;
+    return `${formatDate(isoDateIn(instant, this.businessDay.timeZoneId()), this.language.current(), { year: false })} ${formatTime(instant, this.language.current(), this.businessDay.timeZoneId())}`;
   }
 }

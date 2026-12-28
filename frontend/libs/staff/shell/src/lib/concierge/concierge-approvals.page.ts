@@ -6,6 +6,7 @@ import {
   listConciergeOrderApprovals,
   OrderApprovalResponse,
 } from '@hos/shared/api-client';
+import { BusinessDayStore } from '@hos/staff/data-access-operations';
 import { AuthStore, idempotent } from '@hos/shared/auth';
 import { LanguageService, TranslocoPipe, TranslocoService } from '@hos/shared/i18n';
 import { EmptyStateComponent, LoadErrorComponent, MatButton, MatProgressBar, MatSnackBar } from '@hos/shared/ui';
@@ -75,6 +76,7 @@ export class ConciergeApprovalsPage {
   private readonly api = inject(Api);
   private readonly auth = inject(AuthStore);
   private readonly language = inject(LanguageService);
+  private readonly businessDay = inject(BusinessDayStore);
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
 
@@ -100,7 +102,7 @@ export class ConciergeApprovalsPage {
   }
 
   protected time(instant: string): string {
-    return formatTime(instant, this.language.current());
+    return formatTime(instant, this.language.current(), this.businessDay.timeZoneId());
   }
 
   protected async approve(approval: OrderApprovalResponse): Promise<void> {

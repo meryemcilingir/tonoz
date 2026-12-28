@@ -115,12 +115,14 @@ internal static class ExecutionEvents
         await publisher.PublishAsync(
             new RuleExecuted(
                 execution.Id, execution.RuleId, execution.RuleVersion, execution.TriggerEventType, execution.Status.ToString(), execution.Depth,
-                results.Count(result => result.Outcome == ActionOutcome.Succeeded), results.Count(result => result.Outcome is ActionOutcome.Failed or ActionOutcome.Denied)),
+                results.Count(result => result.Outcome == ActionOutcome.Succeeded), results.Count(result => result.Outcome is ActionOutcome.Failed or ActionOutcome.Denied),
+                execution.RoomId,
+                execution.RuleName),
             cancellationToken);
         if (execution.Status is ExecutionStatus.SkippedLoop or ExecutionStatus.SkippedDepth)
         {
             await publisher.PublishAsync(
-                new LoopPrevented(execution.Id, execution.RuleId, execution.Depth, execution.Status == ExecutionStatus.SkippedLoop ? "Cycle" : "Depth"),
+                new LoopPrevented(execution.Id, execution.RuleId, execution.Depth, execution.Status == ExecutionStatus.SkippedLoop ? "Cycle" : "Depth", execution.RoomId, execution.RuleName),
                 cancellationToken);
         }
     }

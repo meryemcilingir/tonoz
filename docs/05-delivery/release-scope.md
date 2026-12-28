@@ -61,7 +61,7 @@ The goal: a reviewer sees a real PMS core with live cross-department updates, pr
 
 **In**
 - Automation: DSL, form-based builder, templates, execution engine with loop/rate protection, versioning, dry-run, explainability links.
-- Insights: full Ops Timeline (filters, 90-day payload retention). KPI dashboard, reports and price suggestions moved to v0.5 (owner, 2026-12-27).
+- Insights: full Ops Timeline (filters, 90-day payload retention) — done in task 5.4a: server-side filters by area, actor (people/automations/system), room and day, older pages back through the 90 days, automation runs on the timeline. KPI dashboard, reports and price suggestions moved to v0.5 (owner, 2026-12-27).
 - Housekeeping: full smart sequencing (H5).
 - Platform: feature flags UI; CSV import/export (rooms, rates, guests).
 - Playwright: F-10.

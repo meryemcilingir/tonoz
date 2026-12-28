@@ -404,6 +404,14 @@ a soft delete; executions count against the limits when running or finished (not
 evaluated before the limits (a non-matching event costs nothing); automation requests are not repeat/unhappy-words
 recovery signals; a priority change does not touch the task or work order already created.
 
+**Note for 5.4a (2026-12-28, the "full Ops Timeline" of release-scope.md):** Built: automation runs and loop stops on the
+timeline (the rule's name in the summary only; additive `roomId`/`ruleName` on both events), the server-side filters
+(module, actor, room, a local day) and `beforeSequence` pages with `hasOlder`; the screen's filters ask the server, "Show
+older activity" pages back, live entries are added only when they match, leaving the page clears the filters (the
+command center shares the list); entries an automation caused carry an "Automation" mark. Claude's choices (for review):
+actor filter values People/Automations/The system (guests act as the system in the envelope); the date filter is a single
+day.
+
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 
 ## Commercial track (accepted as a plan 2026-12-27 — tentative until a pilot hotel and a company exist)

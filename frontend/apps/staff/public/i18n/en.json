@@ -256,7 +256,10 @@
       "area": "Area",
       "room": "Room",
       "all": "All areas",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "actor": "Done by",
+      "anyone": "Anyone",
+      "day": "Day"
     },
     "modules": {
       "frontdesk": "Front desk",
@@ -266,7 +269,8 @@
       "maintenance": "Maintenance",
       "guestservices": "Guest requests",
       "dining": "Room service",
-      "concierge": "Concierge"
+      "concierge": "Concierge",
+      "automation": "Automations"
     },
     "values": {
       "chargeCategory": {
@@ -359,8 +363,29 @@
         "Fire": "fire",
         "Medical": "medical",
         "Safety": "safety"
+      },
+      "automationStatus": {
+        "Succeeded": "done",
+        "PartiallyFailed": "partly done",
+        "Failed": "not done",
+        "SkippedRateLimit": "skipped, its hourly limit was reached",
+        "ConditionFailed": "skipped, its conditions could not be checked",
+        "SkippedLoop": "stopped, it would have started itself again",
+        "SkippedDepth": "stopped, too many rules in a row"
+      },
+      "loopReason": {
+        "Cycle": "it would have started itself again",
+        "Depth": "too many rules would have run in a row"
       }
-    }
+    },
+    "actors": {
+      "Staff": "People",
+      "Automation": "Automations",
+      "System": "The system"
+    },
+    "older": "Show older activity",
+    "olderFailed": "Older activity could not be loaded. Try again.",
+    "byAutomation": "Automation"
   },
   "timeline": {
     "reservations": {
@@ -444,6 +469,12 @@
       "emergency-reported-no-room": "EMERGENCY in the concierge chat: {{ kind }}",
       "order-approval-requested": "Chat order for room {{ room }} ({{ amount }}) waits for reception",
       "order-approval-requested-no-room": "A chat order ({{ amount }}) waits for reception"
+    },
+    "automation": {
+      "rule-executed": "Automation “{{ rule }}” for room {{ room }}: {{ status }}",
+      "rule-executed-no-room": "Automation “{{ rule }}”: {{ status }}",
+      "loop-prevented": "Automation “{{ rule }}” for room {{ room }} was stopped: {{ reason }}",
+      "loop-prevented-no-room": "Automation “{{ rule }}” was stopped: {{ reason }}"
     }
   },
   "frontDesk": {
@@ -2051,6 +2082,37 @@
       "saved": "Recovery settings saved.",
       "ownerAlertAmount": "Alert the owner above ({{ currency }})",
       "ownerAlertHint": "A general manager's own credit above the correction limit and above this amount notifies the owner."
+    }
+  },
+  "automations": {
+    "triggers": {
+      "frontdesk": {
+        "stay-checked-in": "a guest checks in",
+        "stay-checked-out": "a guest checks out",
+        "stay-extended": "a stay is extended"
+      },
+      "reservations": {
+        "reservation-created": "a reservation is made",
+        "inventory-conflict-detected": "reservations need another room"
+      },
+      "housekeeping": {
+        "cleaning-task-created": "a cleaning task is created"
+      },
+      "maintenance": {
+        "work-order-created": "a work order is reported",
+        "room-operational-status-changed": "a room goes out of order, out of service or back"
+      },
+      "guestservices": {
+        "service-request-created": "a guest request comes in",
+        "sla-breached": "a guest request passes its time limit",
+        "request-escalated": "a guest request is escalated",
+        "room-privacy-changed": "do not disturb or make up room changes",
+        "recovery-case-opened": "a stay is at risk"
+      },
+      "dining": {
+        "stock-low": "stock runs low",
+        "order-cancelled": "a room-service order is cancelled"
+      }
     }
   }
 }

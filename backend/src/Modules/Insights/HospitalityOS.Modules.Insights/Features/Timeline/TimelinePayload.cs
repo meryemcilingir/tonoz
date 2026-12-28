@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using HospitalityOS.Modules.Automation.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Billing.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Concierge.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Dining.Contracts.IntegrationEvents;
@@ -157,6 +158,18 @@ internal static class TimelinePayload
         ],
         [typeof(StockLow)] = [nameof(StockLow.StockItemId), nameof(StockLow.Quantity), nameof(StockLow.Threshold)],
 
+        // v0.4 (task 5.4a, ADR-0035): automation runs — ids, the trigger's type, status, depth, counts and the room; the rule's name
+        // only in the summary.
+        [typeof(RuleExecuted)] =
+        [
+            nameof(RuleExecuted.ExecutionId), nameof(RuleExecuted.RuleId), nameof(RuleExecuted.Version), nameof(RuleExecuted.TriggerEventType),
+            nameof(RuleExecuted.Status), nameof(RuleExecuted.Depth), nameof(RuleExecuted.ActionsSucceeded), nameof(RuleExecuted.ActionsFailed), nameof(RuleExecuted.RoomId),
+        ],
+        [typeof(LoopPrevented)] =
+        [
+            nameof(LoopPrevented.ExecutionId), nameof(LoopPrevented.RuleId), nameof(LoopPrevented.Depth), nameof(LoopPrevented.Reason), nameof(LoopPrevented.RoomId),
+        ],
+
         // v0.3 (task 4.6): the concierge — tool names, outcomes, codes, kinds and rooms; never a guest's words.
         [typeof(ToolExecuted)] = [nameof(ToolExecuted.InvocationId), nameof(ToolExecuted.StayId), nameof(ToolExecuted.RoomNumber), nameof(ToolExecuted.Tool), nameof(ToolExecuted.Outcome)],
         [typeof(ToolRejected)] = [nameof(ToolRejected.StayId), nameof(ToolRejected.RoomNumber), nameof(ToolRejected.Tool), nameof(ToolRejected.Code)],
@@ -195,6 +208,10 @@ internal static class TimelinePayload
 
         // A stock item's name is text staff typed: kept out of the payload like every name; the summary shows it.
         [typeof(StockLow)] = [nameof(StockLow.Name)],
+
+        // A rule's name is a manager's label: the summary shows it, the payload does not (like a stock item's name).
+        [typeof(RuleExecuted)] = [nameof(RuleExecuted.RuleName)],
+        [typeof(LoopPrevented)] = [nameof(LoopPrevented.RuleName)],
     };
 
     /// <summary>The event as JSON with only its allowed fields; an event without an entry yields <c>{}</c>.</summary>

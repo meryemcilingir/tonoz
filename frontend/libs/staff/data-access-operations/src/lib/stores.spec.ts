@@ -120,6 +120,61 @@ describe('operations stores', () => {
     expect(store.latestSequence()).toBe(9);
   });
 
+  it('timeline_filters_run_on_the_server_older_pages_follow_and_live_entries_outside_them_are_left_out', async () => {
+    const store = TestBed.inject(TimelineStore);
+    const entry = (sequence: number, actorType = 'Staff', module = 'frontdesk') => ({
+      sequence,
+      eventId: `e-${sequence}`,
+      type: 'x',
+      module,
+      actorType,
+      roomNumber: '101',
+      occurredAt: '2026-12-28T09:00:00Z',
+    });
+    TestBed.tick();
+    backend
+      .expectOne((request) => request.url === '/api/insights/timeline')
+      .flush({ entries: [entry(5)], latestSequence: 5, resetRequired: false });
+    await settle();
+
+    store.setFilter({ module: 'automation', actor: 'Automation', room: ' 101 ', date: '2026-12-28' });
+    const filtered = backend.expectOne((request) => request.url === '/api/insights/timeline');
+    expect(['module', 'actor', 'room', 'date'].map((name) => filtered.request.params.get(name))).toEqual([
+      'automation',
+      'Automation',
+      '101',
+      '2026-12-28',
+    ]);
+    filtered.flush({
+      entries: [entry(4, 'Automation', 'automation')],
+      latestSequence: 5,
+      resetRequired: false,
+      hasOlder: true,
+    });
+    await settle();
+    expect(store.hasOlder()).toBe(true);
+
+    // Older: before the oldest shown, with the same filters.
+    void store.loadOlder();
+    const older = backend.expectOne((request) => request.params.get('beforeSequence') === '4');
+    expect(older.request.params.get('module')).toBe('automation');
+    older.flush({
+      entries: [entry(2, 'Automation', 'automation')],
+      latestSequence: 5,
+      resetRequired: false,
+      hasOlder: false,
+    });
+    await settle();
+    expect(store.entries().map((item) => item.sequence)).toEqual([4, 2]);
+    expect(store.hasOlder()).toBe(false);
+
+    // A person's entry does not match "automations"; the automation's own does.
+    realtime.deliver(TIMELINE_ENTRY_ADDED, entry(6), 6);
+    realtime.deliver(TIMELINE_ENTRY_ADDED, entry(7, 'Automation', 'automation'), 7);
+    expect(store.entries().map((item) => item.sequence)).toEqual([7, 4, 2]);
+    expect(store.latestSequence()).toBe(7);
+  });
+
   it('nothing_loads_without_the_permission', () => {
     permissions.set(new Set());
     TestBed.inject(RoomBoardStore);

@@ -1552,7 +1552,8 @@
     },
     "channel": {
       "GuestApp": "misafir uygulamasından",
-      "Staff": "personel tarafından girildi"
+      "Staff": "personel tarafından girildi",
+      "Concierge": "konsiyerj sohbetinden"
     },
     "status": {
       "Open": "Bekliyor",

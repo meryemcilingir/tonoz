@@ -1552,7 +1552,8 @@
     },
     "channel": {
       "GuestApp": "from the guest app",
-      "Staff": "entered by staff"
+      "Staff": "entered by staff",
+      "Concierge": "from the concierge chat"
     },
     "status": {
       "Open": "Waiting",

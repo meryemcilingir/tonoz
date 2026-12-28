@@ -208,6 +208,7 @@ internal sealed class CreateServiceRequestValidator : AbstractValidator<CreateSe
 internal sealed class CreateServiceRequestHandler(
     ITenantContext tenant,
     ICurrentUser user,
+    AutomationActor automation,
     IFrontDeskApi frontDesk,
     IReservationsApi reservations,
     IPropertySetupApi setup,
@@ -260,8 +261,10 @@ internal sealed class CreateServiceRequestHandler(
                 return GuestServicesErrors.NoStayInRoom;
             }
 
+            // ADR-0035: the same command for a rule acting as its owner, on the channel Automation.
+            var channel = automation.ExecutionId is null ? RequestChannel.Staff : RequestChannel.Automation;
             created = await intake.CreateAsync(
-                propertyId, category, RequestChannel.Staff, priority, request.Description, null, stay.StayId, roomId, null, [], null, user.UserId, cancellationToken);
+                propertyId, category, channel, priority, request.Description, null, stay.StayId, roomId, null, [], null, user.UserId, cancellationToken);
         }
 
         return await views.DescribeOneAsync(created, cancellationToken);

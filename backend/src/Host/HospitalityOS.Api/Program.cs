@@ -167,6 +167,7 @@ try
     app.MapGuestServicesEndpoints();
     app.MapDiningEndpoints();
     app.MapConciergeEndpoints();
+    app.MapAutomationEndpoints();
     app.MapRealtimeHubs();
     app.MapApiContract(app.Configuration);
     app.MapDeploymentEndpoints();

@@ -47,6 +47,8 @@ technician reports a work order and the supervisor sets the period (matrix wins)
 ## 4. Contracts exposed (`Maintenance.Contracts`)
 - `IMaintenanceApi.GetOperationalStateAsync(property, room, businessDate)` → `InService`/`OutOfOrder`/`OutOfService` —
   FrontDesk's room readiness (M4, sync dependency FrontDesk → Maintenance, modules.md §3). Runs in the caller's unit of work.
+- `IMaintenanceAutomation.CreateWorkOrderAsync(room, category, priority, description)` → work order id — the staff command
+  `CreateWorkOrder` for an automation rule (task 5.2, ADR-0035; orchestrator command, its own unit of work).
 - Integration events (below).
 
 Sync dependencies: `PropertySetup.Contracts` (rooms, settings). Consumes FrontDesk's `business-date-advanced` (asynchronous).

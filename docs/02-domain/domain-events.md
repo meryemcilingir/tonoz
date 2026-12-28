@@ -150,8 +150,8 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 ### Automation
 | Event | Key data | Consumers | Rel | Auto | TL |
 |---|---|---|---|---|---|
-| `automation.rule-executed` | ruleId, version, status | Insights | v0.4 | — (never, AU2) | ● |
-| `automation.loop-prevented` | ruleId, depth | Notifications (GM) | v0.4 | — | ● |
+| `automation.rule-executed` | executionId, ruleId, version, triggerEventType, status (`Succeeded`/`PartiallyFailed`/`Failed`/`SkippedRateLimit`/`ConditionFailed`/`SkippedLoop`/`SkippedDepth`), depth, actionsSucceeded, actionsFailed (task 5.2) | Insights | v0.4 | — (never, AU2) | ● |
+| `automation.loop-prevented` | executionId, ruleId, depth, reason (`Cycle`/`Depth`) (task 5.2) | Notifications (`automations.manage`, warning), Insights | v0.4 | — | ● |
 
 ### Notifications
 | Event | Key data | Consumers | Rel | Auto | TL |

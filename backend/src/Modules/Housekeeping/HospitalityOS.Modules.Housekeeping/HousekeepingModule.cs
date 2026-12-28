@@ -29,6 +29,7 @@ public static class HousekeepingModule
         services.AddScoped<Cleaning>();
         services.AddScoped<HousekeepingDates>();
         services.AddScoped<Contracts.IHousekeepingApi, Api.HousekeepingApi>();
+        services.AddScoped<Contracts.IHousekeepingAutomation, Features.Tasks.HousekeepingAutomation>();
         return services
             .AddModuleDbContext<HousekeepingDbContext>(HousekeepingDbContext.Schema)
             .AddModuleMessaging(HousekeepingDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(HousekeepingModule).Assembly)
@@ -40,7 +41,9 @@ public static class HousekeepingModule
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         RoomCleanlinessEndpoints.Map(endpoints.MapGroup("/api/housekeeping/rooms").WithTags("Housekeeping"));
-        CleaningTaskEndpoints.Map(endpoints.MapGroup("/api/housekeeping/tasks").WithTags("Housekeeping"));
+        var tasks = endpoints.MapGroup("/api/housekeeping/tasks").WithTags("Housekeeping");
+        CleaningTaskEndpoints.Map(tasks);
+        Features.Tasks.CreateCleaningTaskEndpoint.Map(tasks);
         return endpoints;
     }
 }

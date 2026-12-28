@@ -26,6 +26,7 @@ public static class NotificationsModule
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<Notifier>();
+        services.AddScoped<Contracts.INotificationsAutomation, Features.NotificationsAutomation>();
         services.AddScoped<Consumers.OpenItems>();
         return services
             .AddModuleDbContext<NotificationsDbContext>(NotificationsDbContext.Schema)

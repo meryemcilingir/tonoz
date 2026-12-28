@@ -49,7 +49,8 @@ audited, `xmin` row version; **HandoverItem** — the snapshot of the open items
 `notifications.view` is a new permission held by every staff role of a tenant (security-and-authorization.md §4).
 
 ## 4. Contracts exposed (`Notifications.Contracts`)
-- `NotificationsMessageTypes.Created` (realtime message type). No queries or commands yet; handover events follow in v0.2.
+- `NotificationsMessageTypes.Created` (realtime message type).
+- `INotificationsAutomation.NotifyAsync(source, audiencePermission, ruleName, message, room?, link)` (task 5.2, ADR-0035): an `info` notification of the new kind **`automation`** (parameters `rule`, `message`, `room`; link to the execution) to every holder of the permission in the property, once per source and recipient. Orchestrator command of an automation rule's `notify` action. Consumes `automation.loop-prevented` → kind **`automation-loop-prevented`** (warning, reason `Cycle`/`Depth`) to `automations.manage` holders.
 
 Sync dependencies: `Identity.Contracts` (recipients), `PropertySetup.Contracts` (room numbers). Consumes events of
 Reservations, Housekeeping and Maintenance (asynchronous).

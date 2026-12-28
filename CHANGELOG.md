@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - Automation rules, the language (task 5.1, ADR-0035): a rule says "when *something happens* and *these conditions hold* then *do this*". Fifteen hotel events can start a rule (a VIP checks in, a request passes its time limit, a stayover task is created, a room goes out of order, stock runs low …), each with the facts a rule may test — yes/no, numbers, one of a list — and five actions: notify a team, create a guest request, a housekeeping task or a work order, or raise a request's priority. A rule that would start itself again, or two rules that would start each other, are found before they are saved. Six ready-made templates.
+- Automation engine (task 5.2): rules run on their own. A rule acts as the manager who saved it — it can only do what they may do, checked when it is saved and again before every action, so a manager who leaves takes their rules' rights with them. Requests, housekeeping tasks and work orders it creates go through the same steps as a person's (a request made by a rule shows "Automation" as its source); notifications reach the chosen team. Rules that would start each other stop at the first repeat, and nothing runs more than three steps deep; each rule runs at most 30 times an hour and a hotel's rules 200 times (both adjustable). Every run is recorded once per event with what each action did. New: housekeeping supervisors can add a task with a note to a room; managers can raise a guest request's priority.
 
 ## [0.3.0] — 2026-12-28
 

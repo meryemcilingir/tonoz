@@ -37,6 +37,8 @@ export const NOTIFICATION_ICON: Readonly<Record<string, IconName>> = {
   'recovery-case-opened': 'crisis_alert',
   'recovery-credit-approval': 'price_check',
   'recovery-credit-owner-alert': 'policy',
+  automation: 'bolt',
+  'automation-loop-prevented': 'block',
 };
 
 /** Colour = meaning: critical red, warning amber; information stays neutral. */

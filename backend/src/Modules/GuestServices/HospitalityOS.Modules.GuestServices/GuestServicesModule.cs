@@ -30,6 +30,7 @@ public static class GuestServicesModule
         services.AddScoped<RequestIntake>();
         services.AddScoped<GuestRequestGate>();
         services.AddScoped<Contracts.IGuestServicesConcierge, Api.GuestServicesConcierge>();
+        services.AddScoped<Contracts.IGuestServicesAutomation, Api.GuestServicesAutomation>();
         services.AddScoped<RequestViews>();
         services.AddScoped<RequestCompletion>();
         services.AddScoped<RequestProgress>();

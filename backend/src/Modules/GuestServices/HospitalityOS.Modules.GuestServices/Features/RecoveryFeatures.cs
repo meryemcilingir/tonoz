@@ -123,8 +123,9 @@ internal sealed class ScanRecoverySignalsHandler(
             }
 
             // An earlier request (by time, then id: two may share an instant) of the same stay and category within 24 hours.
-            if (requests.Take(index).Any(other => other.StayId == row.StayId && other.Category == row.Category
-                && row.CreatedAt - other.CreatedAt <= RecoverySettings.ScoreWindow))
+            // Requests an automation created are the hotel's, not the guest's asking again (ADR-0035).
+            if (row.Channel != RequestChannel.Automation && requests.Take(index).Any(other => other.StayId == row.StayId && other.Category == row.Category
+                && other.Channel != RequestChannel.Automation && row.CreatedAt - other.CreatedAt <= RecoverySettings.ScoreWindow))
             {
                 Add(row, RecoverySignalKind.Repeat, row.CreatedAt);
             }
@@ -139,7 +140,7 @@ internal sealed class ScanRecoverySignalsHandler(
                 Add(row, RecoverySignalKind.Reopen, row.ClockStartedAt, row.ReopenCount.ToString(CultureInfo.InvariantCulture));
             }
 
-            if (row.Channel != RequestChannel.Staff && NegativeWords.In(row.Description))
+            if (row.Channel is not (RequestChannel.Staff or RequestChannel.Automation) && NegativeWords.In(row.Description))
             {
                 Add(row, RecoverySignalKind.NegativeWords, row.CreatedAt);
             }

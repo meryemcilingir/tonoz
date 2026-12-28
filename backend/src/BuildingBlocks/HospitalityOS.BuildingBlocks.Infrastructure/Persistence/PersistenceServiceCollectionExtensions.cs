@@ -3,6 +3,7 @@ using HospitalityOS.BuildingBlocks.Idempotency;
 using HospitalityOS.BuildingBlocks.Infrastructure.Auditing;
 using HospitalityOS.BuildingBlocks.Infrastructure.Idempotency;
 using HospitalityOS.BuildingBlocks.Infrastructure.Security;
+using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Observability;
 using HospitalityOS.BuildingBlocks.Security;
 using HospitalityOS.BuildingBlocks.Tenancy;
@@ -51,6 +52,7 @@ public static class PersistenceServiceCollectionExtensions
         services.TryAddScoped<IdempotencyKey>();
         services.TryAddScoped<IdempotencyStore>();
         services.TryAddScoped<CorrelationContext>();
+        services.TryAddScoped<AutomationActor>();
         services.TryAddScoped<ICorrelationContext>(provider => provider.GetRequiredService<CorrelationContext>());
         services.AddHttpContextAccessor();
         services.TryAddScoped<ScopePrincipal>();

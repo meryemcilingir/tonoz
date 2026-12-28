@@ -29,6 +29,7 @@ public static class MaintenanceModule
         services.AddScoped<MaintenanceDates>();
         services.AddScoped<Contracts.IMaintenanceApi, Api.MaintenanceApi>();
         services.AddScoped<Contracts.IMaintenanceOpenWork, Api.MaintenanceOpenWork>();
+        services.AddScoped<Contracts.IMaintenanceAutomation, Api.MaintenanceAutomation>();
         return services
             .AddModuleDbContext<MaintenanceDbContext>(MaintenanceDbContext.Schema)
             .AddModuleMessaging(MaintenanceDbContext.Schema, hasOutbox: true, consumerAssembly: typeof(MaintenanceModule).Assembly)

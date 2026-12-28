@@ -1076,7 +1076,15 @@
       "concierge-order-approval": "Room {{ room }}: a room-service order from the concierge chat ({{ amount }} {{ currency }}) is above today's chat limit and needs your approval.",
       "recovery-case-opened": "Room {{ room }}: a guest's stay is at risk (risk {{ score }}). See what happened and act before check-out.",
       "recovery-credit-approval": "Room {{ room }}: a goodwill credit of {{ amount }} {{ currency }} is above the correction limit and needs your approval.",
-      "recovery-credit-owner-alert": "Room {{ room }}: the general manager granted a goodwill credit of {{ amount }} {{ currency }} without a second approval."
+      "recovery-credit-owner-alert": "Room {{ room }}: the general manager granted a goodwill credit of {{ amount }} {{ currency }} without a second approval.",
+      "automation": {
+        "room": "{{ rule }} (room {{ room }}): {{ message }}",
+        "noRoom": "{{ rule }}: {{ message }}"
+      },
+      "automation-loop-prevented": {
+        "Cycle": "An automation rule was stopped: it would have started itself again through another rule. Check the rules involved.",
+        "Depth": "An automation rule was stopped: too many rules would have run one after the other. Check the rules involved."
+      }
     },
     "seeAll": "See all notifications",
     "center": {

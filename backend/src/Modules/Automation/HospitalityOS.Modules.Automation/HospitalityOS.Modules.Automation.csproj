@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Automation module internals (v0.4, ADR-0035): the rule DSL (trigger catalog with typed fields, the pure condition
+       evaluator, the validator), the action catalog and the templates. Everything is internal except AutomationModule.
+       Integration events of other modules are consumed as triggers (no synchronous edge). -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\HospitalityOS.BuildingBlocks.Infrastructure\HospitalityOS.BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\HospitalityOS.Modules.Automation.Contracts\HospitalityOS.Modules.Automation.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HospitalityOS.Modules.Automation.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Automation rules, the language (task 5.1, ADR-0035): a rule says "when *something happens* and *these conditions hold* then *do this*". Fifteen hotel events can start a rule (a VIP checks in, a request passes its time limit, a stayover task is created, a room goes out of order, stock runs low …), each with the facts a rule may test — yes/no, numbers, one of a list — and five actions: notify a team, create a guest request, a housekeeping task or a work order, or raise a request's priority. A rule that would start itself again, or two rules that would start each other, are found before they are saved. Six ready-made templates.
+
 ## [0.3.0] — 2026-12-28
 
 ### Added

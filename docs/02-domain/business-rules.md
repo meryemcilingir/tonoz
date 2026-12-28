@@ -126,6 +126,10 @@ Single source of truth for behaviour. Other docs and test names reference these 
 - **AU4** Executions record the rule version; editing creates a new version.
 - **AU5** Dry-run evaluates conditions against stored events and never executes actions.
 - **AU6** A rule can only be saved by a user holding the permissions required by all its actions.
+- **AU7** A property's rules together run at most M times per hour (default 200); excess is skipped and logged (ADR-0035).
+- **AU8** A rule whose actions can cause its own trigger event, or that would close a cycle with the property's other enabled rules, cannot be saved or enabled; at run time a rule already in the execution's causation chain is not run (ADR-0035).
+- **AU9** A rule acts as its owner (the user who last saved it): before each action the owner's current permissions in the property are checked; an action the owner may no longer do is recorded as denied and not run (ADR-0035).
+- **AU10** Each rule is executed at most once per triggering event; a condition that cannot be evaluated or a failing action is recorded and never stops the other rules of the same event (ADR-0035).
 
 ## E — Messaging and idempotency
 - **E1** Integration events are written to the outbox in the same transaction as the state change.

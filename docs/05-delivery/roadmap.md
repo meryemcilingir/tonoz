@@ -370,7 +370,7 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 
 | # | Task | Acceptance criteria |
 |---|---|---|
-| 5.1 | DSL + evaluator | Typed field schemas per trigger; pure evaluator with property-based/unit tests |
+| 5.1 | ☑ DSL + evaluator | Typed field schemas per trigger; pure evaluator with property-based/unit tests |
 | 5.2 | Execution engine | AU1–AU4, AU6; loop test (rule A triggers rule B triggers A) stops at depth 3 |
 | 5.3 | Builder UI + templates | Form builder offering only valid fields/operators; 6 templates |
 | 5.4 | Dry-run | AU5 on timeline payloads; report with chart and samples |
@@ -380,6 +380,19 @@ it). 4.10: event-based copy in Maintenance. The week estimates are not binding; 
 | 5.8 | Smart HK sequencing | H5 full; deterministic scoring tests |
 | 5.9 | Feature flags, CSV | Flags UI; CSV import with validation report; export |
 | 5.10 | Release v0.4 | F-10 green; article on automation safety |
+
+**v0.4 plan (owner's brief, 2026-12-28, unattended run; ADR-0035):** order of work 5.1 DSL + evaluator → 5.2 execution
+engine (rules API with AU6/AU8 at save, consumer, AU9 at run time, loop and rate protection, idempotent executions, the
+action contracts in GuestServices, Housekeeping, Maintenance and Notifications, the break attempts of the brief) → 5.4a
+full Ops Timeline (filters, automation entries) → 5.3 builder UI + templates → 5.4 dry-run → 5.5 explainability →
+Insights rebuild → 5.8 smart HK sequencing (H5) → 5.9 feature flags and CSV → 5.10 release preparation (F-10, article; no
+tag). Each task on its own branch, CI green, squash merge.
+**Note for 5.1 (2026-12-28):** ADR-0035, AU7–AU10. Built: the `Automation` module (no tables yet), the trigger catalog (15
+triggers with payload, derived and enrichment fields), the action catalog (five actions with parameters, subject, the
+person's permission and the events they can cause), the pure evaluator, the validator (`automation.invalid_rule` with
+field paths), the static loop check and six templates. Claude's choices (for review): `post-handover-note` and
+`add-guest-tag` are not built; `notify` needs `handover.write` and reaches a group by permission; limits 10 comparisons,
+5 actions, 200 characters per text; strings compare without case; a missing value fails every comparison but `neq`.
 
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 

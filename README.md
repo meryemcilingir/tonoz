@@ -185,7 +185,7 @@ The backend tests (unit, architecture, integration; count in the badge above) an
 
 ## Roadmap
 
-v0.4 "Automation" is this release ([changelog](CHANGELOG.md)), after v0.1 "Live Operations Core", v0.2 "Guest
+v0.4.1 "Automation" is this release ([changelog](CHANGELOG.md); v0.4.1 lets the front desk sell last night between midnight and the night audit), after v0.1 "Live Operations Core", v0.2 "Guest
 Experience" and v0.3 "Secure AI Concierge". Next: v1.0 ready for many hotels. Details: [roadmap](docs/05-delivery/roadmap.md) · [release scope](docs/05-delivery/release-scope.md).
 
 ## Licence

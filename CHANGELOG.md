@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-12-29
+
 ### Fixed
 - Between midnight and the night audit the front desk could not book or sell last night: a walk-in or a same-day booking made after midnight now belongs to the current business date (last night) and is priced and charged for it, as everywhere else at the desk. Rooms and room types added in that hour are sold for last night too; after the night audit the new business date holds. Found by an end-to-end run that crossed midnight in the hotel's time zone.
 
@@ -523,7 +525,8 @@ detailed notes after them were written with each change.
 - API health probes `/health/live` and `/health/ready` (PostgreSQL) and OpenTelemetry export (traces, metrics, logs) via OTLP.
 - Frontend unit testing with Vitest (Q15) via Angular's unit-test builder; one sample test per app.
 
-[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/meryemcilingir/tonoz/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/meryemcilingir/tonoz/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/meryemcilingir/tonoz/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/meryemcilingir/tonoz/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/meryemcilingir/tonoz/compare/v0.1.1...v0.2.0

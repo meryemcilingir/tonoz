@@ -79,7 +79,7 @@ public sealed class BusinessDateAfterMidnightTests(PostgresFixture database)
         return new DateTimeOffset(local, zone.GetUtcOffset(local));
     }
 
-    private Task DueNowAsync(StayHotel hotel, string schema) =>
+    private Task<int?> DueNowAsync(StayHotel hotel, string schema) =>
         SqlHelpers.ScalarAsync<int?>(
             database.SuperuserConnectionString,
             $"UPDATE \"{schema}\".outbox_messages SET next_attempt_at = @now WHERE tenant_id = @t AND status = 'Pending' AND next_attempt_at > @now",

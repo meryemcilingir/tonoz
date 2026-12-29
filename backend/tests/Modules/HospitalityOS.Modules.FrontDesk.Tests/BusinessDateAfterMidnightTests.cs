@@ -5,6 +5,7 @@ using HospitalityOS.IntegrationTests;
 using HospitalityOS.Testing.Time;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Npgsql;
 
 namespace HospitalityOS.Modules.FrontDesk.Tests;
 
@@ -70,6 +71,100 @@ public sealed class BusinessDateAfterMidnightTests(PostgresFixture database)
         var nextWalkIn = await WalkInAsync(hotel, rooms[2], departure: next.AddDays(1));
         Assert.True(nextWalkIn.Status == HttpStatusCode.Created, nextWalkIn.ToString());
         Assert.Equal(Iso(next), (await hotel.ReservationAsync(nextWalkIn.Body.GetProperty("reservationId").GetGuid(), Token)).GetProperty("arrival").GetString());
+    }
+
+    [Fact]
+    public async Task F8_business_day_started_only_seeds_the_copies_no_stayovers_alerts_or_charges_until_the_audit()
+    {
+        // Everything the night audit's business-date-advanced sets off is ready to happen: a long out-of-service room
+        // (Maintenance's prolonged warning) and, once checked in, an in-house guest (Housekeeping's stayover, Billing's
+        // room charge). The first business day must only seed the copies.
+        var hotel = await database.StayHotelAsync(Token);
+        var rooms = hotel.Hotel.Type("DBL").RoomIds;
+        var tenant = hotel.Hotel.Tenant;
+        var period = await InsertOutOfServiceAsync(hotel, rooms[2], hotel.Today.AddDays(-8));
+
+        var stay = await hotel.CheckInAsync(await hotel.ArrivalAsync(rooms[0], nights: 2, cancellationToken: Token), cancellationToken: Token);
+        Assert.True(stay.Status == HttpStatusCode.Created, stay.ToString());
+        var stayId = stay.Body.GetProperty("id").GetGuid();
+        Assert.Single(await database.EventsAsync("frontdesk", "frontdesk.business-day-started", tenant.TenantId, Token));
+
+        foreach (var schema in new[] { "billing", "housekeeping", "maintenance", "reservations" })
+        {
+            Assert.Equal(hotel.Today, await Eventually.UntilAsync(() => CopyAsync(hotel, schema), copy => copy == hotel.Today, Token));
+        }
+
+        Assert.Equal(0L, await StayoversAsync(hotel));
+        Assert.Empty(await database.EventsAsync("maintenance", "maintenance.room-out-of-service-prolonged", tenant.TenantId, Token));
+        Assert.False(await WarnedAsync(period));
+        Assert.Equal(0L, await RoomChargesAsync(stayId));
+        Assert.Empty(await database.EventsAsync("frontdesk", "frontdesk.business-date-advanced", tenant.TenantId, Token));
+
+        // The audit does set them off: the same hotel shows that the checks above could fail.
+        var audit = await hotel.Manager.PostJsonAsync("/api/night-audits", new { }, Token);
+        Assert.True(audit.Status == HttpStatusCode.OK, audit.ToString());
+        Assert.Equal(1L, await Eventually.UntilAsync(() => StayoversAsync(hotel), count => count == 1, Token));
+        Assert.Single(await Eventually.UntilAsync(
+            () => database.EventsAsync("maintenance", "maintenance.room-out-of-service-prolonged", tenant.TenantId, Token),
+            found => found.Count > 0,
+            Token));
+        Assert.Equal(1L, await Eventually.UntilAsync(() => RoomChargesAsync(stayId), count => count == 1, Token));
+    }
+
+    private Task<DateOnly?> CopyAsync(StayHotel hotel, string schema) =>
+        SqlHelpers.ScalarAsync<DateOnly?>(
+            database.SuperuserConnectionString,
+            $"SELECT date FROM \"{schema}\".business_dates WHERE property_id = @p",
+            Token,
+            ("p", hotel.Hotel.Tenant.PropertyId.Value));
+
+    private Task<long> StayoversAsync(StayHotel hotel) =>
+        SqlHelpers.ScalarAsync<long>(
+            database.SuperuserConnectionString,
+            "SELECT count(*) FROM housekeeping.cleaning_tasks WHERE tenant_id = @t AND type = 'Stayover'",
+            Token,
+            ("t", hotel.Hotel.Tenant.TenantId.Value));
+
+    private Task<long> RoomChargesAsync(Guid stayId) =>
+        SqlHelpers.ScalarAsync<long>(
+            database.SuperuserConnectionString,
+            "SELECT count(*) FROM billing.folio_entries e JOIN billing.folios f ON f.id = e.folio_id WHERE f.stay_id = @s AND e.source_type = 'RoomCharge'",
+            Token,
+            ("s", stayId));
+
+    private async Task<Guid> InsertOutOfServiceAsync(StayHotel hotel, Guid room, DateOnly from)
+    {
+        var id = Guid.CreateVersion7();
+        await using var connection = new NpgsqlConnection(database.AppConnectionString);
+        await connection.OpenAsync(Token);
+        await using var transaction = await connection.BeginTransactionAsync(Token);
+        await connection.ExecuteAsync($"SELECT set_config('app.tenant_id', '{hotel.Hotel.Tenant.TenantId.Value}', true)", transaction, Token);
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO maintenance.operational_periods (id, tenant_id, property_id, room_id, state, from_date, to_date, reason, created_at)
+            VALUES (@id, @t, @p, @r, 'OutOfService', @f, NULL, 'Bathroom refit', @now)
+            """,
+            connection,
+            transaction);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("t", hotel.Hotel.Tenant.TenantId.Value);
+        command.Parameters.AddWithValue("p", hotel.Hotel.Tenant.PropertyId.Value);
+        command.Parameters.AddWithValue("r", room);
+        command.Parameters.AddWithValue("f", from);
+        command.BindRunClock();
+        await command.ExecuteNonQueryAsync(Token);
+        await transaction.CommitAsync(Token);
+        return id;
+    }
+
+    private async Task<bool> WarnedAsync(Guid periodId)
+    {
+        await using var connection = new NpgsqlConnection(database.SuperuserConnectionString);
+        await connection.OpenAsync(Token);
+        await using var command = new NpgsqlCommand("SELECT prolonged_warned_at FROM maintenance.operational_periods WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", periodId);
+        command.BindRunClock();
+        return await command.ExecuteScalarAsync(Token) is not (null or DBNull);
     }
 
     private static DateTimeOffset At(DateOnly date, TimeOnly time)

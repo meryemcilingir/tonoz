@@ -40,6 +40,34 @@ public sealed class InventoryTests(PostgresFixture database)
     }
 
     [Fact]
+    public async Task F8_a_room_type_added_after_midnight_before_the_night_audit_is_sold_for_the_business_date()
+    {
+        var tenant = await database.CreateTenantAsync(Token);
+        using var client = await database.SignInAsync(tenant, "GM", Token);
+        await client.PutJsonAsync("/api/property-settings", Settings(), Token);
+
+        // After midnight, before the night audit: Reservations' copy of the business date is still yesterday (owner, 2026-12-29).
+        var businessDate = RateSeed.LocalToday().AddDays(-1);
+        await InventoryApi.ExecuteAsync(
+            database,
+            "INSERT INTO reservations.business_dates (property_id, tenant_id, date) VALUES (@p, @t, @d)",
+            Token,
+            ("p", tenant.PropertyId.Value),
+            ("t", tenant.TenantId.Value),
+            ("d", businessDate));
+        var (floor, type) = await CreateTypeAsync(client, "DBL");
+        await CreateRoomAsync(client, "101", floor, type);
+
+        var night = await Eventually.UntilAsync(
+            () => InventoryApi.NightAsync(client, businessDate, Token),
+            nights => nights.TryGetValue("DBL", out var dbl) && dbl.GetProperty("physical").GetInt32() == 1,
+            Token);
+
+        Assert.Equal(1, night["DBL"].GetProperty("available").GetInt32());
+        Assert.Equal(730L, await InventoryApi.RowCountAsync(database, type, Token)); // the horizon starts at the business date
+    }
+
+    [Fact]
     public async Task Inventory_appears_once_the_property_is_configured()
     {
         var tenant = await database.CreateTenantAsync(Token);

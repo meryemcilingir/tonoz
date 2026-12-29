@@ -15,7 +15,7 @@ events and answers FrontDesk's synchronous readiness query (F1).
 | **Inspection** | One per task (unique index); only for a completed task whose room is still `Clean`. Passed → room `Inspected`; failed → room `Dirty` and a `TouchUp` task assigned to the same housekeeper with the inspector's notes (owner, 2026-12-13). |
 | **InHouseStay** (local copy) | Kept from `stay-checked-in` / `-room-moved` / `-extended` / `-checked-out` (Housekeeping may not call FrontDesk): room, expected departure, VIP flag. Input of stayovers and of the VIP bonus. |
 | **ExpectedArrival** (local copy) | Kept from `reservations.room-assigned` / `room-unassigned` (room, dates, ETA); check-in leaves a tombstone (`checked_in`) instead of deleting: FrontDesk's and Reservations' outboxes are processed independently, so a line's `room-assigned` can arrive after its `stay-checked-in` and must not bring the arrival back (found by `H5_…` test). Pruned when the business date passes the segment. |
-| **HousekeepingBusinessDate** (local copy) | From `frontdesk.business-date-advanced`, else the property's local date: which arrivals are "today". |
+| **HousekeepingBusinessDate** (local copy) | From `frontdesk.business-day-started` and `frontdesk.business-date-advanced`, else the property's local date: which arrivals are "today". |
 
 **Priority (v0.1, release-scope.md "simple priority")**: departure 50, touch-up 40, request 30, stayover 20, +20 for a VIP
 stay; **+30 when the room expects a guest today** (task 2.2: an arrival segment from `reservations.room-assigned` starting on

@@ -10,9 +10,8 @@ internal sealed record PropertyScope(TenantId TenantId, PropertyId PropertyId, P
 {
     /// <summary>
     /// The selected property (403 <c>tenant.property_context_missing</c> without one) with its settings (422
-    /// <c>reservations.property_not_configured</c> before they exist). <see cref="Today"/> is the property's local calendar
-    /// date until the first night audit, then the local copy of FrontDesk's business date (<c>business-date-advanced</c>);
-    /// Reservations cannot call FrontDesk (modules.md §3). FrontDesk-initiated operations pass the date instead.
+    /// <c>reservations.property_not_configured</c> before they exist). <see cref="Today"/> is the business date (see
+    /// <see cref="TodayAsync"/>); FrontDesk-initiated operations pass FrontDesk's date instead.
     /// </summary>
     public static async Task<Result<PropertyScope>> LoadAsync(
         ITenantContext tenant,
@@ -35,8 +34,28 @@ internal sealed record PropertyScope(TenantId TenantId, PropertyId PropertyId, P
             return ReservationsErrors.PropertyNotConfigured;
         }
 
-        var copy = db is null ? null : await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleOrDefaultAsync(
-            db.BusinessDates.Where(candidate => candidate.PropertyId == propertyId), cancellationToken);
-        return new PropertyScope(tenant.RequireTenantId(), propertyId, settings, copy?.Date ?? settings.LocalDate(clock.UtcNow));
+        var today = db is null ? settings.LocalDate(clock.UtcNow) : await TodayAsync(db, propertyId, settings, clock, cancellationToken);
+        return new PropertyScope(tenant.RequireTenantId(), propertyId, settings, today);
+    }
+
+    /// <summary>
+    /// The property's "today" for Reservations: the local copy of FrontDesk's business date
+    /// (<c>business-day-started</c>, <c>business-date-advanced</c>; Reservations cannot call FrontDesk, modules.md §3), so
+    /// between midnight and the night audit the front desk still books, prices and sells last night (owner, 2026-12-29).
+    /// The property's local calendar date only while FrontDesk has not opened a business day yet.
+    /// </summary>
+    public static async Task<DateOnly> TodayAsync(
+        Infrastructure.ReservationsDbContext db,
+        PropertyId propertyId,
+        PropertySettingsInfo settings,
+        IClock clock,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(clock);
+        var copy = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.SingleOrDefaultAsync(
+            db.BusinessDates.Where(candidate => candidate.PropertyId == propertyId).Select(candidate => (DateOnly?)candidate.Date), cancellationToken);
+        return copy ?? settings.LocalDate(clock.UtcNow);
     }
 }

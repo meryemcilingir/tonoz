@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+- Between midnight and the night audit the front desk could not book or sell last night: a walk-in or a same-day booking made after midnight now belongs to the current business date (last night) and is priced and charged for it, as everywhere else at the desk. Rooms and room types added in that hour are sold for last night too; after the night audit the new business date holds. Found by an end-to-end run that crossed midnight in the hotel's time zone.
+
 ## [0.4.0] — 2026-12-28
 
 ### Added

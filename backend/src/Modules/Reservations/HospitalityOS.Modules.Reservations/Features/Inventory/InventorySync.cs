@@ -5,6 +5,7 @@ using HospitalityOS.BuildingBlocks.Time;
 using HospitalityOS.Modules.PropertySetup.Contracts;
 using HospitalityOS.Modules.Reservations.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.Reservations.Domain.Inventory;
+using HospitalityOS.Modules.Reservations.Features.Common;
 using HospitalityOS.Modules.Reservations.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -27,8 +28,8 @@ internal sealed record InventorySyncResult(bool Configured, int RowsCreated, int
 /// <item>reports dates where the recount broke R1 as <c>reservations.inventory-conflict-detected</c> — reality wins
 /// (M1), nothing is reassigned or cancelled silently.</item>
 /// </list>
-/// Runs inside the caller's unit of work (consumer or command), as <c>hos_app</c> under RLS. "Today" is the property's
-/// local date (see the module doc).
+/// Runs inside the caller's unit of work (consumer or command), as <c>hos_app</c> under RLS. "Today" is the business date
+/// (<see cref="PropertyScope.TodayAsync"/>): a room added after midnight, before the night audit, is sold for last night too.
 /// </summary>
 internal sealed class InventorySync(ReservationsDbContext db, ITenantContext tenant, IPropertySetupApi setup, IIntegrationEventPublisher publisher, IClock clock)
 {
@@ -41,7 +42,7 @@ internal sealed class InventorySync(ReservationsDbContext db, ITenantContext ten
         }
 
         var tenantId = tenant.RequireTenantId().Value;
-        var today = settings.LocalDate(clock.UtcNow);
+        var today = await PropertyScope.TodayAsync(db, propertyId, settings, clock, cancellationToken);
         var last = today.AddDays(RoomTypeInventory.HorizonDays - 1);
         var roomTypes = await setup.GetRoomTypesAsync(propertyId, cancellationToken);
         var ids = roomTypes.Select(type => type.Id.Value).ToArray();

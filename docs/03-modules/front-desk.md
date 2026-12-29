@@ -96,7 +96,7 @@ Sync dependencies: `Reservations.Contracts` (`IReservationsApi`; writes only in 
 (settings for the first business date, room numbers).
 
 ## 5. Events
-- Published (outbox `frontdesk.outbox_messages`): `frontdesk.room-charge-due`, `frontdesk.business-date-advanced`, `frontdesk.night-audit-completed` (task 1.12), `frontdesk.stay-checked-out` (stay, reservation, line, room, business date, expected departure, early), `frontdesk.stay-extended` (stay, room, previous and new departure), `frontdesk.stay-room-moved` (stay, from, to, business date, reason), `frontdesk.stay-checked-in` (stay, reservation, line, room, `guestIds` empty until Guests, vip, business date, expected departure, walk-in), `frontdesk.room-occupancy-changed`.
+- Published (outbox `frontdesk.outbox_messages`): `frontdesk.business-day-started` (once, in the unit of work that first opens the property's business day at its local date), `frontdesk.room-charge-due`, `frontdesk.business-date-advanced`, `frontdesk.night-audit-completed` (task 1.12), `frontdesk.stay-checked-out` (stay, reservation, line, room, business date, expected departure, early), `frontdesk.stay-extended` (stay, room, previous and new departure), `frontdesk.stay-room-moved` (stay, from, to, business date, reason), `frontdesk.stay-checked-in` (stay, reservation, line, room, `guestIds` empty until Guests, vip, business date, expected departure, walk-in), `frontdesk.room-occupancy-changed`.
 - Consumed: none yet. Billing opens the folio from `stay-checked-in` (task 1.10); Insights follows in 2.5.
 
 ## 6. Realtime

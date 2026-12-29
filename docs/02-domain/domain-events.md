@@ -72,6 +72,7 @@ Column legend: **Rel** = first release · **Auto** = available as Automation tri
 | `frontdesk.room-charge-due` | stayId, businessDate, amount, currency, ratePlan (snapshot price, R3) | Billing (post charge) | v0.1 | — | — |
 | `frontdesk.night-audit-completed` | runId, businessDate, roomsOccupied, noShows, roomChargesPosted, roomRevenue, currency | Insights (DailyKpi), Notifications | v0.1 | ● | ● |
 | `frontdesk.business-date-advanced` | previousBusinessDate, newBusinessDate | Reservations, Billing and Maintenance (local copy for their own reads), Housekeeping (daily stayover tasks), Insights | v0.1 | — | ● |
+| `frontdesk.business-day-started` | businessDate (the property's local date when FrontDesk first opened a business day) | Reservations, Billing, Housekeeping and Maintenance (first value of the local copy, so the business date holds after midnight before the first night audit; owner, 2026-12-29) | v0.4.1 | — | — |
 
 ### Billing
 | Event | Key data | Consumers | Rel | Auto | TL |

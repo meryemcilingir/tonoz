@@ -51,12 +51,24 @@ internal sealed class RoomChargeDueConsumer(BillingDbContext db, Folios folios, 
     }
 }
 
-/// <summary>Keeps Billing's local business date (F8: only forward).</summary>
-internal sealed class BusinessDateAdvancedConsumer(BillingDbContext db) : IIntegrationEventHandler<BusinessDateAdvanced>
+/// <summary>Keeps Billing's local business date (F8: only forward), from the first business day on.</summary>
+internal sealed class BusinessDateAdvancedConsumer(BillingDbContext db)
+    : IIntegrationEventHandler<BusinessDateAdvanced>, IIntegrationEventHandler<BusinessDayStarted>
 {
-    public async Task HandleAsync(BusinessDateAdvanced integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    public Task HandleAsync(BusinessDateAdvanced integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
+        return KeepAsync(integrationEvent.NewBusinessDate, context, cancellationToken);
+    }
+
+    public Task HandleAsync(BusinessDayStarted integrationEvent, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return KeepAsync(integrationEvent.BusinessDate, context, cancellationToken);
+    }
+
+    private async Task KeepAsync(DateOnly date, IntegrationEventContext context, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(context);
         if (context.PropertyId is not { } propertyId)
         {
@@ -66,11 +78,11 @@ internal sealed class BusinessDateAdvancedConsumer(BillingDbContext db) : IInteg
         var copy = await db.BusinessDates.SingleOrDefaultAsync(candidate => candidate.PropertyId == propertyId, cancellationToken);
         if (copy is null)
         {
-            db.BusinessDates.Add(BillingBusinessDate.Create(context.TenantId, propertyId, integrationEvent.NewBusinessDate));
+            db.BusinessDates.Add(BillingBusinessDate.Create(context.TenantId, propertyId, date));
         }
         else
         {
-            copy.MoveTo(integrationEvent.NewBusinessDate);
+            copy.MoveTo(date);
         }
 
         await db.SaveChangesAsync(cancellationToken);

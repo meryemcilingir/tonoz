@@ -37,7 +37,7 @@ public sealed class BusinessDateAfterMidnightTests(PostgresFixture database)
         Assert.True(stay.Status == HttpStatusCode.Created, stay.ToString());
         var started = Assert.Single(await database.EventsAsync("frontdesk", "frontdesk.business-day-started", hotel.Hotel.Tenant.TenantId, Token));
         Assert.Equal(Iso(day), started.GetProperty("businessDate").GetString());
-        await Eventually.UntilAsync(() => CopyAsync(hotel), copy => copy == day, Token);
+        Assert.Equal(day, await Eventually.UntilAsync(() => CopyAsync(hotel), copy => copy == day, Token));
 
         // 02:00 the next calendar day, the night audit has not run: the business date is still last night.
         clock.Set(At(day.AddDays(1), new TimeOnly(2, 0)));
@@ -60,7 +60,10 @@ public sealed class BusinessDateAfterMidnightTests(PostgresFixture database)
         Assert.True(audit.Status == HttpStatusCode.OK, audit.ToString());
         Assert.Equal("Completed", audit.Body.GetProperty("status").GetString());
         var next = day.AddDays(1);
-        await Eventually.UntilAsync(() => CopyAsync(hotel), copy => copy == next, Token);
+        // The fake-clock host wrote its events due at 02:00 tomorrow by the run's clock; the shared host delivers them now.
+        await DueNowAsync(hotel, "frontdesk");
+        await DueNowAsync(hotel, "reservations");
+        Assert.Equal(next, await Eventually.UntilAsync(() => CopyAsync(hotel), copy => copy == next, Token));
 
         Assert.Equal("reservations.arrival_in_the_past", (await SearchAsync(hotel, day)).Code);
         Assert.Equal(HttpStatusCode.OK, (await SearchAsync(hotel, next)).Status);
@@ -75,6 +78,14 @@ public sealed class BusinessDateAfterMidnightTests(PostgresFixture database)
         var local = date.ToDateTime(time);
         return new DateTimeOffset(local, zone.GetUtcOffset(local));
     }
+
+    private Task DueNowAsync(StayHotel hotel, string schema) =>
+        SqlHelpers.ScalarAsync<int?>(
+            database.SuperuserConnectionString,
+            $"UPDATE \"{schema}\".outbox_messages SET next_attempt_at = @now WHERE tenant_id = @t AND status = 'Pending' AND next_attempt_at > @now",
+            Token,
+            ("now", TestClock.Now),
+            ("t", hotel.Hotel.Tenant.TenantId.Value));
 
     private static string Iso(DateOnly date) => date.ToString("O", CultureInfo.InvariantCulture);
 

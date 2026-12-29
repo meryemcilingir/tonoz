@@ -22,8 +22,9 @@ public sealed class MaintenanceTests(PostgresFixture database)
         var period = await StartAsync(supervisor, room, "OutOfOrder", hotel.Today, hotel.Today.AddDays(3));
         var reduced = await Eventually.UntilAsync(() => OutOfOrderAsync(hotel, hotel.Today.AddDays(-1), 5), counts => counts.Sum() == 3, Token);
         await AuditAsync(hotel);
+        // The copy starts with the first business day (business-day-started); wait until the audit moved it.
         await Eventually.UntilAsync(
-            () => SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM maintenance.business_dates WHERE property_id = @p", Token, ("p", hotel.Hotel.Tenant.PropertyId.Value)),
+            () => SqlHelpers.ScalarAsync<long>(database.SuperuserConnectionString, "SELECT count(*) FROM maintenance.business_dates WHERE property_id = @p AND date = @d", Token, ("p", hotel.Hotel.Tenant.PropertyId.Value), ("d", hotel.Today.AddDays(1))),
             count => count == 1,
             Token);
         var returned = await supervisor.PostJsonAsync($"/api/maintenance/periods/{Id(period.Body)}/return-to-service", new { }, Token);

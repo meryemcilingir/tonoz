@@ -1,5 +1,7 @@
+using HospitalityOS.BuildingBlocks.Messaging;
 using HospitalityOS.BuildingBlocks.Tenancy;
 using HospitalityOS.BuildingBlocks.Time;
+using HospitalityOS.Modules.FrontDesk.Contracts.IntegrationEvents;
 using HospitalityOS.Modules.FrontDesk.Domain.BusinessDays;
 using HospitalityOS.Modules.FrontDesk.Infrastructure;
 using HospitalityOS.Modules.PropertySetup.Contracts;
@@ -9,9 +11,10 @@ namespace HospitalityOS.Modules.FrontDesk.Features.Common;
 
 /// <summary>
 /// The property's business day (F8). The first time it is needed it starts at the property's local calendar date
-/// (insert-if-missing, safe under concurrency); from then on only the night audit moves it.
+/// (insert-if-missing, safe under concurrency) and <c>frontdesk.business-day-started</c> tells the modules that keep a copy;
+/// from then on only the night audit moves it.
 /// </summary>
-internal sealed class BusinessDates(FrontDeskDbContext db, ITenantContext tenant, IPropertySetupApi setup, IClock clock)
+internal sealed class BusinessDates(FrontDeskDbContext db, ITenantContext tenant, IPropertySetupApi setup, IIntegrationEventPublisher publisher, IClock clock)
 {
     /// <summary>
     /// The business date without writing (queries run read-only): the stored day, or the property's local date when none
@@ -46,13 +49,20 @@ internal sealed class BusinessDates(FrontDeskDbContext db, ITenantContext tenant
             return null;
         }
 
-        await db.Database.ExecuteSqlAsync(
+        var started = settings.LocalDate(clock.UtcNow);
+        var inserted = await db.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO frontdesk.business_days (property_id, tenant_id, date, status)
-            VALUES ({propertyId.Value}, {tenant.RequireTenantId().Value}, {settings.LocalDate(clock.UtcNow)}, 'Open')
+            VALUES ({propertyId.Value}, {tenant.RequireTenantId().Value}, {started}, 'Open')
             ON CONFLICT (property_id) DO NOTHING
             """,
             cancellationToken);
+        if (inserted == 1)
+        {
+            // In the caller's unit of work: the day and the event commit together, or neither does.
+            await publisher.PublishAsync(new BusinessDayStarted(started), cancellationToken);
+        }
+
         return await db.BusinessDays.SingleAsync(candidate => candidate.PropertyId == propertyId, cancellationToken);
     }
 }

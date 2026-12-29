@@ -469,6 +469,13 @@ the guest asks and waits for the notification there instead of reopening the pag
 `docker compose logs`); F-7's translation not visible within 30 s (once) is on the known flaky list
 (observability-and-testing.md).
 
+**Owner's decision — business date after midnight (2026-12-29, v0.4.1):** front desk operations use the business date,
+not the calendar date: until the night audit runs, a walk-in or same-day booking made after midnight belongs to the
+current business date (last night) and is priced and charged for it. Reservations' arrival check and its inventory sync
+read the local copy of the business date; FrontDesk publishes `frontdesk.business-day-started` when it first opens a
+property's business day, so the copies (Reservations, Billing, Housekeeping, Maintenance) hold it before the first night
+audit too. The midnight entry is off the known flaky list.
+
 **Note for phase 5 — Insights rebuild (owner, 2026-12-14):** add a rebuild command for the Insights read models (board, timeline where the sources still hold the data, KPIs). It is a maintenance job an administrator starts by hand — an orchestrator in the sense of modules.md §2 — and the only Insights code that may call the source modules' query contracts; at run time Insights stays event-fed. Once it exists, the dev seed and the test hotel seed no longer need to write the board rows themselves (task 2.5): they run the rebuild instead. Also for 5.4: the timeline payload is an allow-list (no guest ids, no staff free text) — dry-run conditions can only use those fields.
 
 ## Commercial track (accepted as a plan 2026-12-27 — tentative until a pilot hotel and a company exist)

@@ -29,7 +29,7 @@ folio at check-out inside the atomic stay operation (ADR-0016).
 `folio.reverse-above-limit` (FDM, GM), checked in the handler (resource-based); otherwise 403 `billing.reversal_above_limit`.
 The approval flow (pending reversal approved by FDM/GM) is planned for v1.0 (roadmap 6.2).
 
-Business date of manual postings: Billing's local copy of FrontDesk's business date (`billing.business_dates`, from `business-date-advanced`), the property's local date before the first audit.
+Business date of manual postings: Billing's local copy of FrontDesk's business date (`billing.business_dates`, from `business-day-started` and `business-date-advanced`), the property's local date only before FrontDesk opened a business day.
 
 ## 4. Contracts exposed (`Billing.Contracts`)
 - `IBillingApi.CloseFolioForCheckOutAsync(property, stay)` (task 1.11): the Billing part of the atomic check-out (ADR-0016) — balance must be 0 (`billing.balance_not_zero`), the folio closes and `billing.folio-closed` is published; a folio that was not opened yet is opened empty and closed. Runs in FrontDesk's unit of work.
@@ -43,7 +43,7 @@ Sync dependencies: `PropertySetup.Contracts` (currency, reversal limit). Consume
 
 ## 5. Events
 - Published (outbox `billing.outbox_messages`): `billing.folio-opened`, `billing.charge-posted`, `billing.payment-recorded`, `billing.entry-reversed` (with `aboveLimit`), `billing.folio-closed` (check-out, 1.11), `billing.late-charge-recorded`, `billing.late-charge-resolved` (3.5).
-- Consumed (inbox `billing.inbox_messages`): `frontdesk.stay-checked-in` → open the stay's folio (idempotent; one per stay); `frontdesk.room-charge-due` (task 1.12) → room charge with source `RoomCharge` / `stayId:businessDate` and the event's business date — skipped when already posted, the unique source index refuses a concurrent duplicate (B3); `frontdesk.business-date-advanced` → local business date for manual postings.
+- Consumed (inbox `billing.inbox_messages`): `frontdesk.stay-checked-in` → open the stay's folio (idempotent; one per stay); `frontdesk.room-charge-due` (task 1.12) → room charge with source `RoomCharge` / `stayId:businessDate` and the event's business date — skipped when already posted, the unique source index refuses a concurrent duplicate (B3); `frontdesk.business-day-started` and `frontdesk.business-date-advanced` → local business date for manual postings.
 - Task 3.5: `dining.order-delivered` → room-service charge under the folio's row lock (closed folio: a late charge, B7); `dining.order-cancelled` with `afterCharge` → reversal on the open folio, else the open late charge is cancelled or a late credit recorded (D3). A cancellation whose charge has not arrived yet fails and is retried.
 
 ## 6. Realtime
